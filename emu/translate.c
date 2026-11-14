@@ -1213,10 +1213,32 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             return TR_OK;
         }
 
+        /* Split by the kind of destination rather than reported as one bucket.
+         * Implementing the RIP-relative form moved 294 functions off this reason and
+         * left them here, which says nothing about what they actually need: an
+         * absolute disp32 wants a relocation, a scaled index wants a shift and a
+         * second live register, and a pointer in a register wants a run-time bounds
+         * check wrapped around the read-modify-write. Those are three different
+         * increments of three different sizes, and one message hides which is worth
+         * doing next. */
+        if (k == MB_ABS) {
+            out->reason = TRR_ABS_ADDR;
+            out->detail = "grp1 with an absolute disp32 destination: the target is a "
+                          "guest virtual address in the encoding, so it needs a "
+                          "relocation rather than a base register";
+            return TR_UNSUPPORTED;
+        }
+        if (k == MB_INDEX) {
+            out->reason = TRR_GUEST_MEM;
+            out->detail = "grp1 with a scaled index destination: needs a shift and a "
+                          "second guest register live across the read-modify-write";
+            return TR_UNSUPPORTED;
+        }
         if (k != MB_STACK) {
-            out->reason = TRR_UNSUPPORTED_OP;
-            out->detail = "grp1 with a memory destination: only a guest-stack or "
-                          "RIP-relative destination is modelled";
+            out->reason = TRR_GUEST_MEM;
+            out->detail = "grp1 with a destination in a guest pointer register: needs "
+                          "a run-time bounds check around the read-modify-write, not "
+                          "just another addressing mode";
             return TR_UNSUPPORTED;
         }
         if (gbase == 5u && d >= 0) {
@@ -1379,10 +1401,23 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             return TR_OK;
         }
 
+        if (k == MB_ABS) {
+            out->reason = TRR_ABS_ADDR;
+            out->detail = "mov imm to an absolute disp32 destination: the target is a "
+                          "guest virtual address in the encoding, so it needs a "
+                          "relocation rather than a base register";
+            return TR_UNSUPPORTED;
+        }
+        if (k == MB_INDEX) {
+            out->reason = TRR_GUEST_MEM;
+            out->detail = "mov imm through a scaled index: needs a shift and a second "
+                          "guest register live across the store";
+            return TR_UNSUPPORTED;
+        }
         if (k != MB_STACK) {
-            out->reason = TRR_UNSUPPORTED_OP;
-            out->detail = "mov imm to memory: only a guest-stack or RIP-relative "
-                          "destination is modelled";
+            out->reason = TRR_GUEST_MEM;
+            out->detail = "mov imm to a destination in a guest pointer register: "
+                          "needs a run-time bounds check before the store";
             return TR_UNSUPPORTED;
         }
         if (gbase == 5u && d >= 0) {
