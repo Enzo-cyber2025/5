@@ -91,10 +91,14 @@ def stage_originals(a):
         d = os.path.join(a.work, "orig-wine")
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
-        cmd = [wine, exe]
+        # the program's stdout goes to a file, so that nothing Wine's own helper processes
+        # print when the virtual display shuts down is mistaken for program output
+        script = '"%s" "%s" > "%s/wine-stdout.bin"; rc=$?; wineserver -k >/dev/null 2>&1; exit $rc' % (wine, exe, d)
+        cmd = ["sh", "-c", script]
         if shutil.which("xvfb-run") and not os.environ.get("DISPLAY"):
             cmd = ["xvfb-run", "-a"] + cmd
-        code, out, err = run(cmd, d, {"WINEDEBUG": "-all"})
+        code, _, err = run(cmd, d, {"WINEDEBUG": "-all"})
+        out = open(os.path.join(d, "wine-stdout.bin"), "rb").read() if os.path.exists(os.path.join(d, "wine-stdout.bin")) else b""
         res["references"]["wine"] = describe(d, code, out, err)
     json.dump(res, open(os.path.join(a.work, "originals.json"), "w"), indent=1)
     print(json.dumps(res, indent=1))

@@ -211,9 +211,11 @@ static NOINLINE void try_swapchain(void) {
   VkCompositeAlphaFlagBitsKHR alpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
   for (uint32_t b = 1; b <= 8; b <<= 1)
     if (caps.supportedCompositeAlpha & b) { alpha = (VkCompositeAlphaFlagBitsKHR)b; break; }
+  /* let the compositor rotate: the program always draws an upright image */
+  VkSurfaceTransformFlagBitsKHR pre = (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR) ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR : caps.currentTransform;
   VkSwapchainCreateInfoKHR sci = {.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR, .surface = surface, .minImageCount = count, .imageFormat = fmt.format,
                                   .imageColorSpace = fmt.colorSpace, .imageExtent = sc_extent, .imageArrayLayers = 1, .imageUsage = VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-                                  .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE, .preTransform = caps.currentTransform, .compositeAlpha = alpha,
+                                  .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE, .preTransform = pre, .compositeAlpha = alpha,
                                   .presentMode = VK_PRESENT_MODE_FIFO_KHR, .clipped = VK_TRUE};
   if (vkCreateSwapchainKHR(dev, &sci, 0, &swapchain) != VK_SUCCESS) return;
   uint32_t ni = 8;

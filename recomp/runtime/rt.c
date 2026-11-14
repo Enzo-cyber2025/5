@@ -121,8 +121,13 @@ rt_fn rt_find(uint64_t addr) {
 void *rt_host_window;
 const char *rt_host_file_dir = ".";
 
+static int g_trace = -1;
 void rt_import_call(CPU *c, unsigned idx) {
   rt_fn fn = rt_imports[idx].fn;
+  if (g_trace) {                                   /* RECOMP_TRACE_IMPORTS=N logs the first N API calls */
+    if (g_trace < 0) { const char *e = getenv("RECOMP_TRACE_IMPORTS"); g_trace = e ? atoi(e) : 0; }
+    if (g_trace > 0) { g_trace--; fprintf(stderr, "[api] %s!%s%s\n", rt_imports[idx].dll, rt_imports[idx].name, fn ? "" : "  <- not implemented"); }
+  }
   if (!fn) rt_fatal("Windows API not implemented yet: %s!%s", rt_imports[idx].dll, rt_imports[idx].name);
   fn(c);
 }

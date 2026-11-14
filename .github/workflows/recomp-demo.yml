@@ -10,6 +10,7 @@ on:
     paths:
       - 'recomp/lifter/**'
       - 'recomp/ci/demo_*'
+      - 'recomp/runtime/rt.c'
       - '.github/workflows/recomp-demo.yml'
 
 permissions:
@@ -101,3 +102,32 @@ jobs:
           cp "$RUNNER_TEMP"/demo-report/* "$R/" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable translation report for run ${GITHUB_RUN_ID}"
+
+  build:
+    name: demo executable -> C -> ARM64 binary
+    needs: extract
+    if: needs.extract.outputs.have == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v2
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Tools
+        run: pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+      - name: Recompile, compile for ARM64, link, start
+        run: bash recomp/ci/demo_build.sh
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/demo-build
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable ARM64 build report for run ${GITHUB_RUN_ID}"
