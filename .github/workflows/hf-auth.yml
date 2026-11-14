@@ -1,0 +1,37 @@
+name: Hugging Face Auth Check
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/b8b72406-5]
+    paths:
+      - '.github/workflows/hf-auth.yml'
+permissions:
+  contents: read
+jobs:
+  hf-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify HF_TOKEN with Hugging Face API
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::error::O secret HF_TOKEN nao foi encontrado! Adicione-o nos Secrets do repositorio."
+            exit 1
+          fi
+          python3 -m pip install --quiet huggingface_hub
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          info = api.whoami()
+          auth = info.get("auth", {}).get("accessToken", {})
+          print("Autenticado no Hugging Face com sucesso!")
+          print(f"Usuario: {info.get('name')}")
+          print(f"Tipo de conta: {info.get('type')}")
+          print(f"Nome do token: {auth.get('displayName', 'N/A')}")
+          print(f"Permissao (role): {auth.get('role', 'N/A')}")
+          PY
