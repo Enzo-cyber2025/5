@@ -43,10 +43,16 @@ static MS uint64_t nat_missing(void) {
 }
 static uint64_t bind(unsigned idx, const char *dll, const char *name) {
   (void)idx;
-  size_t dl = strlen(dll);
-  if (dl > 4 && !strcasecmp(dll + dl - 4, ".dll")) dl -= 4;
-  for (size_t i = 0; i < sizeof g_nat / sizeof g_nat[0]; i++)
-    if (strlen(g_nat[i].dll) == dl && !strncasecmp(g_nat[i].dll, dll, dl) && !strcmp(g_nat[i].name, name)) return (uint64_t)g_nat[i].fn;
+  for (size_t i = 0; i < sizeof g_nat / sizeof g_nat[0]; i++) {
+    const char *a = g_nat[i].dll, *b = dll;      /* "VULKAN_1" matches "vulkan-1.dll" */
+    for (; *a && *b; a++, b++) {
+      int ca = *a == '_' ? '-' : *a, cb = *b == '_' ? '-' : *b;
+      if (ca >= 'a' && ca <= 'z') ca -= 32;
+      if (cb >= 'a' && cb <= 'z') cb -= 32;
+      if (ca != cb) break;
+    }
+    if (!*a && (!*b || !strcasecmp(b, ".dll")) && !strcmp(g_nat[i].name, name)) return (uint64_t)g_nat[i].fn;
+  }
   fprintf(stderr, "[native] unbound import %s!%s\n", dll, name);
   return (uint64_t)nat_missing;
 }
@@ -77,6 +83,8 @@ void w32_host_thread_begin(void) {
 void w32_host_thread_end(void) { free(t_teb); t_teb = 0; }
 const char *w32_host_cmdline(void) { return "program.exe"; }
 uint64_t w32_host_image_base(void) { return g_base; }
+void *w32_host_window(void) { return 0; }
+const char *w32_host_file_dir(void) { const char *d = getenv("RECOMP_FILE_DIR"); return d ? d : "."; }
 
 typedef struct { uint64_t entry; } Start;
 static void *main_thread(void *arg) {

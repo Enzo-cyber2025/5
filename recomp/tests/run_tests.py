@@ -97,8 +97,8 @@ def stage_build(a):
     os.makedirs(a.work, exist_ok=True)
     if platform.machine() in ("x86_64", "AMD64"):
         r = sh(["cc", "-O1", "-w", "-I" + RUNTIME, "-o", os.path.join(a.work, "native_runner"),
-                os.path.join(HERE, "native_runner.c"), os.path.join(RUNTIME, "rt.c"), os.path.join(RUNTIME, "win32.c"),
-                "-lpthread", "-lm"])
+                os.path.join(HERE, "native_runner.c"), os.path.join(RUNTIME, "rt.c"), os.path.join(RUNTIME, "win32.c"), os.path.join(RUNTIME, "vk_bridge.c"),
+                "-lpthread", "-lm", "-ldl"])
         if r.returncode:
             print(r.stderr.decode(), file=sys.stderr)
             return 2
@@ -140,8 +140,8 @@ def recomp_one(work, tag, vname, test, cc):
                unsupported=rep["instructions_unsupported"], unsupported_by_mnemonic=rep["unsupported_by_mnemonic"])
     binp = os.path.join(d, "%s.recomp.%s" % (test, tag))
     srcs = [os.path.join(lift_dir, f) for f in sorted(os.listdir(lift_dir)) if f.endswith(".c")]
-    srcs += [os.path.join(RUNTIME, f) for f in ("rt.c", "win32.c", "win32_recomp.c", "main_cli.c", "blob.S")]
-    r = sh(cc + HOST_CFLAGS + ["-I" + RUNTIME, "-I" + lift_dir, '-DPE_PATH="%s"' % os.path.abspath(exe), "-o", binp] + srcs + ["-lpthread", "-lm"])
+    srcs += [os.path.join(RUNTIME, f) for f in ("rt.c", "win32.c", "vk_bridge.c", "win32_recomp.c", "main_cli.c", "blob.S")]
+    r = sh(cc + HOST_CFLAGS + ["-I" + RUNTIME, "-I" + lift_dir, '-DPE_PATH="%s"' % os.path.abspath(exe), "-o", binp] + srcs + ["-lpthread", "-lm", "-ldl"])
     if r.returncode:
         res["error"] = "cc: " + r.stderr.decode("utf8", "replace")[-900:]
         return res

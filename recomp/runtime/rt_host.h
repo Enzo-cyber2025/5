@@ -40,6 +40,9 @@ void rt_output(const void *data, size_t n);
 void rt_exit_process(uint32_t code) __attribute__((noreturn));
 void rt_fatal(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2)));
 const char *rt_cmdline(void);
+/* set by the embedding application before rt_run */
+extern void *rt_host_window;           /* ANativeWindow* on Android, else NULL */
+extern const char *rt_host_file_dir;   /* where files created by the guest go */
 void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit);
 
 /* optional hook: when set on a thread, traps longjmp here instead of aborting */

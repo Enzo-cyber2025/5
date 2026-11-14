@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Runs inside the booted emulator step: installs the APK, lets the recompiled program run,
+# takes screenshots and pulls the program's output and saved frames for comparison.
+#   emu_test.sh <apk> <outdir> <dir-with-original-output>
+set -uo pipefail
+APK="$1"; OUT="$2"; ORIG="$3"; PKG=dev.recomp.scene
+mkdir -p "$OUT"
+adb shell getprop ro.product.cpu.abi | tr -d '\r' > "$OUT/abi.txt"
+adb shell getprop ro.build.version.release | tr -d '\r' > "$OUT/android-version.txt"
+adb shell cmd gpu vkjson 2>/dev/null | head -c 3000 > "$OUT/vkjson-head.txt" || true
+adb logcat -c
+adb install -r "$APK" | tail -1
+adb shell am start -n "$PKG/android.app.NativeActivity" | tail -1
+ok=0
+for i in $(seq 1 60); do
+  sleep 2
+  if adb logcat -d -s RECOMP:I | grep -q "RECOMP_RESULT run=1 "; then ok=1; break; fi
+done
+for n in 1 2 3; do adb exec-out screencap -p > "$OUT/android-screenshot-$n.png"; sleep 0.7; done
+adb logcat -d -s RECOMP:I | sed 's/^.*RECOMP *: //' | head -40 > "$OUT/logcat-recomp.txt"
+adb logcat -d | grep -iE "vulkan|RECOMP|FATAL|dev.recomp|DEBUG   :" | tail -60 > "$OUT/logcat-context.txt"
+adb exec-out run-as "$PKG" cat files/result.json > "$OUT/result.json" 2>/dev/null
+adb exec-out run-as "$PKG" cat files/output.txt > "$OUT/android-output.txt" 2>/dev/null
+same_frames=0
+for f in frame_000 frame_045 frame_089; do
+  adb exec-out run-as "$PKG" cat "files/$f.bmp" > "$OUT/$f.bmp" 2>/dev/null
+  if cmp -s "$OUT/$f.bmp" "$ORIG/$f.bmp"; then same_frames=$((same_frames + 1)); fi
+done
+out_same=false; cmp -s "$OUT/android-output.txt" "$ORIG/stdout.txt" && out_same=true
+python3 - "$OUT" "$same_frames" "$out_same" "$ok" <<'PY'
+import hashlib, json, os, sys
+out, frames, same, ok = sys.argv[1], int(sys.argv[2]), sys.argv[3] == "true", sys.argv[4] == "1"
+res = {"second_run_seen": ok, "stdout_identical_to_original": same, "saved_frames_identical_to_original": frames, "saved_frames": 3}
+try:
+    res["app"] = json.load(open(os.path.join(out, "result.json")))
+except Exception as e:
+    res["app"] = "no result: %s" % e
+for f in ("android-output.txt", "frame_000.bmp", "frame_045.bmp", "frame_089.bmp"):
+    p = os.path.join(out, f)
+    if os.path.exists(p):
+        b = open(p, "rb").read()
+        res[f] = {"bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+res["abi"] = open(os.path.join(out, "abi.txt")).read().strip()
+json.dump(res, open(os.path.join(out, "android-report.json"), "w"), indent=1)
+print(json.dumps(res, indent=1))
+PY
+rm -f "$OUT"/frame_*.bmp
+cat "$OUT/logcat-recomp.txt" | head -8
+exit 0

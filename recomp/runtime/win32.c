@@ -24,9 +24,30 @@ uint64_t w32_GetStdHandle(uint64_t n) {
   }
   return (uint64_t)-1;
 }
+/* files: only what the test programs need, creating a file for writing (basename only) */
+#define FILE_MAGIC 0x46494C45u
+typedef struct W32File { uint32_t magic; FILE *fp; } W32File;
+uint64_t w32_CreateFileA(uint64_t name, uint64_t access, uint64_t share, uint64_t sa, uint64_t disp, uint64_t flags, uint64_t tmpl) {
+  (void)access; (void)share; (void)sa; (void)disp; (void)flags; (void)tmpl;
+  const char *n = (const char *)name, *base = n;
+  for (const char *p = n; *p; p++) if (*p == '/' || *p == '\\' || *p == ':') base = p + 1;
+  char path[1024];
+  snprintf(path, sizeof path, "%s/%s", w32_host_file_dir(), base);
+  FILE *fp = fopen(path, "wb");
+  if (!fp) { t_last_error = 5; return (uint64_t)-1; }
+  W32File *f = calloc(1, sizeof *f);
+  f->magic = FILE_MAGIC; f->fp = fp;
+  return (uint64_t)f;
+}
 uint64_t w32_WriteFile(uint64_t h, uint64_t buf, uint64_t n, uint64_t written, uint64_t ovl) {
   (void)ovl;
   uint32_t len = (uint32_t)n;
+  W32File *f = (W32File *)h;
+  if (h >= 0x10000 && f->magic == FILE_MAGIC) {
+    len = (uint32_t)fwrite((const void *)buf, 1, len, f->fp);
+    if (written) memcpy((void *)written, &len, 4);
+    return 1;
+  }
   if (h != H_STDOUT && h != H_STDERR) { t_last_error = 6; return 0; }
   w32_host_output((const void *)buf, len);
   if (written) memcpy((void *)written, &len, 4);
@@ -116,6 +137,11 @@ uint64_t w32_WaitForSingleObject(uint64_t h, uint64_t ms) {
 }
 uint64_t w32_CloseHandle(uint64_t h) {
   W32Thread *t = (W32Thread *)h;
+  if (h >= 0x10000 && ((W32File *)h)->magic == FILE_MAGIC) {
+    W32File *f = (W32File *)h;
+    fclose(f->fp); f->magic = 0; free(f);
+    return 1;
+  }
   if (h >= 0x10000 && t->magic == THREAD_MAGIC) {
     if (!t->joined) pthread_detach(t->th);
     t->magic = 0;
@@ -165,3 +191,18 @@ uint64_t w32_GetSystemTimeAsFileTime(uint64_t p) {
   memcpy((void *)p, &v, 8);
   return 0;
 }
+
+/* ---- user32: one window, mapped to whatever surface the host has (none on a console host) ---- */
+#define HWND_MAIN 0x57494E31ull
+uint64_t w32_RegisterClassExA(uint64_t wc) { (void)wc; return 0xC001; }
+uint64_t w32_CreateWindowExA(uint64_t ex, uint64_t cls, uint64_t title, uint64_t style, uint64_t x, uint64_t y, uint64_t w, uint64_t h,
+                             uint64_t parent, uint64_t menu, uint64_t inst, uint64_t param) {
+  (void)ex; (void)cls; (void)title; (void)style; (void)x; (void)y; (void)w; (void)h; (void)parent; (void)menu; (void)inst; (void)param;
+  return HWND_MAIN;
+}
+uint64_t w32_ShowWindow(uint64_t hwnd, uint64_t cmd) { (void)hwnd; (void)cmd; return 0; }
+uint64_t w32_PeekMessageA(uint64_t msg, uint64_t hwnd, uint64_t lo, uint64_t hi, uint64_t remove) { (void)msg; (void)hwnd; (void)lo; (void)hi; (void)remove; return 0; }
+uint64_t w32_TranslateMessage(uint64_t msg) { (void)msg; return 0; }
+uint64_t w32_DispatchMessageA(uint64_t msg) { (void)msg; return 0; }
+uint64_t w32_DefWindowProcA(uint64_t hwnd, uint64_t msg, uint64_t wp, uint64_t lp) { (void)hwnd; (void)msg; (void)wp; (void)lp; return 0; }
+uint64_t w32_DestroyWindow(uint64_t hwnd) { (void)hwnd; return 1; }

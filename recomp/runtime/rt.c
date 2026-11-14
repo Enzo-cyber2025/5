@@ -118,6 +118,9 @@ rt_fn rt_find(uint64_t addr) {
   return 0;
 }
 
+void *rt_host_window;
+const char *rt_host_file_dir = ".";
+
 void rt_import_call(CPU *c, unsigned idx) {
   rt_fn fn = rt_imports[idx].fn;
   if (!fn) rt_fatal("Windows API not implemented yet: %s!%s", rt_imports[idx].dll, rt_imports[idx].name);

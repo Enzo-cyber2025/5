@@ -1,0 +1,158 @@
+name: recomp - Vulkan program, original vs recompiled (Linux, ARM64, Android)
+# A Windows x86-64 Vulkan program is run as the ORIGINAL machine code (natively and under
+# Wine) and as statically recompiled C on x86-64 Linux, ARM64 Linux and inside an Android
+# APK on the emulator. Console output and saved frames are compared byte for byte.
+on:
+  push:
+    branches: ['arena/fbb31d25-5']
+    paths:
+      - 'recomp/lifter/**'
+      - 'recomp/runtime/**'
+      - 'recomp/tests/gfx/**'
+      - 'recomp/tests/src/mini.*'
+      - 'recomp/tests/native_runner.c'
+      - 'recomp/android/**'
+      - '.github/workflows/recomp-gfx.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-gfx
+  cancel-in-progress: true
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  linux-x86_64:
+    name: originals + recompiled (x86-64 Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq glslang-tools mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb wine wine64 >/dev/null
+          pip install --quiet capstone==5.0.6 ziglang==0.13.0
+          ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -1)"
+          echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"; echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+          VK_ICD_FILENAMES="$ICD" vulkaninfo --summary 2>/dev/null | grep -E "deviceName|driverInfo|apiVersion" | head -4 || true
+          WINEDEBUG=-all wineboot -i >/dev/null 2>&1 || true
+      - name: Build the Windows program
+        run: bash recomp/tests/gfx/build_guest.sh "$RUNNER_TEMP/gfx"
+      - name: Run the ORIGINAL (x86 machine code natively, and under Wine)
+        run: python3 recomp/tests/gfx/gfx_test.py originals --work "$RUNNER_TEMP/gfx"
+      - name: Recompile, run, compare (x86-64)
+        run: python3 recomp/tests/gfx/gfx_test.py recomp --work "$RUNNER_TEMP/gfx" --tag linux-x86_64 --report "$RUNNER_TEMP/report"
+      - name: Keep the originals' record
+        if: always()
+        run: mkdir -p "$RUNNER_TEMP/report" && cp "$RUNNER_TEMP/gfx/originals.json" "$RUNNER_TEMP/report/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-gfx-work
+          path: |
+            ${{ runner.temp }}/gfx/g01_scene.exe
+            ${{ runner.temp }}/gfx/orig-native
+            ${{ runner.temp }}/gfx/orig-wine
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-gfx-report-x86_64
+          path: ${{ runner.temp }}/report
+          retention-days: 3
+
+  linux-arm64:
+    name: recompiled (ARM64 Linux)
+    needs: linux-x86_64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: recomp-gfx-work
+          path: ${{ runner.temp }}/gfx
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 >/dev/null
+          pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+          ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -1)"
+          echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"; echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+      - name: Recompile, run, compare (ARM64)
+        run: python3 recomp/tests/gfx/gfx_test.py recomp --work "$RUNNER_TEMP/gfx" --tag linux-arm64 --report "$RUNNER_TEMP/report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-gfx-report-arm64
+          path: ${{ runner.temp }}/report
+          retention-days: 3
+
+  android:
+    name: APK on the Android emulator
+    needs: linux-x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: recomp-gfx-work
+          path: ${{ runner.temp }}/gfx
+      - name: Recompile and build the APK (arm64-v8a + x86_64)
+        run: |
+          pip install --quiet capstone==5.0.6
+          python3 recomp/lifter/lift.py "$RUNNER_TEMP/gfx/g01_scene.exe" --out "$RUNNER_TEMP/lift" --quiet
+          mkdir -p "$RUNNER_TEMP/report"
+          bash recomp/android/build_apk.sh "$RUNNER_TEMP/gfx/g01_scene.exe" "$RUNNER_TEMP/lift" "$RUNNER_TEMP/gfx/orig-native/stdout.txt" "$RUNNER_TEMP/report/recomp-scene.apk" | tee "$RUNNER_TEMP/report/apk-build.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recomp-scene-apk
+          path: ${{ runner.temp }}/report/recomp-scene.apk
+          retention-days: 14
+      - name: Host Vulkan for the emulator
+        run: |
+          sudo chmod a+rw /dev/kvm
+          bash ci/prepare_vulkan.sh > "$RUNNER_TEMP/report/host-vulkan.log" 2>&1 || tail -20 "$RUNNER_TEMP/report/host-vulkan.log"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          ram-size: 4096M
+          disk-size: 6144M
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu host -feature Vulkan -noaudio -no-boot-anim
+          script: bash recomp/android/emu_test.sh "$RUNNER_TEMP/report/recomp-scene.apk" "$RUNNER_TEMP/report" "$RUNNER_TEMP/gfx/orig-native"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-gfx-report-android
+          path: ${{ runner.temp }}/report
+          retention-days: 3
+
+  publish:
+    needs: [linux-x86_64, linux-arm64, android]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recomp-gfx-report-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/reports
+      - name: Publish reports, screenshots and the APK
+        run: |
+          R=ci-results/recomp/gfx
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/reports/* "$R/" 2>/dev/null || true
+          rm -f "$R"/host-vulkan.log
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"${GITHUB_SHA}\"}" > "$R/run.json"
+          ls -la "$R"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): Vulkan original-vs-recompiled report for run ${GITHUB_RUN_ID}"
