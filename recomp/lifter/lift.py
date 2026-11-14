@@ -1,0 +1,1412 @@
+#!/usr/bin/env python3
+"""Static recompiler: Windows x86-64 PE  ->  portable C (one C function per x86 function).
+
+    python3 lift.py program.exe --out outdir [--stats-only] [--jobs N]
+
+The generated C is compiled for the target (ARM64 Android, ARM64/x86-64 Linux) and linked with
+recomp/runtime. Nothing is interpreted at run time: every x86 instruction becomes C statements
+operating on a CPU state struct, and guest memory is host memory.
+"""
+import argparse
+import bisect
+import collections
+import json
+import os
+import sys
+
+from capstone import Cs, CS_ARCH_X86, CS_MODE_64
+from capstone.x86 import X86_OP_REG, X86_OP_IMM, X86_OP_MEM, X86_REG_RIP, X86_REG_GS, X86_REG_FS
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pe import PE  # noqa: E402
+
+M64 = (1 << 64) - 1
+UT = {1: "uint8_t", 2: "uint16_t", 4: "uint32_t", 8: "uint64_t"}
+ST = {1: "int8_t", 2: "int16_t", 4: "int32_t", 8: "int64_t"}
+AT = {1: "au8", 2: "au16", 4: "au32", 8: "au64"}
+
+_G64 = ["rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi"] + ["r%d" % i for i in range(8, 16)]
+_G32 = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"] + ["r%dd" % i for i in range(8, 16)]
+_G16 = ["ax", "cx", "dx", "bx", "sp", "bp", "si", "di"] + ["r%dw" % i for i in range(8, 16)]
+_G8 = ["al", "cl", "dl", "bl", "spl", "bpl", "sil", "dil"] + ["r%db" % i for i in range(8, 16)]
+REGS = {}
+for _i in range(16):
+    REGS[_G64[_i]] = (_i, 8, False)
+    REGS[_G32[_i]] = (_i, 4, False)
+    REGS[_G16[_i]] = (_i, 2, False)
+    REGS[_G8[_i]] = (_i, 1, False)
+for _i, _n in enumerate(["ah", "ch", "dh", "bh"]):
+    REGS[_n] = (_i, 1, True)
+XMMS = {"xmm%d" % i: i for i in range(16)}
+
+CC = {
+    "o": "of", "no": "!of", "b": "cf", "ae": "!cf", "e": "zf", "ne": "!zf",
+    "be": "(cf|zf)", "a": "!(cf|zf)", "s": "sf", "ns": "!sf", "p": "pf", "np": "!pf",
+    "l": "(sf!=of)", "ge": "(sf==of)", "le": "(zf|(sf!=of))", "g": "(!zf&&(sf==of))",
+}
+
+ZSP = "zf=(r==0);sf=(%s)r<0;pf=PAR8(r);"
+
+# packed two-operand ops:  mnemonic -> runtime helper  (dst = helper(dst, src128))
+PACKED_BIN = {
+    "addps": "x_addps", "subps": "x_subps", "mulps": "x_mulps", "divps": "x_divps",
+    "minps": "x_minps", "maxps": "x_maxps", "addpd": "x_addpd", "subpd": "x_subpd",
+    "mulpd": "x_mulpd", "divpd": "x_divpd", "minpd": "x_minpd", "maxpd": "x_maxpd",
+    "andps": "x_and", "andpd": "x_and", "pand": "x_and", "andnps": "x_andn", "andnpd": "x_andn",
+    "pandn": "x_andn", "orps": "x_or", "orpd": "x_or", "por": "x_or", "xorps": "x_xor",
+    "xorpd": "x_xor", "pxor": "x_xor",
+    "sqrtps": "x_sqrtps", "sqrtpd": "x_sqrtpd", "rcpps": "x_rcpps", "rsqrtps": "x_rsqrtps",
+    "unpcklps": "x_punpckldq", "unpckhps": "x_punpckhdq", "unpcklpd": "x_punpcklqdq",
+    "unpckhpd": "x_punpckhqdq", "pshufb": "x_pshufb",
+}
+for _n in ("paddb paddw paddd paddq psubb psubw psubd psubq paddsb paddsw psubsb psubsw paddusb paddusw "
+           "psubusb psubusw pmullw pmulhw pmulhuw pmulld pcmpeqb pcmpeqw pcmpeqd pcmpeqq pcmpgtb pcmpgtw "
+           "pcmpgtd pminub pmaxub pminsw pmaxsw pminsd pmaxsd pminud pmaxud pavgb pavgw pmuludq pmaddwd "
+           "psadbw punpcklbw punpckhbw punpcklwd punpckhwd punpckldq punpckhdq punpcklqdq punpckhqdq "
+           "packsswb packuswb packssdw packusdw").split():
+    PACKED_BIN[_n] = "x_" + _n
+PACKED_CONV = {"cvtdq2ps": 16, "cvttps2dq": 16, "cvtps2dq": 16, "cvttpd2dq": 16, "cvtpd2dq": 16,
+               "cvtpd2ps": 16, "cvtdq2pd": 8, "cvtps2pd": 8}
+PACKED_IMM1 = {"pshufd": "x_pshufd", "pshuflw": "x_pshuflw", "pshufhw": "x_pshufhw"}
+PACKED_IMM2 = {"shufps": "x_shufps", "shufpd": "x_shufpd", "cmpps": "x_cmpps", "cmppd": "x_cmppd",
+               "palignr": "x_palignr"}
+PACKED_SHIFT = {"psllw", "pslld", "psllq", "psrlw", "psrld", "psrlq", "psraw", "psrad"}
+SCALAR_BIN = {}
+for _op in ("add", "sub", "mul", "div", "min", "max"):
+    SCALAR_BIN[_op + "ss"] = ("f", "LDF32", "f32_" + _op, "float")
+    SCALAR_BIN[_op + "sd"] = ("pd", "LDF64", "f64_" + _op, "double")
+SCALAR_UN = {"sqrtss": ("f", "LDF32", "f32_sqrt"), "sqrtsd": ("pd", "LDF64", "f64_sqrt"),
+             "rcpss": ("f", "LDF32", "f32_rcp"), "rsqrtss": ("f", "LDF32", "f32_rsqrt")}
+CMP_PRED = ["eq", "lt", "le", "unord", "neq", "nlt", "nle", "ord"]
+APPROX = {"rcpss", "rsqrtss", "rcpps", "rsqrtps"}
+NOPS = {"nop", "endbr64", "pause", "lfence", "mfence", "sfence", "prefetch", "prefetchw", "prefetchnta",
+        "prefetcht0", "prefetcht1", "prefetcht2", "emms", "fnop", "wait"}
+
+
+class Unsupported(Exception):
+    pass
+
+
+class Lifter:
+    def __init__(self, pe, verbose=False):
+        self.pe = pe
+        self.md = Cs(CS_ARCH_X86, CS_MODE_64)
+        self.md.detail = True
+        self._regcache = {}
+        self.verbose = verbose
+        # function entries
+        self.entries = set()
+        self.queue = collections.deque()
+        self.pdata_begin = sorted(b for b, e, ch in pe.pdata)
+        self.pdata_end = {b: e for b, e, ch in pe.pdata}
+        for b, e, ch in pe.pdata:
+            if not ch and pe.is_code(b):
+                self.add_entry(b)
+        if pe.entry:
+            self.add_entry(pe.entry)
+        for va in pe.exports.values():
+            if pe.is_code(va):
+                self.add_entry(va)
+        for va in pe.tls_callbacks:
+            self.add_entry(va)
+        # global stats
+        nbytes = pe.size_of_image
+        self.seen = bytearray(nbytes)        # 1 = instruction start lifted, 2 = start but unsupported
+        self.covered = bytearray(nbytes)     # code bytes covered by lifted instructions
+        self.unsupported = collections.Counter()
+        self.mnemonics = collections.Counter()
+        self.n_tables = 0
+        self.n_ijmp_unresolved = 0
+        self.fn_meta = {}
+        self.addr_taken = set()
+        self.n_addr_entries = 0
+        self.data_scanned = False
+
+    # ---------------------------------------------------------------- entries
+    def note_code_refs(self, I):
+        """Remember code addresses an instruction materialises as data (a function whose
+        address is taken: callbacks, thread entry points, comparison functions)."""
+        pe = self.pe
+        for op in I.operands:
+            if op.type == X86_OP_IMM:
+                v = op.imm & M64
+                if v >= pe.image_base + 0x1000 and pe.is_code(v):
+                    self.addr_taken.add(v)
+            elif op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP and I.mnemonic == "lea":
+                v = (I.address + I.size + op.mem.disp) & M64
+                if pe.is_code(v):
+                    self.addr_taken.add(v)
+                if not op.mem.index and I.operands[0].type == X86_OP_REG:
+                    self.fn_leas.setdefault(self.reg(I.operands[0].reg)[0], set()).add(v)
+
+    def add_entry(self, va):
+        if va not in self.entries:
+            self.entries.add(va)
+            self.queue.append(va)
+
+    def fn_range(self, va):
+        i = bisect.bisect_right(self.pdata_begin, va) - 1
+        if i >= 0:
+            b = self.pdata_begin[i]
+            e = self.pdata_end[b]
+            if b <= va < e:
+                return b, e
+        return va - 0x10000, va + 0x10000
+
+    # ---------------------------------------------------------------- operands
+    def reg(self, rid):
+        r = self._regcache.get(rid)
+        if r is None:
+            name = self.md.reg_name(rid)
+            r = REGS.get(name)
+            if r is None:
+                r = ("xmm", XMMS[name]) if name in XMMS else ("?", name)
+            self._regcache[rid] = r
+        return r
+
+    def gpr(self, rid):
+        r = self.reg(rid)
+        if r[0] in ("xmm", "?"):
+            raise Unsupported("register %s" % (r[1],))
+        return r
+
+    def xmm(self, op):
+        if op.type != X86_OP_REG:
+            raise Unsupported("xmm operand expected")
+        r = self.reg(op.reg)
+        if r[0] != "xmm":
+            raise Unsupported("non-xmm vector register")
+        return r[1]
+
+    def is_xmm(self, op):
+        return op.type == X86_OP_REG and self.reg(op.reg)[0] == "xmm"
+
+    @staticmethod
+    def reg_rd(r):
+        idx, size, hi = r
+        if hi:
+            return "(uint8_t)(c->r[%d]>>8)" % idx
+        if size == 8:
+            return "c->r[%d]" % idx
+        return "(%s)c->r[%d]" % (UT[size], idx)
+
+    @staticmethod
+    def reg_wr(r, v):
+        idx, size, hi = r
+        if hi:
+            return "c->r[%d]=(c->r[%d]&~0xFF00ull)|((uint64_t)(uint8_t)(%s)<<8);" % (idx, idx, v)
+        if size == 8:
+            return "c->r[%d]=(uint64_t)(%s);" % (idx, v)
+        if size == 4:
+            return "c->r[%d]=(uint32_t)(%s);" % (idx, v)
+        if size == 2:
+            return "c->r[%d]=(c->r[%d]&~0xFFFFull)|(uint16_t)(%s);" % (idx, idx, v)
+        return "c->r[%d]=(c->r[%d]&~0xFFull)|(uint8_t)(%s);" % (idx, idx, v)
+
+    def ea(self, op):
+        m = op.mem
+        parts = []
+        if m.segment == X86_REG_GS:
+            parts.append("c->gs_base")
+            self.flags.add("seg")
+        elif m.segment == X86_REG_FS:
+            parts.append("c->fs_base")
+            self.flags.add("seg")
+        disp = m.disp
+        if m.base == X86_REG_RIP:
+            disp = (self.I.address + self.I.size + disp) & M64
+            self.rip_ref = disp
+        elif m.base:
+            parts.append(self.reg_rd(self.gpr(m.base)))
+        if m.index:
+            ix = self.reg_rd(self.gpr(m.index))
+            parts.append(ix if m.scale == 1 else "%s*%d" % (ix, m.scale))
+        if disp or not parts:
+            parts.append("%#xull" % (disp & M64))
+        e = "+".join(parts)
+        if self.I.addr_size == 4:
+            e = "(uint64_t)(uint32_t)(%s)" % e
+        return e
+
+    def rd(self, op, size=None):
+        size = size or op.size
+        if op.type == X86_OP_REG:
+            r = self.gpr(op.reg)
+            if r[1] != size:
+                r = (r[0], size, False)
+            return self.reg_rd(r)
+        if op.type == X86_OP_IMM:
+            return "(%s)%#xull" % (UT[size], op.imm & ((1 << (8 * size)) - 1))
+        if op.type == X86_OP_MEM:
+            return "LD%d(%s)" % (8 * size, self.ea(op))
+        raise Unsupported("operand type")
+
+    def wr(self, op, v):
+        if op.type == X86_OP_REG:
+            return self.reg_wr(self.gpr(op.reg), v)
+        if op.type == X86_OP_MEM:
+            if op.mem.base == X86_REG_RIP:
+                self.flags.add("ripwrite")
+            return "ST%d(%s,%s);" % (8 * op.size, self.ea(op), v)
+        raise Unsupported("write operand type")
+
+    def rmw(self, op):
+        """(prefix statement, read expr, write-statement builder) for a read-modify-write operand."""
+        if op.type == X86_OP_REG:
+            r = self.gpr(op.reg)
+            return "", self.reg_rd(r), lambda v: self.reg_wr(r, v)
+        if op.type == X86_OP_MEM:
+            if op.mem.base == X86_REG_RIP:
+                self.flags.add("ripwrite")
+            b = 8 * op.size
+            return "uint64_t ea=%s;" % self.ea(op), "LD%d(ea)" % b, lambda v: "ST%d(ea,%s);" % (b, v)
+        raise Unsupported("rmw operand type")
+
+    def x128(self, op):
+        """128-bit source: xmm register or memory (narrow memory operands are zero-extended)."""
+        if op.type == X86_OP_REG:
+            return "c->x[%d]" % self.xmm(op)
+        if op.type == X86_OP_MEM:
+            if op.size == 16:
+                return "LDX(%s)" % self.ea(op)
+            if op.size == 8:
+                return "((XMM){.q={LD64(%s),0}})" % self.ea(op)
+            if op.size == 4:
+                return "((XMM){.d={LD32(%s),0,0,0}})" % self.ea(op)
+        raise Unsupported("xmm source")
+
+    def xscalar(self, op, fld, ld):
+        if op.type == X86_OP_REG:
+            return "c->x[%d].%s[0]" % (self.xmm(op), fld)
+        if op.type == X86_OP_MEM:
+            return "%s(%s)" % (ld, self.ea(op))
+        raise Unsupported("scalar source")
+
+    # ---------------------------------------------------------------- one instruction -> C
+    def emit(self, I):
+        """Returns (lines, falls_through, local_targets)."""
+        self.I = I
+        self.rip_ref = None
+        mn = I.mnemonic
+        self.lock = False
+        self.rep = None
+        while True:
+            head, _, tail = mn.partition(" ")
+            if head == "lock":
+                self.lock = True
+            elif head in ("rep", "repe", "repz"):
+                self.rep = "e"
+            elif head in ("repne", "repnz"):
+                self.rep = "ne"
+            elif head in ("notrack", "bnd", "data16", "xacquire", "xrelease"):
+                pass
+            else:
+                break
+            if not tail:
+                break
+            mn = tail
+        o = I.operands
+        self.targets = []
+        self.falls = True
+        h = getattr(self, "i_" + mn, None)
+        if h is None:
+            h = self.generic(mn)
+        lines = h(mn, o)
+        return lines, self.falls, self.targets
+
+    def generic(self, mn):
+        if mn in NOPS:
+            return lambda mn, o: []
+        if mn[0] == "j" and mn[1:] in CC:
+            return self.i_jcc
+        if mn.startswith("set") and mn[3:] in CC:
+            return self.i_setcc
+        if mn.startswith("cmov") and mn[4:] in CC:
+            return self.i_cmovcc
+        if mn in PACKED_BIN:
+            return self.x_bin
+        if mn in PACKED_CONV:
+            return self.x_conv
+        if mn in PACKED_IMM1:
+            return self.x_imm1
+        if mn in PACKED_IMM2:
+            return self.x_imm2
+        if mn in PACKED_SHIFT:
+            return self.x_shift
+        if mn in SCALAR_BIN:
+            return self.x_sbin
+        if mn in SCALAR_UN:
+            return self.x_sun
+        if mn.startswith("cmp") and len(mn) > 5 and mn[-2:] in ("ss", "sd", "ps", "pd") and mn[3:-2] in CMP_PRED:
+            return self.x_cmpalias
+        raise Unsupported(mn)
+
+    # ---- data movement
+    def i_mov(self, mn, o):
+        return [self.wr(o[0], self.rd(o[1], o[0].size))]
+
+    i_movabs = i_mov
+    i_movnti = i_mov
+
+    def i_movzx(self, mn, o):
+        return [self.wr(o[0], self.rd(o[1]))]
+
+    def i_movsx(self, mn, o):
+        return [self.wr(o[0], "(%s)(%s)%s" % (ST[o[0].size], ST[o[1].size], self.rd(o[1])))]
+
+    i_movsxd = i_movsx
+
+    def i_lea(self, mn, o):
+        v = self.ea(o[1])
+        self.rip_ref = None
+        return [self.wr(o[0], v)]
+
+    def i_push(self, mn, o):
+        if o[0].size == 2:
+            raise Unsupported("push16")
+        if o[0].type == X86_OP_IMM:
+            v = "%#xull" % (o[0].imm & M64)
+        else:
+            v = self.rd(o[0], 8)
+        return ["uint64_t v=%s;c->r[4]-=8;ST64(c->r[4],v);" % v]
+
+    def i_pop(self, mn, o):
+        if o[0].size == 2:
+            raise Unsupported("pop16")
+        return ["uint64_t v=LD64(c->r[4]);c->r[4]+=8;", self.wr(o[0], "v")]
+
+    def i_leave(self, mn, o):
+        return ["c->r[4]=c->r[5];c->r[5]=LD64(c->r[4]);c->r[4]+=8;"]
+
+    def i_xchg(self, mn, o):
+        sz = o[0].size
+        a, b = (o[0], o[1]) if o[0].type == X86_OP_MEM else (o[1], o[0])
+        if a.type == X86_OP_MEM:
+            return ["uint64_t ea=%s;" % self.ea(a),
+                    "%s v=__atomic_exchange_n((%s*)ea,%s,__ATOMIC_SEQ_CST);" % (UT[sz], AT[sz], self.rd(b)),
+                    self.wr(b, "v")]
+        return ["%s x=%s,y=%s;" % (UT[sz], self.rd(o[0]), self.rd(o[1])), self.wr(o[0], "y"), self.wr(o[1], "x")]
+
+    def i_bswap(self, mn, o):
+        return [self.wr(o[0], "__builtin_bswap%d(%s)" % (8 * o[0].size, self.rd(o[0])))]
+
+    def i_movbe(self, mn, o):
+        sz = o[0].size
+        return [self.wr(o[0], "__builtin_bswap%d(%s)" % (8 * sz, self.rd(o[1], sz)))]
+
+    def i_cbw(self, mn, o):
+        return ["c->r[0]=(c->r[0]&~0xFFFFull)|(uint16_t)(int16_t)(int8_t)c->r[0];"]
+
+    def i_cwde(self, mn, o):
+        return ["c->r[0]=(uint32_t)(int32_t)(int16_t)c->r[0];"]
+
+    def i_cdqe(self, mn, o):
+        return ["c->r[0]=(uint64_t)(int64_t)(int32_t)c->r[0];"]
+
+    def i_cwd(self, mn, o):
+        return ["c->r[2]=(c->r[2]&~0xFFFFull)|(uint16_t)(((int16_t)c->r[0])>>15);"]
+
+    def i_cdq(self, mn, o):
+        return ["c->r[2]=(uint32_t)(((int32_t)c->r[0])>>31);"]
+
+    def i_cqo(self, mn, o):
+        return ["c->r[2]=(uint64_t)(((int64_t)c->r[0])>>63);"]
+
+    def i_setcc(self, mn, o):
+        return [self.wr(o[0], "(uint8_t)(%s?1:0)" % CC[mn[3:]])]
+
+    def i_cmovcc(self, mn, o):
+        sz = o[0].size
+        # a 32-bit cmov always zero-extends the destination, taken or not
+        return ["%s v=%s?%s:%s;" % (UT[sz], CC[mn[4:]], self.rd(o[1], sz), self.rd(o[0])), self.wr(o[0], "v")]
+
+    # ---- integer arithmetic
+    def arith(self, mn, o):
+        sz = o[0].size
+        T, S = UT[sz], ST[sz]
+        pre, drd, dwr = self.rmw(o[0])
+        b = self.rd(o[1], sz)
+        L = [pre] if pre else []
+        atomic = self.lock and o[0].type == X86_OP_MEM
+        ptr = "(%s*)ea" % AT[sz]
+        zsp = ZSP % S
+        if mn == "add":
+            if atomic:
+                L.append("%s b=%s;%s a=__atomic_fetch_add(%s,b,__ATOMIC_SEQ_CST);%s r=a+b;" % (T, b, T, ptr, T))
+            else:
+                L.append("%s a=%s,b=%s;%s r=a+b;" % (T, drd, b, T))
+            L.append("cf=r<a;of=(%s)((a^r)&(b^r))<0;af=((a^b^r)>>4)&1;%s" % (S, zsp))
+        elif mn == "adc":
+            L.append("%s a=%s,b=%s;uint8_t ci=cf;%s r=a+b+ci;" % (T, drd, b, T))
+            L.append("cf=(r<a)|(ci&(r==a));of=(%s)((a^r)&(b^r))<0;af=((a^b^r)>>4)&1;%s" % (S, zsp))
+        elif mn in ("sub", "cmp"):
+            if atomic and mn == "sub":
+                L.append("%s b=%s;%s a=__atomic_fetch_sub(%s,b,__ATOMIC_SEQ_CST);%s r=a-b;" % (T, b, T, ptr, T))
+            else:
+                L.append("%s a=%s,b=%s;%s r=a-b;" % (T, drd, b, T))
+            L.append("cf=a<b;of=(%s)((a^b)&(a^r))<0;af=((a^b^r)>>4)&1;%s" % (S, zsp))
+        elif mn == "sbb":
+            L.append("%s a=%s,b=%s;uint8_t ci=cf;%s r=a-b-ci;" % (T, drd, b, T))
+            L.append("cf=(a<b)|(ci&(a==b));of=(%s)((a^b)&(a^r))<0;af=((a^b^r)>>4)&1;%s" % (S, zsp))
+        else:
+            cop = {"and": "&", "or": "|", "xor": "^", "test": "&"}[mn]
+            if atomic and mn != "test":
+                fn = {"and": "__atomic_fetch_and", "or": "__atomic_fetch_or", "xor": "__atomic_fetch_xor"}[mn]
+                L.append("%s b=%s;%s a=%s(%s,b,__ATOMIC_SEQ_CST);%s r=a%sb;" % (T, b, T, fn, ptr, T, cop))
+            else:
+                L.append("%s a=%s,b=%s;%s r=a%sb;" % (T, drd, b, T, cop))
+            L.append("cf=0;of=0;af=0;%s" % zsp)
+        if mn not in ("cmp", "test") and not (atomic and mn in ("add", "sub", "and", "or", "xor")):
+            L.append(dwr("r"))
+        return L
+
+    i_add = i_adc = i_sub = i_sbb = i_cmp = i_and = i_or = i_xor = i_test = arith
+
+    def incdec(self, mn, o):
+        sz = o[0].size
+        T, S = UT[sz], ST[sz]
+        pre, drd, dwr = self.rmw(o[0])
+        L = [pre] if pre else []
+        atomic = self.lock and o[0].type == X86_OP_MEM
+        op = "+" if mn == "inc" else "-"
+        if atomic:
+            fn = "__atomic_fetch_add" if mn == "inc" else "__atomic_fetch_sub"
+            L.append("%s a=%s((%s*)ea,1,__ATOMIC_SEQ_CST);%s r=a%s1;" % (T, fn, AT[sz], T, op))
+        else:
+            L.append("%s a=%s;%s r=a%s1;" % (T, drd, T, op))
+        if mn == "inc":
+            L.append("of=(%s)(~a&r)<0;af=((a^r)>>4)&1;%s" % (S, ZSP % S))
+        else:
+            L.append("of=(%s)(a&~r)<0;af=((a^r)>>4)&1;%s" % (S, ZSP % S))
+        if not atomic:
+            L.append(dwr("r"))
+        return L
+
+    i_inc = i_dec = incdec
+
+    def i_neg(self, mn, o):
+        sz = o[0].size
+        T, S = UT[sz], ST[sz]
+        pre, drd, dwr = self.rmw(o[0])
+        return ([pre] if pre else []) + [
+            "%s a=%s;%s r=(%s)(0-a);cf=a!=0;of=(%s)(a&r)<0;af=((a^r)>>4)&1;%s" % (T, drd, T, T, S, ZSP % S), dwr("r")]
+
+    def i_not(self, mn, o):
+        pre, drd, dwr = self.rmw(o[0])
+        return ([pre] if pre else []) + [dwr("~%s" % drd)]
+
+    def shift(self, mn, o):
+        sz = o[0].size
+        W = 8 * sz
+        T, S = UT[sz], ST[sz]
+        pre, drd, dwr = self.rmw(o[0])
+        cnt = self.rd(o[1], 1) if len(o) > 1 else "1"
+        mask = 63 if W == 64 else 31
+        L = [pre] if pre else []
+        L.append("%s a=%s;unsigned n=(%s)&%d;%s r=a;" % (T, drd, cnt, mask, T))
+        zsp = ZSP % S
+        msb = "((r>>%d)&1)" % (W - 1)
+        if mn in ("shl", "sal"):
+            L.append("if(n){r=(%s)((uint64_t)a<<n);cf=n<=%d?(uint8_t)(((uint64_t)a>>(%d-n))&1):0;of=%s^cf;af=0;%s}" % (T, W, W, msb, zsp))
+        elif mn == "shr":
+            L.append("if(n){r=(%s)((uint64_t)a>>n);cf=(uint8_t)(((uint64_t)a>>(n-1))&1);of=(a>>%d)&1;af=0;%s}" % (T, W - 1, zsp))
+        elif mn == "sar":
+            L.append("if(n){r=(%s)((int64_t)(%s)a>>n);cf=(uint8_t)(((int64_t)(%s)a>>(n-1))&1);of=0;af=0;%s}" % (T, S, S, zsp))
+        elif mn == "rol":
+            L.append("if(n){unsigned k=n%%%d;r=(%s)(((uint64_t)a<<k)|((uint64_t)a>>((%d-k)%%%d)));cf=r&1;of=%s^cf;}" % (W, T, W, W, msb))
+        elif mn == "ror":
+            L.append("if(n){unsigned k=n%%%d;r=(%s)(((uint64_t)a>>k)|((uint64_t)a<<((%d-k)%%%d)));cf=%s;of=((r>>%d)^(r>>%d))&1;}" % (W, T, W, W, msb, W - 1, W - 2))
+        elif mn == "rcl":
+            L.append("r=(%s)rt_rcl(a,n,%d,&cf,&of);" % (T, W))
+        elif mn == "rcr":
+            L.append("r=(%s)rt_rcr(a,n,%d,&cf,&of);" % (T, W))
+        L.append(dwr("r"))
+        return L
+
+    i_shl = i_sal = i_shr = i_sar = i_rol = i_ror = i_rcl = i_rcr = shift
+
+    def dshift(self, mn, o):
+        sz = o[0].size
+        W = 8 * sz
+        T, S = UT[sz], ST[sz]
+        pre, drd, dwr = self.rmw(o[0])
+        mask = 63 if W == 64 else 31
+        L = [pre] if pre else []
+        L.append("%s a=%s,b=%s;unsigned n=(%s)&%d;%s r=a;" % (T, drd, self.rd(o[1]), self.rd(o[2], 1), mask, T))
+        if mn == "shld":
+            L.append("if(n&&n<%d){r=(%s)(((uint64_t)a<<n)|((uint64_t)b>>(%d-n)));cf=(uint8_t)(((uint64_t)a>>(%d-n))&1);of=((a^r)>>%d)&1;af=0;%s}" % (W + 1, T, W, W, W - 1, ZSP % S))
+        else:
+            L.append("if(n&&n<%d){r=(%s)(((uint64_t)a>>n)|((uint64_t)b<<(%d-n)));cf=(uint8_t)(((uint64_t)a>>(n-1))&1);of=((a^r)>>%d)&1;af=0;%s}" % (W + 1, T, W, W - 1, ZSP % S))
+        L.append(dwr("r"))
+        return L
+
+    i_shld = i_shrd = dshift
+
+    def i_mul(self, mn, o):
+        sz = o[0].size
+        s = self.rd(o[0])
+        if sz == 1:
+            return ["uint16_t r=(uint16_t)((uint8_t)c->r[0]*%s);c->r[0]=(c->r[0]&~0xFFFFull)|r;cf=of=(r>>8)!=0;" % s]
+        if sz == 2:
+            return ["uint32_t r=(uint32_t)(uint16_t)c->r[0]*%s;c->r[0]=(c->r[0]&~0xFFFFull)|(uint16_t)r;c->r[2]=(c->r[2]&~0xFFFFull)|(r>>16);cf=of=(r>>16)!=0;" % s]
+        if sz == 4:
+            return ["uint64_t r=(uint64_t)(uint32_t)c->r[0]*%s;c->r[0]=(uint32_t)r;c->r[2]=r>>32;cf=of=(r>>32)!=0;" % s]
+        return ["unsigned __int128 r=(unsigned __int128)c->r[0]*%s;c->r[0]=(uint64_t)r;c->r[2]=(uint64_t)(r>>64);cf=of=c->r[2]!=0;" % s]
+
+    def i_imul(self, mn, o):
+        if len(o) == 1:
+            sz = o[0].size
+            s = self.rd(o[0])
+            if sz == 1:
+                return ["int16_t r=(int16_t)((int8_t)c->r[0]*(int8_t)%s);c->r[0]=(c->r[0]&~0xFFFFull)|(uint16_t)r;cf=of=r!=(int8_t)r;" % s]
+            if sz == 2:
+                return ["int32_t r=(int32_t)(int16_t)c->r[0]*(int16_t)%s;c->r[0]=(c->r[0]&~0xFFFFull)|(uint16_t)r;c->r[2]=(c->r[2]&~0xFFFFull)|(uint16_t)(r>>16);cf=of=r!=(int16_t)r;" % s]
+            if sz == 4:
+                return ["int64_t r=(int64_t)(int32_t)c->r[0]*(int32_t)%s;c->r[0]=(uint32_t)r;c->r[2]=(uint32_t)(r>>32);cf=of=r!=(int32_t)r;" % s]
+            return ["__int128 r=(__int128)(int64_t)c->r[0]*(int64_t)%s;c->r[0]=(uint64_t)r;c->r[2]=(uint64_t)(r>>64);cf=of=r!=(int64_t)r;" % s]
+        sz = o[0].size
+        a = self.rd(o[1], sz)
+        b = self.rd(o[2], sz) if len(o) == 3 else self.rd(o[0])
+        if len(o) == 2:
+            a, b = b, a
+        S = ST[sz]
+        wide = {2: "int32_t", 4: "int64_t", 8: "__int128"}[sz]
+        return ["%s r=(%s)(%s)%s*(%s)%s;cf=of=r!=(%s)r;" % (wide, wide, S, a, S, b, S), self.wr(o[0], "(%s)r" % UT[sz])]
+
+    def i_div(self, mn, o):
+        sz = o[0].size
+        s = self.rd(o[0])
+        self.flags.add("div")
+        tr = "rt_trap(c,%#xull,TRAP_DIV)" % self.I.address
+        if sz == 1:
+            return ["uint16_t n=(uint16_t)c->r[0];uint8_t d=%s;if(!d)%s;uint16_t q=n/d;if(q>0xFF)%s;c->r[0]=(c->r[0]&~0xFFFFull)|(uint8_t)q|((uint16_t)(n%%d)<<8);" % (s, tr, tr)]
+        if sz == 2:
+            return ["uint32_t n=((uint32_t)(uint16_t)c->r[2]<<16)|(uint16_t)c->r[0];uint16_t d=%s;if(!d)%s;uint32_t q=n/d;if(q>0xFFFF)%s;c->r[0]=(c->r[0]&~0xFFFFull)|(uint16_t)q;c->r[2]=(c->r[2]&~0xFFFFull)|(uint16_t)(n%%d);" % (s, tr, tr)]
+        if sz == 4:
+            return ["uint64_t n=((uint64_t)(uint32_t)c->r[2]<<32)|(uint32_t)c->r[0];uint32_t d=%s;if(!d)%s;uint64_t q=n/d;if(q>0xFFFFFFFFull)%s;c->r[0]=(uint32_t)q;c->r[2]=(uint32_t)(n%%d);" % (s, tr, tr)]
+        return ["uint64_t d=%s;if(!d)%s;if(c->r[2]==0){uint64_t n=c->r[0];c->r[0]=n/d;c->r[2]=n%%d;}else{unsigned __int128 n=((unsigned __int128)c->r[2]<<64)|c->r[0];if(c->r[2]>=d)%s;c->r[0]=(uint64_t)(n/d);c->r[2]=(uint64_t)(n%%d);}" % (s, tr, tr)]
+
+    def i_idiv(self, mn, o):
+        sz = o[0].size
+        s = self.rd(o[0])
+        self.flags.add("div")
+        tr = "rt_trap(c,%#xull,TRAP_DIV)" % self.I.address
+        if sz == 1:
+            return ["int16_t n=(int16_t)c->r[0];int8_t d=(int8_t)%s;if(!d)%s;int16_t q=n/d;if(q!=(int8_t)q)%s;c->r[0]=(c->r[0]&~0xFFFFull)|(uint8_t)q|((uint16_t)(uint8_t)(n%%d)<<8);" % (s, tr, tr)]
+        if sz == 2:
+            return ["int32_t n=(int32_t)(((uint32_t)(uint16_t)c->r[2]<<16)|(uint16_t)c->r[0]);int16_t d=(int16_t)%s;if(!d)%s;if(d==-1&&n==INT32_MIN)%s;int32_t q=n/d;if(q!=(int16_t)q)%s;c->r[0]=(c->r[0]&~0xFFFFull)|(uint16_t)q;c->r[2]=(c->r[2]&~0xFFFFull)|(uint16_t)(n%%d);" % (s, tr, tr, tr)]
+        if sz == 4:
+            return ["int64_t n=(int64_t)(((uint64_t)(uint32_t)c->r[2]<<32)|(uint32_t)c->r[0]);int32_t d=(int32_t)%s;if(!d)%s;if(d==-1&&n==INT64_MIN)%s;int64_t q=n/d;if(q!=(int32_t)q)%s;c->r[0]=(uint32_t)q;c->r[2]=(uint32_t)(n%%d);" % (s, tr, tr, tr)]
+        return ["int64_t d=(int64_t)%s;if(!d)%s;__int128 n=(__int128)(((unsigned __int128)c->r[2]<<64)|c->r[0]);__int128 q=n/d;if(q!=(int64_t)q)%s;c->r[0]=(uint64_t)q;c->r[2]=(uint64_t)(n%%d);" % (s, tr, tr)]
+
+    def bittest(self, mn, o):
+        sz = o[0].size
+        W = 8 * sz
+        T = UT[sz]
+        L = []
+        if o[0].type == X86_OP_MEM:
+            if o[0].mem.base == X86_REG_RIP and mn != "bt":
+                self.flags.add("ripwrite")
+            if o[1].type == X86_OP_REG:
+                L.append("%s i=(%s)%s;uint64_t ea=%s+(uint64_t)((int64_t)i>>%d)*%d;unsigned n=(unsigned)i&%d;" % (
+                    ST[sz], ST[sz], self.rd(o[1]), self.ea(o[0]), {16: 4, 32: 5, 64: 6}[W], sz, W - 1))
+            else:
+                L.append("uint64_t ea=%s;unsigned n=%d;" % (self.ea(o[0]), o[1].imm & (W - 1)))
+            L.append("%s a=LD%d(ea);cf=(a>>n)&1;" % (T, W))
+            w = lambda v: "ST%d(ea,%s);" % (W, v)  # noqa: E731
+        else:
+            L.append("unsigned n=(unsigned)(%s)&%d;%s a=%s;cf=(a>>n)&1;" % (self.rd(o[1], 1 if o[1].type == X86_OP_IMM else None), W - 1, T, self.rd(o[0])))
+            w = lambda v: self.wr(o[0], v)  # noqa: E731
+        one = "((%s)1<<n)" % T
+        if mn == "bts":
+            L.append(w("a|%s" % one))
+        elif mn == "btr":
+            L.append(w("a&~%s" % one))
+        elif mn == "btc":
+            L.append(w("a^%s" % one))
+        return L
+
+    i_bt = i_bts = i_btr = i_btc = bittest
+
+    def i_bsf(self, mn, o):
+        sz = o[0].size
+        f = "__builtin_ctzll((uint64_t)a)"
+        return ["%s a=%s;if(a==0){zf=1;}else{zf=0;%s}" % (UT[sz], self.rd(o[1], sz), self.wr(o[0], f))]
+
+    def i_bsr(self, mn, o):
+        sz = o[0].size
+        f = "(63-__builtin_clzll((uint64_t)a))"
+        return ["%s a=%s;if(a==0){zf=1;}else{zf=0;%s}" % (UT[sz], self.rd(o[1], sz), self.wr(o[0], f))]
+
+    def i_tzcnt(self, mn, o):
+        sz = o[0].size
+        W = 8 * sz
+        return ["%s a=%s;%s r=a?(%s)__builtin_ctzll((uint64_t)a):%d;cf=(a==0);zf=(r==0);" % (UT[sz], self.rd(o[1], sz), UT[sz], UT[sz], W), self.wr(o[0], "r")]
+
+    def i_lzcnt(self, mn, o):
+        sz = o[0].size
+        W = 8 * sz
+        return ["%s a=%s;%s r=a?(%s)(__builtin_clzll((uint64_t)a)-%d):%d;cf=(a==0);zf=(r==0);" % (UT[sz], self.rd(o[1], sz), UT[sz], UT[sz], 64 - W, W), self.wr(o[0], "r")]
+
+    def i_popcnt(self, mn, o):
+        sz = o[0].size
+        return ["%s a=%s;cf=0;of=0;sf=0;af=0;pf=0;zf=(a==0);" % (UT[sz], self.rd(o[1], sz)), self.wr(o[0], "__builtin_popcountll((uint64_t)a)")]
+
+    def i_cmpxchg(self, mn, o):
+        sz = o[0].size
+        T, S = UT[sz], ST[sz]
+        acc = (0, sz, False)
+        src = self.rd(o[1])
+        flags = "cf=a<b;of=(%s)((a^b)&(a^r))<0;af=((a^b^r)>>4)&1;%s" % (S, ZSP % S)
+        if o[0].type == X86_OP_MEM:
+            return ["uint64_t ea=%s;%s a=%s,e=a;" % (self.ea(o[0]), T, self.reg_rd(acc)),
+                    "int ok=__atomic_compare_exchange_n((%s*)ea,&e,%s,0,__ATOMIC_SEQ_CST,__ATOMIC_SEQ_CST);" % (AT[sz], src),
+                    "%s b=e;%s r=a-b;%s" % (T, T, flags),
+                    "if(!ok){%s}" % self.reg_wr(acc, "e")]
+        return ["%s a=%s,b=%s;%s r=a-b;%s" % (T, self.reg_rd(acc), self.rd(o[0]), T, flags),
+                "if(zf){%s}else{%s}" % (self.wr(o[0], src), self.reg_wr(acc, "b"))]
+
+    def i_xadd(self, mn, o):
+        sz = o[0].size
+        T, S = UT[sz], ST[sz]
+        flags = "cf=r<a;of=(%s)((a^r)&(b^r))<0;af=((a^b^r)>>4)&1;%s" % (S, ZSP % S)
+        if o[0].type == X86_OP_MEM:
+            return ["uint64_t ea=%s;%s b=%s;%s a=__atomic_fetch_add((%s*)ea,b,__ATOMIC_SEQ_CST);%s r=a+b;%s" % (self.ea(o[0]), T, self.rd(o[1]), T, AT[sz], T, flags),
+                    self.wr(o[1], "a")]
+        return ["%s a=%s,b=%s;%s r=a+b;%s" % (T, self.rd(o[0]), self.rd(o[1]), T, flags), self.wr(o[1], "a"), self.wr(o[0], "r")]
+
+    # ---- flags
+    def i_clc(self, mn, o):
+        return ["cf=0;"]
+
+    def i_stc(self, mn, o):
+        return ["cf=1;"]
+
+    def i_cmc(self, mn, o):
+        return ["cf=!cf;"]
+
+    def i_cld(self, mn, o):
+        return ["c->df=0;"]
+
+    def i_std(self, mn, o):
+        return ["c->df=1;"]
+
+    def i_lahf(self, mn, o):
+        return ["c->r[0]=(c->r[0]&~0xFF00ull)|((FLAGS_PACK()&0xD7)|2)<<8;"]
+
+    def i_sahf(self, mn, o):
+        return ["uint64_t v=(c->r[0]>>8)&0xFF;cf=v&1;pf=(v>>2)&1;af=(v>>4)&1;zf=(v>>6)&1;sf=(v>>7)&1;"]
+
+    def i_pushfq(self, mn, o):
+        return ["c->r[4]-=8;ST64(c->r[4],FLAGS_PACK());"]
+
+    def i_popfq(self, mn, o):
+        return ["FLAGS_UNPACK(LD64(c->r[4]));c->r[4]+=8;"]
+
+    # ---- string instructions
+    def string(self, mn, o):
+        kind = mn[:4]
+        sz = {"b": 1, "w": 2, "d": 4, "q": 8}[mn[4]]
+        W = 8 * sz
+        T, S = UT[sz], ST[sz]
+        acc = self.reg_rd((0, sz, False))
+        self.flags.add("string")
+        step = "int64_t d=c->df?-%d:%d;" % (sz, sz)
+        cmpf = "%s r=a-b;cf=a<b;of=(%s)((a^b)&(a^r))<0;af=((a^b^r)>>4)&1;%s" % (T, S, ZSP % S)
+        if kind == "movs":
+            body = "ST%d(c->r[7],LD%d(c->r[6]));c->r[6]+=d;c->r[7]+=d;" % (W, W)
+        elif kind == "stos":
+            body = "ST%d(c->r[7],%s);c->r[7]+=d;" % (W, acc)
+        elif kind == "lods":
+            body = self.reg_wr((0, sz, False), "LD%d(c->r[6])" % W) + "c->r[6]+=d;"
+        elif kind == "scas":
+            body = "%s a=%s,b=LD%d(c->r[7]);%sc->r[7]+=d;" % (T, acc, W, cmpf)
+        elif kind == "cmps":
+            body = "%s a=LD%d(c->r[6]),b=LD%d(c->r[7]);%sc->r[6]+=d;c->r[7]+=d;" % (T, W, W, cmpf)
+        else:
+            raise Unsupported(mn)
+        if not self.rep:
+            return [step, "{%s}" % body]
+        self.flags.add("rep")
+        if kind in ("scas", "cmps"):
+            stop = "if(%szf)break;" % ("!" if self.rep == "e" else "")
+            return [step, "while(c->r[1]){c->r[1]--;{%s}%s}" % (body, stop)]
+        return [step, "while(c->r[1]){%sc->r[1]--;}" % body]
+
+    i_movsb = i_movsw = i_movsq = i_stosb = i_stosw = i_stosd = i_stosq = string
+    i_lodsb = i_lodsw = i_lodsd = i_lodsq = i_scasb = i_scasw = i_scasd = i_scasq = string
+    i_cmpsb = i_cmpsw = i_cmpsq = string
+
+    # ---- control flow
+    def i_call(self, mn, o):
+        I = self.I
+        ret = I.address + I.size
+        push = "c->r[4]-=8;ST64(c->r[4],%#xull);" % ret
+        if o[0].type == X86_OP_IMM:
+            t = o[0].imm & M64
+            if t == ret:
+                return [push]                      # call $+5 : just pushes the address
+            if not self.pe.is_code(t):
+                raise Unsupported("call outside code")
+            self.add_entry(t)
+            self.flags.add("call")
+            return [push + "f_%x(c);" % t]
+        if o[0].type == X86_OP_MEM and o[0].mem.base == X86_REG_RIP and o[0].mem.index == 0:
+            slot = (I.address + I.size + o[0].mem.disp) & M64
+            idx = self.pe.iat.get(slot)
+            if idx is not None:
+                self.flags.add("import")
+                self.imports_used.add(idx)
+                return [push + "rt_import_call(c,%d);" % idx]
+        self.flags.add("icall")
+        return ["uint64_t t=%s;" % self.rd(o[0], 8), push + "rt_call(c,t);"]
+
+    def i_ret(self, mn, o):
+        self.falls = False
+        n = 8 + (o[0].imm if o else 0)
+        return ["c->r[4]+=%d;return;" % n]
+
+    i_retf = None
+
+    def branch(self, t):
+        """C statement transferring control to guest address t (local goto or tail call)."""
+        if t in self.entries and t != self.fn_entry:
+            self.flags.add("tailcall")
+            return "{f_%x(c);return;}" % t
+        if not self.pe.is_code(t):
+            return "rt_bad_jump(c,%#xull,%#xull);" % (self.I.address, t)
+        self.targets.append(t)
+        return "goto L_%x;" % t
+
+    def i_jmp(self, mn, o):
+        I = self.I
+        self.falls = False
+        if o[0].type == X86_OP_IMM:
+            return [self.branch(o[0].imm & M64)]
+        if o[0].type == X86_OP_MEM and o[0].mem.base == X86_REG_RIP and o[0].mem.index == 0:
+            slot = (I.address + I.size + o[0].mem.disp) & M64
+            idx = self.pe.iat.get(slot)
+            if idx is not None:
+                self.flags.add("import")
+                self.imports_used.add(idx)
+                return ["rt_import_call(c,%d);return;" % idx]
+        table = self.jump_table(I, o[0])
+        val = self.rd(o[0], 8)
+        if table:
+            self.n_tables += 1
+            cases = []
+            for t in sorted(set(table)):
+                self.targets.append(t)
+                cases.append("case %#xull:goto L_%x;" % (t, t))
+            return ["uint64_t t=%s;" % val, "switch(t){%sdefault:rt_bad_jump(c,%#xull,t);}" % ("".join(cases), I.address)]
+        self.flags.add("ijmp")
+        self.n_ijmp_unresolved += 1
+        return ["uint64_t t=%s;" % val, "rt_call(c,t);return;"]
+
+    def i_jcc(self, mn, o):
+        return ["if(%s)%s" % (CC[mn[1:]], self.branch(o[0].imm & M64))]
+
+    def i_jrcxz(self, mn, o):
+        return ["if(c->r[1]==0)%s" % self.branch(o[0].imm & M64)]
+
+    def i_jecxz(self, mn, o):
+        return ["if((uint32_t)c->r[1]==0)%s" % self.branch(o[0].imm & M64)]
+
+    def i_loop(self, mn, o):
+        cond = {"loop": "", "loope": "&&zf", "loopne": "&&!zf"}[mn]
+        return ["c->r[1]--;if(c->r[1]!=0%s)%s" % (cond, self.branch(o[0].imm & M64))]
+
+    i_loope = i_loopne = i_loop
+
+    def i_int3(self, mn, o):
+        self.falls = False
+        self.flags.add("trap")
+        return ["rt_trap(c,%#xull,TRAP_INT3);" % self.I.address]
+
+    def i_ud2(self, mn, o):
+        self.falls = False
+        self.flags.add("trap")
+        return ["rt_trap(c,%#xull,TRAP_UD);" % self.I.address]
+
+    def i_hlt(self, mn, o):
+        self.falls = False
+        self.flags.add("trap")
+        return ["rt_trap(c,%#xull,TRAP_HLT);" % self.I.address]
+
+    def i_int(self, mn, o):
+        self.falls = False
+        self.flags.add("trap")
+        return ["rt_trap(c,%#xull,TRAP_INT);" % self.I.address]
+
+    def i_cpuid(self, mn, o):
+        self.flags.add("cpu")
+        return ["rt_cpuid(c);"]
+
+    def i_rdtsc(self, mn, o):
+        self.flags.add("cpu")
+        return ["uint64_t t=rt_rdtsc();c->r[0]=(uint32_t)t;c->r[2]=t>>32;"]
+
+    def i_xgetbv(self, mn, o):
+        self.flags.add("cpu")
+        return ["c->r[0]=3;c->r[2]=0;"]
+
+    # ---- SSE
+    def x_bin(self, mn, o):
+        if mn in APPROX:
+            self.flags.add("approx")
+        d = self.xmm(o[0])
+        return ["c->x[%d]=%s(c->x[%d],%s);" % (d, PACKED_BIN[mn], d, self.x128(o[1]))]
+
+    def x_conv(self, mn, o):
+        return ["c->x[%d]=x_%s(%s);" % (self.xmm(o[0]), mn, self.x128(o[1]))]
+
+    def x_imm1(self, mn, o):
+        return ["c->x[%d]=%s(%s,%d);" % (self.xmm(o[0]), PACKED_IMM1[mn], self.x128(o[1]), o[2].imm & 0xFF)]
+
+    def x_imm2(self, mn, o):
+        d = self.xmm(o[0])
+        return ["c->x[%d]=%s(c->x[%d],%s,%d);" % (d, PACKED_IMM2[mn], d, self.x128(o[1]), o[2].imm & 0xFF)]
+
+    def x_shift(self, mn, o):
+        d = self.xmm(o[0])
+        n = "%dull" % (o[1].imm & 0xFF) if o[1].type == X86_OP_IMM else "(%s).q[0]" % self.x128(o[1])
+        return ["c->x[%d]=x_%s(c->x[%d],%s);" % (d, mn, d, n)]
+
+    def i_pslldq(self, mn, o):
+        d = self.xmm(o[0])
+        return ["c->x[%d]=x_%s(c->x[%d],%d);" % (d, mn, d, o[1].imm & 0xFF)]
+
+    i_psrldq = i_pslldq
+
+    def x_sbin(self, mn, o):
+        fld, ld, fn, ty = SCALAR_BIN[mn]
+        d = self.xmm(o[0])
+        return ["%s b=%s;c->x[%d].%s[0]=%s(c->x[%d].%s[0],b);" % (ty, self.xscalar(o[1], fld, ld), d, fld, fn, d, fld)]
+
+    def x_sun(self, mn, o):
+        if mn in APPROX:
+            self.flags.add("approx")
+        fld, ld, fn = SCALAR_UN[mn]
+        return ["c->x[%d].%s[0]=%s(%s);" % (self.xmm(o[0]), fld, fn, self.xscalar(o[1], fld, ld))]
+
+    def cmp_scalar(self, o, kind, pred):
+        d = self.xmm(o[0])
+        if kind == "ss":
+            return ["float b=%s;c->x[%d].d[0]=f32_cmp(c->x[%d].f[0],b,%d)?0xFFFFFFFFu:0;" % (self.xscalar(o[1], "f", "LDF32"), d, d, pred)]
+        return ["double b=%s;c->x[%d].q[0]=f64_cmp(c->x[%d].pd[0],b,%d)?~0ull:0;" % (self.xscalar(o[1], "pd", "LDF64"), d, d, pred)]
+
+    def x_cmpalias(self, mn, o):
+        kind, pred = mn[-2:], CMP_PRED.index(mn[3:-2])
+        if kind in ("ss", "sd"):
+            return self.cmp_scalar(o, kind, pred)
+        d = self.xmm(o[0])
+        return ["c->x[%d]=x_cmp%s(c->x[%d],%s,%d);" % (d, kind, d, self.x128(o[1]), pred)]
+
+    def i_cmpss(self, mn, o):
+        return self.cmp_scalar(o, "ss", o[2].imm & 7)
+
+    def i_cmpsd(self, mn, o):
+        if not self.is_xmm(o[0]):
+            return self.string(mn, o)
+        return self.cmp_scalar(o, "sd", o[2].imm & 7)
+
+    def movfull(self, mn, o):
+        if self.is_xmm(o[0]):
+            return ["c->x[%d]=%s;" % (self.xmm(o[0]), self.x128(o[1]))]
+        if o[0].type != X86_OP_MEM:
+            raise Unsupported(mn)
+        return ["STX(%s,c->x[%d]);" % (self.ea(o[0]), self.xmm(o[1]))]
+
+    i_movaps = i_movups = i_movapd = i_movupd = i_movdqa = i_movdqu = i_lddqu = movfull
+    i_movntdq = i_movntps = i_movntpd = movfull
+
+    def i_movss(self, mn, o):
+        if self.is_xmm(o[0]):
+            d = self.xmm(o[0])
+            if self.is_xmm(o[1]):
+                return ["c->x[%d].d[0]=c->x[%d].d[0];" % (d, self.xmm(o[1]))]
+            return ["c->x[%d]=(XMM){.d={LD32(%s),0,0,0}};" % (d, self.ea(o[1]))]
+        return ["ST32(%s,c->x[%d].d[0]);" % (self.ea(o[0]), self.xmm(o[1]))]
+
+    def i_movsd(self, mn, o):
+        if not (self.is_xmm(o[0]) or self.is_xmm(o[1])):
+            return self.string(mn, o)
+        if self.is_xmm(o[0]):
+            d = self.xmm(o[0])
+            if self.is_xmm(o[1]):
+                return ["c->x[%d].q[0]=c->x[%d].q[0];" % (d, self.xmm(o[1]))]
+            return ["c->x[%d]=(XMM){.q={LD64(%s),0}};" % (d, self.ea(o[1]))]
+        return ["ST64(%s,c->x[%d].q[0]);" % (self.ea(o[0]), self.xmm(o[1]))]
+
+    def i_movd(self, mn, o):
+        if self.is_xmm(o[0]):
+            return ["c->x[%d]=(XMM){.d={%s,0,0,0}};" % (self.xmm(o[0]), self.rd(o[1], 4))]
+        return [self.wr(o[0], "c->x[%d].d[0]" % self.xmm(o[1]))]
+
+    def i_movq(self, mn, o):
+        if self.is_xmm(o[0]):
+            src = "c->x[%d].q[0]" % self.xmm(o[1]) if self.is_xmm(o[1]) else self.rd(o[1], 8)
+            return ["c->x[%d]=(XMM){.q={%s,0}};" % (self.xmm(o[0]), src)]
+        return [self.wr(o[0], "c->x[%d].q[0]" % self.xmm(o[1]))]
+
+    def movhalf(self, mn, o):
+        h = 0 if mn[3] == "l" else 1
+        if self.is_xmm(o[0]):
+            if o[1].type != X86_OP_MEM:
+                raise Unsupported(mn)
+            return ["c->x[%d].q[%d]=LD64(%s);" % (self.xmm(o[0]), h, self.ea(o[1]))]
+        return ["ST64(%s,c->x[%d].q[%d]);" % (self.ea(o[0]), self.xmm(o[1]), h)]
+
+    i_movlps = i_movlpd = i_movhps = i_movhpd = movhalf
+
+    def i_movlhps(self, mn, o):
+        return ["c->x[%d].q[1]=c->x[%d].q[0];" % (self.xmm(o[0]), self.xmm(o[1]))]
+
+    def i_movhlps(self, mn, o):
+        return ["c->x[%d].q[0]=c->x[%d].q[1];" % (self.xmm(o[0]), self.xmm(o[1]))]
+
+    def i_movddup(self, mn, o):
+        return ["uint64_t v=(%s).q[0];c->x[%d].q[0]=v;c->x[%d].q[1]=v;" % (self.x128(o[1]), self.xmm(o[0]), self.xmm(o[0]))]
+
+    def movmsk(self, mn, o):
+        return [self.wr(o[0], "x_%s(c->x[%d])" % (mn, self.xmm(o[1])))]
+
+    i_movmskps = i_movmskpd = i_pmovmskb = movmsk
+
+    def comi(self, mn, o):
+        if mn.endswith("ss"):
+            return ["FCOMI(c->x[%d].f[0],%s);" % (self.xmm(o[0]), self.xscalar(o[1], "f", "LDF32"))]
+        return ["FCOMI(c->x[%d].pd[0],%s);" % (self.xmm(o[0]), self.xscalar(o[1], "pd", "LDF64"))]
+
+    i_comiss = i_ucomiss = i_comisd = i_ucomisd = comi
+
+    def i_cvtsi2ss(self, mn, o):
+        sz = o[1].size
+        return ["c->x[%d].f[0]=(float)(%s)%s;" % (self.xmm(o[0]), ST[sz], self.rd(o[1]))]
+
+    def i_cvtsi2sd(self, mn, o):
+        sz = o[1].size
+        return ["c->x[%d].pd[0]=(double)(%s)%s;" % (self.xmm(o[0]), ST[sz], self.rd(o[1]))]
+
+    def cvt2si(self, mn, o):
+        sz = o[0].size
+        src = self.xscalar(o[1], "f", "LDF32") if "ss" in mn else self.xscalar(o[1], "pd", "LDF64")
+        fn = "%s_to_i%d_%s" % ("f32" if "ss" in mn else "f64", 8 * sz, "trunc" if mn.startswith("cvtt") else "rne")
+        return [self.wr(o[0], "(%s)%s(%s)" % (UT[sz], fn, src))]
+
+    i_cvttss2si = i_cvttsd2si = i_cvtss2si = i_cvtsd2si = cvt2si
+
+    def i_cvtss2sd(self, mn, o):
+        return ["c->x[%d].pd[0]=f32_to_f64(%s);" % (self.xmm(o[0]), self.xscalar(o[1], "f", "LDF32"))]
+
+    def i_cvtsd2ss(self, mn, o):
+        return ["c->x[%d].f[0]=f64_to_f32(%s);" % (self.xmm(o[0]), self.xscalar(o[1], "pd", "LDF64"))]
+
+    def i_pextrw(self, mn, o):
+        return [self.wr(o[0], "(uint32_t)c->x[%d].w[%d]" % (self.xmm(o[1]), o[2].imm & 7))]
+
+    def i_pinsrw(self, mn, o):
+        return ["c->x[%d].w[%d]=(uint16_t)%s;" % (self.xmm(o[0]), o[2].imm & 7, self.rd(o[1], 2))]
+
+    def i_pextrd(self, mn, o):
+        return [self.wr(o[0], "c->x[%d].d[%d]" % (self.xmm(o[1]), o[2].imm & 3))]
+
+    def i_pextrq(self, mn, o):
+        return [self.wr(o[0], "c->x[%d].q[%d]" % (self.xmm(o[1]), o[2].imm & 1))]
+
+    def i_pextrb(self, mn, o):
+        return [self.wr(o[0], "(uint32_t)c->x[%d].b[%d]" % (self.xmm(o[1]), o[2].imm & 15))]
+
+    def i_pinsrd(self, mn, o):
+        return ["c->x[%d].d[%d]=%s;" % (self.xmm(o[0]), o[2].imm & 3, self.rd(o[1], 4))]
+
+    def i_pinsrq(self, mn, o):
+        return ["c->x[%d].q[%d]=%s;" % (self.xmm(o[0]), o[2].imm & 1, self.rd(o[1], 8))]
+
+    def i_pinsrb(self, mn, o):
+        return ["c->x[%d].b[%d]=(uint8_t)%s;" % (self.xmm(o[0]), o[2].imm & 15, self.rd(o[1], 1))]
+
+    def i_ldmxcsr(self, mn, o):
+        return ["c->mxcsr=LD32(%s);" % self.ea(o[0])]
+
+    def i_stmxcsr(self, mn, o):
+        return ["ST32(%s,c->mxcsr);" % self.ea(o[0])]
+
+    # ---------------------------------------------------------------- jump tables
+    def jump_table(self, I, op):
+        """Recover the targets of a compiler-generated switch jump table, or None."""
+        pe = self.pe
+        base = pe.image_base
+        lo, hi = self.fn_range(I.address)
+        run = self.run[-24:]
+
+        def bound():
+            # nearest `cmp reg, imm` followed by ja/jae in the preceding instructions
+            for k in range(len(run) - 1, 0, -1):
+                j = run[k]
+                if j.mnemonic in ("ja", "jae", "jbe", "jb") and run[k - 1].mnemonic in ("cmp", "sub"):
+                    ops = run[k - 1].operands
+                    if len(ops) == 2 and ops[1].type == X86_OP_IMM:
+                        n = ops[1].imm & 0xFFFFFFFF
+                        if n < 4096:
+                            return n + 1 if j.mnemonic in ("ja", "jbe") else n
+            return None
+
+        def collect(table_va, entry_size, to_target):
+            n = bound()
+            limit = n if n else 512
+            out = []
+            for i in range(limit):
+                off = table_va - base + entry_size * i
+                if off < 0 or off + entry_size > pe.size_of_image:
+                    break
+                t = to_target(off)
+                if not (lo <= t < hi) or not pe.is_code(t):
+                    break
+                out.append(t)
+            return out or None
+
+        if op.type == X86_OP_MEM:
+            m = op.mem
+            if m.index and m.scale == 8 and m.base != X86_REG_RIP:
+                tv = m.disp & M64
+                if not m.base and pe.in_image(tv):
+                    return collect(tv, 8, lambda off: pe.u64(off))
+                if m.base and 0 < m.disp < pe.size_of_image:
+                    return collect(base + m.disp, 8, lambda off: pe.u64(off))
+            return None
+        if op.type != X86_OP_REG:
+            return None
+        jr = self.reg(op.reg)[0]
+        # walk back: jmp R ; R = R + B  (or B + R) ; load of a 32-bit table entry
+        addk = None
+        for k in range(len(run) - 1, -1, -1):
+            j = run[k]
+            ops = j.operands
+            if not ops or ops[0].type != X86_OP_REG:
+                continue
+            if self.reg(ops[0].reg)[0] != jr:
+                continue
+            if j.mnemonic == "add" and len(ops) == 2 and ops[1].type == X86_OP_REG:
+                addk = (k, self.reg(ops[1].reg)[0])
+            elif j.mnemonic == "mov" and len(ops) == 2 and ops[1].type == X86_OP_MEM and ops[1].mem.scale == 8 and ops[1].mem.index:
+                m = ops[1].mem
+                tv = m.disp & M64
+                if not m.base and pe.in_image(tv):
+                    return collect(tv, 8, lambda off: pe.u64(off))
+            break
+        if addk is None:
+            return None
+        k, other = addk
+        for kk in range(k - 1, -1, -1):
+            j = run[kk]
+            ops = j.operands
+            if len(ops) != 2 or ops[0].type != X86_OP_REG or ops[1].type != X86_OP_MEM:
+                continue
+            dreg = self.reg(ops[0].reg)[0]
+            if dreg not in (jr, other):
+                continue
+            m = ops[1].mem
+            if j.mnemonic not in ("movsxd", "mov") or not m.index or m.scale != 4 or ops[1].size != 4:
+                if j.mnemonic == "lea":
+                    continue
+                return None
+            if m.disp and 0 < m.disp < pe.size_of_image:
+                # MSVC: [imagebase_reg + idx*4 + table_rva], entries are RVAs
+                return collect(base + m.disp, 4, lambda off: base + pe.u32(off))
+            # GCC/clang: lea Rb,[rip+T] ; movsxd R,[Rb+idx*4] ; add R,Rb  -> T + s32
+            breg = self.reg(m.base)[0] if m.base else None
+            for k3 in range(kk - 1, -1, -1):
+                j3 = run[k3]
+                o3 = j3.operands
+                if j3.mnemonic == "lea" and len(o3) == 2 and o3[0].type == X86_OP_REG and self.reg(o3[0].reg)[0] == breg \
+                        and o3[1].mem.base == X86_REG_RIP:
+                    tv = (j3.address + j3.size + o3[1].mem.disp) & M64
+                    if tv == base:
+                        return None
+                    return collect(tv, 4, lambda off, tv=tv: (tv + pe.s32(off)) & M64)
+            # the table base was loaded earlier in the function (hoisted out of a loop)
+            tvs = self.fn_leas.get(breg, ())
+            if len(tvs) == 1:
+                tv = next(iter(tvs))
+                if tv != base:
+                    return collect(tv, 4, lambda off, tv=tv: (tv + pe.s32(off)) & M64)
+            return None
+        return None
+
+    # ---------------------------------------------------------------- one function
+    def lift_function(self, entry):
+        pe = self.pe
+        base = pe.image_base
+        img = pe.image
+        self.fn_entry = entry
+        self.fn_leas = {}
+        self.flags = set()
+        self.imports_used = set()
+        insns = {}
+        labels = {entry}
+        work = [entry]
+        n_uns = 0
+        while work:
+            a = work.pop()
+            self.run = []
+            stop = False
+            while not stop:
+                if a in insns:
+                    break
+                if not pe.is_code(a):
+                    insns[a] = (0, ["rt_bad_jump(c,%#xull,%#xull);" % (a, a)], False)
+                    break
+                off = a - base
+                ndec = 0
+                for I in self.md.disasm(img[off:off + 512], a):
+                    ia = I.address
+                    if ia in insns:
+                        stop = True
+                        break
+                    ndec += 1
+                    o_ = ia - base
+                    short = I.mnemonic.rpartition(" ")[2]
+                    if short in ("lea", "mov", "push", "movabs"):
+                        self.note_code_refs(I)
+                    try:
+                        lines, falls, targets = self.emit(I)
+                        if self.seen[o_] == 0:
+                            self.seen[o_] = 1
+                            self.mnemonics[short] += 1
+                    except (Unsupported, KeyError, IndexError, TypeError, AttributeError) as ex:
+                        key = short if isinstance(ex, Unsupported) else short + "?"
+                        if self.seen[o_] == 0:
+                            self.seen[o_] = 2
+                            self.unsupported[key] += 1
+                        n_uns += 1
+                        self.flags.add("unsupported")
+                        lines = ['rt_unsupported(c,%#xull,"%s");' % (ia, I.mnemonic)]
+                        falls = short not in ("jmp", "ret", "retf", "iretq")
+                        targets = []
+                    for k in range(o_, o_ + I.size):
+                        self.covered[k] = 1
+                    insns[ia] = (I.size, lines, falls)
+                    self.run.append(I)
+                    for t in targets:
+                        labels.add(t)
+                        if t not in insns:
+                            work.append(t)
+                    a = ia + I.size
+                    if not falls:
+                        stop = True
+                        break
+                else:
+                    if ndec == 0:
+                        insns[a] = (1, ['rt_unsupported(c,%#xull,"(undecodable)");' % a], False)
+                        self.flags.add("unsupported")
+                        n_uns += 1
+                        if self.seen[a - base] == 0:
+                            self.seen[a - base] = 2
+                            self.unsupported["(undecodable)"] += 1
+                        stop = True
+        order = sorted(insns)
+        # fallthrough into an address that is not emitted next needs an explicit goto
+        for i, a in enumerate(order):
+            size, lines, falls = insns[a]
+            if falls:
+                nxt = a + size
+                if i + 1 >= len(order) or order[i + 1] != nxt:
+                    labels.add(nxt)
+        out = ["void f_%x(CPU*c){" % entry, "uint8_t cf=0,pf=0,af=0,zf=0,sf=0,of=0;(void)cf;(void)pf;(void)af;(void)zf;(void)sf;(void)of;"]
+        if order[0] != entry:
+            out.append("goto L_%x;" % entry)
+        for i, a in enumerate(order):
+            size, lines, falls = insns[a]
+            pfx = "L_%x:;" % a if a in labels else ""
+            out.append("%s{%s}" % (pfx, "".join(lines)))
+            if falls:
+                nxt = a + size
+                if i + 1 >= len(order) or order[i + 1] != nxt:
+                    if nxt in insns:
+                        out.append("goto L_%x;" % nxt)
+                    else:
+                        out.append("rt_bad_jump(c,%#xull,%#xull);" % (a, nxt))
+        out.append("}")
+        self.fn_meta[entry] = {"n": len(order), "unsupported": n_uns, "flags": sorted(self.flags),
+                               "imports": sorted(self.imports_used)}
+        return "\n".join(out)
+
+    # ---------------------------------------------------------------- whole image
+    def lift_all(self, sink, extra_entries=True, progress=None):
+        done = 0
+        while True:
+            while self.queue:
+                e = self.queue.popleft()
+                text = self.lift_function(e)
+                sink(e, text)
+                done += 1
+                if progress and done % 5000 == 0:
+                    progress(done, len(self.queue))
+            if not extra_entries:
+                break
+            # Functions nothing called directly, reachable only through a pointer: addresses
+            # taken by instructions, code addresses stored in relocated data slots (vtables,
+            # callback tables) and, for images without relocations, pointer-sized data that
+            # holds a code address. Repeat until no new function shows up.
+            pe = self.pe
+            cands = set(self.addr_taken)
+            self.addr_taken = set()
+            if not self.data_scanned:
+                self.data_scanned = True
+                for slot in pe.reloc_targets:
+                    off = slot - pe.image_base
+                    if 0 <= off <= pe.size_of_image - 8:
+                        v = pe.u64(off)
+                        if pe.is_code(v):
+                            cands.add(v)
+                if not pe.reloc_targets:
+                    lo, hi = pe.image_base, pe.image_base + pe.size_of_image
+                    img = pe.image
+                    for sec in pe.sections:
+                        if sec.executable:
+                            continue
+                        end = min(sec.va + sec.vsize, pe.size_of_image) - 7
+                        for off in range(sec.va, end, 8):
+                            v = int.from_bytes(img[off:off + 8], "little")
+                            if lo <= v < hi and pe.is_code(v):
+                                cands.add(v)
+            added = 0
+            for v in sorted(cands):
+                o_ = v - pe.image_base
+                # skip addresses in the middle of an instruction that is already translated
+                if v in self.entries or (self.covered[o_] and self.seen[o_] == 0):
+                    continue
+                self.add_entry(v)
+                added += 1
+            self.n_addr_entries += added
+            if not added:
+                break
+        return done
+
+
+def sanitize(s):
+    return "".join(ch if ch.isalnum() else "_" for ch in s)
+
+
+def imp_symbol(dll, name):
+    d = dll.upper()
+    if d.endswith(".DLL"):
+        d = d[:-4]
+    return "imp_%s_%s" % (sanitize(d), sanitize(name))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("exe")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--stats-only", action="store_true", help="do not write C, only the coverage report")
+    ap.add_argument("--chunk", type=int, default=400, help="functions per generated C file")
+    ap.add_argument("--no-reloc-entries", action="store_true")
+    ap.add_argument("--quiet", action="store_true")
+    a = ap.parse_args()
+
+    data = open(a.exe, "rb").read()
+    pe = PE(data)
+    L = Lifter(pe)
+    os.makedirs(a.out, exist_ok=True)
+    chunks = []
+    cur = {"f": None, "n": 0}
+
+    def sink(entry, text):
+        if a.stats_only:
+            return
+        if cur["f"] is None or cur["n"] >= a.chunk:
+            if cur["f"]:
+                cur["f"].close()
+            name = "lift_%04d.c" % len(chunks)
+            chunks.append(name)
+            cur["f"] = open(os.path.join(a.out, name), "w")
+            cur["f"].write('#include "rt.h"\n#include "funcs.h"\n')
+            cur["n"] = 0
+        cur["f"].write(text)
+        cur["f"].write("\n")
+        cur["n"] += 1
+
+    def progress(done, queued):
+        if not a.quiet:
+            print("  lifted %d functions (%d queued)" % (done, queued), file=sys.stderr, flush=True)
+
+    nfun = L.lift_all(sink, extra_entries=not a.no_reloc_entries, progress=progress)
+    if cur["f"]:
+        cur["f"].close()
+
+    entries = sorted(L.entries)
+    if not a.stats_only:
+        with open(os.path.join(a.out, "funcs.h"), "w") as f:
+            f.write("/* generated */\n#ifndef RECOMP_FUNCS_H\n#define RECOMP_FUNCS_H\n")
+            f.write("void rt_import_call(CPU*c,unsigned idx);\n")
+            for e in entries:
+                f.write("void f_%x(CPU*c);\n" % e)
+            f.write("#endif\n")
+        with open(os.path.join(a.out, "table.c"), "w") as f:
+            f.write('#include "rt.h"\n#include "rt_host.h"\n#include "funcs.h"\n')
+            syms = []
+            for dll, name, va in pe.imports:
+                s = imp_symbol(dll, name)
+                if s not in syms:
+                    f.write("void %s(CPU*c) __attribute__((weak));\n" % s)
+                syms.append(s)
+            f.write("const RtFunc rt_funcs[]={\n")
+            for e in entries:
+                f.write("{%#xull,f_%x},\n" % (e, e))
+            f.write("};\nconst unsigned rt_nfuncs=%d;\n" % len(entries))
+            f.write("const RtImport rt_imports[]={\n")
+            for (dll, name, va), s in zip(pe.imports, syms):
+                f.write('{"%s","%s",%#xull,%s},\n' % (dll, name, va, s))
+            f.write("{0,0,0,0}};\nconst unsigned rt_nimports=%d;\n" % len(pe.imports))
+            f.write("const uint64_t rt_entry=%#xull;\nconst uint64_t rt_image_base=%#xull;\nconst uint64_t rt_image_size=%#xull;\n" % (
+                pe.entry, pe.image_base, pe.size_of_image))
+            f.write("const uint64_t rt_tls_callbacks[]={%s0};\n" % "".join("%#xull," % v for v in pe.tls_callbacks))
+
+    # coverage report
+    code_bytes = sum(min(s.vsize or s.raw_size, s.raw_size or s.vsize) for s in pe.sections if s.executable)
+    n_ok = sum(1 for b in L.seen if b == 1)
+    n_bad = sum(1 for b in L.seen if b == 2)
+    clean = sum(1 for m in L.fn_meta.values() if m["unsupported"] == 0)
+    flagc = collections.Counter()
+    for m in L.fn_meta.values():
+        for fl in m["flags"]:
+            flagc[fl] += 1
+    report = {
+        "file_bytes": len(data),
+        "image_base": "%#x" % pe.image_base,
+        "sections": [{"name": s.name, "vsize": s.vsize, "exec": s.executable, "write": s.writable} for s in pe.sections],
+        "code_bytes": code_bytes,
+        "code_bytes_lifted": sum(L.covered),
+        "functions": nfun,
+        "functions_from_unwind_table": sum(1 for b, e, ch in pe.pdata if not ch),
+        "functions_from_taken_addresses": L.n_addr_entries,
+        "functions_fully_translated": clean,
+        "instructions": n_ok + n_bad,
+        "instructions_translated": n_ok,
+        "instructions_unsupported": n_bad,
+        "translated_pct": round(100.0 * n_ok / max(1, n_ok + n_bad), 4),
+        "unsupported_by_mnemonic": dict(L.unsupported.most_common(80)),
+        "distinct_mnemonics_translated": len(L.mnemonics),
+        "top_mnemonics": dict(L.mnemonics.most_common(40)),
+        "jump_tables_recovered": L.n_tables,
+        "indirect_jumps_unresolved": L.n_ijmp_unresolved,
+        "function_flags": dict(flagc.most_common()),
+        "imports": len(pe.imports),
+        "import_dlls": dict(collections.Counter(d.lower() for d, n, v in pe.imports)),
+        "chunks": chunks,
+    }
+    json.dump(report, open(os.path.join(a.out, "report.json"), "w"), indent=1)
+    meta = {"%x" % e: m for e, m in L.fn_meta.items()}
+    json.dump(meta, open(os.path.join(a.out, "meta.json"), "w"))
+    if not a.quiet:
+        print(json.dumps({k: report[k] for k in ("functions", "functions_fully_translated", "instructions",
+                                                 "instructions_translated", "translated_pct",
+                                                 "jump_tables_recovered", "indirect_jumps_unresolved")}, indent=1))
+        if report["unsupported_by_mnemonic"]:
+            print("unsupported:", dict(list(report["unsupported_by_mnemonic"].items())[:25]))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,294 @@
+/* Runtime for statically recompiled Windows x86-64 code.
+ *
+ * The recompiler (recomp/lifter/lift.py) turns every x86-64 function of a PE image into a
+ * portable C function `void f_<addr>(CPU *c)`. Guest memory is host memory: the PE image is
+ * mapped at its preferred base, so guest pointers are host pointers. Guest registers live in
+ * CPU; arithmetic flags are locals of each generated function (dead across calls by ABI).
+ *
+ * Everything here is written so that the result is bit-identical on x86-64 and ARM64 hosts:
+ * integer semantics are explicit, and SSE float semantics (NaN propagation, the x86 default
+ * NaN, out-of-range conversions, min/max) are reproduced by hand rather than left to the host.
+ * Build generated code with -ffp-contract=off -fno-strict-aliasing -fwrapv.
+ */
+#ifndef RECOMP_RT_H
+#define RECOMP_RT_H
+#include <stdint.h>
+#include <string.h>
+#include <math.h>
+
+typedef union XMM {
+  uint8_t b[16]; int8_t sb[16];
+  uint16_t w[8]; int16_t sw[8];
+  uint32_t d[4]; int32_t sd[4];
+  uint64_t q[2]; int64_t sq[2];
+  float f[4]; double pd[2];
+} XMM;
+
+enum { RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8, R9, R10, R11, R12, R13, R14, R15 };
+
+typedef struct CPU {
+  uint64_t r[16];
+  XMM x[16];
+  uint64_t fs_base, gs_base;
+  uint32_t mxcsr;
+  uint8_t df;            /* direction flag */
+  uint8_t pad_[3];
+  void *thread;          /* runtime-private per-thread data */
+} CPU;
+
+typedef void (*rt_fn)(CPU *);
+
+/* provided by the runtime */
+void rt_call(CPU *c, uint64_t target);             /* indirect call / tail call dispatch */
+void rt_trap(CPU *c, uint64_t addr, int kind) __attribute__((noreturn));
+void rt_unsupported(CPU *c, uint64_t addr, const char *what) __attribute__((noreturn));
+void rt_bad_jump(CPU *c, uint64_t addr, uint64_t target) __attribute__((noreturn));
+void rt_cpuid(CPU *c);
+uint64_t rt_rdtsc(void);
+enum { TRAP_DIV = 1, TRAP_INT3 = 2, TRAP_UD = 3, TRAP_HLT = 4, TRAP_INT = 5 };
+
+#define RT_INLINE static inline __attribute__((always_inline))
+
+/* ---- memory ---- */
+RT_INLINE uint8_t LD8(uint64_t a) { return *(const uint8_t *)a; }
+RT_INLINE uint16_t LD16(uint64_t a) { uint16_t v; memcpy(&v, (const void *)a, 2); return v; }
+RT_INLINE uint32_t LD32(uint64_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
+RT_INLINE uint64_t LD64(uint64_t a) { uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
+RT_INLINE void ST8(uint64_t a, uint8_t v) { *(uint8_t *)a = v; }
+RT_INLINE void ST16(uint64_t a, uint16_t v) { memcpy((void *)a, &v, 2); }
+RT_INLINE void ST32(uint64_t a, uint32_t v) { memcpy((void *)a, &v, 4); }
+RT_INLINE void ST64(uint64_t a, uint64_t v) { memcpy((void *)a, &v, 8); }
+RT_INLINE XMM LDX(uint64_t a) { XMM v; memcpy(&v, (const void *)a, 16); return v; }
+RT_INLINE void STX(uint64_t a, XMM v) { memcpy((void *)a, &v, 16); }
+RT_INLINE float LDF32(uint64_t a) { float v; memcpy(&v, (const void *)a, 4); return v; }
+RT_INLINE double LDF64(uint64_t a) { double v; memcpy(&v, (const void *)a, 8); return v; }
+
+/* unaligned atomics for LOCK-prefixed instructions */
+typedef uint8_t __attribute__((aligned(1), may_alias)) au8;
+typedef uint16_t __attribute__((aligned(1), may_alias)) au16;
+typedef uint32_t __attribute__((aligned(1), may_alias)) au32;
+typedef uint64_t __attribute__((aligned(1), may_alias)) au64;
+
+/* ---- flags helpers (flags are locals named cf pf af zf sf of in generated code) ---- */
+#define PAR8(x) ((uint8_t)!__builtin_parity((uint8_t)(x)))
+
+/* pack/unpack RFLAGS for pushfq/popfq/lahf/sahf */
+#define FLAGS_PACK() ((uint64_t)(cf | 2u | (pf << 2) | (af << 4) | (zf << 6) | (sf << 7) | ((uint32_t)c->df << 10) | ((uint32_t)of << 11) | 0x200u))
+#define FLAGS_UNPACK(v) do { uint64_t v_ = (v); cf = v_ & 1; pf = (v_ >> 2) & 1; af = (v_ >> 4) & 1; zf = (v_ >> 6) & 1; sf = (v_ >> 7) & 1; c->df = (v_ >> 10) & 1; of = (v_ >> 11) & 1; } while (0)
+
+RT_INLINE uint64_t rt_rcl(uint64_t a, unsigned n, unsigned bits, uint8_t *cf, uint8_t *of) {
+  uint64_t mask = bits == 64 ? ~0ull : ((1ull << bits) - 1);
+  unsigned cnt = (n & (bits == 64 ? 63 : 31)) % (bits + 1);
+  uint8_t c_ = *cf;
+  a &= mask;
+  for (unsigned i = 0; i < cnt; i++) { uint8_t t = (a >> (bits - 1)) & 1; a = ((a << 1) | c_) & mask; c_ = t; }
+  if (n & (bits == 64 ? 63 : 31)) { *cf = c_; *of = (uint8_t)(((a >> (bits - 1)) & 1) ^ c_); }
+  return a;
+}
+RT_INLINE uint64_t rt_rcr(uint64_t a, unsigned n, unsigned bits, uint8_t *cf, uint8_t *of) {
+  uint64_t mask = bits == 64 ? ~0ull : ((1ull << bits) - 1);
+  unsigned cnt = (n & (bits == 64 ? 63 : 31)) % (bits + 1);
+  uint8_t c_ = *cf;
+  a &= mask;
+  if (n & (bits == 64 ? 63 : 31)) *of = (uint8_t)(((a >> (bits - 1)) & 1) ^ c_);
+  for (unsigned i = 0; i < cnt; i++) { uint8_t t = a & 1; a = (a >> 1) | ((uint64_t)c_ << (bits - 1)); c_ = t; }
+  if (n & (bits == 64 ? 63 : 31)) *cf = c_;
+  return a & mask;
+}
+
+/* ---- SSE float semantics, bit-exact on any IEEE-754 host ---- */
+RT_INLINE uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+RT_INLINE float u2f(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
+RT_INLINE uint64_t d2u(double f) { uint64_t u; memcpy(&u, &f, 8); return u; }
+RT_INLINE double u2d(uint64_t u) { double f; memcpy(&f, &u, 8); return f; }
+#define F32_QNAN_BIT 0x00400000u
+#define F64_QNAN_BIT 0x0008000000000000ull
+#define F32_DEFNAN 0xFFC00000u
+#define F64_DEFNAN 0xFFF8000000000000ull
+RT_INLINE int f32_isnan(float a) { return (f2u(a) & 0x7FFFFFFFu) > 0x7F800000u; }
+RT_INLINE int f64_isnan(double a) { return (d2u(a) & 0x7FFFFFFFFFFFFFFFull) > 0x7FF0000000000000ull; }
+/* x86 rule for binary ops: first NaN operand wins (quieted); invalid operation gives the default NaN */
+RT_INLINE float f32_res(float r, float a, float b) {
+  if (__builtin_expect(f32_isnan(r), 0)) {
+    if (f32_isnan(a)) return u2f(f2u(a) | F32_QNAN_BIT);
+    if (f32_isnan(b)) return u2f(f2u(b) | F32_QNAN_BIT);
+    return u2f(F32_DEFNAN);
+  }
+  return r;
+}
+RT_INLINE double f64_res(double r, double a, double b) {
+  if (__builtin_expect(f64_isnan(r), 0)) {
+    if (f64_isnan(a)) return u2d(d2u(a) | F64_QNAN_BIT);
+    if (f64_isnan(b)) return u2d(d2u(b) | F64_QNAN_BIT);
+    return u2d(F64_DEFNAN);
+  }
+  return r;
+}
+/* `volatile`-free barrier: keep the host compiler from folding with different NaN rules */
+RT_INLINE float f32_add(float a, float b) { return f32_res(a + b, a, b); }
+RT_INLINE float f32_sub(float a, float b) { return f32_res(a - b, a, b); }
+RT_INLINE float f32_mul(float a, float b) { return f32_res(a * b, a, b); }
+RT_INLINE float f32_div(float a, float b) { return f32_res(a / b, a, b); }
+RT_INLINE float f32_min(float a, float b) { return a < b ? a : b; }
+RT_INLINE float f32_max(float a, float b) { return a > b ? a : b; }
+RT_INLINE float f32_sqrt(float a) { return f32_res(__builtin_sqrtf(a), a, a); }
+RT_INLINE double f64_add(double a, double b) { return f64_res(a + b, a, b); }
+RT_INLINE double f64_sub(double a, double b) { return f64_res(a - b, a, b); }
+RT_INLINE double f64_mul(double a, double b) { return f64_res(a * b, a, b); }
+RT_INLINE double f64_div(double a, double b) { return f64_res(a / b, a, b); }
+RT_INLINE double f64_min(double a, double b) { return a < b ? a : b; }
+RT_INLINE double f64_max(double a, double b) { return a > b ? a : b; }
+RT_INLINE double f64_sqrt(double a) { return f64_res(__builtin_sqrt(a), a, a); }
+/* approximate reciprocals: x86 uses CPU-specific tables (max rel. error 1.5*2^-12), so these
+ * are NOT bit-exact against real hardware; they are within the documented error bound. */
+RT_INLINE float f32_rcp(float a) { return f32_res(1.0f / a, a, a); }
+RT_INLINE float f32_rsqrt(float a) { return f32_res(1.0f / __builtin_sqrtf(a), a, a); }
+
+RT_INLINE float f64_to_f32(double a) { if (f64_isnan(a)) { uint64_t u = d2u(a); return u2f((uint32_t)((u >> 63) << 31) | 0x7FC00000u | (uint32_t)((u >> 29) & 0x003FFFFFu)); } return (float)a; }
+RT_INLINE double f32_to_f64(float a) { if (f32_isnan(a)) { uint32_t u = f2u(a); return u2d(((uint64_t)(u >> 31) << 63) | 0x7FF8000000000000ull | ((uint64_t)(u & 0x003FFFFFu) << 29)); } return (double)a; }
+
+/* float -> int with the x86 "integer indefinite" result on NaN / overflow */
+RT_INLINE int32_t f64_to_i32_trunc(double a) { if (!(a > -2147483649.0 && a < 2147483648.0)) return INT32_MIN; return (int32_t)a; }
+RT_INLINE int64_t f64_to_i64_trunc(double a) { if (!(a >= -9223372036854775808.0 && a < 9223372036854775808.0)) return INT64_MIN; return (int64_t)a; }
+RT_INLINE int32_t f32_to_i32_trunc(float a) { if (!(a >= -2147483648.0f && a < 2147483648.0f)) return INT32_MIN; return (int32_t)a; }
+RT_INLINE int64_t f32_to_i64_trunc(float a) { if (!(a >= -9223372036854775808.0f && a < 9223372036854775808.0f)) return INT64_MIN; return (int64_t)a; }
+/* round-to-nearest-even (the MXCSR default) without touching the host rounding mode */
+RT_INLINE double rt_rne(double a) {
+  if (!(a > -4503599627370496.0 && a < 4503599627370496.0)) return a;   /* already integral, inf or NaN */
+  double t = (double)(int64_t)a;          /* trunc */
+  double d = a - t;
+  if (d > 0.5 || (d == 0.5 && ((int64_t)t & 1))) t += 1.0;
+  else if (d < -0.5 || (d == -0.5 && ((int64_t)t & 1))) t -= 1.0;
+  return t;
+}
+RT_INLINE int32_t f64_to_i32_rne(double a) { double r = rt_rne(a); if (!(r >= -2147483648.0 && r < 2147483648.0)) return INT32_MIN; return (int32_t)r; }
+RT_INLINE int64_t f64_to_i64_rne(double a) { double r = rt_rne(a); if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) return INT64_MIN; return (int64_t)r; }
+RT_INLINE int32_t f32_to_i32_rne(float a) { return f64_to_i32_rne((double)a); }
+RT_INLINE int64_t f32_to_i64_rne(float a) { return f64_to_i64_rne((double)a); }
+
+/* (u)comiss/(u)comisd: sets zf pf cf */
+#define FCOMI(a, b) do { __typeof__(a) a_ = (a), b_ = (b); if (a_ != a_ || b_ != b_) { zf = 1; pf = 1; cf = 1; } else if (a_ > b_) { zf = 0; pf = 0; cf = 0; } else if (a_ < b_) { zf = 0; pf = 0; cf = 1; } else { zf = 1; pf = 0; cf = 0; } of = 0; sf = 0; af = 0; } while (0)
+
+RT_INLINE int f32_cmp(float a, float b, int pred) {
+  int un = (a != a) || (b != b);
+  switch (pred & 7) {
+    case 0: return !un && a == b;
+    case 1: return !un && a < b;
+    case 2: return !un && a <= b;
+    case 3: return un;
+    case 4: return un || a != b;
+    case 5: return un || !(a < b);
+    case 6: return un || !(a <= b);
+    default: return !un;
+  }
+}
+RT_INLINE int f64_cmp(double a, double b, int pred) {
+  int un = (a != a) || (b != b);
+  switch (pred & 7) {
+    case 0: return !un && a == b;
+    case 1: return !un && a < b;
+    case 2: return !un && a <= b;
+    case 3: return un;
+    case 4: return un || a != b;
+    case 5: return un || !(a < b);
+    case 6: return un || !(a <= b);
+    default: return !un;
+  }
+}
+
+/* ---- packed helpers: every one takes and returns XMM by value ---- */
+#define XLOOP(n) for (int i = 0; i < (n); i++)
+#define X_BIN(name, n, fld, expr) RT_INLINE XMM name(XMM a, XMM b) { XMM r = a; XLOOP(n) r.fld[i] = (expr); return r; }
+#define A(fld) a.fld[i]
+#define B(fld) b.fld[i]
+X_BIN(x_addps, 4, f, f32_add(A(f), B(f)))  X_BIN(x_subps, 4, f, f32_sub(A(f), B(f)))
+X_BIN(x_mulps, 4, f, f32_mul(A(f), B(f)))  X_BIN(x_divps, 4, f, f32_div(A(f), B(f)))
+X_BIN(x_minps, 4, f, f32_min(A(f), B(f)))  X_BIN(x_maxps, 4, f, f32_max(A(f), B(f)))
+X_BIN(x_addpd, 2, pd, f64_add(A(pd), B(pd)))  X_BIN(x_subpd, 2, pd, f64_sub(A(pd), B(pd)))
+X_BIN(x_mulpd, 2, pd, f64_mul(A(pd), B(pd)))  X_BIN(x_divpd, 2, pd, f64_div(A(pd), B(pd)))
+X_BIN(x_minpd, 2, pd, f64_min(A(pd), B(pd)))  X_BIN(x_maxpd, 2, pd, f64_max(A(pd), B(pd)))
+X_BIN(x_and, 2, q, A(q) & B(q))  X_BIN(x_andn, 2, q, ~A(q) & B(q))
+X_BIN(x_or, 2, q, A(q) | B(q))   X_BIN(x_xor, 2, q, A(q) ^ B(q))
+X_BIN(x_paddb, 16, b, (uint8_t)(A(b) + B(b)))  X_BIN(x_paddw, 8, w, (uint16_t)(A(w) + B(w)))
+X_BIN(x_paddd, 4, d, A(d) + B(d))  X_BIN(x_paddq, 2, q, A(q) + B(q))
+X_BIN(x_psubb, 16, b, (uint8_t)(A(b) - B(b)))  X_BIN(x_psubw, 8, w, (uint16_t)(A(w) - B(w)))
+X_BIN(x_psubd, 4, d, A(d) - B(d))  X_BIN(x_psubq, 2, q, A(q) - B(q))
+RT_INLINE int32_t rt_sat(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : (v > hi ? hi : v); }
+X_BIN(x_paddsb, 16, sb, (int8_t)rt_sat(A(sb) + B(sb), -128, 127))
+X_BIN(x_paddsw, 8, sw, (int16_t)rt_sat(A(sw) + B(sw), -32768, 32767))
+X_BIN(x_psubsb, 16, sb, (int8_t)rt_sat(A(sb) - B(sb), -128, 127))
+X_BIN(x_psubsw, 8, sw, (int16_t)rt_sat(A(sw) - B(sw), -32768, 32767))
+X_BIN(x_paddusb, 16, b, (uint8_t)rt_sat(A(b) + B(b), 0, 255))
+X_BIN(x_paddusw, 8, w, (uint16_t)rt_sat(A(w) + B(w), 0, 65535))
+X_BIN(x_psubusb, 16, b, (uint8_t)rt_sat(A(b) - B(b), 0, 255))
+X_BIN(x_psubusw, 8, w, (uint16_t)rt_sat(A(w) - B(w), 0, 65535))
+X_BIN(x_pmullw, 8, w, (uint16_t)(A(sw) * B(sw)))
+X_BIN(x_pmulhw, 8, w, (uint16_t)((A(sw) * B(sw)) >> 16))
+X_BIN(x_pmulhuw, 8, w, (uint16_t)(((uint32_t)A(w) * B(w)) >> 16))
+X_BIN(x_pmulld, 4, d, A(d) * B(d))
+X_BIN(x_pcmpeqb, 16, b, A(b) == B(b) ? 0xFF : 0)  X_BIN(x_pcmpeqw, 8, w, A(w) == B(w) ? 0xFFFF : 0)
+X_BIN(x_pcmpeqd, 4, d, A(d) == B(d) ? 0xFFFFFFFFu : 0)  X_BIN(x_pcmpeqq, 2, q, A(q) == B(q) ? ~0ull : 0)
+X_BIN(x_pcmpgtb, 16, b, A(sb) > B(sb) ? 0xFF : 0)  X_BIN(x_pcmpgtw, 8, w, A(sw) > B(sw) ? 0xFFFF : 0)
+X_BIN(x_pcmpgtd, 4, d, A(sd) > B(sd) ? 0xFFFFFFFFu : 0)
+X_BIN(x_pminub, 16, b, A(b) < B(b) ? A(b) : B(b))  X_BIN(x_pmaxub, 16, b, A(b) > B(b) ? A(b) : B(b))
+X_BIN(x_pminsw, 8, sw, A(sw) < B(sw) ? A(sw) : B(sw))  X_BIN(x_pmaxsw, 8, sw, A(sw) > B(sw) ? A(sw) : B(sw))
+X_BIN(x_pminsd, 4, sd, A(sd) < B(sd) ? A(sd) : B(sd))  X_BIN(x_pmaxsd, 4, sd, A(sd) > B(sd) ? A(sd) : B(sd))
+X_BIN(x_pminud, 4, d, A(d) < B(d) ? A(d) : B(d))  X_BIN(x_pmaxud, 4, d, A(d) > B(d) ? A(d) : B(d))
+X_BIN(x_pavgb, 16, b, (uint8_t)((A(b) + B(b) + 1) >> 1))  X_BIN(x_pavgw, 8, w, (uint16_t)((A(w) + B(w) + 1) >> 1))
+#undef A
+#undef B
+RT_INLINE XMM x_sqrtps(XMM a, XMM b) { XLOOP(4) a.f[i] = f32_sqrt(b.f[i]); return a; }
+RT_INLINE XMM x_sqrtpd(XMM a, XMM b) { XLOOP(2) a.pd[i] = f64_sqrt(b.pd[i]); return a; }
+RT_INLINE XMM x_rcpps(XMM a, XMM b) { XLOOP(4) a.f[i] = f32_rcp(b.f[i]); return a; }
+RT_INLINE XMM x_rsqrtps(XMM a, XMM b) { XLOOP(4) a.f[i] = f32_rsqrt(b.f[i]); return a; }
+RT_INLINE XMM x_pmuludq(XMM a, XMM b) { XMM r; r.q[0] = (uint64_t)a.d[0] * b.d[0]; r.q[1] = (uint64_t)a.d[2] * b.d[2]; return r; }
+RT_INLINE XMM x_pmaddwd(XMM a, XMM b) { XMM r; XLOOP(4) r.d[i] = (uint32_t)(a.sw[2 * i] * b.sw[2 * i]) + (uint32_t)(a.sw[2 * i + 1] * b.sw[2 * i + 1]); return r; }
+RT_INLINE XMM x_psadbw(XMM a, XMM b) { XMM r; for (int h = 0; h < 2; h++) { uint32_t s = 0; for (int i = 0; i < 8; i++) { int d = a.b[h * 8 + i] - b.b[h * 8 + i]; s += d < 0 ? -d : d; } r.q[h] = s; } return r; }
+RT_INLINE XMM x_cmpps(XMM a, XMM b, int p) { XLOOP(4) a.d[i] = f32_cmp(a.f[i], b.f[i], p) ? 0xFFFFFFFFu : 0; return a; }
+RT_INLINE XMM x_cmppd(XMM a, XMM b, int p) { XLOOP(2) a.q[i] = f64_cmp(a.pd[i], b.pd[i], p) ? ~0ull : 0; return a; }
+/* unpack / pack / shuffle */
+RT_INLINE XMM x_punpcklbw(XMM a, XMM b) { XMM r; XLOOP(8) { r.b[2 * i] = a.b[i]; r.b[2 * i + 1] = b.b[i]; } return r; }
+RT_INLINE XMM x_punpckhbw(XMM a, XMM b) { XMM r; XLOOP(8) { r.b[2 * i] = a.b[8 + i]; r.b[2 * i + 1] = b.b[8 + i]; } return r; }
+RT_INLINE XMM x_punpcklwd(XMM a, XMM b) { XMM r; XLOOP(4) { r.w[2 * i] = a.w[i]; r.w[2 * i + 1] = b.w[i]; } return r; }
+RT_INLINE XMM x_punpckhwd(XMM a, XMM b) { XMM r; XLOOP(4) { r.w[2 * i] = a.w[4 + i]; r.w[2 * i + 1] = b.w[4 + i]; } return r; }
+RT_INLINE XMM x_punpckldq(XMM a, XMM b) { XMM r; r.d[0] = a.d[0]; r.d[1] = b.d[0]; r.d[2] = a.d[1]; r.d[3] = b.d[1]; return r; }
+RT_INLINE XMM x_punpckhdq(XMM a, XMM b) { XMM r; r.d[0] = a.d[2]; r.d[1] = b.d[2]; r.d[2] = a.d[3]; r.d[3] = b.d[3]; return r; }
+RT_INLINE XMM x_punpcklqdq(XMM a, XMM b) { XMM r; r.q[0] = a.q[0]; r.q[1] = b.q[0]; return r; }
+RT_INLINE XMM x_punpckhqdq(XMM a, XMM b) { XMM r; r.q[0] = a.q[1]; r.q[1] = b.q[1]; return r; }
+RT_INLINE XMM x_packsswb(XMM a, XMM b) { XMM r; XLOOP(8) { r.sb[i] = (int8_t)rt_sat(a.sw[i], -128, 127); r.sb[8 + i] = (int8_t)rt_sat(b.sw[i], -128, 127); } return r; }
+RT_INLINE XMM x_packuswb(XMM a, XMM b) { XMM r; XLOOP(8) { r.b[i] = (uint8_t)rt_sat(a.sw[i], 0, 255); r.b[8 + i] = (uint8_t)rt_sat(b.sw[i], 0, 255); } return r; }
+RT_INLINE XMM x_packssdw(XMM a, XMM b) { XMM r; XLOOP(4) { r.sw[i] = (int16_t)rt_sat(a.sd[i], -32768, 32767); r.sw[4 + i] = (int16_t)rt_sat(b.sd[i], -32768, 32767); } return r; }
+RT_INLINE XMM x_packusdw(XMM a, XMM b) { XMM r; XLOOP(4) { r.w[i] = (uint16_t)rt_sat(a.sd[i], 0, 65535); r.w[4 + i] = (uint16_t)rt_sat(b.sd[i], 0, 65535); } return r; }
+RT_INLINE XMM x_pshufd(XMM b, int m) { XMM r; XLOOP(4) r.d[i] = b.d[(m >> (2 * i)) & 3]; return r; }
+RT_INLINE XMM x_pshuflw(XMM b, int m) { XMM r = b; XLOOP(4) r.w[i] = b.w[(m >> (2 * i)) & 3]; return r; }
+RT_INLINE XMM x_pshufhw(XMM b, int m) { XMM r = b; XLOOP(4) r.w[4 + i] = b.w[4 + ((m >> (2 * i)) & 3)]; return r; }
+RT_INLINE XMM x_shufps(XMM a, XMM b, int m) { XMM r; r.d[0] = a.d[m & 3]; r.d[1] = a.d[(m >> 2) & 3]; r.d[2] = b.d[(m >> 4) & 3]; r.d[3] = b.d[(m >> 6) & 3]; return r; }
+RT_INLINE XMM x_shufpd(XMM a, XMM b, int m) { XMM r; r.q[0] = a.q[m & 1]; r.q[1] = b.q[(m >> 1) & 1]; return r; }
+RT_INLINE XMM x_pshufb(XMM a, XMM b) { XMM r; XLOOP(16) r.b[i] = (b.b[i] & 0x80) ? 0 : a.b[b.b[i] & 15]; return r; }
+RT_INLINE XMM x_palignr(XMM a, XMM b, int n) { XMM r; XLOOP(16) { int k = i + n; r.b[i] = k < 16 ? b.b[k] : (k < 32 ? a.b[k - 16] : 0); } return r; }
+/* shifts: count already reduced to an integer */
+RT_INLINE XMM x_psllw(XMM a, uint64_t n) { XLOOP(8) a.w[i] = n > 15 ? 0 : (uint16_t)(a.w[i] << n); return a; }
+RT_INLINE XMM x_pslld(XMM a, uint64_t n) { XLOOP(4) a.d[i] = n > 31 ? 0 : a.d[i] << n; return a; }
+RT_INLINE XMM x_psllq(XMM a, uint64_t n) { XLOOP(2) a.q[i] = n > 63 ? 0 : a.q[i] << n; return a; }
+RT_INLINE XMM x_psrlw(XMM a, uint64_t n) { XLOOP(8) a.w[i] = n > 15 ? 0 : (uint16_t)(a.w[i] >> n); return a; }
+RT_INLINE XMM x_psrld(XMM a, uint64_t n) { XLOOP(4) a.d[i] = n > 31 ? 0 : a.d[i] >> n; return a; }
+RT_INLINE XMM x_psrlq(XMM a, uint64_t n) { XLOOP(2) a.q[i] = n > 63 ? 0 : a.q[i] >> n; return a; }
+RT_INLINE XMM x_psraw(XMM a, uint64_t n) { if (n > 15) n = 15; XLOOP(8) a.sw[i] = (int16_t)(a.sw[i] >> n); return a; }
+RT_INLINE XMM x_psrad(XMM a, uint64_t n) { if (n > 31) n = 31; XLOOP(4) a.sd[i] = a.sd[i] >> n; return a; }
+RT_INLINE XMM x_pslldq(XMM a, uint64_t n) { XMM r; if (n > 16) n = 16; XLOOP(16) r.b[i] = i >= (int)n ? a.b[i - n] : 0; return r; }
+RT_INLINE XMM x_psrldq(XMM a, uint64_t n) { XMM r; if (n > 16) n = 16; XLOOP(16) r.b[i] = i + (int)n < 16 ? a.b[i + n] : 0; return r; }
+/* conversions */
+RT_INLINE XMM x_cvtdq2ps(XMM b) { XMM r; XLOOP(4) r.f[i] = (float)b.sd[i]; return r; }
+RT_INLINE XMM x_cvtdq2pd(XMM b) { XMM r; r.pd[0] = (double)b.sd[0]; r.pd[1] = (double)b.sd[1]; return r; }
+RT_INLINE XMM x_cvttps2dq(XMM b) { XMM r; XLOOP(4) r.sd[i] = f32_to_i32_trunc(b.f[i]); return r; }
+RT_INLINE XMM x_cvtps2dq(XMM b) { XMM r; XLOOP(4) r.sd[i] = f32_to_i32_rne(b.f[i]); return r; }
+RT_INLINE XMM x_cvttpd2dq(XMM b) { XMM r; r.sd[0] = f64_to_i32_trunc(b.pd[0]); r.sd[1] = f64_to_i32_trunc(b.pd[1]); r.q[1] = 0; return r; }
+RT_INLINE XMM x_cvtpd2dq(XMM b) { XMM r; r.sd[0] = f64_to_i32_rne(b.pd[0]); r.sd[1] = f64_to_i32_rne(b.pd[1]); r.q[1] = 0; return r; }
+RT_INLINE XMM x_cvtps2pd(XMM b) { XMM r; r.pd[0] = f32_to_f64(b.f[0]); r.pd[1] = f32_to_f64(b.f[1]); return r; }
+RT_INLINE XMM x_cvtpd2ps(XMM b) { XMM r; r.f[0] = f64_to_f32(b.pd[0]); r.f[1] = f64_to_f32(b.pd[1]); r.q[1] = 0; return r; }
+RT_INLINE uint32_t x_movmskps(XMM b) { return (b.d[0] >> 31) | ((b.d[1] >> 31) << 1) | ((b.d[2] >> 31) << 2) | ((b.d[3] >> 31) << 3); }
+RT_INLINE uint32_t x_movmskpd(XMM b) { return (uint32_t)(b.q[0] >> 63) | ((uint32_t)(b.q[1] >> 63) << 1); }
+RT_INLINE uint32_t x_pmovmskb(XMM b) { uint32_t m = 0; XLOOP(16) m |= (uint32_t)(b.b[i] >> 7) << i; return m; }
+RT_INLINE XMM x_zero(void) { XMM r; r.q[0] = 0; r.q[1] = 0; return r; }
+
+#endif

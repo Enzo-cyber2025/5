@@ -1,0 +1,167 @@
+/* Win32 API implementations shared by the recompiled programs and the native reference runner. */
+#define _GNU_SOURCE
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+#include "win32.h"
+
+#define H_STDIN 0x101ull
+#define H_STDOUT 0x102ull
+#define H_STDERR 0x103ull
+#define H_HEAP 0x200ull
+
+static __thread uint32_t t_last_error;
+
+uint64_t w32_GetStdHandle(uint64_t n) {
+  switch ((int32_t)n) {
+    case -10: return H_STDIN;
+    case -11: return H_STDOUT;
+    case -12: return H_STDERR;
+  }
+  return (uint64_t)-1;
+}
+uint64_t w32_WriteFile(uint64_t h, uint64_t buf, uint64_t n, uint64_t written, uint64_t ovl) {
+  (void)ovl;
+  uint32_t len = (uint32_t)n;
+  if (h != H_STDOUT && h != H_STDERR) { t_last_error = 6; return 0; }
+  w32_host_output((const void *)buf, len);
+  if (written) memcpy((void *)written, &len, 4);
+  return 1;
+}
+uint64_t w32_ExitProcess(uint64_t code) { w32_host_exit((uint32_t)code); }
+uint64_t w32_GetProcessHeap(void) { return H_HEAP; }
+uint64_t w32_HeapAlloc(uint64_t heap, uint64_t flags, uint64_t size) {
+  (void)heap;
+  void *p = (flags & 8) ? calloc(1, size ? size : 1) : malloc(size ? size : 1);
+  return (uint64_t)p;
+}
+uint64_t w32_HeapFree(uint64_t heap, uint64_t flags, uint64_t p) { (void)heap; (void)flags; free((void *)p); return 1; }
+uint64_t w32_HeapReAlloc(uint64_t heap, uint64_t flags, uint64_t p, uint64_t size) {
+  (void)heap; (void)flags;
+  return (uint64_t)realloc((void *)p, size ? size : 1);
+}
+
+/* VirtualAlloc: remember sizes so that MEM_RELEASE can unmap */
+static pthread_mutex_t g_va_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct { uint64_t addr, size; } g_va[1024];
+uint64_t w32_VirtualAlloc(uint64_t addr, uint64_t size, uint64_t type, uint64_t prot) {
+  (void)type; (void)prot;
+  if (addr) {
+    pthread_mutex_lock(&g_va_lock);
+    for (int i = 0; i < 1024; i++)
+      if (g_va[i].addr && addr >= g_va[i].addr && addr + size <= g_va[i].addr + g_va[i].size) { pthread_mutex_unlock(&g_va_lock); return addr; }
+    pthread_mutex_unlock(&g_va_lock);
+  }
+  uint64_t n = (size + 0xFFFFull) & ~0xFFFFull;
+  void *p = mmap(0, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  if (p == MAP_FAILED) { t_last_error = 8; return 0; }
+  pthread_mutex_lock(&g_va_lock);
+  for (int i = 0; i < 1024; i++)
+    if (!g_va[i].addr) { g_va[i].addr = (uint64_t)p; g_va[i].size = n; break; }
+  pthread_mutex_unlock(&g_va_lock);
+  return (uint64_t)p;
+}
+uint64_t w32_VirtualFree(uint64_t addr, uint64_t size, uint64_t type) {
+  (void)size;
+  if (!(type & 0x8000)) return 1;                     /* MEM_DECOMMIT: keep the mapping */
+  pthread_mutex_lock(&g_va_lock);
+  for (int i = 0; i < 1024; i++)
+    if (g_va[i].addr == addr) { munmap((void *)addr, g_va[i].size); g_va[i].addr = 0; break; }
+  pthread_mutex_unlock(&g_va_lock);
+  return 1;
+}
+uint64_t w32_GetLastError(void) { return t_last_error; }
+uint64_t w32_SetLastError(uint64_t e) { t_last_error = (uint32_t)e; return 0; }
+static uint64_t now_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec; }
+uint64_t w32_GetTickCount(void) { return (uint32_t)(now_ns() / 1000000ull); }
+uint64_t w32_Sleep(uint64_t ms) { usleep((useconds_t)((uint32_t)ms * 1000u)); return 0; }
+uint64_t w32_GetCurrentThreadId(void) { return (uint64_t)(uintptr_t)pthread_self() & 0x7FFFFFF; }
+uint64_t w32_GetCurrentProcessId(void) { return (uint64_t)getpid(); }
+uint64_t w32_GetCommandLineA(void) { return (uint64_t)w32_host_cmdline(); }
+uint64_t w32_GetModuleHandleA(uint64_t name) { return name ? 0 : w32_host_image_base(); }
+
+/* threads */
+typedef struct W32Thread { uint32_t magic; pthread_t th; uint64_t fn, arg; uint32_t code; int joined; } W32Thread;
+#define THREAD_MAGIC 0x54485244u
+static void *thread_main(void *p) {
+  W32Thread *t = p;
+  w32_host_thread_begin();
+  t->code = (uint32_t)w32_host_call(t->fn, t->arg, 0, 0, 0);
+  w32_host_thread_end();
+  return 0;
+}
+uint64_t w32_CreateThread(uint64_t sa, uint64_t stack, uint64_t fn, uint64_t arg, uint64_t flags, uint64_t tid) {
+  (void)sa; (void)stack; (void)flags;
+  W32Thread *t = calloc(1, sizeof *t);
+  t->magic = THREAD_MAGIC; t->fn = fn; t->arg = arg;
+  pthread_attr_t at;
+  pthread_attr_init(&at);
+  pthread_attr_setstacksize(&at, 16u << 20);
+  int rc = pthread_create(&t->th, &at, thread_main, t);
+  pthread_attr_destroy(&at);
+  if (rc) { free(t); t_last_error = 8; return 0; }
+  if (tid) { uint32_t v = (uint32_t)((uintptr_t)t->th & 0x7FFFFFF); memcpy((void *)tid, &v, 4); }
+  return (uint64_t)t;
+}
+uint64_t w32_WaitForSingleObject(uint64_t h, uint64_t ms) {
+  (void)ms;
+  W32Thread *t = (W32Thread *)h;
+  if (h < 0x10000 || t->magic != THREAD_MAGIC) return 0xFFFFFFFFu;
+  if (!t->joined) { pthread_join(t->th, 0); t->joined = 1; }
+  return 0;
+}
+uint64_t w32_CloseHandle(uint64_t h) {
+  W32Thread *t = (W32Thread *)h;
+  if (h >= 0x10000 && t->magic == THREAD_MAGIC) {
+    if (!t->joined) pthread_detach(t->th);
+    t->magic = 0;
+    free(t);
+  }
+  return 1;
+}
+/* CRITICAL_SECTION is 40 bytes of guest memory; the first 8 hold a host mutex pointer */
+uint64_t w32_InitializeCriticalSection(uint64_t cs) {
+  pthread_mutex_t *m = malloc(sizeof *m);
+  pthread_mutexattr_t at;
+  pthread_mutexattr_init(&at);
+  pthread_mutexattr_settype(&at, PTHREAD_MUTEX_RECURSIVE);
+  pthread_mutex_init(m, &at);
+  pthread_mutexattr_destroy(&at);
+  memset((void *)cs, 0, 40);
+  memcpy((void *)cs, &m, sizeof m);
+  return 0;
+}
+static pthread_mutex_t *cs_mutex(uint64_t cs) { pthread_mutex_t *m; memcpy(&m, (void *)cs, sizeof m); return m; }
+uint64_t w32_EnterCriticalSection(uint64_t cs) { pthread_mutex_lock(cs_mutex(cs)); return 0; }
+uint64_t w32_LeaveCriticalSection(uint64_t cs) { pthread_mutex_unlock(cs_mutex(cs)); return 0; }
+uint64_t w32_DeleteCriticalSection(uint64_t cs) { pthread_mutex_t *m = cs_mutex(cs); pthread_mutex_destroy(m); free(m); return 0; }
+
+#define TLS_SLOTS 128
+static pthread_mutex_t g_tls_lock = PTHREAD_MUTEX_INITIALIZER;
+static uint8_t g_tls_used[TLS_SLOTS];
+static __thread uint64_t t_tls[TLS_SLOTS];
+uint64_t w32_TlsAlloc(void) {
+  uint64_t r = 0xFFFFFFFFu;
+  pthread_mutex_lock(&g_tls_lock);
+  for (int i = 0; i < TLS_SLOTS; i++) if (!g_tls_used[i]) { g_tls_used[i] = 1; r = i; break; }
+  pthread_mutex_unlock(&g_tls_lock);
+  return r;
+}
+uint64_t w32_TlsGetValue(uint64_t i) { t_last_error = 0; return i < TLS_SLOTS ? t_tls[i] : 0; }
+uint64_t w32_TlsSetValue(uint64_t i, uint64_t v) { if (i >= TLS_SLOTS) return 0; t_tls[i] = v; return 1; }
+uint64_t w32_TlsFree(uint64_t i) { if (i < TLS_SLOTS) g_tls_used[i] = 0; return 1; }
+uint64_t w32_QueryPerformanceCounter(uint64_t p) { uint64_t v = now_ns() / 100; memcpy((void *)p, &v, 8); return 1; }
+uint64_t w32_QueryPerformanceFrequency(uint64_t p) { uint64_t v = 10000000ull; memcpy((void *)p, &v, 8); return 1; }
+uint64_t w32_IsDebuggerPresent(void) { return 0; }
+uint64_t w32_IsProcessorFeaturePresent(uint64_t f) { return f == 10 || f == 6 || f == 8 || f == 12; }  /* sse2, sse, rdtsc, nx */
+uint64_t w32_GetSystemTimeAsFileTime(uint64_t p) {
+  struct timespec ts;
+  clock_gettime(CLOCK_REALTIME, &ts);
+  uint64_t v = ((uint64_t)ts.tv_sec + 11644473600ull) * 10000000ull + ts.tv_nsec / 100;
+  memcpy((void *)p, &v, 8);
+  return 0;
+}

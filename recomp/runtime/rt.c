@@ -1,0 +1,323 @@
+/* Core runtime for recompiled Windows x86-64 programs: PE mapping, dispatch, traps, threads. */
+#define _GNU_SOURCE
+#include <errno.h>
+#include <pthread.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+#include "rt_host.h"
+
+#ifndef MAP_FIXED_NOREPLACE
+#define MAP_FIXED_NOREPLACE 0x100000
+#endif
+
+__thread sigjmp_buf *rt_trap_jmp;
+__thread int rt_trap_kind;
+__thread uint64_t rt_trap_addr;
+
+static rt_out_fn g_out;
+static void *g_out_ctx;
+static const char *g_cmdline = "program.exe";
+static uint64_t g_map_base, g_map_size;
+static const unsigned char *g_pe;
+static jmp_buf g_exit_jmp;
+static pthread_t g_main_thread;
+static volatile uint32_t g_exit_code;
+static uint64_t g_tls_start, g_tls_end, g_tls_index_va;
+
+static uint16_t rd16(const unsigned char *p) { uint16_t v; memcpy(&v, p, 2); return v; }
+static uint32_t rd32(const unsigned char *p) { uint32_t v; memcpy(&v, p, 4); return v; }
+static uint64_t rd64(const unsigned char *p) { uint64_t v; memcpy(&v, p, 8); return v; }
+
+void rt_fatal(const char *fmt, ...) {
+  char buf[512];
+  va_list ap;
+  va_start(ap, fmt);
+  int n = vsnprintf(buf, sizeof buf, fmt, ap);
+  va_end(ap);
+  if (n < 0) n = 0;
+  if (n > (int)sizeof buf - 1) n = sizeof buf - 1;
+  fprintf(stderr, "[recomp] fatal: %s\n", buf);
+  if (g_out) {
+    static const char pfx[] = "\n[recomp] fatal: ";
+    g_out(g_out_ctx, pfx, sizeof pfx - 1);
+    g_out(g_out_ctx, buf, (size_t)n);
+    g_out(g_out_ctx, "\n", 1);
+  }
+  if (rt_trap_jmp) { rt_trap_kind = 99; siglongjmp(*rt_trap_jmp, 1); }
+  if (pthread_equal(pthread_self(), g_main_thread)) { g_exit_code = 0xC0000005u; longjmp(g_exit_jmp, 1); }
+  _exit(70);
+}
+
+void rt_output(const void *data, size_t n) {
+  if (g_out) g_out(g_out_ctx, data, n);
+  else fwrite(data, 1, n, stdout);
+}
+const char *rt_cmdline(void) { return g_cmdline; }
+
+void rt_exit_process(uint32_t code) {
+  g_exit_code = code;
+  if (pthread_equal(pthread_self(), g_main_thread)) longjmp(g_exit_jmp, 1);
+  rt_fatal("ExitProcess called from a secondary thread (not supported yet)");
+}
+
+void rt_trap(CPU *c, uint64_t addr, int kind) {
+  (void)c;
+  if (rt_trap_jmp) { rt_trap_kind = kind; rt_trap_addr = addr; siglongjmp(*rt_trap_jmp, 1); }
+  static const char *names[] = {"?", "divide error", "int3", "ud2", "hlt", "int"};
+  rt_fatal("trap at %#llx: %s", (unsigned long long)addr, names[kind >= 0 && kind < 6 ? kind : 0]);
+}
+void rt_unsupported(CPU *c, uint64_t addr, const char *what) {
+  (void)c;
+  if (rt_trap_jmp) { rt_trap_kind = 98; rt_trap_addr = addr; siglongjmp(*rt_trap_jmp, 1); }
+  rt_fatal("instruction not translated yet at %#llx: %s", (unsigned long long)addr, what);
+}
+void rt_bad_jump(CPU *c, uint64_t addr, uint64_t target) {
+  (void)c;
+  if (rt_trap_jmp) { rt_trap_kind = 97; rt_trap_addr = addr; siglongjmp(*rt_trap_jmp, 1); }
+  rt_fatal("jump from %#llx to unknown target %#llx", (unsigned long long)addr, (unsigned long long)target);
+}
+
+void rt_cpuid(CPU *c) {
+  uint32_t leaf = (uint32_t)c->r[RAX];
+  uint32_t a = 0, b = 0, cx = 0, d = 0;
+  if (leaf == 0) { a = 1; b = 0x756E6547; d = 0x49656E69; cx = 0x6C65746E; }           /* GenuineIntel */
+  else if (leaf == 1) {
+    a = 0x000306A9;
+    b = 0x00010800;
+    d = (1u << 0) | (1u << 4) | (1u << 8) | (1u << 15) | (1u << 19) | (1u << 24) | (1u << 25) | (1u << 26);  /* fpu tsc cx8 cmov clfsh fxsr sse sse2 */
+    cx = 0;                                                                              /* no sse3+/avx: only what is translated */
+  } else if (leaf == 0x80000000u) { a = 0x80000001u; }
+  else if (leaf == 0x80000001u) { d = (1u << 29) | (1u << 20) | (1u << 11); cx = 1; }    /* lm nx syscall lahf */
+  c->r[RAX] = a; c->r[RBX] = b; c->r[RCX] = cx; c->r[RDX] = d;
+}
+uint64_t rt_rdtsc(void) {
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (uint64_t)ts.tv_sec * 3000000000ull + (uint64_t)ts.tv_nsec * 3;
+}
+
+/* ---- function lookup ---- */
+#define FCACHE 4096
+static struct { uint64_t addr; rt_fn fn; } g_fcache[FCACHE];
+rt_fn rt_find(uint64_t addr) {
+  unsigned h = (unsigned)((addr * 0x9E3779B97F4A7C15ull) >> 52) & (FCACHE - 1);
+  if (g_fcache[h].addr == addr && g_fcache[h].fn) return g_fcache[h].fn;
+  unsigned lo = 0, hi = rt_nfuncs;
+  while (lo < hi) {
+    unsigned mid = (lo + hi) / 2;
+    if (rt_funcs[mid].addr < addr) lo = mid + 1; else hi = mid;
+  }
+  if (lo < rt_nfuncs && rt_funcs[lo].addr == addr) {
+    g_fcache[h].addr = addr; g_fcache[h].fn = rt_funcs[lo].fn;
+    return rt_funcs[lo].fn;
+  }
+  return 0;
+}
+
+void rt_import_call(CPU *c, unsigned idx) {
+  rt_fn fn = rt_imports[idx].fn;
+  if (!fn) rt_fatal("Windows API not implemented yet: %s!%s", rt_imports[idx].dll, rt_imports[idx].name);
+  fn(c);
+}
+
+void rt_call(CPU *c, uint64_t target) {
+  uint64_t k = target - RT_IMPORT_BASE;
+  if (k < (uint64_t)rt_nimports * RT_IMPORT_STEP) { rt_import_call(c, (unsigned)(k / RT_IMPORT_STEP)); return; }
+  rt_fn fn = rt_find(target);
+  if (!fn) rt_fatal("indirect call to an address that is not a known function: %#llx", (unsigned long long)target);
+  fn(c);
+}
+
+/* ---- PE image ---- */
+static uint64_t default_import_addr(unsigned idx, const char *dll, const char *name) {
+  (void)dll; (void)name;
+  return RT_IMPORT_BASE + (uint64_t)idx * RT_IMPORT_STEP;
+}
+
+int rt_map_image(const unsigned char *pe, size_t size, int exec, uint64_t (*import_addr)(unsigned, const char *, const char *)) {
+  if (size < 0x200 || pe[0] != 'M' || pe[1] != 'Z') return -1;
+  const unsigned char *nt = pe + rd32(pe + 0x3C);
+  if (rd32(nt) != 0x4550 || rd16(nt + 4) != 0x8664) return -1;
+  unsigned nsec = rd16(nt + 6), optsz = rd16(nt + 20);
+  const unsigned char *opt = nt + 24;
+  uint64_t base = rd64(opt + 24);
+  uint32_t image_size = rd32(opt + 56), hdr_size = rd32(opt + 60);
+  uint64_t map_size = (image_size + 0xFFFFull) & ~0xFFFFull;
+  void *m = mmap((void *)base, map_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+  if (m == MAP_FAILED || (uint64_t)m != base) {
+    if (m != MAP_FAILED) munmap(m, map_size);
+    fprintf(stderr, "[recomp] cannot map image at %#llx (%s)\n", (unsigned long long)base, strerror(errno));
+    return -2;
+  }
+  g_map_base = base; g_map_size = map_size; g_pe = pe;
+  memcpy((void *)base, pe, hdr_size);
+  const unsigned char *sec = opt + optsz;
+  for (unsigned i = 0; i < nsec; i++, sec += 40) {
+    uint32_t vsize = rd32(sec + 8), va = rd32(sec + 12), rawsz = rd32(sec + 16), raw = rd32(sec + 20);
+    uint32_t n = rawsz;
+    if (vsize && vsize < n) n = vsize;
+    if (raw + (size_t)n > size) n = raw < size ? (uint32_t)(size - raw) : 0;
+    if (n) memcpy((void *)(base + va), pe + raw, n);
+  }
+  /* imports */
+  if (!import_addr) import_addr = default_import_addr;
+  uint32_t imp = rd32(opt + 112 + 8 * 1);
+  unsigned idx = 0;
+  if (imp) {
+    const unsigned char *d = (const unsigned char *)(base + imp);
+    for (; rd32(d + 12) || rd32(d + 16); d += 20) {
+      uint32_t ilt = rd32(d), iat = rd32(d + 16);
+      const char *dll = (const char *)(base + rd32(d + 12));
+      const unsigned char *look = (const unsigned char *)(base + (ilt ? ilt : iat));
+      static char ordname[16];
+      for (unsigned i = 0;; i++) {
+        uint64_t ent = rd64(look + 8 * i);
+        if (!ent) break;
+        const char *name;
+        if (ent >> 63) { snprintf(ordname, sizeof ordname, "ord%u", (unsigned)(ent & 0xFFFF)); name = ordname; }
+        else name = (const char *)(base + (ent & 0x7FFFFFFF) + 2);
+        uint64_t v = import_addr(idx++, dll, name);
+        memcpy((void *)(base + iat + 8 * i), &v, 8);
+      }
+    }
+  }
+  /* static TLS template */
+  uint32_t tls = rd32(opt + 112 + 8 * 9);
+  g_tls_start = g_tls_end = g_tls_index_va = 0;
+  if (tls) {
+    const unsigned char *t = (const unsigned char *)(base + tls);
+    g_tls_start = rd64(t); g_tls_end = rd64(t + 8); g_tls_index_va = rd64(t + 16);
+    if (g_tls_index_va) { uint32_t z = 0; memcpy((void *)g_tls_index_va, &z, 4); }
+  }
+  if (exec) rt_protect_image_readonly(-1);
+  return 0;
+}
+
+/* exec: 1 = code r-x and everything else read-only; 0 = everything read-only;
+ * -1 = normal run protections (code r-x, rest rw) for executing original code */
+void rt_protect_image_readonly(int exec) {
+  const unsigned char *pe = g_pe;
+  const unsigned char *nt = pe + rd32(pe + 0x3C);
+  unsigned nsec = rd16(nt + 6), optsz = rd16(nt + 20);
+  const unsigned char *sec = nt + 24 + optsz;
+  long pg = sysconf(_SC_PAGESIZE);
+  if (exec >= 0) mprotect((void *)g_map_base, g_map_size, PROT_READ);
+  if (exec == 0) return;
+  for (unsigned i = 0; i < nsec; i++, sec += 40) {
+    uint32_t vsize = rd32(sec + 8), va = rd32(sec + 12), rawsz = rd32(sec + 16), fl = rd32(sec + 36);
+    if (!(fl & 0x20000000)) continue;
+    uint64_t a = (g_map_base + va) & ~(uint64_t)(pg - 1);
+    uint64_t e = (g_map_base + va + (vsize > rawsz ? vsize : rawsz) + pg - 1) & ~(uint64_t)(pg - 1);
+    mprotect((void *)a, e - a, PROT_READ | PROT_EXEC);
+  }
+}
+
+void rt_unmap_image(void) {
+  if (g_map_size) munmap((void *)g_map_base, g_map_size);
+  g_map_base = g_map_size = 0;
+  memset(g_fcache, 0, sizeof g_fcache);
+}
+
+/* ---- threads: every host thread that runs guest code owns a CPU, a guest stack and a TEB ---- */
+#define GUEST_STACK (8u << 20)
+typedef struct ThreadState { CPU cpu; void *stack; void *teb; } ThreadState;
+static __thread ThreadState *t_state;
+
+void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit) {
+  unsigned char *teb = calloc(1, 0x4000);
+  uint64_t self = (uint64_t)teb, peb = (uint64_t)(teb + 0x2000), tlsarr = (uint64_t)(teb + 0x3000);
+  memcpy(teb + 0x08, &stack_base, 8);
+  memcpy(teb + 0x10, &stack_limit, 8);
+  memcpy(teb + 0x30, &self, 8);
+  uint64_t pid = (uint64_t)getpid(), tid = (uint64_t)(uintptr_t)pthread_self() & 0xFFFFFFF;
+  memcpy(teb + 0x40, &pid, 8);
+  memcpy(teb + 0x48, &tid, 8);
+  memcpy(teb + 0x58, &tlsarr, 8);
+  memcpy(teb + 0x60, &peb, 8);
+  memcpy(teb + 0x2000 + 0x10, &g_map_base, 8);
+  if (g_tls_end > g_tls_start) {
+    size_t n = (size_t)(g_tls_end - g_tls_start);
+    unsigned char *blk = calloc(1, n + 256);
+    memcpy(blk, (void *)g_tls_start, n);
+    uint64_t b = (uint64_t)blk;
+    memcpy(teb + 0x3000, &b, 8);
+  }
+  return teb;
+}
+
+CPU *rt_thread_cpu(void) {
+  if (!t_state) {
+    ThreadState *t = calloc(1, sizeof *t);
+    t->stack = mmap(0, GUEST_STACK, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (t->stack == MAP_FAILED) rt_fatal("cannot allocate a guest stack");
+    uint64_t top = (uint64_t)t->stack + GUEST_STACK;
+    t->teb = rt_teb_new(top, (uint64_t)t->stack);
+    t->cpu.gs_base = (uint64_t)t->teb;
+    t->cpu.r[RSP] = top - 0x100;
+    t->cpu.mxcsr = 0x1F80;
+    t_state = t;
+  }
+  return &t_state->cpu;
+}
+
+void rt_thread_release(void) {
+  if (!t_state) return;
+  munmap(t_state->stack, GUEST_STACK);
+  unsigned char *teb = t_state->teb;
+  uint64_t blk;
+  memcpy(&blk, teb + 0x3000, 8);
+  free((void *)blk);
+  free(teb);
+  free(t_state);
+  t_state = 0;
+}
+
+/* call a guest function from host code using the Windows x64 convention */
+uint64_t rt_guest_call(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3) {
+  CPU *c = rt_thread_cpu();
+  uint64_t sp = c->r[RSP];
+  c->r[RSP] = ((sp - 0x80) & ~15ull) - 0x20;       /* aligned, with shadow space */
+  c->r[RCX] = a0; c->r[RDX] = a1; c->r[R8] = a2; c->r[R9] = a3;
+  c->r[RSP] -= 8;
+  ST64(c->r[RSP], 0xDEAD0000DEAD0000ull);           /* return address is never jumped to */
+  rt_call(c, fn);
+  c->r[RSP] = sp;
+  return c->r[RAX];
+}
+
+/* ---- program run ---- */
+static void *main_thread(void *arg) {
+  (void)arg;
+  g_main_thread = pthread_self();
+  if (setjmp(g_exit_jmp) == 0) {
+    for (unsigned i = 0; rt_tls_callbacks[i]; i++) rt_guest_call(rt_tls_callbacks[i], rt_image_base, 1, 0, 0);
+    uint64_t r = rt_guest_call(rt_entry, 0, 0, 0, 0);
+    g_exit_code = (uint32_t)r;                       /* entry returned instead of calling ExitProcess */
+  }
+  rt_thread_release();
+  return 0;
+}
+
+int rt_run(const unsigned char *pe, size_t size, rt_out_fn out, void *ctx, const char *cmdline) {
+  g_out = out; g_out_ctx = ctx;
+  if (cmdline) g_cmdline = cmdline;
+  g_exit_code = 0;
+  int rc = rt_map_image(pe, size, 0, 0);
+  if (rc) return 0x7F000000 | (rc & 0xFF);
+  pthread_attr_t at;
+  pthread_attr_init(&at);
+  pthread_attr_setstacksize(&at, 256u << 20);        /* guest call depth maps to host call depth */
+  pthread_t th;
+  if (pthread_create(&th, &at, main_thread, 0) != 0) {
+    pthread_attr_setstacksize(&at, 32u << 20);
+    if (pthread_create(&th, &at, main_thread, 0) != 0) { rt_unmap_image(); return 0x7F0000FE; }
+  }
+  pthread_join(th, 0);
+  pthread_attr_destroy(&at);
+  rt_unmap_image();
+  return (int)g_exit_code;
+}
