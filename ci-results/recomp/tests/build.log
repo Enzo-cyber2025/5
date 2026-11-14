@@ -1,0 +1,13 @@
+built 57 programs (3 failed); references agree with each other: True
+BUILD FAILED gcc-O0/t05_float: /usr/bin/x86_64-w64-mingw32-ld: /tmp/ccXLsDE4.o:t05_float.c:(.text+0x113): undefined reference to `sqrt'
+/usr/bin/x86_64-w64-mingw32-ld: /tmp/ccXLsDE4.o:t05_float.c:(.text+0x132): undefined reference to `sqrtf'
+collect2: error: ld returned 1 exit status
+
+BUILD FAILED gcc-O2/t05_float: /usr/bin/x86_64-w64-mingw32-ld: /tmp/cc4LFfYW.o:t05_float.c:(.text+0x2c0): undefined reference to `sqrt'
+/usr/bin/x86_64-w64-mingw32-ld: /tmp/cc4LFfYW.o:t05_float.c:(.text+0x2df): undefined reference to `sqrtf'
+collect2: error: ld returned 1 exit status
+
+BUILD FAILED gcc-O3/t05_float: /usr/bin/x86_64-w64-mingw32-ld: /tmp/cc4EOplD.o:t05_float.c:(.text+0x360): undefined reference to `sqrt'
+/usr/bin/x86_64-w64-mingw32-ld: /tmp/cc4EOplD.o:t05_float.c:(.text+0x37f): undefined reference to `sqrtf'
+collect2: error: ld returned 1 exit status
+
