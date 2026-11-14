@@ -1,0 +1,1247 @@
+[20:29:39] SO build 26100 — v79 windows-latest p/ WARP novo (crash v78 = fastfail no JIT do D3D10Warp 20348 em CreatePixelShader)
+[20:29:39] SOBE inicio
+[20:29:39] sonda warp/dxgi inicio (system32 virgem)
+[20:29:41] warptest run inicio
+[20:29:41] warptest exit=0
+[20:29:41] warp: stage0: GetDC(NULL)=151062628 (desktop ok)
+[20:29:41] warp: stage1: CreateDXGIFactory1 hr=0x00000000 (dxgi NATIVO vivo)
+[20:29:41] warp: stage2: D3D11CreateDevice(WARP) hr=0x00000000 featureLevel=45056
+[20:29:41] warp: stage3: WARP OK - D3D11 por CPU FUNCIONA nativamente nesta VM
+[20:29:41] sonda warp fim warpOk=True
+[20:29:41] warpwin (janela+swapchain+present) inicio
+[20:29:41] warpwin cl: warpwin.c
+[20:29:48] warpwin exit=0 — SWAPCHAIN EM JANELA FUNCIONA (dx11 viavel E2E)
+[20:29:48] warpwin: stage1: CreateWindow hwnd=0000000000040218
+[20:29:48] warpwin: stage2: D3D11CreateDevice(WARP) hr=0x00000000 fl=45056
+[20:29:48] warpwin: stage3: CreateDXGIFactory1 hr=0x00000000
+[20:29:48] warpwin: stage4: CreateSwapChain hr=0x00000000
+[20:29:48] warpwin: stage5: Clear+Present hr=0x00000000 (dx11 EM JANELA ponta a ponta)
+[20:29:48] warpwin2 (bisect pos-device) inicio
+[20:29:48] warpwin2 cl: warpwin2.c
+[20:29:48] warpwin2 cl: D:\a\5\5\warpwin2.c(324): warning C4133: 'function': incompatible types - from 'ID3D11Query *' to 'ID3D11Asynchronous *'
+[20:29:48] warpwin2 cl: D:\a\5\5\warpwin2.c(324): warning C4133: 'function': incompatible types - from 'ID3D11Query *' to 'ID3D11Asynchronous *'
+[20:29:48] warpwin2 cl: D:\a\5\5\warpwin2.c(325): warning C4133: 'function': incompatible types - from 'ID3D11Query *' to 'ID3D11Asynchronous *'
+[20:29:49] warpwin2 exit=0
+[20:29:49] warpwin2: warpwin2: s0 inicio
+[20:29:49] warpwin2: warpwin2: s1 WARP FL10_0 device hr=0x00000000 got=0xa000
+[20:29:49] warpwin2: warpwin2: s2 CreateTexture2D RT 800x600...
+[20:29:49] warpwin2: warpwin2: s2 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s3 CreateRenderTargetView...
+[20:29:49] warpwin2: warpwin2: s3 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s4 CreateTexture2D D24S8...
+[20:29:49] warpwin2: warpwin2: s4 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s5 CreateDepthStencilView...
+[20:29:49] warpwin2: warpwin2: s5 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s6 OMSetRenderTargets+Clear...
+[20:29:49] warpwin2: warpwin2: s6 OK
+[20:29:49] warpwin2: warpwin2: s7 CreateTexture2D BC3 8192x8192...
+[20:29:49] warpwin2: warpwin2: s7 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s8 CreateTexture2D BC3 16384x16384 (FL10 max=8192)...
+[20:29:49] warpwin2: warpwin2: s8 hr=0x00000000 ? WARP ACEITA 16k em FL 10_0 (v75 provou)
+[20:29:49] warpwin2: warpwin2: s8b CreateShaderResourceView 16k + draw com ela bindada...
+[20:29:49] warpwin2: warpwin2: s8b srv hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s8b Draw com SRV 16k OK (nao foi aqui)
+[20:29:49] warpwin2: warpwin2: s9 VB dynamic + Map...
+[20:29:49] warpwin2: warpwin2: s9a hr=0x80070057 (vb=0000000000000000)
+[20:29:49] warpwin2: warpwin2: s10 janela hwnd=0000000000080070
+[20:29:49] warpwin2: warpwin2: s11 swapchain DISCARD (via device factory)...
+[20:29:49] warpwin2: warpwin2: s11 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s12 Present DISCARD...
+[20:29:49] warpwin2: warpwin2: s12 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s13 swapchain FLIP_SEQUENTIAL...
+[20:29:49] warpwin2: warpwin2: s13 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s14 Present FLIP...
+[20:29:49] warpwin2: warpwin2: s14 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s15 D3DCompile CS 4.0...
+[20:29:49] warpwin2: warpwin2: s15 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s16a raw buffer hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s16b CreateComputeShader (ComputeShaderTransformer?)...
+[20:29:49] warpwin2: warpwin2: s16b hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s16c UAV raw hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s16d CSSetShader+Dispatch...
+[20:29:49] warpwin2: warpwin2: s16d OK
+[20:29:49] warpwin2: warpwin2: s17 D3DCompile vs_4_0/ps_4_0...
+[20:29:49] warpwin2: warpwin2: s17a vs hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s17b ps hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s18 CreateInputLayout...
+[20:29:49] warpwin2: warpwin2: s18 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s19 CreateVertexShader+PixelShader+Draw...
+[20:29:49] warpwin2: warpwin2: s19 OK (draw completo no WARP FL 10_0)
+[20:29:49] warpwin2: warpwin2: s8c CreateTexture2D R32G32B32A32F 16384x16384 (4GB+16MB, overflow?)...
+[20:29:49] warpwin2: warpwin2: s8c hr=0x8007000e ft=0000000000000000
+[20:29:49] warpwin2: warpwin2: s21 mip-chain+GenerateMips...
+[20:29:49] warpwin2: warpwin2: s21a hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s21b srv hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s21c GenerateMips OK
+[20:29:49] warpwin2: warpwin2: s22 BC3 2048 com InitData (upload 4MB)...
+[20:29:49] warpwin2: warpwin2: s22 hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s22b UpdateSubresource OK
+[20:29:49] warpwin2: warpwin2: s23a staging hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s23b default hr=0x00000000
+[20:29:49] warpwin2: warpwin2: s23c CopyResource OK
+[20:29:49] warpwin2: warpwin2: s23d Map READ hr=0x887a0005
+[20:29:49] warpwin2: warpwin2: s24a CreateQuery hr=0x887a0005
+[20:29:49] warpwin2: warpwin2: s20 FIM (fails=0) ? todos os estagios do jogo cobertos
+[20:29:49] sonda dxgi-enum inicio
+[20:29:50] dxgienum exit=0
+[20:29:50] enum: stage1: factory ok
+[20:29:50] enum: adapter[0] = Microsoft Basic Render Driver | vendor=0x1414 device=0x8C vram=0 MB
+[20:29:50] enum: adapter[1] = Microsoft Basic Render Driver | vendor=0x1414 device=0x8C vram=0 MB
+[20:29:50] enum: total adapters: 2 (WARP visivel pro engine!)
+[20:29:50] sonda dxgi-enum fim
+[20:29:51] mesa 7z: 70257286 bytes
+[20:29:56] dxvk tar.gz: 10310666 bytes
+[20:29:56] tar dxvk inicio
+[20:29:56] tar dxvk fim rc=0
+[20:29:56] copias dxvk jogo inicio
+[20:29:56] copias dxvk jogo fim
+[20:29:56] dxvk system32 PULADO — WARP vivo, System32 INTACTO
+[20:29:56] vulkan loader antes: x64=True x86=True
+[20:29:56] vktest inicio
+[20:29:56] vktest lvp264 PULADO (WARP venceu)
+[20:29:56] vktest dzn264 PULADO (WARP venceu)
+[20:29:56] NENHUM ICD Vulkan passou — boots dx11 vao rodar com o ICD padrao (26.2.4)
+[20:29:56] wgl64 inicio
+[20:29:56] wgl64 csc inicio
+[20:29:56] wgl64 csc fim
+[20:29:56] wgl64 run inicio
+[20:29:57] wgl64 run fim exit=0
+[20:29:57] wgl-janela inicio
+[20:29:57] winwgl run inicio
+[20:29:58] winwgl exit=1
+[20:29:58] winwgl: stage1: janela criada hwnd=328216
+[20:29:58] winwgl: stage2: GetDC(janela) ok
+[20:29:58] winwgl: stage3: ChoosePixelFormat ok pf=63
+[20:29:58] winwgl: stage4a: SetPixelFormat(pfd=NULL) OK
+[20:29:58] winwgl: stage4: SetPixelFormat(pfd) ok
+[20:29:58] winwgl: stage5: wglCreateContext=NULL err=31
+[20:29:58] wgl-janela fim winWglOk=False
+[20:29:58] winwgl falhou na 26.2.4 — baixando Mesa 25.3.6
+[20:29:59] mesa 25.3.6: 66716214 bytes
+[20:30:03] 7z 25.3.6 exit=0
+[20:30:03] 253w: C:\Windows\System32\opengl32.dll
+[20:30:03] 253w: C:\Windows\System32\libgallium_wgl.dll
+[20:30:03] 253w: C:\Windows\System32\libEGL.dll
+[20:30:03] 253w: C:\Windows\System32\libGLESv1_CM.dll
+[20:30:03] 253w: C:\Windows\System32\libGLESv2.dll
+[20:30:03] 253w: C:\Windows\SysWOW64\opengl32.dll
+[20:30:03] 253w: C:\Windows\SysWOW64\libgallium_wgl.dll
+[20:30:03] 253w: C:\Windows\SysWOW64\libEGL.dll
+[20:30:03] 253w: C:\Windows\SysWOW64\libGLESv1_CM.dll
+[20:30:03] 253w: C:\Windows\SysWOW64\libGLESv2.dll
+[20:30:03] winwgl(25.3.6) run inicio
+[20:30:08] winwgl(25.3.6) exit=1
+[20:30:08] winwgl253: stage1: janela criada hwnd=393752
+[20:30:08] winwgl253: stage2: GetDC(janela) ok
+[20:30:08] winwgl253: stage3: ChoosePixelFormat ok pf=43
+[20:30:08] winwgl253: stage4a: SetPixelFormat(pfd=NULL) OK
+[20:30:08] winwgl253: stage4: SetPixelFormat(pfd) ok
+[20:30:08] winwgl253: stage5: wglCreateContext=NULL err=31
+[20:30:09] pnp display: Microsoft Hyper-V Video [VMBUS\{DA0A7802-E377-4AAC-8E77-0558EB1073F8}\{5620E0C7-8062-4DCE-AEB7-520C7EF76171}]
+[20:30:09] desativando adapter de video: Microsoft Hyper-V Video
+[20:30:17] adapter desativado — desktop no Basic Render Driver agora?
+[20:30:17] pnp display pos: Microsoft Hyper-V Video [Error]
+[20:30:17] winwgl(pos-pnp) run inicio
+[20:30:17] winwgl(pos-pnp) exit=1
+[20:30:17] winwglpnp: stage1: janela criada hwnd=393780
+[20:30:17] winwglpnp: stage2: GetDC(janela) ok
+[20:30:17] winwglpnp: stage3: ChoosePixelFormat ok pf=43
+[20:30:17] winwglpnp: stage4a: SetPixelFormat(pfd=NULL) OK
+[20:30:17] winwglpnp: stage4: SetPixelFormat(pfd) ok
+[20:30:17] winwglpnp: stage5: wglCreateContext=NULL err=31
+[20:30:18] warppnp: stage0: GetDC(NULL)=1006700621 (desktop ok)
+[20:30:18] warppnp: stage1: CreateDXGIFactory1 hr=0x00000000 (dxgi NATIVO vivo)
+[20:30:18] warppnp: stage2: D3D11CreateDevice(WARP) hr=0x00000000 featureLevel=45056
+[20:30:18] warppnp: stage3: WARP OK - D3D11 por CPU FUNCIONA nativamente nesta VM
+[20:30:18] enum-pos-pnp: stage1: factory ok
+[20:30:18] enum-pos-pnp: adapter[0] = Microsoft Basic Render Driver | vendor=0x1414 device=0x8C vram=0 MB
+[20:30:18] enum-pos-pnp: adapter[1] = Microsoft Basic Render Driver | vendor=0x1414 device=0x8C vram=0 MB
+[20:30:18] enum-pos-pnp: total adapters: 2 (WARP visivel pro engine!)
+[20:30:18] warpwinpnp: stage1: CreateWindow hwnd=0000000000070234
+[20:30:18] warpwinpnp: stage2: D3D11CreateDevice(WARP) hr=0x00000000 fl=45056
+[20:30:18] warpwinpnp: stage3: CreateDXGIFactory1 hr=0x00000000
+[20:30:18] warpwinpnp: stage4: CreateSwapChain hr=0x00000000
+[20:30:18] warpwinpnp: stage5: Clear+Present hr=0x00000000 (dx11 EM JANELA ponta a ponta)
+[20:30:18] wgl32 csc inicio
+[20:30:18] wgl32 csc fim
+[20:30:18] wgl32 run inicio
+[20:30:21] wgl32 run fim exit=0
+[20:30:21] WARP vivo — restaurando d3d11/dxgi NATIVOS e bootando SEM DXVK
+[20:30:21] DXVK removido da pasta do jogo: d3d11.dll
+[20:30:21] DXVK removido da pasta do jogo: dxgi.dll
+[20:30:21] DXVK removido da pasta do jogo: d3d10core.dll
+[20:30:21] DXVK removido da pasta do jogo: d3d9.dll
+[20:30:21] shim: compilando d3d11.dll (x64) em C:\ets2demo\bin\win_x64
+[20:30:21] shim: d3d11_real do System32 atual
+[20:30:21] shim: exports do real (51): CreateDirect3D11DeviceFromDXGIDevice,CreateDirect3D11SurfaceFromDXGISurface,D3D11CoreCreateDevice,D3D11CoreCreateLayeredDevice,D3D11CoreGetLayeredDeviceSize,D3D11CoreRegisterLayers,D3D11CreateDevice,D3D11CreateDeviceAndSwapChain,D3D11CreateDeviceForD3D12,D3D11On12CreateDevice,D3DKMTCloseAdapter,D3DKMTCreateAllocation,D3DKMTCreateContext,D3DKMTCreateDevice,D3DKMTCreateSynchronizationObject,D3DKMTDestroyAllocation,D3DKMTDestroyContext,D3DKMTDestroyDevice,D3DKMTDestroySynchronizationObject,D3DKMTEscape,D3DKMTGetContextSchedulingPriority,D3DKMTGetDeviceState,D3DKMTGetDisplayModeList,D3DKMTGetMultisampleMethodList,D3DKMTGetRuntimeData,D3DKMTGetSharedPrimaryHandle,D3DKMTLock,D3DKMTOpenAdapterFromHdc,D3DKMTOpenResource,D3DKMTPresent,D3DKMTQueryAdapterInfo,D3DKMTQueryAllocationResidency,D3DKMTQueryResourceInfo,D3DKMTRender,D3DKMTSetAllocationPriority,D3DKMTSetContextSchedulingPriority,D3DKMTSetDisplayMode,D3DKMTSetDisplayPrivateDriverFormat,D3DKMTSetGammaRamp,D3DKMTSetVidPnSourceOwner,D3DKMTSignalSynchronizationObject,D3DKMTUnlock,D3DKMTWaitForSynchronizationObject,D3DKMTWaitForVerticalBlankEvent,D3DPerformance_BeginEvent,D3DPerformance_EndEvent,D3DPerformance_GetStatus,D3DPerformance_SetMarker,EnableFeatureLevelUpgrade,OpenAdapter10,OpenAdapter10_2
+[20:30:21] shim: imports estaticos do jogo em d3d11.dll (0): 
+[20:30:21] shim .def: LIBRARY d3d11 | EXPORTS | D3D11CreateDevice | D3D11CreateDeviceAndSwapChain | D3D11CoreCreateDevice
+[20:30:21] shim cl: d3d11shim.c
+[20:30:22] shim cl:    Creating library C:\ets2demo\bin\win_x64\d3d11.lib and object C:\ets2demo\bin\win_x64\d3d11.exp
+[20:30:22] shim: INSTALADO C:\ets2demo\bin\win_x64\d3d11.dll (+d3d11_real.dll) link exit=0
+[20:30:22] shim exp: Dump of file C:\ets2demo\bin\win_x64\d3d11.dll
+[20:30:22] shim exp: Section contains the following exports for d3d11.dll
+[20:30:22] shim exp: 1    0 00001000 D3D11CoreCreateDevice
+[20:30:22] shim exp: 2    1 00001270 D3D11CreateDevice
+[20:30:22] shim exp: 3    2 00001510 D3D11CreateDeviceAndSwapChain
+[20:30:22] dxgishim: dxgi_real.dll copiado do System32 atual
+[20:30:22] dxgishim: secao dxgi dos imports do d3d11.dll: 1801EDD20 Import Address Table | 18022E3E8 Import Name Table | 0 time date stamp | 0 Index of first forwarder reference | 5 CreateDXGIFactory2
+[20:30:22] dxgishim: d3d11.dll importa do dxgi alem dos meus 3: 
+[20:30:22] dxgishim cl: dxgishim.c
+[20:30:23] dxgishim cl: D:\a\5\5\dxgishim.c(64): warning C4996: 'wcscpy': This function or variable may be unsafe. Consider using wcscpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[20:30:23] dxgishim cl:    Creating library C:\ets2demo\bin\win_x64\dxgi.lib and object C:\ets2demo\bin\win_x64\dxgi.exp
+[20:30:23] dxgishim: INSTALADO C:\ets2demo\bin\win_x64\dxgi.dll (+dxgi_real.dll) link exit=0
+[20:30:23] dxgishim exp: 1 ordinal base
+[20:30:23] dxgishim exp: ordinal hint RVA      name
+[20:30:23] dxgishim exp: 1    0 00001500 CreateDXGIFactory
+[20:30:23] dxgishim exp: 2    1 00001610 CreateDXGIFactory1
+[20:30:23] dxgishim exp: 3    2 00001700 CreateDXGIFactory2
+[20:30:23] WER LocalDumps ATIVO (minidump em D:\a\5\5\dumps)
+[20:30:23] boot x64 dx11 SHIM WARP inicio
+[20:30:25] boot x64 dx11 SHIM WARP: pid 8888
+[20:30:30] boot x64 dx11 SHIM WARP iter 1/120 vivo=False cpu=-1 thr=0
+[20:30:30] boot x64 dx11 SHIM WARP: processo SAIU na iter 1 — ExitCode=-1073740791 (0xC0000005=crash; 0=limpo)
+[20:30:30] boot x64 dx11 SHIM WARP FIM vivo=False
+[20:30:30] shimlog: init real=00007FFDEA350000 D3D11CreateDevice=00007FFDEA3D3AB0 AndSwapChain=00007FFDEA3D2260 Core=00007FFDEA35D6B0
+[20:30:30] shimlog: CreateDevice: adapter=0000000000000000 type=1 flags=0x0 nfl=1
+[20:30:30] shimlog: CreateDevice: HARDWARE sem adapter = BRD -> WARP direto
+[20:30:30] shimlog: CreateDevice: WARP-direto hr=0x00000001 flPedida=40960 flObtida=40960
+[20:30:30] shimlog: CreateDevice: S_FALSE -> S_OK (WARP de FL menor)
+[20:30:30] shimlog: CreateDevice: adapter=0000000000000000 type=1 flags=0x0 nfl=1
+[20:30:30] shimlog: CreateDevice: HARDWARE sem adapter = BRD -> WARP direto
+[20:30:30] shimlog: CreateDevice: WARP-direto hr=0x887a0004 flPedida=49408 flObtida=0
+[20:30:30] shimlog: CreateDevice: WARP falhou ? tentando o original
+[20:30:30] shimlog: CreateDevice: original hr=0x887a0004 (ppDevice=0000000000000000)
+[20:30:30] shimlog: CreateDevice: original insuficiente (hr=0x887a0004, probe ppDevice=pede device) ? RETRY WARP
+[20:30:30] shimlog: CreateDevice: WARP hr=0x887a0004 flPedida=49408 flObtida=0
+[20:30:30] shimlog: CreateDevice: adapter=0000000000000000 type=1 flags=0x0 nfl=1
+[20:30:30] shimlog: CreateDevice: HARDWARE sem adapter = BRD -> WARP direto
+[20:30:30] shimlog: CreateDevice: WARP-direto hr=0x887a0004 flPedida=49152 flObtida=0
+[20:30:30] shimlog: CreateDevice: WARP falhou ? tentando o original
+[20:30:30] shimlog: CreateDevice: original hr=0x887a0004 (ppDevice=0000000000000000)
+[20:30:30] shimlog: CreateDevice: original insuficiente (hr=0x887a0004, probe ppDevice=pede device) ? RETRY WARP
+[20:30:30] shimlog: CreateDevice: WARP hr=0x887a0004 flPedida=49152 flObtida=0
+[20:30:30] shimlog: CreateDevice: adapter=0000000000000000 type=1 flags=0x0 nfl=1
+[20:30:30] shimlog: CreateDevice: HARDWARE sem adapter = BRD -> WARP direto
+[20:30:30] shimlog: CreateDevice: WARP-direto hr=0x887a0004 flPedida=45312 flObtida=0
+[20:30:30] shimlog: CreateDevice: WARP falhou ? tentando o original
+[20:30:30] shimlog: CreateDevice: original hr=0x887a0004 (ppDevice=0000000000000000)
+[20:30:30] shimlog: CreateDevice: original insuficiente (hr=0x887a0004, probe ppDevice=pede device) ? RETRY WARP
+[20:30:30] shimlog: CreateDevice: WARP hr=0x887a0004 flPedida=45312 flObtida=0
+[20:30:30] shimlog: CreateDevice: adapter=0000000000000000 type=1 flags=0x0 nfl=1
+[20:30:30] shimlog: CreateDevice: HARDWARE sem adapter = BRD -> WARP direto
+[20:30:30] shimlog: CreateDevice: WARP-direto hr=0x887a0004 flPedida=45056 flObtida=0
+[20:30:30] shimlog: CreateDevice: WARP falhou ? tentando o original
+[20:30:30] shimlog: CreateDevice: original hr=0x887a0004 (ppDevice=0000000000000000)
+[20:30:30] shimlog: CreateDevice: original insuficiente (hr=0x887a0004, probe ppDevice=pede device) ? RETRY WARP
+[20:30:30] shimlog: CreateDevice: WARP hr=0x887a0004 flPedida=45056 flObtida=0
+[20:30:30] shimlog: CreateDevice: adapter=0000000000000000 type=1 flags=0x0 nfl=1
+[20:30:30] shimlog: CreateDevice: HARDWARE sem adapter = BRD -> WARP direto
+[20:30:30] shimlog: CreateDevice: WARP-direto hr=0x887a0004 flPedida=41216 flObtida=0
+[20:30:30] shimlog: CreateDevice: WARP falhou ? tentando o original
+[20:30:30] shimlog: CreateDevice: original hr=0x887a0004 (ppDevice=0000000000000000)
+[20:30:30] shimlog: CreateDevice: original insuficiente (hr=0x887a0004, probe ppDevice=pede device) ? RETRY WARP
+[20:30:30] shimlog: CreateDevice: WARP hr=0x887a0004 flPedida=41216 flObtida=0
+[20:30:30] SHIM VIVO: o jogo criou device pelo nosso d3d11
+[20:30:30] dxgilog: init real=00007FFDEAB40000 f0=00007FFDEAB8DE00 f1=00007FFDEAB8DF30 f2=00007FFDEAB92B50
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 0 ignoradas)
+[20:30:30] dxgilog: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: EnumAdapters1[1] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: EnumAdapters1[2] hr=0x887a0002
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:30:30] dxgilog: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] dxgilog: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:30:30] WER1000 x64: 20:30:26 Faulting application name: eurotrucks2.exe, version: 1.40.4.8, time stamp: 0x60ae81bd Faulting module name: D3D10Warp.dll, version: 26.2.4.0, time stamp: 0x6ac0962a Exception code: 0xc0000409 Fault offset: 0x00000000008bc329 Faulting process id: 0x22B8 Faulting application start time: 0x1DD7476FACD1
+[20:30:33] dump: eurotrucks2.exe.8888.dmp 5.9 MB
+[20:30:33] cdb encontrado: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe
+[20:30:39] cdb: 
+[20:30:39] cdb: ************* Preparing the environment for Debugger Extensions Gallery repositories **************
+[20:30:39] cdb:    ExtensionRepository : Implicit
+[20:30:39] cdb:    UseExperimentalFeatureForNugetShare : true
+[20:30:39] cdb:    AllowNugetExeUpdate : true
+[20:30:39] cdb:    NonInteractiveNuget : true
+[20:30:39] cdb:    AllowNugetMSCredentialProviderInstall : true
+[20:30:39] cdb:    AllowParallelInitializationOfLocalRepositories : true
+[20:30:39] cdb: 
+[20:30:39] cdb:    EnableRedirectToV8JsProvider : false
+[20:30:39] cdb: 
+[20:30:39] cdb:    -- Configuring repositories
+[20:30:39] cdb:       ----> Repository : LocalInstalled, Enabled: true
+[20:30:39] cdb:       ----> Repository : UserExtensions, Enabled: true
+[20:30:39] cdb: 
+[20:30:39] cdb: >>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.016 seconds
+[20:30:39] cdb: 
+[20:30:39] cdb: ************* Waiting for Debugger Extensions Gallery to Initialize **************
+[20:30:39] cdb: 
+[20:30:39] cdb: >>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.531 seconds
+[20:30:39] cdb:    ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+[20:30:39] cdb:    ----> Repository : LocalInstalled, Enabled: true, Packages count: 30
+[20:30:39] cdb: 
+[20:30:39] cdb: Microsoft (R) Windows Debugger Version 10.0.26100.9457 AMD64
+[20:30:39] cdb: Copyright (c) Microsoft Corporation. All rights reserved.
+[20:30:39] cdb: 
+[20:30:39] cdb: 
+[20:30:39] cdb: Loading Dump File [D:\a\5\5\dumps\eurotrucks2.exe.8888.dmp]
+[20:30:39] cdb: User Mini Dump File: Only registers, stack and portions of memory are available
+[20:30:39] cdb: 
+[20:30:39] cdb: Symbol search path is: srv*
+[20:30:39] cdb: Executable search path is: 
+[20:30:39] cdb: Windows 10 Version 26100 MP (4 procs) Free x64
+[20:30:39] cdb: Product: Server, suite: TerminalServer DataCenter SingleUserTS
+[20:30:39] cdb: Edition build lab: 26100.1.amd64fre.ge_release.240331-1435
+[20:30:39] cdb: Debug session time: Sat Nov 14 20:30:27.000 2026 (UTC + 0:00)
+[20:30:39] cdb: System Uptime: 0 days 0:09:17.671
+[20:30:39] cdb: Process Uptime: 0 days 0:00:02.000
+[20:30:39] cdb: ................................................................
+[20:30:39] cdb: ........
+[20:30:39] cdb: Loading unloaded module list
+[20:30:39] cdb: .
+[20:30:39] cdb: This dump file has an exception of interest stored in it.
+[20:30:39] cdb: The stored exception information can be accessed via .ecxr.
+[20:30:39] cdb: (22b8.20e0): Security check failure or stack buffer overrun - code c0000409 (first/second chance not available)
+[20:30:39] cdb: Subcode: 0x7 FAST_FAIL_FATAL_APP_EXIT 
+[20:30:39] cdb: 
+[20:30:39] cdb: +------------------------------------------------------------------------+
+[20:30:39] cdb: | This target supports Hardware-enforced Stack Protection. A HW based    |
+[20:30:39] cdb: | "Shadow Stack" may be available to assist in debugging and analysis.   |
+[20:30:39] cdb: | See aka.ms/userhsp for more info.                                      |
+[20:30:39] cdb: |                                                                        |
+[20:30:39] cdb: | dps @ssp                                                               |
+[20:30:39] cdb: |                                                                        |
+[20:30:39] cdb: +------------------------------------------------------------------------+
+[20:30:39] cdb: 
+[20:30:39] cdb: For analysis of this file, run !analyze -v
+[20:30:39] cdb: D3D10Warp!_jit_debug_register_code+0x63b0e9:
+[20:30:39] cdb: 00007ffd`dfeac329 cd29            int     29h
+[20:30:39] cdb: 0:000> cdb: Reading initial command '.symfix; .reload; kv 40; q'
+[20:30:39] cdb: ................................................................
+[20:30:39] cdb: ........
+[20:30:39] cdb: Loading unloaded module list
+[20:30:39] cdb: .
+[20:30:39] cdb: 
+[20:30:39] cdb: ************* Symbol Loading Error Summary **************
+[20:30:39] cdb: Module name            Error
+[20:30:39] cdb: D3D10Warp              The system cannot find the file specified
+[20:30:39] cdb: 
+[20:30:39] cdb: You can troubleshoot most symbol related issues by turning on symbol loading diagnostics (!sym noisy) and repeating the command that caused symbols to be loaded.
+[20:30:39] cdb: You should also verify that your symbol search path (.sympath) is correct.
+[20:30:39] cdb: Child-SP          RetAddr               : Args to Child                                                           : Call Site
+[20:30:39] cdb: 00000036`5ef7c9a0 00007ffd`dff04880     : 00000000`00000000 00007ffd`e184b780 00007ffd`e1699f1c 00000000`39000005 : D3D10Warp!_jit_debug_register_code+0x63b0e9
+[20:30:39] cdb: 00000036`5ef7c9d0 00007ffd`dff031f3     : 000001d0`e1802cd0 000001d0`e1802cd0 00000000`0000001d 000001d0`e0a729d0 : D3D10Warp!_jit_debug_register_code+0x693640
+[20:30:39] cdb: 00000036`5ef7ca90 00007ffd`dff023aa     : 000001d0`e1f93d00 00000000`00000000 000001d0`e2292a38 00007ffd`dffc6e47 : D3D10Warp!_jit_debug_register_code+0x691fb3
+[20:30:39] cdb: 00000036`5ef7d6b0 00007ffd`df831c96     : 000001d0`e2290e70 000001d0`e0a19a10 000001d0`e1f93e58 00000000`00000248 : D3D10Warp!_jit_debug_register_code+0x69116a
+[20:30:39] cdb: 00000036`5ef7d700 00007ffd`dfed63f6     : 000001d0`e0a19a10 000001d0`e1f93e58 000001d0`e2288a40 00000000`00000001 : D3D10Warp!OpenAdapter10_2+0x18ff96
+[20:30:39] cdb: 00000036`5ef7d740 00007ffd`dfed7b7c     : 000001d0`e1f93e58 000001d0`e0896820 000001d0`e0a19a10 00000000`00000000 : D3D10Warp!_jit_debug_register_code+0x6651b6
+[20:30:39] cdb: 00000036`5ef7d770 00007ffd`dfed8b4b     : 000001d0`e2289130 00007ff6`5c1e2800 000001d0`e1803a80 000001d0`e1f93e48 : D3D10Warp!_jit_debug_register_code+0x66693c
+[20:30:39] cdb: 00000036`5ef7d7a0 00007ffd`df69b2ca     : 000001d0`e1f93e48 000001d0`e0a19a10 000001d0`e0a19a10 00000000`00000000 : D3D10Warp!_jit_debug_register_code+0x66790b
+[20:30:39] cdb: 00000036`5ef7d7d0 00007ffd`ea43d932     : 00000000`00000000 00000036`5ef7d900 00000036`5ef7da70 000001d0`e1f93e38 : D3D10Warp!D3DKMTWaitForSynchronizationObject2+0x7d1a
+[20:30:39] cdb: 00000036`5ef7d800 00007ffd`ea382bb8     : 000001d0`e1f93d38 00007ffd`ea382d14 00000000`00000000 000001d0`e1f93d38 : d3d11_real!CPixelShader::CLS::FinalConstruct+0xb371e
+[20:30:39] cdb: 00000036`5ef7d970 00007ffd`ea382b04     : 000001d0`e1f93d38 00007ffd`ea5451a0 000001d0`e1f93d00 00000036`5ef7daa0 : d3d11_real!CLayeredObjectWithCLS<CPixelShader>::FinalConstruct+0x98
+[20:30:39] cdb: 00000036`5ef7d9e0 00007ffd`ea372bf5     : 000001d0`e1f93d30 00000036`5ef7df70 00000000`00000000 00000000`00000036 : d3d11_real!CLayeredObjectWithCLS<CPixelShader>::CreateInstance+0xa8
+[20:30:39] cdb: 00000036`5ef7da30 00007ffd`ea36cf76     : 00000000`00000000 00007ffd`ea3cacd0 00000000`00000500 000001d0`e09ff598 : d3d11_real!CDevice::CreateLayeredChild+0x8c5
+[20:30:39] cdb: 00000036`5ef7ddb0 00007ffd`ea36d5f8     : 00007ffd`ea3cacd0 00000000`00000003 00007ff6`5c1e2894 000001d0`e1f93d00 : d3d11_real!NDXGI::CDevice::CreateLayeredChild+0x366
+[20:30:39] cdb: 00000036`5ef7deb0 00007ffd`ea36d1f6     : 000001d0`e1f93d00 000001d0`e1f93d00 00000036`5ef7df70 000001d0`dfc70320 : d3d11_real!CUseCountedObject<NOutermost::CDeviceChild>::CUseCountedObject<NOutermost::CDeviceChild>+0x298
+[20:30:39] cdb: 00000036`5ef7df40 00007ffd`ea3ced97     : 000001d0`e09ff540 00000000`00000009 00007ff6`5c1e2740 00000000`00000000 : d3d11_real!NOutermost::CDevice::CreateLayeredChild+0x166
+[20:30:39] cdb: 00000036`5ef7e050 00007ffd`ea38c6b5     : 00007ff6`5c1e2740 00000000`81a16000 00000036`5ef7e2e9 00000000`00000000 : d3d11_real!CDevice::CreateAndRecreateLayeredChild<SD3D11LayeredPixelShaderCreationArgs>+0x63
+[20:30:39] cdb: 00000036`5ef7e0b0 00007ffd`ea3d29e8     : 000001d0`e09ffd80 00007ff6`5c1e2740 00000000`00000124 00000000`00000000 : d3d11_real!CDevice::CreatePixelShader_Worker+0x229
+[20:30:39] cdb: 00000036`5ef7e240 00007ff6`5b13dfbf     : 000001d0`e2240d60 00000036`5ef7e2e9 00000000`00000320 000001d0`80efd040 : d3d11_real!CDevice::CreatePixelShader+0x28
+[20:30:39] cdb: 00000036`5ef7e290 00007ff6`5b0f2d11     : 00000000`00000000 00007ff6`5c28d400 00000000`00000000 00007ff6`5c0a8441 : eurotrucks2+0x17dfbf
+[20:30:39] cdb: 00000036`5ef7e350 00007ff6`5bce9488     : 00000000`00000000 00000000`00000000 00000000`00000000 00000000`00000000 : eurotrucks2+0x132d11
+[20:30:39] cdb: 00000036`5ef7e380 00007ff6`5b270b6e     : 000001d0`0cc2000b 00000000`00000001 00000000`00000001 00000000`00000000 : eurotrucks2+0xd29488
+[20:30:39] cdb: 00000036`5ef7e3b0 00007ff6`5b268491     : 00000000`00000001 00000000`00000400 00000000`00000384 feeefeee`feeefeee : eurotrucks2+0x2b0b6e
+[20:30:39] cdb: 00000036`5ef7e3e0 00007ff6`5b2571bf     : 00007ff6`5c28d430 00007ff6`00000008 00007ff6`00000400 00007ff6`00000300 : eurotrucks2+0x2a8491
+[20:30:39] cdb: 00000036`5ef7f640 00007ff6`5b0e58c3     : 00007ff6`5c716c90 000001d0`e05cdd10 00000000`00000000 00007ff6`5c608a10 : eurotrucks2+0x2971bf
+[20:30:39] cdb: 00000036`5ef7f690 00007ff6`5b0e67b5     : 000001d0`e059b1b0 000001d0`e05cdd10 000001d0`e059b0d0 00000036`00000012 : eurotrucks2+0x1258c3
+[20:30:39] cdb: 00000036`5ef7f6c0 00007ff6`5b0e766c     : 00000000`000064c0 00000000`00000001 00000000`00000000 00000000`00000000 : eurotrucks2+0x1267b5
+[20:30:39] cdb: 00000036`5ef7f760 00007ff6`5c08a75a     : 00000000`00000000 00007ff6`5c28cd88 00000000`00000000 00000000`00000000 : eurotrucks2+0x12766c
+[20:30:39] cdb: 00000036`5ef7f7b0 00007ffe`2331dd37     : 00000000`00000000 00000000`00000000 00000000`00000000 00000000`00000000 : eurotrucks2+0x10ca75a
+[20:30:39] cdb: 00000036`5ef7f7f0 00007ffe`23f9f2bc     : 00000000`00000000 00000000`00000000 000004f0`fffffb30 000004d0`fffffb30 : kernel32!BaseThreadInitThunk+0x17
+[20:30:39] cdb: 00000036`5ef7f820 00000000`00000000     : 00000000`00000000 00000000`00000000 00000000`00000000 00000000`00000000 : ntdll!RtlUserThreadStart+0x2c
+[20:30:39] cdb: quit:
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+[20:30:39] cdb: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'
+[20:30:39] hibrido: montando d3d11-DXVK + dxgi-NOSSO->dxgi-DXVK
+[20:30:39] hibrido: dxvk x64 em C:\dxvk\dxvk-2.7.1\x64
+[20:30:39] hibrido: dlls no lugar; ICD=C:\mesa3d\x64\lvp_icd.x86_64.json
+[20:30:39] hib-dumpbin: dxgi.dll
+[20:30:39] hib-dumpbin: 4 CreateDXGIFactory1
+[20:30:39] hib-dumpbin: 2 linhas DXGI nos imports do d3d11-DXVK
+[20:30:39] hibrido: Documents antigo em .boot1 — boot VIRGEM
+[20:30:39] hibrido: config.cfg windowed recriado
+[20:30:39] hib-vk: chave Vulkan\Drivers garantida no registro
+[20:30:39] hib-vk: loader da imagem 1.3.300.0 de 2026-10-24
+[20:30:39] hib-vk lvp264reg inicio (ICD=C:\mesa3d\x64\lvp_icd.x86_64.json)
+[20:30:39] hib-vk[lvp264reg]: vkCreateInstance rc=0 OK
+[20:30:39] hib-vk[lvp264reg]: vkEnumeratePhysicalDevices(count) rc=0 n=1
+[20:30:39] hib-vk[lvp264reg]: GPU[0]: llvmpipe (LLVM 23.1.2, 256 bits)
+[20:30:39] hib-vk[lvp264reg]: VULKAN OK - loader + ICD lavapipe funcionam
+[20:30:39] hib-vk[lvp264reg]: INFO:              Using Vulkan Loader C:\Windows\SYSTEM32\vulkan-1.dll
+[20:30:39] hib-vk[lvp264reg]: INFO:              Vulkan Loader Version 1.3.301
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_LOADER_LAYERS_ENABLE will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_LOADER_LAYERS_DISABLE will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_LOADER_LAYERS_ALLOW will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_IMPLICIT_LAYER_PATH will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_ADD_IMPLICIT_LAYER_PATH will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              windows_get_app_package_manifest_path: Failed to find mapping layers packages by family name
+[20:30:39] hib-vk[lvp264reg]: LAYER:             Checking for Layer Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers
+[20:30:39] hib-vk[lvp264reg]: INFO | LAYER:      windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[20:30:39] hib-vk[lvp264reg]: INFO | LAYER:      windows_get_device_registry_files: unable to open child-device error:13
+[20:30:39] hib-vk[lvp264reg]: LAYER:             windows_get_device_registry_files: found no registry files
+[20:30:39] hib-vk[lvp264reg]: LAYER:             Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_LAYER_PATH will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_ADD_LAYER_PATH will be ignored
+[20:30:39] hib-vk[lvp264reg]: LAYER:             Checking for Layer Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ExplicitLayers
+[20:30:39] hib-vk[lvp264reg]: INFO | LAYER:      windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanExplicitLayers"
+[20:30:39] hib-vk[lvp264reg]: INFO | LAYER:      windows_get_device_registry_files: unable to open child-device error:13
+[20:30:39] hib-vk[lvp264reg]: LAYER:             windows_get_device_registry_files: found no registry files
+[20:30:39] hib-vk[lvp264reg]: LAYER:             Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ExplicitLayers
+[20:30:39] hib-vk[lvp264reg]: WARNING | LAYER:   windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_LOADER_DRIVERS_SELECT will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_LOADER_DRIVERS_DISABLE will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_DRIVER_FILES will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_ICD_FILENAMES will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              Loader is running with elevated permissions. Environment variable VK_ADD_DRIVER_FILES will be ignored
+[20:30:39] hib-vk[lvp264reg]: INFO:              windows_get_app_package_manifest_path: Failed to find mapping layers packages by family name
+[20:30:39] hib-vk[lvp264reg]: DRIVER:            Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     windows_get_device_registry_files: unable to open child-device error:13
+[20:30:39] hib-vk[lvp264reg]: DRIVER:            windows_get_device_registry_files: found no registry files
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     Located json file "C:\mesa3d\x64\lvp_icd.x86_64.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers"
+[20:30:39] hib-vk[lvp264reg]: INFO | DRIVER:     Driver C:\mesa3d\x64\lvp_icd.x86_64.json is not recognized as a known driver. It will be assumed to be active
+[20:30:39] hib-vk[lvp264reg]: DRIVER:            Found ICD manifest file C:\mesa3d\x64\lvp_icd.x86_64.json, version 1.0.1
+[20:30:39] hib-vk[lvp264reg]: DEBUG | DRIVER:    Searching for ICD drivers named .\vulkan_lvp.dll
+[20:30:39] hib-vk[lvp264reg]: LAYER:             vkCreateInstance layer callstack setup to:
+[20:30:39] hib-vk[lvp264reg]: LAYER:                <Application>
+[20:30:39] hib-vk[lvp264reg]: LAYER:                  ||
+[20:30:39] hib-vk[lvp264reg]: LAYER:                <Loader>
+[20:30:39] hib-vk[lvp264reg]: LAYER:                  ||
+[20:30:39] hib-vk[lvp264reg]: LAYER:                <Drivers>
+[20:30:39] hibrido: ICD VALIDADA e REGISTRADA para o boot: C:\mesa3d\x64\lvp_icd.x86_64.json
+[20:30:39] hibrido: DXVK_LOG_PATH=C:\ets2demo\bin\win_x64
+[20:30:39] v106: procmon pronto — mini-boot de 90 s sob observacao total do SO
+[20:32:04] v106: modulos telemetry no mini-boot: 
+[20:32:18] v106: mini-boot FIM — mark=0 mmf=0
+[20:32:18] v107: game.log do mini-boot preservado
+[20:32:18] v107: g_console 0->1 (console ~ habilitado)
+[20:32:18] v107: g_developer 0->1
+[20:32:18] v107: config.cfg reescrito
+[20:32:44] v107: csv do procmon estabilizado em 295516372 bytes (20s)
+[20:32:54] v107: procmon CSV LIDO — 1458904 eventos, 1 de plugins, 10492 reg/load em pmon-jogo-todo.txt
+[20:32:54] menuwalk cl: menuwalk.c
+[20:33:20] menuwalk cl: D:\a\5\5\menuwalk.c(387): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[20:33:20] menuwalk cl: D:\a\5\5\menuwalk.c(402): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[20:33:20] menuwalk cl: D:\a\5\5\menuwalk.c(481): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[20:33:20] menuwalk cl: D:\a\5\5\menuwalk.c(670): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[20:33:20] menuwalk cl: D:\a\5\5\menuwalk.c(736): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[20:33:21] hibrido: menuwalk v99 lancado (SendInput ABSOLUTO/raw + TABxK+ENTER + grade + detector caixa)
+[20:33:21] hibrido: job de screenshots lancado (1 JPEG/30 s)
+[20:33:21] v105: job sonda MMF/plugin lancado (mark+dumps ao vivo, 1x/12s)
+[20:33:21] boot x64 dx11 HIBRIDO dxvk inicio
+[20:33:23] boot x64 dx11 HIBRIDO dxvk: pid 2112
+[20:33:28] boot x64 dx11 HIBRIDO dxvk iter 1/300 vivo=True cpu=4 thr=40
+[20:33:28] probe mmf (iter 1): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:33:33] boot x64 dx11 HIBRIDO dxvk iter 2/300 vivo=True cpu=9 thr=40
+[20:33:33] probe mmf (iter 2): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:33:38] boot x64 dx11 HIBRIDO dxvk iter 3/300 vivo=True cpu=13.9 thr=40
+[20:33:38] probe mmf (iter 3): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:33:43] boot x64 dx11 HIBRIDO dxvk iter 4/300 vivo=True cpu=18.9 thr=40
+[20:33:43] probe mmf (iter 4): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:33:48] boot x64 dx11 HIBRIDO dxvk iter 5/300 vivo=True cpu=23.8 thr=40
+[20:33:48] probe mmf (iter 5): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:33:53] boot x64 dx11 HIBRIDO dxvk iter 6/300 vivo=True cpu=28.8 thr=40
+[20:33:53] probe mmf (iter 6): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:33:58] boot x64 dx11 HIBRIDO dxvk iter 7/300 vivo=True cpu=33.8 thr=39
+[20:33:58] probe mmf (iter 7): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:03] boot x64 dx11 HIBRIDO dxvk iter 8/300 vivo=True cpu=38.8 thr=39
+[20:34:03] probe mmf (iter 8): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:08] boot x64 dx11 HIBRIDO dxvk iter 9/300 vivo=True cpu=43.8 thr=39
+[20:34:08] probe mmf (iter 9): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:13] boot x64 dx11 HIBRIDO dxvk iter 10/300 vivo=True cpu=48.8 thr=39
+[20:34:13] probe mmf (iter 10): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:18] boot x64 dx11 HIBRIDO dxvk iter 11/300 vivo=True cpu=53.8 thr=39
+[20:34:18] probe mmf (iter 11): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:23] boot x64 dx11 HIBRIDO dxvk iter 12/300 vivo=True cpu=58.8 thr=37
+[20:34:23] probe mmf (iter 12): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:28] boot x64 dx11 HIBRIDO dxvk iter 13/300 vivo=True cpu=63.8 thr=37
+[20:34:28] probe mmf (iter 13): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:33] boot x64 dx11 HIBRIDO dxvk iter 14/300 vivo=True cpu=68.9 thr=37
+[20:34:33] probe mmf (iter 14): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:38] boot x64 dx11 HIBRIDO dxvk iter 15/300 vivo=True cpu=73.9 thr=37
+[20:34:38] probe mmf (iter 15): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:43] boot x64 dx11 HIBRIDO dxvk iter 16/300 vivo=True cpu=78.9 thr=37
+[20:34:43] probe mmf (iter 16): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:48] boot x64 dx11 HIBRIDO dxvk iter 17/300 vivo=True cpu=83.8 thr=37
+[20:34:48] probe mmf (iter 17): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:53] boot x64 dx11 HIBRIDO dxvk iter 18/300 vivo=True cpu=88.8 thr=37
+[20:34:53] probe mmf (iter 18): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:34:58] boot x64 dx11 HIBRIDO dxvk iter 19/300 vivo=True cpu=93.8 thr=37
+[20:34:58] probe mmf (iter 19): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:03] boot x64 dx11 HIBRIDO dxvk iter 20/300 vivo=True cpu=98.8 thr=37
+[20:35:03] probe mmf (iter 20): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:08] boot x64 dx11 HIBRIDO dxvk iter 21/300 vivo=True cpu=103.8 thr=37
+[20:35:08] probe mmf (iter 21): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:13] boot x64 dx11 HIBRIDO dxvk iter 22/300 vivo=True cpu=108.8 thr=37
+[20:35:13] probe mmf (iter 22): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:18] boot x64 dx11 HIBRIDO dxvk iter 23/300 vivo=True cpu=113.8 thr=37
+[20:35:18] probe mmf (iter 23): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:23] boot x64 dx11 HIBRIDO dxvk iter 24/300 vivo=True cpu=118.7 thr=37
+[20:35:23] probe mmf (iter 24): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:28] boot x64 dx11 HIBRIDO dxvk iter 25/300 vivo=True cpu=123.7 thr=37
+[20:35:28] probe mmf (iter 25): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:33] boot x64 dx11 HIBRIDO dxvk iter 26/300 vivo=True cpu=128.8 thr=37
+[20:35:33] probe mmf (iter 26): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:38] boot x64 dx11 HIBRIDO dxvk iter 27/300 vivo=True cpu=133.8 thr=36
+[20:35:38] probe mmf (iter 27): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:43] boot x64 dx11 HIBRIDO dxvk iter 28/300 vivo=True cpu=138.7 thr=36
+[20:35:43] probe mmf (iter 28): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:48] boot x64 dx11 HIBRIDO dxvk iter 29/300 vivo=True cpu=143.7 thr=36
+[20:35:48] probe mmf (iter 29): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:53] boot x64 dx11 HIBRIDO dxvk iter 30/300 vivo=True cpu=148.7 thr=36
+[20:35:53] probe mmf (iter 30): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:35:58] boot x64 dx11 HIBRIDO dxvk iter 31/300 vivo=True cpu=153.7 thr=36
+[20:35:59] probe mmf (iter 31): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:04] boot x64 dx11 HIBRIDO dxvk iter 32/300 vivo=True cpu=158.7 thr=36
+[20:36:04] probe mmf (iter 32): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:09] boot x64 dx11 HIBRIDO dxvk iter 33/300 vivo=True cpu=163.7 thr=36
+[20:36:09] probe mmf (iter 33): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:14] boot x64 dx11 HIBRIDO dxvk iter 34/300 vivo=True cpu=168.7 thr=36
+[20:36:14] probe mmf (iter 34): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:19] boot x64 dx11 HIBRIDO dxvk iter 35/300 vivo=True cpu=173.7 thr=36
+[20:36:19] probe mmf (iter 35): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:24] boot x64 dx11 HIBRIDO dxvk iter 36/300 vivo=True cpu=178.7 thr=36
+[20:36:24] probe mmf (iter 36): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:29] boot x64 dx11 HIBRIDO dxvk iter 37/300 vivo=True cpu=183.7 thr=37
+[20:36:29] probe mmf (iter 37): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:34] boot x64 dx11 HIBRIDO dxvk iter 38/300 vivo=True cpu=188.7 thr=37
+[20:36:34] probe mmf (iter 38): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:39] boot x64 dx11 HIBRIDO dxvk iter 39/300 vivo=True cpu=193.7 thr=37
+[20:36:39] probe mmf (iter 39): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:44] boot x64 dx11 HIBRIDO dxvk iter 40/300 vivo=True cpu=198.7 thr=37
+[20:36:44] probe mmf (iter 40): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:49] boot x64 dx11 HIBRIDO dxvk iter 41/300 vivo=True cpu=203.7 thr=37
+[20:36:49] probe mmf (iter 41): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:54] boot x64 dx11 HIBRIDO dxvk iter 42/300 vivo=True cpu=208.7 thr=37
+[20:36:54] probe mmf (iter 42): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:36:59] boot x64 dx11 HIBRIDO dxvk iter 43/300 vivo=True cpu=213.7 thr=37
+[20:36:59] probe mmf (iter 43): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:04] boot x64 dx11 HIBRIDO dxvk iter 44/300 vivo=True cpu=218.6 thr=37
+[20:37:04] probe mmf (iter 44): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:09] boot x64 dx11 HIBRIDO dxvk iter 45/300 vivo=True cpu=223.6 thr=37
+[20:37:09] probe mmf (iter 45): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:14] boot x64 dx11 HIBRIDO dxvk iter 46/300 vivo=True cpu=228.5 thr=37
+[20:37:14] probe mmf (iter 46): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:19] boot x64 dx11 HIBRIDO dxvk iter 47/300 vivo=True cpu=233.5 thr=37
+[20:37:19] probe mmf (iter 47): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:24] boot x64 dx11 HIBRIDO dxvk iter 48/300 vivo=True cpu=238.5 thr=37
+[20:37:24] probe mmf (iter 48): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:29] boot x64 dx11 HIBRIDO dxvk iter 49/300 vivo=True cpu=243.5 thr=37
+[20:37:29] probe mmf (iter 49): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:34] boot x64 dx11 HIBRIDO dxvk iter 50/300 vivo=True cpu=248.5 thr=37
+[20:37:34] probe mmf (iter 50): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:39] boot x64 dx11 HIBRIDO dxvk iter 51/300 vivo=True cpu=253.5 thr=37
+[20:37:39] probe mmf (iter 51): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:44] boot x64 dx11 HIBRIDO dxvk iter 52/300 vivo=True cpu=258.5 thr=37
+[20:37:44] probe mmf (iter 52): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:49] boot x64 dx11 HIBRIDO dxvk iter 53/300 vivo=True cpu=263.5 thr=37
+[20:37:49] probe mmf (iter 53): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:54] boot x64 dx11 HIBRIDO dxvk iter 54/300 vivo=True cpu=268.4 thr=35
+[20:37:54] probe mmf (iter 54): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:37:59] boot x64 dx11 HIBRIDO dxvk iter 55/300 vivo=True cpu=273.4 thr=35
+[20:37:59] probe mmf (iter 55): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:04] boot x64 dx11 HIBRIDO dxvk iter 56/300 vivo=True cpu=278.4 thr=35
+[20:38:04] probe mmf (iter 56): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:09] boot x64 dx11 HIBRIDO dxvk iter 57/300 vivo=True cpu=283.4 thr=35
+[20:38:09] probe mmf (iter 57): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:14] boot x64 dx11 HIBRIDO dxvk iter 58/300 vivo=True cpu=288.4 thr=35
+[20:38:14] probe mmf (iter 58): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:19] boot x64 dx11 HIBRIDO dxvk iter 59/300 vivo=True cpu=293.3 thr=35
+[20:38:19] probe mmf (iter 59): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:24] boot x64 dx11 HIBRIDO dxvk iter 60/300 vivo=True cpu=298.2 thr=37
+[20:38:24] probe mmf (iter 60): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:29] boot x64 dx11 HIBRIDO dxvk iter 61/300 vivo=True cpu=303.2 thr=37
+[20:38:29] probe mmf (iter 61): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:34] boot x64 dx11 HIBRIDO dxvk iter 62/300 vivo=True cpu=308.2 thr=37
+[20:38:34] probe mmf (iter 62): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:39] boot x64 dx11 HIBRIDO dxvk iter 63/300 vivo=True cpu=313.2 thr=37
+[20:38:39] probe mmf (iter 63): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:44] boot x64 dx11 HIBRIDO dxvk iter 64/300 vivo=True cpu=318.1 thr=37
+[20:38:44] probe mmf (iter 64): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:49] boot x64 dx11 HIBRIDO dxvk iter 65/300 vivo=True cpu=323.1 thr=37
+[20:38:49] probe mmf (iter 65): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:54] boot x64 dx11 HIBRIDO dxvk iter 66/300 vivo=True cpu=328.1 thr=37
+[20:38:54] probe mmf (iter 66): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:38:59] boot x64 dx11 HIBRIDO dxvk iter 67/300 vivo=True cpu=333.1 thr=37
+[20:38:59] probe mmf (iter 67): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:04] boot x64 dx11 HIBRIDO dxvk iter 68/300 vivo=True cpu=338.1 thr=37
+[20:39:04] probe mmf (iter 68): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:09] boot x64 dx11 HIBRIDO dxvk iter 69/300 vivo=True cpu=343.1 thr=37
+[20:39:09] probe mmf (iter 69): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:14] boot x64 dx11 HIBRIDO dxvk iter 70/300 vivo=True cpu=348.1 thr=37
+[20:39:14] probe mmf (iter 70): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:19] boot x64 dx11 HIBRIDO dxvk iter 71/300 vivo=True cpu=353.1 thr=37
+[20:39:19] probe mmf (iter 71): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:24] boot x64 dx11 HIBRIDO dxvk iter 72/300 vivo=True cpu=358.1 thr=37
+[20:39:24] probe mmf (iter 72): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:29] boot x64 dx11 HIBRIDO dxvk iter 73/300 vivo=True cpu=363.1 thr=37
+[20:39:29] probe mmf (iter 73): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:34] boot x64 dx11 HIBRIDO dxvk iter 74/300 vivo=True cpu=368.1 thr=37
+[20:39:34] probe mmf (iter 74): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:39] boot x64 dx11 HIBRIDO dxvk iter 75/300 vivo=True cpu=373 thr=37
+[20:39:39] probe mmf (iter 75): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:44] boot x64 dx11 HIBRIDO dxvk iter 76/300 vivo=True cpu=378.1 thr=37
+[20:39:44] probe mmf (iter 76): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:49] boot x64 dx11 HIBRIDO dxvk iter 77/300 vivo=True cpu=383 thr=37
+[20:39:49] probe mmf (iter 77): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:54] boot x64 dx11 HIBRIDO dxvk iter 78/300 vivo=True cpu=388 thr=37
+[20:39:54] probe mmf (iter 78): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:39:59] boot x64 dx11 HIBRIDO dxvk iter 79/300 vivo=True cpu=393 thr=37
+[20:39:59] probe mmf (iter 79): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:04] boot x64 dx11 HIBRIDO dxvk iter 80/300 vivo=True cpu=398 thr=37
+[20:40:04] probe mmf (iter 80): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:09] boot x64 dx11 HIBRIDO dxvk iter 81/300 vivo=True cpu=403 thr=35
+[20:40:09] probe mmf (iter 81): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:14] boot x64 dx11 HIBRIDO dxvk iter 82/300 vivo=True cpu=408 thr=35
+[20:40:14] probe mmf (iter 82): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:19] boot x64 dx11 HIBRIDO dxvk iter 83/300 vivo=True cpu=413 thr=35
+[20:40:19] probe mmf (iter 83): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:24] boot x64 dx11 HIBRIDO dxvk iter 84/300 vivo=True cpu=418 thr=35
+[20:40:24] probe mmf (iter 84): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:29] boot x64 dx11 HIBRIDO dxvk iter 85/300 vivo=True cpu=422.9 thr=35
+[20:40:29] probe mmf (iter 85): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:34] boot x64 dx11 HIBRIDO dxvk iter 86/300 vivo=True cpu=427.9 thr=35
+[20:40:34] probe mmf (iter 86): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:39] boot x64 dx11 HIBRIDO dxvk iter 87/300 vivo=True cpu=432.9 thr=35
+[20:40:39] probe mmf (iter 87): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:44] boot x64 dx11 HIBRIDO dxvk iter 88/300 vivo=True cpu=437.9 thr=35
+[20:40:44] probe mmf (iter 88): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:49] boot x64 dx11 HIBRIDO dxvk iter 89/300 vivo=True cpu=442.9 thr=35
+[20:40:49] probe mmf (iter 89): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:54] boot x64 dx11 HIBRIDO dxvk iter 90/300 vivo=True cpu=447.8 thr=35
+[20:40:54] probe mmf (iter 90): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:40:59] boot x64 dx11 HIBRIDO dxvk iter 91/300 vivo=True cpu=452.8 thr=35
+[20:40:59] probe mmf (iter 91): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:04] boot x64 dx11 HIBRIDO dxvk iter 92/300 vivo=True cpu=457.8 thr=35
+[20:41:04] probe mmf (iter 92): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:09] boot x64 dx11 HIBRIDO dxvk iter 93/300 vivo=True cpu=462.8 thr=35
+[20:41:09] probe mmf (iter 93): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:14] boot x64 dx11 HIBRIDO dxvk iter 94/300 vivo=True cpu=467.8 thr=35
+[20:41:14] probe mmf (iter 94): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:19] boot x64 dx11 HIBRIDO dxvk iter 95/300 vivo=True cpu=472.8 thr=35
+[20:41:19] probe mmf (iter 95): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:24] boot x64 dx11 HIBRIDO dxvk iter 96/300 vivo=True cpu=477.9 thr=35
+[20:41:24] probe mmf (iter 96): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:29] boot x64 dx11 HIBRIDO dxvk iter 97/300 vivo=True cpu=482.9 thr=35
+[20:41:29] probe mmf (iter 97): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:34] boot x64 dx11 HIBRIDO dxvk iter 98/300 vivo=True cpu=487.8 thr=35
+[20:41:34] probe mmf (iter 98): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:39] boot x64 dx11 HIBRIDO dxvk iter 99/300 vivo=True cpu=492.8 thr=35
+[20:41:39] probe mmf (iter 99): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:44] boot x64 dx11 HIBRIDO dxvk iter 100/300 vivo=True cpu=497.8 thr=35
+[20:41:44] probe mmf (iter 100): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:49] boot x64 dx11 HIBRIDO dxvk iter 101/300 vivo=True cpu=502.8 thr=35
+[20:41:49] probe mmf (iter 101): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:54] boot x64 dx11 HIBRIDO dxvk iter 102/300 vivo=True cpu=507.8 thr=35
+[20:41:54] probe mmf (iter 102): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:41:59] boot x64 dx11 HIBRIDO dxvk iter 103/300 vivo=True cpu=512.8 thr=35
+[20:41:59] probe mmf (iter 103): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:04] boot x64 dx11 HIBRIDO dxvk iter 104/300 vivo=True cpu=517.7 thr=35
+[20:42:04] probe mmf (iter 104): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:09] boot x64 dx11 HIBRIDO dxvk iter 105/300 vivo=True cpu=522.7 thr=35
+[20:42:09] probe mmf (iter 105): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:14] boot x64 dx11 HIBRIDO dxvk iter 106/300 vivo=True cpu=527.7 thr=35
+[20:42:14] probe mmf (iter 106): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:19] boot x64 dx11 HIBRIDO dxvk iter 107/300 vivo=True cpu=532.7 thr=35
+[20:42:19] probe mmf (iter 107): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:24] boot x64 dx11 HIBRIDO dxvk iter 108/300 vivo=True cpu=537.7 thr=35
+[20:42:24] probe mmf (iter 108): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:29] boot x64 dx11 HIBRIDO dxvk iter 109/300 vivo=True cpu=542.7 thr=35
+[20:42:29] probe mmf (iter 109): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:34] boot x64 dx11 HIBRIDO dxvk iter 110/300 vivo=True cpu=547.7 thr=35
+[20:42:34] probe mmf (iter 110): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:39] boot x64 dx11 HIBRIDO dxvk iter 111/300 vivo=True cpu=552.7 thr=35
+[20:42:39] probe mmf (iter 111): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:44] boot x64 dx11 HIBRIDO dxvk iter 112/300 vivo=True cpu=557.7 thr=35
+[20:42:44] probe mmf (iter 112): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:49] boot x64 dx11 HIBRIDO dxvk iter 113/300 vivo=True cpu=562.7 thr=35
+[20:42:49] probe mmf (iter 113): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:54] boot x64 dx11 HIBRIDO dxvk iter 114/300 vivo=True cpu=567.7 thr=35
+[20:42:54] probe mmf (iter 114): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:42:59] boot x64 dx11 HIBRIDO dxvk iter 115/300 vivo=True cpu=572.7 thr=35
+[20:42:59] probe mmf (iter 115): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:04] boot x64 dx11 HIBRIDO dxvk iter 116/300 vivo=True cpu=577.7 thr=35
+[20:43:04] probe mmf (iter 116): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:09] boot x64 dx11 HIBRIDO dxvk iter 117/300 vivo=True cpu=582.7 thr=35
+[20:43:09] probe mmf (iter 117): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:14] boot x64 dx11 HIBRIDO dxvk iter 118/300 vivo=True cpu=587.7 thr=35
+[20:43:14] probe mmf (iter 118): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:19] boot x64 dx11 HIBRIDO dxvk iter 119/300 vivo=True cpu=592.7 thr=35
+[20:43:19] probe mmf (iter 119): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:24] boot x64 dx11 HIBRIDO dxvk iter 120/300 vivo=True cpu=597.7 thr=37
+[20:43:24] probe mmf (iter 120): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:29] boot x64 dx11 HIBRIDO dxvk iter 121/300 vivo=True cpu=602.7 thr=37
+[20:43:29] probe mmf (iter 121): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:34] boot x64 dx11 HIBRIDO dxvk iter 122/300 vivo=True cpu=607.7 thr=37
+[20:43:34] probe mmf (iter 122): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:39] boot x64 dx11 HIBRIDO dxvk iter 123/300 vivo=True cpu=612.7 thr=37
+[20:43:39] probe mmf (iter 123): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:44] boot x64 dx11 HIBRIDO dxvk iter 124/300 vivo=True cpu=617.7 thr=37
+[20:43:44] probe mmf (iter 124): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:49] boot x64 dx11 HIBRIDO dxvk iter 125/300 vivo=True cpu=622.7 thr=37
+[20:43:49] probe mmf (iter 125): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:54] boot x64 dx11 HIBRIDO dxvk iter 126/300 vivo=True cpu=627.7 thr=37
+[20:43:54] probe mmf (iter 126): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:43:59] boot x64 dx11 HIBRIDO dxvk iter 127/300 vivo=True cpu=632.7 thr=37
+[20:43:59] probe mmf (iter 127): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:04] boot x64 dx11 HIBRIDO dxvk iter 128/300 vivo=True cpu=637.6 thr=37
+[20:44:04] probe mmf (iter 128): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:09] boot x64 dx11 HIBRIDO dxvk iter 129/300 vivo=True cpu=642.6 thr=37
+[20:44:09] probe mmf (iter 129): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:14] boot x64 dx11 HIBRIDO dxvk iter 130/300 vivo=True cpu=647.6 thr=37
+[20:44:14] probe mmf (iter 130): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:19] boot x64 dx11 HIBRIDO dxvk iter 131/300 vivo=True cpu=652.6 thr=37
+[20:44:19] probe mmf (iter 131): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:24] boot x64 dx11 HIBRIDO dxvk iter 132/300 vivo=True cpu=657.6 thr=37
+[20:44:24] probe mmf (iter 132): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:29] boot x64 dx11 HIBRIDO dxvk iter 133/300 vivo=True cpu=662.6 thr=37
+[20:44:29] probe mmf (iter 133): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:34] boot x64 dx11 HIBRIDO dxvk iter 134/300 vivo=True cpu=667.6 thr=35
+[20:44:34] probe mmf (iter 134): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:39] boot x64 dx11 HIBRIDO dxvk iter 135/300 vivo=True cpu=672.6 thr=35
+[20:44:39] probe mmf (iter 135): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:44] boot x64 dx11 HIBRIDO dxvk iter 136/300 vivo=True cpu=677.6 thr=35
+[20:44:44] probe mmf (iter 136): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:49] boot x64 dx11 HIBRIDO dxvk iter 137/300 vivo=True cpu=682.6 thr=35
+[20:44:49] probe mmf (iter 137): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:54] boot x64 dx11 HIBRIDO dxvk iter 138/300 vivo=True cpu=687.5 thr=35
+[20:44:54] probe mmf (iter 138): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:44:59] boot x64 dx11 HIBRIDO dxvk iter 139/300 vivo=True cpu=692.5 thr=35
+[20:44:59] probe mmf (iter 139): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:04] boot x64 dx11 HIBRIDO dxvk iter 140/300 vivo=True cpu=697.5 thr=35
+[20:45:04] probe mmf (iter 140): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:09] boot x64 dx11 HIBRIDO dxvk iter 141/300 vivo=True cpu=702.5 thr=35
+[20:45:09] probe mmf (iter 141): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:14] boot x64 dx11 HIBRIDO dxvk iter 142/300 vivo=True cpu=707.6 thr=35
+[20:45:14] probe mmf (iter 142): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:19] boot x64 dx11 HIBRIDO dxvk iter 143/300 vivo=True cpu=712.5 thr=35
+[20:45:19] probe mmf (iter 143): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:24] boot x64 dx11 HIBRIDO dxvk iter 144/300 vivo=True cpu=717.5 thr=35
+[20:45:24] probe mmf (iter 144): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:29] boot x64 dx11 HIBRIDO dxvk iter 145/300 vivo=True cpu=722.5 thr=35
+[20:45:29] probe mmf (iter 145): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:34] boot x64 dx11 HIBRIDO dxvk iter 146/300 vivo=True cpu=727.5 thr=35
+[20:45:34] probe mmf (iter 146): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:39] boot x64 dx11 HIBRIDO dxvk iter 147/300 vivo=True cpu=732.5 thr=35
+[20:45:39] probe mmf (iter 147): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:44] boot x64 dx11 HIBRIDO dxvk iter 148/300 vivo=True cpu=737.5 thr=36
+[20:45:44] probe mmf (iter 148): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:49] boot x64 dx11 HIBRIDO dxvk iter 149/300 vivo=True cpu=742.5 thr=36
+[20:45:49] probe mmf (iter 149): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:54] boot x64 dx11 HIBRIDO dxvk iter 150/300 vivo=True cpu=747.5 thr=36
+[20:45:54] probe mmf (iter 150): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:45:59] boot x64 dx11 HIBRIDO dxvk iter 151/300 vivo=True cpu=752.5 thr=36
+[20:45:59] probe mmf (iter 151): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:04] boot x64 dx11 HIBRIDO dxvk iter 152/300 vivo=True cpu=757.5 thr=36
+[20:46:04] probe mmf (iter 152): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:09] boot x64 dx11 HIBRIDO dxvk iter 153/300 vivo=True cpu=762.4 thr=36
+[20:46:09] probe mmf (iter 153): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:14] boot x64 dx11 HIBRIDO dxvk iter 154/300 vivo=True cpu=767.4 thr=36
+[20:46:14] probe mmf (iter 154): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:19] boot x64 dx11 HIBRIDO dxvk iter 155/300 vivo=True cpu=772.4 thr=36
+[20:46:19] probe mmf (iter 155): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:24] boot x64 dx11 HIBRIDO dxvk iter 156/300 vivo=True cpu=777.4 thr=36
+[20:46:24] probe mmf (iter 156): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:29] boot x64 dx11 HIBRIDO dxvk iter 157/300 vivo=True cpu=782.4 thr=36
+[20:46:29] probe mmf (iter 157): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:34] boot x64 dx11 HIBRIDO dxvk iter 158/300 vivo=True cpu=787.4 thr=36
+[20:46:34] probe mmf (iter 158): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:39] boot x64 dx11 HIBRIDO dxvk iter 159/300 vivo=True cpu=792.4 thr=36
+[20:46:39] probe mmf (iter 159): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:44] boot x64 dx11 HIBRIDO dxvk iter 160/300 vivo=True cpu=797.4 thr=36
+[20:46:44] probe mmf (iter 160): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:49] boot x64 dx11 HIBRIDO dxvk iter 161/300 vivo=True cpu=802.4 thr=35
+[20:46:49] probe mmf (iter 161): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:54] boot x64 dx11 HIBRIDO dxvk iter 162/300 vivo=True cpu=807.4 thr=35
+[20:46:54] probe mmf (iter 162): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:46:59] boot x64 dx11 HIBRIDO dxvk iter 163/300 vivo=True cpu=812.3 thr=35
+[20:46:59] probe mmf (iter 163): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:04] boot x64 dx11 HIBRIDO dxvk iter 164/300 vivo=True cpu=817.3 thr=35
+[20:47:04] probe mmf (iter 164): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:09] boot x64 dx11 HIBRIDO dxvk iter 165/300 vivo=True cpu=822.3 thr=35
+[20:47:09] probe mmf (iter 165): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:14] boot x64 dx11 HIBRIDO dxvk iter 166/300 vivo=True cpu=827.3 thr=35
+[20:47:14] probe mmf (iter 166): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:19] boot x64 dx11 HIBRIDO dxvk iter 167/300 vivo=True cpu=832.3 thr=35
+[20:47:19] probe mmf (iter 167): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:24] boot x64 dx11 HIBRIDO dxvk iter 168/300 vivo=True cpu=837.3 thr=35
+[20:47:24] probe mmf (iter 168): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:29] boot x64 dx11 HIBRIDO dxvk iter 169/300 vivo=True cpu=842.2 thr=35
+[20:47:29] probe mmf (iter 169): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:34] boot x64 dx11 HIBRIDO dxvk iter 170/300 vivo=True cpu=847.2 thr=35
+[20:47:34] probe mmf (iter 170): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:39] boot x64 dx11 HIBRIDO dxvk iter 171/300 vivo=True cpu=852.2 thr=35
+[20:47:39] probe mmf (iter 171): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:44] boot x64 dx11 HIBRIDO dxvk iter 172/300 vivo=True cpu=857.2 thr=35
+[20:47:44] probe mmf (iter 172): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:49] boot x64 dx11 HIBRIDO dxvk iter 173/300 vivo=True cpu=862.2 thr=35
+[20:47:49] probe mmf (iter 173): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:54] boot x64 dx11 HIBRIDO dxvk iter 174/300 vivo=True cpu=867.2 thr=35
+[20:47:54] probe mmf (iter 174): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:47:59] boot x64 dx11 HIBRIDO dxvk iter 175/300 vivo=True cpu=872.2 thr=35
+[20:47:59] probe mmf (iter 175): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:04] boot x64 dx11 HIBRIDO dxvk iter 176/300 vivo=True cpu=877.2 thr=35
+[20:48:04] probe mmf (iter 176): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:09] boot x64 dx11 HIBRIDO dxvk iter 177/300 vivo=True cpu=882.2 thr=35
+[20:48:09] probe mmf (iter 177): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:14] boot x64 dx11 HIBRIDO dxvk iter 178/300 vivo=True cpu=887.2 thr=35
+[20:48:14] probe mmf (iter 178): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:19] boot x64 dx11 HIBRIDO dxvk iter 179/300 vivo=True cpu=892.2 thr=35
+[20:48:19] probe mmf (iter 179): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:24] boot x64 dx11 HIBRIDO dxvk iter 180/300 vivo=True cpu=897.2 thr=35
+[20:48:24] probe mmf (iter 180): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:29] boot x64 dx11 HIBRIDO dxvk iter 181/300 vivo=True cpu=902.2 thr=35
+[20:48:29] probe mmf (iter 181): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:34] boot x64 dx11 HIBRIDO dxvk iter 182/300 vivo=True cpu=907.2 thr=35
+[20:48:34] probe mmf (iter 182): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:39] boot x64 dx11 HIBRIDO dxvk iter 183/300 vivo=True cpu=912.1 thr=35
+[20:48:39] probe mmf (iter 183): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:44] boot x64 dx11 HIBRIDO dxvk iter 184/300 vivo=True cpu=917.1 thr=35
+[20:48:44] probe mmf (iter 184): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:49] boot x64 dx11 HIBRIDO dxvk iter 185/300 vivo=True cpu=922.1 thr=36
+[20:48:49] probe mmf (iter 185): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:54] boot x64 dx11 HIBRIDO dxvk iter 186/300 vivo=True cpu=927 thr=36
+[20:48:54] probe mmf (iter 186): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:48:59] boot x64 dx11 HIBRIDO dxvk iter 187/300 vivo=True cpu=932 thr=36
+[20:48:59] probe mmf (iter 187): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:04] boot x64 dx11 HIBRIDO dxvk iter 188/300 vivo=True cpu=937 thr=36
+[20:49:04] probe mmf (iter 188): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:09] boot x64 dx11 HIBRIDO dxvk iter 189/300 vivo=True cpu=942 thr=36
+[20:49:09] probe mmf (iter 189): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:14] boot x64 dx11 HIBRIDO dxvk iter 190/300 vivo=True cpu=946.9 thr=36
+[20:49:14] probe mmf (iter 190): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:19] boot x64 dx11 HIBRIDO dxvk iter 191/300 vivo=True cpu=951.9 thr=36
+[20:49:19] probe mmf (iter 191): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:24] boot x64 dx11 HIBRIDO dxvk iter 192/300 vivo=True cpu=956.8 thr=36
+[20:49:24] probe mmf (iter 192): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:29] boot x64 dx11 HIBRIDO dxvk iter 193/300 vivo=True cpu=961.9 thr=36
+[20:49:29] probe mmf (iter 193): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:34] boot x64 dx11 HIBRIDO dxvk iter 194/300 vivo=True cpu=966.9 thr=36
+[20:49:34] probe mmf (iter 194): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:39] boot x64 dx11 HIBRIDO dxvk iter 195/300 vivo=True cpu=971.8 thr=36
+[20:49:39] probe mmf (iter 195): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:44] boot x64 dx11 HIBRIDO dxvk iter 196/300 vivo=True cpu=976.9 thr=36
+[20:49:44] probe mmf (iter 196): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:49] boot x64 dx11 HIBRIDO dxvk iter 197/300 vivo=True cpu=981.8 thr=36
+[20:49:49] probe mmf (iter 197): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:54] boot x64 dx11 HIBRIDO dxvk iter 198/300 vivo=True cpu=986.8 thr=36
+[20:49:54] probe mmf (iter 198): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:49:59] boot x64 dx11 HIBRIDO dxvk iter 199/300 vivo=True cpu=991.8 thr=36
+[20:49:59] probe mmf (iter 199): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:04] boot x64 dx11 HIBRIDO dxvk iter 200/300 vivo=True cpu=996.8 thr=36
+[20:50:04] probe mmf (iter 200): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:09] boot x64 dx11 HIBRIDO dxvk iter 201/300 vivo=True cpu=1001.8 thr=35
+[20:50:09] probe mmf (iter 201): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:14] boot x64 dx11 HIBRIDO dxvk iter 202/300 vivo=True cpu=1006.7 thr=35
+[20:50:14] probe mmf (iter 202): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:19] boot x64 dx11 HIBRIDO dxvk iter 203/300 vivo=True cpu=1011.7 thr=35
+[20:50:19] probe mmf (iter 203): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:24] boot x64 dx11 HIBRIDO dxvk iter 204/300 vivo=True cpu=1016.7 thr=35
+[20:50:24] probe mmf (iter 204): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:29] boot x64 dx11 HIBRIDO dxvk iter 205/300 vivo=True cpu=1021.7 thr=35
+[20:50:29] probe mmf (iter 205): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:34] boot x64 dx11 HIBRIDO dxvk iter 206/300 vivo=True cpu=1026.7 thr=35
+[20:50:34] probe mmf (iter 206): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:39] boot x64 dx11 HIBRIDO dxvk iter 207/300 vivo=True cpu=1031.6 thr=35
+[20:50:39] probe mmf (iter 207): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:44] boot x64 dx11 HIBRIDO dxvk iter 208/300 vivo=True cpu=1036.6 thr=35
+[20:50:44] probe mmf (iter 208): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:49] boot x64 dx11 HIBRIDO dxvk iter 209/300 vivo=True cpu=1041.6 thr=35
+[20:50:49] probe mmf (iter 209): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:54] boot x64 dx11 HIBRIDO dxvk iter 210/300 vivo=True cpu=1046.6 thr=35
+[20:50:54] probe mmf (iter 210): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:50:59] boot x64 dx11 HIBRIDO dxvk iter 211/300 vivo=True cpu=1051.6 thr=35
+[20:50:59] probe mmf (iter 211): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:04] boot x64 dx11 HIBRIDO dxvk iter 212/300 vivo=True cpu=1056.6 thr=35
+[20:51:04] probe mmf (iter 212): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:09] boot x64 dx11 HIBRIDO dxvk iter 213/300 vivo=True cpu=1061.6 thr=35
+[20:51:09] probe mmf (iter 213): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:14] boot x64 dx11 HIBRIDO dxvk iter 214/300 vivo=True cpu=1066.5 thr=35
+[20:51:14] probe mmf (iter 214): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:19] boot x64 dx11 HIBRIDO dxvk iter 215/300 vivo=True cpu=1071.5 thr=35
+[20:51:19] probe mmf (iter 215): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:24] boot x64 dx11 HIBRIDO dxvk iter 216/300 vivo=True cpu=1076.5 thr=35
+[20:51:24] probe mmf (iter 216): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:29] boot x64 dx11 HIBRIDO dxvk iter 217/300 vivo=True cpu=1081.5 thr=35
+[20:51:29] probe mmf (iter 217): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:34] boot x64 dx11 HIBRIDO dxvk iter 218/300 vivo=True cpu=1086.5 thr=35
+[20:51:34] probe mmf (iter 218): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:39] boot x64 dx11 HIBRIDO dxvk iter 219/300 vivo=True cpu=1091.5 thr=35
+[20:51:39] probe mmf (iter 219): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:44] boot x64 dx11 HIBRIDO dxvk iter 220/300 vivo=True cpu=1096.5 thr=35
+[20:51:44] probe mmf (iter 220): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:49] boot x64 dx11 HIBRIDO dxvk iter 221/300 vivo=True cpu=1101.4 thr=35
+[20:51:49] probe mmf (iter 221): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:54] boot x64 dx11 HIBRIDO dxvk iter 222/300 vivo=True cpu=1106.4 thr=35
+[20:51:54] probe mmf (iter 222): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:51:59] boot x64 dx11 HIBRIDO dxvk iter 223/300 vivo=True cpu=1111.4 thr=35
+[20:51:59] probe mmf (iter 223): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:04] boot x64 dx11 HIBRIDO dxvk iter 224/300 vivo=True cpu=1116.4 thr=35
+[20:52:04] probe mmf (iter 224): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:09] boot x64 dx11 HIBRIDO dxvk iter 225/300 vivo=True cpu=1121.4 thr=35
+[20:52:09] probe mmf (iter 225): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:14] boot x64 dx11 HIBRIDO dxvk iter 226/300 vivo=True cpu=1126.4 thr=35
+[20:52:14] probe mmf (iter 226): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:19] boot x64 dx11 HIBRIDO dxvk iter 227/300 vivo=True cpu=1131.3 thr=35
+[20:52:19] probe mmf (iter 227): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:24] boot x64 dx11 HIBRIDO dxvk iter 228/300 vivo=True cpu=1136.3 thr=35
+[20:52:24] probe mmf (iter 228): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:29] boot x64 dx11 HIBRIDO dxvk iter 229/300 vivo=True cpu=1141.3 thr=35
+[20:52:29] probe mmf (iter 229): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:34] boot x64 dx11 HIBRIDO dxvk iter 230/300 vivo=True cpu=1146.2 thr=35
+[20:52:34] probe mmf (iter 230): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:39] boot x64 dx11 HIBRIDO dxvk iter 231/300 vivo=True cpu=1151.2 thr=35
+[20:52:39] probe mmf (iter 231): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:44] boot x64 dx11 HIBRIDO dxvk iter 232/300 vivo=True cpu=1156.2 thr=35
+[20:52:44] probe mmf (iter 232): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:49] boot x64 dx11 HIBRIDO dxvk iter 233/300 vivo=True cpu=1161.2 thr=35
+[20:52:49] probe mmf (iter 233): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:54] boot x64 dx11 HIBRIDO dxvk iter 234/300 vivo=True cpu=1166.2 thr=35
+[20:52:54] probe mmf (iter 234): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:52:59] boot x64 dx11 HIBRIDO dxvk iter 235/300 vivo=True cpu=1171.2 thr=35
+[20:52:59] probe mmf (iter 235): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:04] boot x64 dx11 HIBRIDO dxvk iter 236/300 vivo=True cpu=1176.2 thr=35
+[20:53:04] probe mmf (iter 236): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:09] boot x64 dx11 HIBRIDO dxvk iter 237/300 vivo=True cpu=1181.2 thr=35
+[20:53:09] probe mmf (iter 237): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:14] boot x64 dx11 HIBRIDO dxvk iter 238/300 vivo=True cpu=1186.1 thr=35
+[20:53:14] probe mmf (iter 238): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:19] boot x64 dx11 HIBRIDO dxvk iter 239/300 vivo=True cpu=1191.1 thr=35
+[20:53:19] probe mmf (iter 239): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:24] boot x64 dx11 HIBRIDO dxvk iter 240/300 vivo=True cpu=1196.1 thr=35
+[20:53:24] probe mmf (iter 240): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:29] boot x64 dx11 HIBRIDO dxvk iter 241/300 vivo=True cpu=1201.1 thr=35
+[20:53:29] probe mmf (iter 241): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:34] boot x64 dx11 HIBRIDO dxvk iter 242/300 vivo=True cpu=1206.1 thr=35
+[20:53:34] probe mmf (iter 242): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:39] boot x64 dx11 HIBRIDO dxvk iter 243/300 vivo=True cpu=1211.1 thr=35
+[20:53:39] probe mmf (iter 243): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:44] boot x64 dx11 HIBRIDO dxvk iter 244/300 vivo=True cpu=1216 thr=35
+[20:53:44] probe mmf (iter 244): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:49] boot x64 dx11 HIBRIDO dxvk iter 245/300 vivo=True cpu=1221 thr=35
+[20:53:49] probe mmf (iter 245): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:54] boot x64 dx11 HIBRIDO dxvk iter 246/300 vivo=True cpu=1226 thr=35
+[20:53:54] probe mmf (iter 246): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:53:59] boot x64 dx11 HIBRIDO dxvk iter 247/300 vivo=True cpu=1230.9 thr=35
+[20:53:59] probe mmf (iter 247): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:04] boot x64 dx11 HIBRIDO dxvk iter 248/300 vivo=True cpu=1235.9 thr=35
+[20:54:04] probe mmf (iter 248): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:09] boot x64 dx11 HIBRIDO dxvk iter 249/300 vivo=True cpu=1240.9 thr=35
+[20:54:09] probe mmf (iter 249): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:14] boot x64 dx11 HIBRIDO dxvk iter 250/300 vivo=True cpu=1245.9 thr=35
+[20:54:14] probe mmf (iter 250): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:19] boot x64 dx11 HIBRIDO dxvk iter 251/300 vivo=True cpu=1250.9 thr=35
+[20:54:19] probe mmf (iter 251): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:24] boot x64 dx11 HIBRIDO dxvk iter 252/300 vivo=True cpu=1255.9 thr=35
+[20:54:24] probe mmf (iter 252): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:29] boot x64 dx11 HIBRIDO dxvk iter 253/300 vivo=True cpu=1260.9 thr=35
+[20:54:29] probe mmf (iter 253): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:34] boot x64 dx11 HIBRIDO dxvk iter 254/300 vivo=True cpu=1265.8 thr=35
+[20:54:34] probe mmf (iter 254): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:39] boot x64 dx11 HIBRIDO dxvk iter 255/300 vivo=True cpu=1270.8 thr=35
+[20:54:39] probe mmf (iter 255): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:44] boot x64 dx11 HIBRIDO dxvk iter 256/300 vivo=True cpu=1275.8 thr=35
+[20:54:44] probe mmf (iter 256): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:49] boot x64 dx11 HIBRIDO dxvk iter 257/300 vivo=True cpu=1280.8 thr=35
+[20:54:50] probe mmf (iter 257): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:54:55] boot x64 dx11 HIBRIDO dxvk iter 258/300 vivo=True cpu=1285.8 thr=35
+[20:54:55] probe mmf (iter 258): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:00] boot x64 dx11 HIBRIDO dxvk iter 259/300 vivo=True cpu=1290.8 thr=35
+[20:55:00] probe mmf (iter 259): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:05] boot x64 dx11 HIBRIDO dxvk iter 260/300 vivo=True cpu=1295.8 thr=35
+[20:55:05] probe mmf (iter 260): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:10] boot x64 dx11 HIBRIDO dxvk iter 261/300 vivo=True cpu=1300.8 thr=35
+[20:55:10] probe mmf (iter 261): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:15] boot x64 dx11 HIBRIDO dxvk iter 262/300 vivo=True cpu=1305.8 thr=35
+[20:55:15] probe mmf (iter 262): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:20] boot x64 dx11 HIBRIDO dxvk iter 263/300 vivo=True cpu=1310.8 thr=35
+[20:55:20] probe mmf (iter 263): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:25] boot x64 dx11 HIBRIDO dxvk iter 264/300 vivo=True cpu=1315.8 thr=35
+[20:55:25] probe mmf (iter 264): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:30] boot x64 dx11 HIBRIDO dxvk iter 265/300 vivo=True cpu=1320.8 thr=35
+[20:55:30] probe mmf (iter 265): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:35] boot x64 dx11 HIBRIDO dxvk iter 266/300 vivo=True cpu=1325.8 thr=35
+[20:55:35] probe mmf (iter 266): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:40] boot x64 dx11 HIBRIDO dxvk iter 267/300 vivo=True cpu=1330.8 thr=35
+[20:55:40] probe mmf (iter 267): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:45] boot x64 dx11 HIBRIDO dxvk iter 268/300 vivo=True cpu=1335.8 thr=35
+[20:55:45] probe mmf (iter 268): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:50] boot x64 dx11 HIBRIDO dxvk iter 269/300 vivo=True cpu=1340.8 thr=35
+[20:55:50] probe mmf (iter 269): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:55:55] boot x64 dx11 HIBRIDO dxvk iter 270/300 vivo=True cpu=1345.7 thr=35
+[20:55:55] probe mmf (iter 270): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:00] boot x64 dx11 HIBRIDO dxvk iter 271/300 vivo=True cpu=1350.8 thr=35
+[20:56:00] probe mmf (iter 271): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:05] boot x64 dx11 HIBRIDO dxvk iter 272/300 vivo=True cpu=1355.7 thr=35
+[20:56:05] probe mmf (iter 272): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:10] boot x64 dx11 HIBRIDO dxvk iter 273/300 vivo=True cpu=1360.7 thr=35
+[20:56:10] probe mmf (iter 273): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:15] boot x64 dx11 HIBRIDO dxvk iter 274/300 vivo=True cpu=1365.7 thr=35
+[20:56:15] probe mmf (iter 274): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:20] boot x64 dx11 HIBRIDO dxvk iter 275/300 vivo=True cpu=1370.7 thr=35
+[20:56:20] probe mmf (iter 275): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:25] boot x64 dx11 HIBRIDO dxvk iter 276/300 vivo=True cpu=1375.6 thr=35
+[20:56:25] probe mmf (iter 276): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:30] boot x64 dx11 HIBRIDO dxvk iter 277/300 vivo=True cpu=1380.6 thr=35
+[20:56:30] probe mmf (iter 277): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:35] boot x64 dx11 HIBRIDO dxvk iter 278/300 vivo=True cpu=1385.6 thr=35
+[20:56:35] probe mmf (iter 278): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:40] boot x64 dx11 HIBRIDO dxvk iter 279/300 vivo=True cpu=1390.6 thr=35
+[20:56:40] probe mmf (iter 279): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:45] boot x64 dx11 HIBRIDO dxvk iter 280/300 vivo=True cpu=1395.6 thr=35
+[20:56:45] probe mmf (iter 280): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:50] boot x64 dx11 HIBRIDO dxvk iter 281/300 vivo=True cpu=1400.5 thr=35
+[20:56:50] probe mmf (iter 281): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:56:55] boot x64 dx11 HIBRIDO dxvk iter 282/300 vivo=True cpu=1405.5 thr=35
+[20:56:55] probe mmf (iter 282): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:00] boot x64 dx11 HIBRIDO dxvk iter 283/300 vivo=True cpu=1410.5 thr=35
+[20:57:00] probe mmf (iter 283): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:05] boot x64 dx11 HIBRIDO dxvk iter 284/300 vivo=True cpu=1415.5 thr=35
+[20:57:05] probe mmf (iter 284): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:10] boot x64 dx11 HIBRIDO dxvk iter 285/300 vivo=True cpu=1420.5 thr=35
+[20:57:10] probe mmf (iter 285): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:15] boot x64 dx11 HIBRIDO dxvk iter 286/300 vivo=True cpu=1425.5 thr=35
+[20:57:15] probe mmf (iter 286): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:20] boot x64 dx11 HIBRIDO dxvk iter 287/300 vivo=True cpu=1430.5 thr=35
+[20:57:20] probe mmf (iter 287): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:25] boot x64 dx11 HIBRIDO dxvk iter 288/300 vivo=True cpu=1435.5 thr=35
+[20:57:25] probe mmf (iter 288): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:30] boot x64 dx11 HIBRIDO dxvk iter 289/300 vivo=True cpu=1440.5 thr=35
+[20:57:30] probe mmf (iter 289): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:35] boot x64 dx11 HIBRIDO dxvk iter 290/300 vivo=True cpu=1445.5 thr=35
+[20:57:35] probe mmf (iter 290): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:40] boot x64 dx11 HIBRIDO dxvk iter 291/300 vivo=True cpu=1450.5 thr=35
+[20:57:40] probe mmf (iter 291): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:45] boot x64 dx11 HIBRIDO dxvk iter 292/300 vivo=True cpu=1455.5 thr=35
+[20:57:45] probe mmf (iter 292): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:50] boot x64 dx11 HIBRIDO dxvk iter 293/300 vivo=True cpu=1460.5 thr=35
+[20:57:50] probe mmf (iter 293): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:57:55] boot x64 dx11 HIBRIDO dxvk iter 294/300 vivo=True cpu=1465.5 thr=35
+[20:57:55] probe mmf (iter 294): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:00] boot x64 dx11 HIBRIDO dxvk iter 295/300 vivo=True cpu=1470.4 thr=35
+[20:58:00] probe mmf (iter 295): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:05] boot x64 dx11 HIBRIDO dxvk iter 296/300 vivo=True cpu=1475.4 thr=35
+[20:58:05] probe mmf (iter 296): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:10] boot x64 dx11 HIBRIDO dxvk iter 297/300 vivo=True cpu=1480.4 thr=35
+[20:58:10] probe mmf (iter 297): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:15] boot x64 dx11 HIBRIDO dxvk iter 298/300 vivo=True cpu=1485.4 thr=35
+[20:58:15] probe mmf (iter 298): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:20] boot x64 dx11 HIBRIDO dxvk iter 299/300 vivo=True cpu=1490.4 thr=35
+[20:58:20] probe mmf (iter 299): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:25] boot x64 dx11 HIBRIDO dxvk iter 300/300 vivo=True cpu=1495.4 thr=35
+[20:58:25] probe mmf (iter 300): Exception calling "OpenExisting" with "1" argument(s): "Unable to find the specified file."
+[20:58:25] boot x64 dx11 HIBRIDO dxvk FIM vivo=True
+[20:58:25] hibrido: boot FIM vivo=True
+[20:58:25] hibrido: job de screenshots encerrado — 51 JPEGs
+[20:58:25] v92: menuwalk BMP->JPG — 17 shots de acao
+[20:58:25] v105: sonda encerrada — plugin-mark=0 mmf-mark=0
+[20:58:25] v103: game.log do gameworld recopiado (o plugin carregado constara nele)
+[20:58:25] v103 plugins: C:\ets2demo\bin\win_x64\plugins\ets2-telemetry-rencloud.dll 42496 bytes
+[20:58:25] v103 plugins: C:\ets2demo\bin\win_x64\plugins\scs-telemetry.dll 107008 bytes
+[20:58:25] v103 plugins: C:\ets2demo\plugins\ets2-telemetry-rencloud.dll 42496 bytes
+[20:58:25] v103 plugins: C:\ets2demo\plugins\scs-telemetry.dll 107008 bytes
+[20:58:25] v103 plugins: C:\ets2demo\bin\plugins\ets2-telemetry-rencloud.dll 42496 bytes
+[20:58:25] v103 plugins: C:\ets2demo\bin\plugins\scs-telemetry.dll 107008 bytes
+[20:58:25] v103: game-ets2ai-telemetry.log AUSENTE — o LoadLibrary do jogo nunca rodou (dependencia? dir? demo?)
+[20:58:25] v103: jogo NAO esta vivo pos-menuwalk (crash?) — segue o fluxo antigo
+[20:58:25] dxgilog-hib: init real=00007FFDEAB40000 f0=00007FFDEAB8DE00 f1=00007FFDEAB8DF30 f2=00007FFDEAB92B50
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 0 ignoradas)
+[20:58:25] dxgilog-hib: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: EnumAdapters1[1] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: EnumAdapters1[2] hr=0x887a0002
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: EnumAdapters1[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: GetDesc1 'Microsoft Basic Render Driver' vendor=0x1414 vram=0 -> RTX3070/3GB
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 2147483648 ignoradas)
+[20:58:25] dxgilog-hib: init real=00007FFDE9B50000 f0=00007FFDE9B5A470 f1=00007FFDE9B5A380 f2=00007FFDE9B5A2A0
+[20:58:25] dxgilog-hib: CreateDXGIFactory1 -> WRAP
+[20:58:25] dxgilog-hib: EnumAdapters[0] -> WRAP (vram mentida)
+[20:58:25] dxgilog-hib: CreateDXGIFactory2 -> WRAP (flags 0 ignoradas)
+[20:58:25] dxgishim-hibrido.txt salvo
+[20:58:25] hib-gamelog: 00:00:00.166 : [fs] device effect.scs mounted.
+[20:58:25] hib-gamelog: 00:00:00.220 : [fs] device base.scs mounted.
+[20:58:25] hib-gamelog: 00:00:00.221 : [fs] device core.scs mounted.
+[20:58:25] hib-gamelog: 00:00:00.367 : [fs] device def.scs mounted.
+[20:58:25] hib-gamelog: 00:00:00.704 : [fs] device locale.scs mounted.
+[20:58:25] hib-gamelog: 00:00:00.704 : [fs] device base_cfg.scs mounted.
+[20:58:25] hib-gamelog: 00:00:00.705 : [fs] device C:/Users/runneradmin/Documents/Euro Truck Simulator 2 mounted.
+[20:58:25] hib-gamelog: 00:00:00.707 : uset r_device "dx11"
+[20:58:25] hib-gamelog: 00:00:00.968 : [gfx] Selected rendering device: dx11
+[20:58:25] hib-gamelog: 00:00:01.070 : [dxgi] Detected following adapters:
+[20:58:25] hib-gamelog: 00:00:01.071 : [dxgi] 0 - NVIDIA GeForce RTX 3070 (32.0.65535.65535) [16378 MB]
+[20:58:25] hib-gamelog: 00:00:01.123 : [dxgi] Using adapter: NVIDIA GeForce RTX 3070 (32.0.65535.65535) [16378 MB]
+[20:58:25] hib-gamelog: 00:00:01.128 : [dxgi] quirk - disabled exclusive fullscreen mode
+[20:58:25] hib-gamelog: 00:00:01.487 : [di8] Initializing device '@@keyboard@@' as 'keyboard'
+[20:58:25] hib-gamelog: 00:00:01.487 : [di8] Initializing device '@@i_mouse@@' as 'mouse'
+[20:58:25] game-log-HIBRIDO-final.txt salvo
+[20:58:28] dump-hib: eurotrucks2.exe.8888.dmp 5.9 MB
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: ************* Preparing the environment for Debugger Extensions Gallery repositories **************
+[20:58:29] cdb-hib:    ExtensionRepository : Implicit
+[20:58:29] cdb-hib:    UseExperimentalFeatureForNugetShare : true
+[20:58:29] cdb-hib:    AllowNugetExeUpdate : true
+[20:58:29] cdb-hib:    NonInteractiveNuget : true
+[20:58:29] cdb-hib:    AllowNugetMSCredentialProviderInstall : true
+[20:58:29] cdb-hib:    AllowParallelInitializationOfLocalRepositories : true
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib:    EnableRedirectToV8JsProvider : false
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib:    -- Configuring repositories
+[20:58:29] cdb-hib:       ----> Repository : LocalInstalled, Enabled: true
+[20:58:29] cdb-hib:       ----> Repository : UserExtensions, Enabled: true
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: >>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: ************* Waiting for Debugger Extensions Gallery to Initialize **************
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: >>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.016 seconds
+[20:58:29] cdb-hib:    ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+[20:58:29] cdb-hib:    ----> Repository : LocalInstalled, Enabled: true, Packages count: 30
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: Microsoft (R) Windows Debugger Version 10.0.26100.9457 AMD64
+[20:58:29] cdb-hib: Copyright (c) Microsoft Corporation. All rights reserved.
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: Loading Dump File [D:\a\5\5\dumps\eurotrucks2.exe.8888.dmp]
+[20:58:29] cdb-hib: User Mini Dump File: Only registers, stack and portions of memory are available
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: Symbol search path is: srv*
+[20:58:29] cdb-hib: Executable search path is: 
+[20:58:29] cdb-hib: Windows 10 Version 26100 MP (4 procs) Free x64
+[20:58:29] cdb-hib: Product: Server, suite: TerminalServer DataCenter SingleUserTS
+[20:58:29] cdb-hib: Edition build lab: 26100.1.amd64fre.ge_release.240331-1435
+[20:58:29] cdb-hib: Debug session time: Sat Nov 14 20:30:27.000 2026 (UTC + 0:00)
+[20:58:29] cdb-hib: System Uptime: 0 days 0:09:17.671
+[20:58:29] cdb-hib: Process Uptime: 0 days 0:00:02.000
+[20:58:29] cdb-hib: ................................................................
+[20:58:29] cdb-hib: ........
+[20:58:29] cdb-hib: Loading unloaded module list
+[20:58:29] cdb-hib: .
+[20:58:29] cdb-hib: This dump file has an exception of interest stored in it.
+[20:58:29] cdb-hib: The stored exception information can be accessed via .ecxr.
+[20:58:29] cdb-hib: (22b8.20e0): Security check failure or stack buffer overrun - code c0000409 (first/second chance not available)
+[20:58:29] cdb-hib: Subcode: 0x7 FAST_FAIL_FATAL_APP_EXIT 
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: +------------------------------------------------------------------------+
+[20:58:29] cdb-hib: | This target supports Hardware-enforced Stack Protection. A HW based    |
+[20:58:29] cdb-hib: | "Shadow Stack" may be available to assist in debugging and analysis.   |
+[20:58:29] cdb-hib: | See aka.ms/userhsp for more info.                                      |
+[20:58:29] cdb-hib: |                                                                        |
+[20:58:29] cdb-hib: | dps @ssp                                                               |
+[20:58:29] cdb-hib: |                                                                        |
+[20:58:29] cdb-hib: +------------------------------------------------------------------------+
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: For analysis of this file, run !analyze -v
+[20:58:29] cdb-hib: D3D10Warp!_jit_debug_register_code+0x63b0e9:
+[20:58:29] cdb-hib: 00007ffd`dfeac329 cd29            int     29h
+[20:58:29] cdb-hib: 0:000> cdb: Reading initial command '.symfix; .reload; kv 40; q'
+[20:58:29] cdb-hib: ................................................................
+[20:58:29] cdb-hib: ........
+[20:58:29] cdb-hib: Loading unloaded module list
+[20:58:29] cdb-hib: .
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: ************* Symbol Loading Error Summary **************
+[20:58:29] cdb-hib: Module name            Error
+[20:58:29] cdb-hib: D3D10Warp              The system cannot find the file specified
+[20:58:29] cdb-hib: 
+[20:58:29] cdb-hib: You can troubleshoot most symbol related issues by turning on symbol loading diagnostics (!sym noisy) and repeating the command that caused symbols to be loaded.
+[20:58:29] cdb-hib: You should also verify that your symbol search path (.sympath) is correct.
+[20:58:29] cdb-hib: Child-SP          RetAddr               : Args to Child                                                           : Call Site
+[20:58:29] cdb-hib: 00000036`5ef7c9a0 00007ffd`dff04880     : 00000000`00000000 00007ffd`e184b780 00007ffd`e1699f1c 00000000`39000005 : D3D10Warp!_jit_debug_register_code+0x63b0e9
+[20:58:29] cdb-hib: 00000036`5ef7c9d0 00007ffd`dff031f3     : 000001d0`e1802cd0 000001d0`e1802cd0 00000000`0000001d 000001d0`e0a729d0 : D3D10Warp!_jit_debug_register_code+0x693640
+[20:58:29] cdb-hib: 00000036`5ef7ca90 00007ffd`dff023aa     : 000001d0`e1f93d00 00000000`00000000 000001d0`e2292a38 00007ffd`dffc6e47 : D3D10Warp!_jit_debug_register_code+0x691fb3
+[20:58:29] cdb-hib: 00000036`5ef7d6b0 00007ffd`df831c96     : 000001d0`e2290e70 000001d0`e0a19a10 000001d0`e1f93e58 00000000`00000248 : D3D10Warp!_jit_debug_register_code+0x69116a
+[20:58:29] cdb-hib: 00000036`5ef7d700 00007ffd`dfed63f6     : 000001d0`e0a19a10 000001d0`e1f93e58 000001d0`e2288a40 00000000`00000001 : D3D10Warp!OpenAdapter10_2+0x18ff96
+[20:58:29] cdb-hib: 00000036`5ef7d740 00007ffd`dfed7b7c     : 000001d0`e1f93e58 000001d0`e0896820 000001d0`e0a19a10 00000000`00000000 : D3D10Warp!_jit_debug_register_code+0x6651b6
+[20:58:29] cdb-hib: 00000036`5ef7d770 00007ffd`dfed8b4b     : 000001d0`e2289130 00007ff6`5c1e2800 000001d0`e1803a80 000001d0`e1f93e48 : D3D10Warp!_jit_debug_register_code+0x66693c
+[20:58:29] cdb-hib: 00000036`5ef7d7a0 00007ffd`df69b2ca     : 000001d0`e1f93e48 000001d0`e0a19a10 000001d0`e0a19a10 00000000`00000000 : D3D10Warp!_jit_debug_register_code+0x66790b
+[20:58:29] cdb-hib: *** WARNING: Unable to verify timestamp for d3d11_real.dll
+[20:58:29] cdb-hib: 00000036`5ef7d7d0 00007ffd`ea43d932     : 00000000`00000000 00000036`5ef7d900 00000036`5ef7da70 000001d0`e1f93e38 : D3D10Warp!D3DKMTWaitForSynchronizationObject2+0x7d1a
+[20:58:29] cdb-hib: 00000036`5ef7d800 00000000`00000000     : 00000000`00000000 00000000`00000000 00000000`00000000 00000000`00000000 : d3d11_real!CPixelShader::CLS::FinalConstruct+0xb371e
+[20:58:29] cdb-hib: quit:
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+[20:58:29] cdb-hib: NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'
