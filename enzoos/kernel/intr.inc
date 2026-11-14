@@ -232,12 +232,25 @@ exc_common:
         PUSHAQ
         ; replica o cabecalho (vec, err, rip) no frame novo
         ; pilha antiga (uniforme nas macros): [exc_rsp0]=vec [+8]=err [+16]=rip
+        ; ATENCAO: exc_rsp0 e um PONTEIRO para a pilha antiga — desreferenciar!
+        ; (antes: [exc_rsp0+8/16] lia variaveis vizinhas do .kdata = lixo,
+        ;  o vec virava ponteiro e o sw_fault nunca rodava)
         mov rax, [exc_rsp0]
-        mov [rsp + 14*8], rax        ; vec verdadeiro
-        mov rax, [exc_rsp0 + 8]
-        mov [rsp + 15*8], rax        ; err
-        mov rax, [exc_rsp0 + 16]
-        mov [rsp + 16*8], rax        ; rip verdadeiro
+        mov rax, [rax]                ; vec verdadeiro
+        mov [rsp + 14*8], rax
+        mov rax, [exc_rsp0]
+        mov rax, [rax + 8]            ; err verdadeiro
+        mov [rsp + 15*8], rax
+        mov rax, [exc_rsp0]
+        mov rax, [rax + 16]           ; rip verdadeiro
+        mov [rsp + 16*8], rax
+        ; captura precoce: cr2/r10/rbx ANTES de qualquer codigo do handler
+        mov rax, cr2
+        mov [exc_d_cr2], rax
+        mov rax, [rsp + 5*8]        ; r10
+        mov [exc_d_r10e], rax
+        mov rax, [rsp + 12*8]       ; rbx
+        mov [exc_d_rbxe], rax
         mov rdi, rsp
         cld
         call exc_handler
@@ -248,6 +261,7 @@ exc_common:
 
 section .kdata
 exc_rsp0: dq 0
+sw_fault_ret: dd 0
 section .ktext
 
 irq_common:
@@ -329,10 +343,34 @@ exc_handler:
         push rdi
         push rdx
         push rbx
+        push rsi
+        push rcx
+        push r8
+        push r9
+        push r10
+        push r11
+        push r12
+        push r13
+        push r14
+        push r15
+        push rax                 ; rax original (cr2) — sw_fault recebe em rax
         call sw_fault
+        mov [sw_fault_ret], eax  ; guarda o retorno
+        pop rax                  ; restaura TODOS: a instrução que faultou
+        pop r15                  ; vai REEXECUTAR e precisa do estado intacto
+        pop r14
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rcx
+        pop rsi
         pop rbx
         pop rdx
         pop rdi
+        mov eax, [sw_fault_ret]
         test eax, eax
         jz .no_pf
         ret                            ; página restaurada — retoma
@@ -353,13 +391,11 @@ exc_handler:
         mov [exc_d_err], rax
         mov rax, [rdi + 16*8]
         mov [exc_d_rip], rax
-        mov rax, cr2
-        mov [exc_d_cr2], rax
-        mov rax, [rdi + 10*8]
+        mov rax, [rdi + 3*8]        ; r12 (push order: frame+0=r15 .. +13=rax)
         mov [exc_d_r12], rax
-        mov rax, [rdi + 1*8]
+        mov rax, [rdi + 12*8]       ; rbx
         mov [exc_d_rbx], rax
-        mov rax, [rdi + 11*8]
+        mov rax, [rdi + 2*8]        ; r13
         mov [exc_d_r13], rax
         lea rbx, [rel s_xd0]
         call k_log_str
@@ -394,16 +430,29 @@ exc_handler:
         mov rdi, [exc_d_r13]
         call k_log_hex
         ; slots 5..9 (rdi, r8, r9, r10, r11)
+        lea rbx, [rel s_xd10]
+        call k_log_str
+        mov rdi, [exc_d_frame]
+        mov rdi, [rdi + 8*8]
+        call k_log_hex
+        lea rbx, [rel s_xd11]
+        call k_log_str
+        mov rdi, [exc_d_cr2]
+        call k_log_hex
+        mov rdi, [exc_d_r10e]
+        call k_log_hex
+        mov rdi, [exc_d_rbxe]
+        call k_log_hex
         lea rbx, [rel s_xd8]
         call k_log_str
         mov rdi, [exc_d_frame]
-        mov rdi, [rdi + 5*8]
+        mov rdi, [rdi + 8*8]        ; rdi
         call k_log_hex
         mov rdi, [exc_d_frame]
-        mov rdi, [rdi + 6*8]
+        mov rdi, [rdi + 7*8]        ; r8
         call k_log_hex
         mov rdi, [exc_d_frame]
-        mov rdi, [rdi + 9*8]
+        mov rdi, [rdi + 4*8]        ; r11
         call k_log_hex
         ; ---- pilha do app no instante da exceção (cadeia de retornos) ----
         ; o caminho de app troca para a pilha de emergência e só replica
@@ -712,6 +761,8 @@ s_xd5: db "[exc] rbx=", 0
 s_xd6: db "[exc] r13=", 0
 s_xd7: db "[exc] err=", 0
 s_xd8: db "[exc] rdi/r8/r11=", 0
+s_xd10: db "[exc] r10=", 0
+s_xd11: db "[exc] precoce cr2/r10/rbx=", 0
 s_xd9: db "[exc] stk=", 0
 exc_d_frame: dq 0
 exc_d_err: dq 0
@@ -721,6 +772,8 @@ exc_d_cr2: dq 0
 exc_d_r12: dq 0
 exc_d_rbx: dq 0
 exc_d_r13: dq 0
+exc_d_r10e: dq 0
+exc_d_rbxe: dq 0
 
 align 8
 exc_table:

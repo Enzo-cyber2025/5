@@ -64,6 +64,20 @@ python3 tools/mkenz.py obj/mandel.bin obj/MANDEL.ENZ --name Mandelbrot \
     --w 520 --h 420 --icon 0xB06FD8 --entry "$(cat obj/mandel.entry)" \
     --imports "$(cat obj/mandel.imports)"
 
+# ---- apps novos 2024-11: jogos e utilitários ----
+nasm -f bin -I apps/ -o obj/snake.bin  apps/snake.asm
+nasm -f bin -I apps/ -o obj/piano.bin  apps/piano.asm
+nasm -f bin -I apps/ -o obj/matrix.bin apps/matrix.asm
+nasm -f bin -I apps/ -o obj/life.bin   apps/life.asm
+nasm -f bin -I apps/ -o obj/velha.bin  apps/velha.asm
+nasm -f bin -I apps/ -o obj/analog.bin apps/analog.asm
+python3 tools/mkenz.py obj/snake.bin  obj/SNAKE.ENZ  --name Snake   --w 320 --h 260 --icon 0x10A372
+python3 tools/mkenz.py obj/piano.bin  obj/PIANO.ENZ  --name Piano   --w 420 --h 250 --icon 0xB06FD8
+python3 tools/mkenz.py obj/matrix.bin obj/MATRIX.ENZ --name Matrix  --w 384 --h 290 --icon 0x27C46A
+python3 tools/mkenz.py obj/life.bin   obj/LIFE.ENZ   --name Vida    --w 330 --h 265 --icon 0x53E0A0
+python3 tools/mkenz.py obj/velha.bin  obj/VELHA.ENZ  --name Velha   --w 300 --h 380 --icon 0xE0A24B
+python3 tools/mkenz.py obj/analog.bin obj/ANALOG.ENZ --name "Relogio Analogico" --w 260 --h 270 --icon 0x56C8D8
+
 # ---- app de pen-test + binários malformados (hardening) ----
 nasm -f bin -I apps/ -o obj/attack.bin apps/attack.asm
 python3 tools/mkenz.py obj/attack.bin obj/ATTACK.ENZ --name PenTest \
@@ -74,6 +88,8 @@ nasm -f bin -I apps/ -o obj/crasher.bin apps/crasher.asm
 python3 tools/mkenz.py obj/crasher.bin obj/CRASHER.ENZ --name Crasher \
     --w 420 --h 200 --icon 0xFFA500
 python3 tools/genfuzz.py obj/CALC.ENZ obj
+
+cp demos/RELOGIO.CE demos/RELOGIOCE.ENZ obj/
 
 # ---- demos estrangeiras ----
 nasm -f bin -o obj/pe_demo.bin  demos/pe_demo.asm
@@ -112,7 +128,11 @@ python3 tools/mkiso.py obj/mbr.bin obj/stage1.bin release/enzos.iso \
     obj/FZ05.ENZ obj/FZ06.ENZ obj/FZ07.ENZ obj/FZ08.ENZ \
     obj/FZ09.ENZ obj/FZ10.ENZ obj/FZ11.ENZ obj/FZ12.ENZ \
     obj/FZ13.ENZ obj/FZ14.ENZ obj/FZ15.ENZ obj/FZ16.ENZ \
+    obj/SNAKE.ENZ obj/PIANO.ENZ obj/MATRIX.ENZ obj/LIFE.ENZ \
+    obj/VELHA.ENZ obj/ANALOG.ENZ \
+    obj/RELOGIO.CE obj/RELOGIOCE.ENZ \
     obj/DEMO.EXE obj/CALC.RUN obj/DEMO.APK obj/LIBDEMO.DLL \
-    obj/libdemo.so obj/SCRIPT.RUN obj/LEIA.TXT
+    obj/libdemo.so obj/SCRIPT.RUN obj/LEIA.TXT \
+    demos/LINUXDEMO.RUN demos/WINDEMO.EXE demos/WINDEMO2.EXE
 
 echo "== pronto: release/enzos.iso + release/disk.img =="

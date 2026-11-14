@@ -784,10 +784,12 @@ api_text:                         ; edi=x, esi=y, rdx=str, ecx=len, r8d=cor
         pop rdi
 .hlen:
         push r13                      ; r13 é do chamador
+        push r14                      ; r14 também (surf_text/fonte o usam)
         add edi, 1
         add esi, TITLE_H
         mov r13d, r8d
         call surf_text
+        pop r14
         pop r13
 .done:
         ret
@@ -1153,9 +1155,13 @@ api_grad:                         ; edi=x, esi=y, edx=w, ecx=h, r8d=c0, r9d=c1
         call api_use_win
         test rax, rax
         jz .d
+        push r14                     ; g2_grad usa r14/r15 (do chamador)
+        push r15
         add edi, 1
         add esi, TITLE_H
         call g2_grad
+        pop r15
+        pop r14
 .d:
         ret
 
@@ -1163,10 +1169,14 @@ api_round:                        ; edi=x, esi=y, edx=w, ecx=h, r8d=raio, r9d=co
         call api_use_win
         test rax, rax
         jz .d
+        push r14                     ; g2_round_blend usa r14/r15
+        push r15
         add edi, 1
         add esi, TITLE_H
         or r9d, 0xFF000000
         call g2_round_blend
+        pop r15
+        pop r14
 .d:
         ret
 
