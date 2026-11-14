@@ -109,6 +109,42 @@ static void test_encodings_are_what_the_manual_says(void)
     CHECK(a64_ldurb(0, 15, -8) == 0x385F81E0u,
           "ldurb w0,[x15,#-8] = 0x%08X, expected 0x385F81E0", a64_ldurb(0,15,-8));
 
+    /* The logical shift and extract family, pinned against literals derived from
+     *   sf | opc | 100110 | N | immr | imms | Rn | Rd
+     * with immr at bits 21:16 and imms at 15:10. Each is checked against the alias the
+     * assembler reports for it, because the alias is the meaning the translator relies
+     * on: UXTB is movzx from a byte, SXTW is movsxd, and UBFM with immr=0 and imms=31
+     * is the truncation a 32-bit x86 write performs.
+     *   ubfx x0,x1,#0,#8   = 0xD3401C20      (zero-extend a byte)
+     *   ubfx x0,x1,#0,#16  = 0xD3403C20      (zero-extend a half)
+     *   sxtb x0,w1         = 0x93401C20      (sign-extend a byte)
+     *   sxth x0,w1         = 0x93403C20      (sign-extend a half)
+     *   asr  x0,x1,#32     = 0x9360FC20      (movsxd)
+     *   lsr  x0,x1,#56     = 0xD378FC20      (the byte at the top of the register)
+     *   ubfx x0,x1,#0,#32  = 0xD3407C20      (32-bit truncation, zero-extended)
+     *   uxtb w0,w1         = 0x53001C20      (the W form of the first)
+     *   sxtb w0,w1         = 0x13001C20      (the W form of the third)
+     * The W form of SXTW - immr=32, imms=63 at 32 bits - is NOT an instruction, so it
+     * is deliberately not exposed. */
+    CHECK(a64_ubfm_x(0, 1, 0u, 7u) == 0xD3401C20u, "ubfx x0,x1,#0,#8 = 0x%08X",
+          a64_ubfm_x(0,1,0u,7u));
+    CHECK(a64_ubfm_x(0, 1, 0u, 15u) == 0xD3403C20u, "ubfx x0,x1,#0,#16 = 0x%08X",
+          a64_ubfm_x(0,1,0u,15u));
+    CHECK(a64_sbfm_x(0, 1, 0u, 7u) == 0x93401C20u, "sxtb x0,w1 = 0x%08X",
+          a64_sbfm_x(0,1,0u,7u));
+    CHECK(a64_sbfm_x(0, 1, 0u, 15u) == 0x93403C20u, "sxth x0,w1 = 0x%08X",
+          a64_sbfm_x(0,1,0u,15u));
+    CHECK(a64_sbfm_x(0, 1, 32u, 63u) == 0x9360FC20u, "asr x0,x1,#32 (movsxd) = 0x%08X",
+          a64_sbfm_x(0,1,32u,63u));
+    CHECK(a64_ubfm_x(0, 1, 56u, 63u) == 0xD378FC20u, "lsr x0,x1,#56 = 0x%08X",
+          a64_ubfm_x(0,1,56u,63u));
+    CHECK(a64_ubfm_x(0, 1, 0u, 31u) == 0xD3407C20u, "ubfx x0,x1,#0,#32 = 0x%08X",
+          a64_ubfm_x(0,1,0u,31u));
+    CHECK(a64_ubfm_w(0, 1, 0u, 7u) == 0x53001C20u, "uxtb w0,w1 = 0x%08X",
+          a64_ubfm_w(0,1,0u,7u));
+    CHECK(a64_sbfm_w(0, 1, 0u, 7u) == 0x13001C20u, "sxtb w0,w1 = 0x%08X",
+          a64_sbfm_w(0,1,0u,7u));
+
     /* The narrow register-offset forms, against the four wide words the header
      * records: ldrb w0,[x1,x2] = 0x38626820 where ldr w0,[x1,x2] = 0xB8626820. The
      * sign-extending ones are opc=10, for the reason above. */
@@ -259,6 +295,49 @@ static void test_execute_generated_code(void)
               why ? why : "?");
         CHECK(r == 0xFFFFFFFFFFFFFF80ULL,
               "ldrsb x1,[x2,x3] of 0x80 returned %#llx, expected 0xFFFFFFFFFFFFFF80",
+              (unsigned long long)r);
+    }
+
+    {   /* zero-extending a byte: the value above it has to disappear */
+        uint32_t prog[] = { a64_movz_x(1, 0xDEADu), a64_ubfm_x(0, 1, 0u, 7u),
+                            enc_ret() };
+        CHECK(run_code(prog, 3, &r, &why) == 0, "uxtb: %s", why ? why : "?");
+        CHECK(r == 0xADu, "UBFX x0,X1,#0,#8 of 0xDEAD returned %#llx, expected 0xAD",
+              (unsigned long long)r);
+    }
+    {   /* sign-extending the same byte: bit 7 is set, so the result is negative */
+        uint32_t prog[] = { a64_movz_x(1, 0xDEADu), a64_sbfm_x(0, 1, 0u, 7u),
+                            enc_ret() };
+        CHECK(run_code(prog, 3, &r, &why) == 0, "sxtb: %s", why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFFFFADULL,
+              "SXTB of 0xAD returned %#llx, expected 0xFFFFFFFFFFFFFFAD",
+              (unsigned long long)r);
+    }
+    {   /* movsxd on a word whose top bit is set */
+        uint32_t prog[] = { a64_movz_x(1, 0xFFFFu), a64_movk_x(1, 0xFFFFu, 16),
+                            a64_sbfm_x(0, 1, 32u, 63u), enc_ret() };
+        CHECK(run_code(prog, 4, &r, &why) == 0, "movsxd: %s", why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFFFFFFULL,
+              "SXTW of 0xFFFFFFFF returned %#llx, expected all ones",
+              (unsigned long long)r);
+    }
+    {   /* 32-bit truncation has to ZERO the upper half, which is what a 32-bit x86
+           write does and what makes the W forms safe to emit for one */
+        uint32_t prog[] = { a64_movz_x(1, 0xFFFFu), a64_movk_x(1, 0xFFFFu, 16),
+                            a64_movk_x(1, 0xFFFFu, 32), a64_ubfm_x(0, 1, 0u, 31u),
+                            enc_ret() };
+        CHECK(run_code(prog, 5, &r, &why) == 0, "32-bit truncation: %s", why ? why : "?");
+        CHECK(r == 0xFFFFFFFFULL,
+              "UBFX x0,x1,#0,#32 of all ones returned %#llx, expected 0xFFFFFFFF with "
+              "the upper half cleared", (unsigned long long)r);
+    }
+    {   /* moving a byte to the top of the register, which is how byte-sized flags
+           come out right: the sign bit of the result is bit 7 of the byte */
+        uint32_t prog[] = { a64_movz_x(1, 0x80u), a64_ubfm_x(0, 1, 56u, 63u),
+                            enc_ret() };
+        CHECK(run_code(prog, 3, &r, &why) == 0, "top-byte extract: %s", why ? why : "?");
+        CHECK(r == 0x80ULL,
+              "UBFX x0,x1,#56,#8 of 0x80 returned %#llx, expected 0x80",
               (unsigned long long)r);
     }
 

@@ -242,6 +242,24 @@ uint32_t a64_str_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_ldr_reg_w(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_str_reg_w(unsigned rt, unsigned rn, unsigned rm);
 
+/* Logical shifts and bit extracts - UBFM and SBFM, the family every width conversion
+ * in the translator needs. immr and imms are the raw six-bit fields. The aliases the
+ * caller usually wants:
+ *   a64_ubfm_x(rd,rn, 0, 7)   UXTB   zero-extend a byte   (movzx r64, r/m8)
+ *   a64_ubfm_x(rd,rn, 0,15)   UXTH   zero-extend a half   (movzx r64, r/m16)
+ *   a64_sbfm_x(rd,rn, 0, 7)   SXTB   sign-extend a byte   (movsx r64, r/m8)
+ *   a64_sbfm_x(rd,rn, 0,15)   SXTH   sign-extend a half   (movsx r64, r/m16)
+ *   a64_sbfm_x(rd,rn,32,63)   SXTW   sign-extend a word   (movsxd)
+ *   a64_ubfm_x(rd,rn,56,63)   extract bits 56..63, which puts a byte at the top of
+ *                             the register so that a byte-sized add, subtract or
+ *                             compare sets exactly the flags x86 sets for it.
+ * The W forms are the same word with sf and N cleared and operate on 32 bits, which
+ * zero-extends into the X register as a 32-bit x86 write does. */
+uint32_t a64_ubfm_x(unsigned rd, unsigned rn, unsigned immr, unsigned imms);
+uint32_t a64_sbfm_x(unsigned rd, unsigned rn, unsigned immr, unsigned imms);
+uint32_t a64_ubfm_w(unsigned rd, unsigned rn, unsigned immr, unsigned imms);
+uint32_t a64_sbfm_w(unsigned rd, unsigned rn, unsigned immr, unsigned imms);
+
 /* The same two addressing forms at byte and half width, plus the sign-extending
  * loads that movsx and movsxd need. Derived from the wide forms by substituting the
  * size field, which is bits 31:30, and opc for the sign-extending ones.

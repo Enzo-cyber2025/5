@@ -194,6 +194,60 @@ uint32_t a64_sturh(unsigned rt, unsigned rn, int off)
 uint32_t a64_ldurh(unsigned rt, unsigned rn, int off)
 { return ls_uns(0x78400000u, rt, rn, off); }
 
+/* ---- logical shifts and extracts, the whole family as one encoder ----
+ *
+ * UBFM/SBFM share their layout, so one function covers every logical-shift and
+ * bit-extract alias the width conversions need:
+ *
+ *   sf | opc | 100110 | N | immr | imms | Rn | Rd
+ *
+ * with N=1 for the 64-bit form and N=0 for the 32-bit one, and opc=10 zeroing the
+ * bits outside the field while opc=00 sign-extends from the top of it. Which alias
+ * the machine reports is a function of immr and imms, and the ones that matter here
+ * are pinned by tests and disassembled:
+ *
+ *   UBFM Xd,Xn,#0,#7    = UXTB  - movzx from a byte, the low 8 bits kept
+ *   UBFM Xd,Xn,#0,#15   = UXTH  - movzx from a half
+ *   SBFM Xd,Xn,#0,#7    = SXTB  - movsx from a byte
+ *   SBFM Xd,Xn,#0,#15   = SXTH  - movsx from a half
+ *   SBFM Xd,Xn,#32,#63  = SXTW  - movsxd
+ *   UBFM Xd,Xn,#56,#63  = the byte extracted from bits 56..63, which is how a
+ *                         byte-sized arithmetic result gets its flags right: shift
+ *                         it to the top of the register, operate there, and every
+ *                         flag AArch64 sets is the one x86 would have set for the
+ *                         8-bit operation.
+ *
+ * sf=1 and N=1 are the 64-bit form; the W variants are the same word with both
+ * cleared, which zero-extends into the X register exactly as a 32-bit x86 write does.
+ */
+uint32_t a64_ubfm_x(unsigned rd, unsigned rn, unsigned immr, unsigned imms)
+{
+    return 0xD3400000u | ((uint32_t)(immr & 63u) << 16) |
+           ((uint32_t)(imms & 63u) << 10) | ((uint32_t)(rn & 31u) << 5) |
+           (uint32_t)(rd & 31u);
+}
+
+uint32_t a64_sbfm_x(unsigned rd, unsigned rn, unsigned immr, unsigned imms)
+{
+    return 0x93400000u | ((uint32_t)(immr & 63u) << 16) |
+           ((uint32_t)(imms & 63u) << 10) | ((uint32_t)(rn & 31u) << 5) |
+           (uint32_t)(rd & 31u);
+}
+
+uint32_t a64_ubfm_w(unsigned rd, unsigned rn, unsigned immr, unsigned imms)
+{
+    return 0x53000000u | ((uint32_t)(immr & 63u) << 16) |
+           ((uint32_t)(imms & 63u) << 10) | ((uint32_t)(rn & 31u) << 5) |
+           (uint32_t)(rd & 31u);
+}
+
+uint32_t a64_sbfm_w(unsigned rd, unsigned rn, unsigned immr, unsigned imms)
+{
+    return 0x13000000u | ((uint32_t)(immr & 63u) << 16) |
+           ((uint32_t)(imms & 63u) << 10) | ((uint32_t)(rn & 31u) << 5) |
+           (uint32_t)(rd & 31u);
+}
+
 /* Sign-extending loads into a 64-bit register, which is what movsx and movsxd need.
  * opc is 10 here and NOT 11: opc=11 is the same load with a 32-bit destination, and at
  * size=10 and size=11 it is not an instruction at all. Both mistakes were made once and
