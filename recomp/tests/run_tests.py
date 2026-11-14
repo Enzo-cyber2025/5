@@ -27,7 +27,7 @@ SRC = os.path.join(HERE, "src")
 RUNTIME = os.path.join(ROOT, "runtime")
 LIFT = os.path.join(ROOT, "lifter", "lift.py")
 TESTS = sorted(f[:-2] for f in os.listdir(SRC) if f.startswith("t") and f.endswith(".c"))
-LINK = ["-nostdlib", "-ffreestanding", "-fno-stack-protector", "-fno-sanitize=undefined", "-Wl,-e,entry", "-Wl,--subsystem,console",
+LINK = ["-nostdlib", "-ffreestanding", "-fno-stack-protector", "-fno-sanitize=undefined", "-fno-math-errno", "-Wl,-e,entry", "-Wl,--subsystem,console",
         "-Wl,--image-base=0x140000000"]
 HOST_CFLAGS = ["-O1", "-ffp-contract=off", "-fno-strict-aliasing", "-fwrapv", "-w"]
 

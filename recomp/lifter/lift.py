@@ -1035,6 +1035,41 @@ class Lifter:
     # ---------------------------------------------------------------- jump tables
     def jump_table(self, I, op):
         """Recover the targets of a compiler-generated switch jump table, or None."""
+        r = self._jump_table_pattern(I, op)
+        if r or op.type != X86_OP_REG:
+            return r
+        # Unrecognised instruction sequence (for example unoptimised code that reloads the
+        # table address and sign-extends with cdqe). Try every table address the function
+        # materialised: 32-bit offsets relative to the table, then absolute pointers.
+        pe = self.pe
+        base = pe.image_base
+        lo, hi = self.fn_range(I.address)
+        cands = []
+        for j in reversed(self.run[-24:]):
+            if j.mnemonic == "lea" and len(j.operands) == 2 and j.operands[1].mem.base == X86_REG_RIP:
+                cands.append((j.address + j.size + j.operands[1].mem.disp) & M64)
+        for tvs in self.fn_leas.values():
+            cands.extend(sorted(tvs))
+        seen = set()
+        for tv in cands:
+            if tv in seen or tv == base or not pe.in_image(tv):
+                continue
+            seen.add(tv)
+            for size, conv in ((4, lambda off, tv=tv: (tv + pe.s32(off)) & M64), (8, lambda off: pe.u64(off))):
+                out = []
+                for i in range(512):
+                    off = tv - base + size * i
+                    if off < 0 or off + size > pe.size_of_image:
+                        break
+                    t = conv(off)
+                    if not (lo <= t < hi) or not pe.is_code(t):
+                        break
+                    out.append(t)
+                if len(out) >= 2:
+                    return out
+        return None
+
+    def _jump_table_pattern(self, I, op):
         pe = self.pe
         base = pe.image_base
         lo, hi = self.fn_range(I.address)
