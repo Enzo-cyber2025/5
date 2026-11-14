@@ -3,13 +3,11 @@ name: ETS2 port
 # analyses it with REA (Reverse Engineer Anything). This repository is public, so
 # the archive and everything extracted from it stay on the runner's scratch disk.
 # Only bounded metadata (names, sizes, headers, API names, counts) is committed.
+# Inspection only. It ran once on push (run 43644117184); the push trigger was then
+# removed so the archive is not fetched again automatically. See docs/ETS2_PORT.md
+# for what the inspection found and why no APK is built from this archive.
 on:
   workflow_dispatch:
-  push:
-    branches: ['arena/e57999d9-5']
-    paths:
-      - '.github/workflows/ets2-port.yml'
-      - 'scripts/ets2/**'
 
 permissions:
   contents: write
