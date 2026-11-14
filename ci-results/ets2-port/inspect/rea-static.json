@@ -1,0 +1,2292 @@
+{
+  "rea_version": "6.9.0",
+  "targets": [
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x64/eurotrucks2.exe",
+      "bytes": 20182952,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 14211231,
+          "raw_size": 14211584,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 3730910,
+          "raw_size": 3730944,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 939700,
+          "raw_size": 634880,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".pdata",
+          "virtual_size": 742272,
+          "raw_size": 742400,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".gfids",
+          "virtual_size": 912,
+          "raw_size": 1024,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".tls",
+          "virtual_size": 9,
+          "raw_size": 512,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": "_RDATA",
+          "virtual_size": 3552,
+          "raw_size": 3584,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 418640,
+          "raw_size": 418816,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 280504,
+          "raw_size": 280576,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".bind",
+          "virtual_size": 145104,
+          "raw_size": 145104,
+          "exec": true,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32-plus",
+        "architecture": "amd64",
+        "bits": 64,
+        "dll_count": 16,
+        "function_count": 603,
+        "dlls": [
+          {
+            "dll": "steam_api64.dll",
+            "functions": 10
+          },
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 183
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 13
+          },
+          {
+            "dll": "USER32.dll",
+            "functions": 202
+          },
+          {
+            "dll": "GDI32.dll",
+            "functions": 95
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 14
+          },
+          {
+            "dll": "ole32.dll",
+            "functions": 17
+          },
+          {
+            "dll": "OLEAUT32.dll",
+            "functions": 7
+          },
+          {
+            "dll": "WS2_32.dll",
+            "functions": 23
+          },
+          {
+            "dll": "RPCRT4.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SHLWAPI.dll",
+            "functions": 2
+          },
+          {
+            "dll": "COMDLG32.dll",
+            "functions": 5
+          },
+          {
+            "dll": "COMCTL32.dll",
+            "functions": 21
+          },
+          {
+            "dll": "MSIMG32.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SETUPAPI.dll",
+            "functions": 4
+          },
+          {
+            "dll": "WINMM.dll",
+            "functions": 3
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Steamworks": 10,
+          "Win32 base": 183,
+          "Shell": 13,
+          "Win32 windowing": 202,
+          "GDI": 95,
+          "registry/security": 14,
+          "COM": 17,
+          "COM automation": 7,
+          "Winsock": 23,
+          "shell utils": 2,
+          "common dialogs": 5,
+          "device enumeration": 4,
+          "WinMM (timers/joystick/audio)": 3
+        },
+        "imphash_md5": "c18ebba783c53c210ed81c76e0fbc63a",
+        "key_imports": {
+          "steam_api64.dll": [
+            "SteamAPI_RunCallbacks",
+            "SteamAPI_UnregisterCallback",
+            "SteamAPI_Shutdown",
+            "SteamAPI_InitSafe",
+            "SteamAPI_GetHSteamPipe",
+            "SteamAPI_RegisterCallback",
+            "SteamAPI_UnregisterCallResult",
+            "SteamAPI_RegisterCallResult",
+            "SteamAPI_GetHSteamUser",
+            "SteamClient"
+          ]
+        }
+      },
+      "hardening": {
+        "architecture": "x86_64",
+        "bits": 64,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "enabled",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "enabled",
+          "authenticode_present": "enabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.5189,
+        "block_size": 4096,
+        "blocks": 4928,
+        "high_entropy_blocks": 129,
+        "high_entropy_fraction": 0.0262,
+        "high_entropy_runs": [
+          {
+            "offset": 14393344,
+            "length": 8192
+          },
+          {
+            "offset": 17952768,
+            "length": 20480
+          },
+          {
+            "offset": 17977344,
+            "length": 61440
+          },
+          {
+            "offset": 18087936,
+            "length": 8192
+          },
+          {
+            "offset": 18104320,
+            "length": 4096
+          },
+          {
+            "offset": 19329024,
+            "length": 8192
+          },
+          {
+            "offset": 19341312,
+            "length": 28672
+          },
+          {
+            "offset": 19374080,
+            "length": 86016
+          },
+          {
+            "offset": 19468288,
+            "length": 122880
+          },
+          {
+            "offset": 19599360,
+            "length": 122880
+          },
+          {
+            "offset": 20033536,
+            "length": 149416
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": true,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 30,
+        "by_type": {
+          "1": 1,
+          "3": 25,
+          "12": 1,
+          "14": 1,
+          "16": 1,
+          "24": 1
+        }
+      },
+      "authenticode": {
+        "entries": 1,
+        "subjects": []
+      },
+      "exports": {
+        "count": 2,
+        "sample": [
+          "AmdPowerXpressRequestHighPerformance",
+          "NvOptimusEnablement"
+        ]
+      },
+      "executable_section_bytes": 14356688
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x64/eurotrucks2_o.exe",
+      "bytes": 20182952,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 14211231,
+          "raw_size": 14211584,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 3730910,
+          "raw_size": 3730944,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 939700,
+          "raw_size": 634880,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".pdata",
+          "virtual_size": 742272,
+          "raw_size": 742400,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".gfids",
+          "virtual_size": 912,
+          "raw_size": 1024,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".tls",
+          "virtual_size": 9,
+          "raw_size": 512,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": "_RDATA",
+          "virtual_size": 3552,
+          "raw_size": 3584,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 418640,
+          "raw_size": 418816,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 280504,
+          "raw_size": 280576,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".bind",
+          "virtual_size": 145104,
+          "raw_size": 145104,
+          "exec": true,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32-plus",
+        "architecture": "amd64",
+        "bits": 64,
+        "dll_count": 16,
+        "function_count": 603,
+        "dlls": [
+          {
+            "dll": "steam_api64.dll",
+            "functions": 10
+          },
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 183
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 13
+          },
+          {
+            "dll": "USER32.dll",
+            "functions": 202
+          },
+          {
+            "dll": "GDI32.dll",
+            "functions": 95
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 14
+          },
+          {
+            "dll": "ole32.dll",
+            "functions": 17
+          },
+          {
+            "dll": "OLEAUT32.dll",
+            "functions": 7
+          },
+          {
+            "dll": "WS2_32.dll",
+            "functions": 23
+          },
+          {
+            "dll": "RPCRT4.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SHLWAPI.dll",
+            "functions": 2
+          },
+          {
+            "dll": "COMDLG32.dll",
+            "functions": 5
+          },
+          {
+            "dll": "COMCTL32.dll",
+            "functions": 21
+          },
+          {
+            "dll": "MSIMG32.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SETUPAPI.dll",
+            "functions": 4
+          },
+          {
+            "dll": "WINMM.dll",
+            "functions": 3
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Steamworks": 10,
+          "Win32 base": 183,
+          "Shell": 13,
+          "Win32 windowing": 202,
+          "GDI": 95,
+          "registry/security": 14,
+          "COM": 17,
+          "COM automation": 7,
+          "Winsock": 23,
+          "shell utils": 2,
+          "common dialogs": 5,
+          "device enumeration": 4,
+          "WinMM (timers/joystick/audio)": 3
+        },
+        "imphash_md5": "c18ebba783c53c210ed81c76e0fbc63a",
+        "key_imports": {
+          "steam_api64.dll": [
+            "SteamAPI_RunCallbacks",
+            "SteamAPI_UnregisterCallback",
+            "SteamAPI_Shutdown",
+            "SteamAPI_InitSafe",
+            "SteamAPI_GetHSteamPipe",
+            "SteamAPI_RegisterCallback",
+            "SteamAPI_UnregisterCallResult",
+            "SteamAPI_RegisterCallResult",
+            "SteamAPI_GetHSteamUser",
+            "SteamClient"
+          ]
+        }
+      },
+      "hardening": {
+        "architecture": "x86_64",
+        "bits": 64,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "enabled",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "enabled",
+          "authenticode_present": "enabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.5189,
+        "block_size": 4096,
+        "blocks": 4928,
+        "high_entropy_blocks": 129,
+        "high_entropy_fraction": 0.0262,
+        "high_entropy_runs": [
+          {
+            "offset": 14393344,
+            "length": 8192
+          },
+          {
+            "offset": 17952768,
+            "length": 20480
+          },
+          {
+            "offset": 17977344,
+            "length": 61440
+          },
+          {
+            "offset": 18087936,
+            "length": 8192
+          },
+          {
+            "offset": 18104320,
+            "length": 4096
+          },
+          {
+            "offset": 19329024,
+            "length": 8192
+          },
+          {
+            "offset": 19341312,
+            "length": 28672
+          },
+          {
+            "offset": 19374080,
+            "length": 86016
+          },
+          {
+            "offset": 19468288,
+            "length": 122880
+          },
+          {
+            "offset": 19599360,
+            "length": 122880
+          },
+          {
+            "offset": 20033536,
+            "length": 149416
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": true,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 30,
+        "by_type": {
+          "1": 1,
+          "3": 25,
+          "12": 1,
+          "14": 1,
+          "16": 1,
+          "24": 1
+        }
+      },
+      "authenticode": {
+        "entries": 1,
+        "subjects": []
+      },
+      "exports": {
+        "count": 2,
+        "sample": [
+          "AmdPowerXpressRequestHighPerformance",
+          "NvOptimusEnablement"
+        ]
+      },
+      "executable_section_bytes": 14356688
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x86/eurotrucks2.exe",
+      "bytes": 15639112,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 11531483,
+          "raw_size": 11531776,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 2238014,
+          "raw_size": 2238464,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 730408,
+          "raw_size": 447488,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".gfids",
+          "virtual_size": 972,
+          "raw_size": 1024,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".tls",
+          "virtual_size": 9,
+          "raw_size": 512,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 418640,
+          "raw_size": 418816,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 864560,
+          "raw_size": 864768,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".bind",
+          "virtual_size": 122736,
+          "raw_size": 122736,
+          "exec": true,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32",
+        "architecture": "386",
+        "bits": 32,
+        "dll_count": 16,
+        "function_count": 602,
+        "dlls": [
+          {
+            "dll": "steam_api.dll",
+            "functions": 10
+          },
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 185
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 13
+          },
+          {
+            "dll": "USER32.dll",
+            "functions": 199
+          },
+          {
+            "dll": "GDI32.dll",
+            "functions": 95
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 14
+          },
+          {
+            "dll": "ole32.dll",
+            "functions": 17
+          },
+          {
+            "dll": "OLEAUT32.dll",
+            "functions": 7
+          },
+          {
+            "dll": "WS2_32.dll",
+            "functions": 23
+          },
+          {
+            "dll": "RPCRT4.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SHLWAPI.dll",
+            "functions": 2
+          },
+          {
+            "dll": "COMDLG32.dll",
+            "functions": 5
+          },
+          {
+            "dll": "COMCTL32.dll",
+            "functions": 21
+          },
+          {
+            "dll": "MSIMG32.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SETUPAPI.dll",
+            "functions": 4
+          },
+          {
+            "dll": "WINMM.dll",
+            "functions": 3
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Steamworks": 10,
+          "Win32 base": 185,
+          "Shell": 13,
+          "Win32 windowing": 199,
+          "GDI": 95,
+          "registry/security": 14,
+          "COM": 17,
+          "COM automation": 7,
+          "Winsock": 23,
+          "shell utils": 2,
+          "common dialogs": 5,
+          "device enumeration": 4,
+          "WinMM (timers/joystick/audio)": 3
+        },
+        "imphash_md5": "c77f37b80857b343419002bb08b4d94e",
+        "key_imports": {
+          "steam_api.dll": [
+            "SteamAPI_RunCallbacks",
+            "SteamAPI_UnregisterCallback",
+            "SteamAPI_Shutdown",
+            "SteamAPI_InitSafe",
+            "SteamAPI_GetHSteamPipe",
+            "SteamAPI_RegisterCallback",
+            "SteamAPI_UnregisterCallResult",
+            "SteamAPI_RegisterCallResult",
+            "SteamAPI_GetHSteamUser",
+            "SteamClient"
+          ]
+        }
+      },
+      "hardening": {
+        "architecture": "x86",
+        "bits": 32,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "not_applicable",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "enabled",
+          "authenticode_present": "enabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.8079,
+        "block_size": 4096,
+        "blocks": 3819,
+        "high_entropy_blocks": 126,
+        "high_entropy_fraction": 0.033,
+        "high_entropy_runs": [
+          {
+            "offset": 11644928,
+            "length": 4096
+          },
+          {
+            "offset": 11673600,
+            "length": 4096
+          },
+          {
+            "offset": 13545472,
+            "length": 4096
+          },
+          {
+            "offset": 13778944,
+            "length": 16384
+          },
+          {
+            "offset": 13799424,
+            "length": 53248
+          },
+          {
+            "offset": 13905920,
+            "length": 4096
+          },
+          {
+            "offset": 13918208,
+            "length": 4096
+          },
+          {
+            "offset": 14221312,
+            "length": 12288
+          },
+          {
+            "offset": 14237696,
+            "length": 28672
+          },
+          {
+            "offset": 14270464,
+            "length": 81920
+          },
+          {
+            "offset": 14360576,
+            "length": 118784
+          },
+          {
+            "offset": 14491648,
+            "length": 126976
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": true,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 30,
+        "by_type": {
+          "1": 1,
+          "3": 25,
+          "12": 1,
+          "14": 1,
+          "16": 1,
+          "24": 1
+        }
+      },
+      "authenticode": {
+        "entries": 1,
+        "subjects": []
+      },
+      "exports": {
+        "count": 2,
+        "sample": [
+          "AmdPowerXpressRequestHighPerformance",
+          "NvOptimusEnablement"
+        ]
+      },
+      "executable_section_bytes": 11654512
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x86/eurotrucks2_o.exe",
+      "bytes": 15639112,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 11531483,
+          "raw_size": 11531776,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 2238014,
+          "raw_size": 2238464,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 730408,
+          "raw_size": 447488,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".gfids",
+          "virtual_size": 972,
+          "raw_size": 1024,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".tls",
+          "virtual_size": 9,
+          "raw_size": 512,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 418640,
+          "raw_size": 418816,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 864560,
+          "raw_size": 864768,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".bind",
+          "virtual_size": 122736,
+          "raw_size": 122736,
+          "exec": true,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32",
+        "architecture": "386",
+        "bits": 32,
+        "dll_count": 16,
+        "function_count": 602,
+        "dlls": [
+          {
+            "dll": "steam_api.dll",
+            "functions": 10
+          },
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 185
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 13
+          },
+          {
+            "dll": "USER32.dll",
+            "functions": 199
+          },
+          {
+            "dll": "GDI32.dll",
+            "functions": 95
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 14
+          },
+          {
+            "dll": "ole32.dll",
+            "functions": 17
+          },
+          {
+            "dll": "OLEAUT32.dll",
+            "functions": 7
+          },
+          {
+            "dll": "WS2_32.dll",
+            "functions": 23
+          },
+          {
+            "dll": "RPCRT4.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SHLWAPI.dll",
+            "functions": 2
+          },
+          {
+            "dll": "COMDLG32.dll",
+            "functions": 5
+          },
+          {
+            "dll": "COMCTL32.dll",
+            "functions": 21
+          },
+          {
+            "dll": "MSIMG32.dll",
+            "functions": 2
+          },
+          {
+            "dll": "SETUPAPI.dll",
+            "functions": 4
+          },
+          {
+            "dll": "WINMM.dll",
+            "functions": 3
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Steamworks": 10,
+          "Win32 base": 185,
+          "Shell": 13,
+          "Win32 windowing": 199,
+          "GDI": 95,
+          "registry/security": 14,
+          "COM": 17,
+          "COM automation": 7,
+          "Winsock": 23,
+          "shell utils": 2,
+          "common dialogs": 5,
+          "device enumeration": 4,
+          "WinMM (timers/joystick/audio)": 3
+        },
+        "imphash_md5": "c77f37b80857b343419002bb08b4d94e",
+        "key_imports": {
+          "steam_api.dll": [
+            "SteamAPI_RunCallbacks",
+            "SteamAPI_UnregisterCallback",
+            "SteamAPI_Shutdown",
+            "SteamAPI_InitSafe",
+            "SteamAPI_GetHSteamPipe",
+            "SteamAPI_RegisterCallback",
+            "SteamAPI_UnregisterCallResult",
+            "SteamAPI_RegisterCallResult",
+            "SteamAPI_GetHSteamUser",
+            "SteamClient"
+          ]
+        }
+      },
+      "hardening": {
+        "architecture": "x86",
+        "bits": 32,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "not_applicable",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "enabled",
+          "authenticode_present": "enabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.8079,
+        "block_size": 4096,
+        "blocks": 3819,
+        "high_entropy_blocks": 126,
+        "high_entropy_fraction": 0.033,
+        "high_entropy_runs": [
+          {
+            "offset": 11644928,
+            "length": 4096
+          },
+          {
+            "offset": 11673600,
+            "length": 4096
+          },
+          {
+            "offset": 13545472,
+            "length": 4096
+          },
+          {
+            "offset": 13778944,
+            "length": 16384
+          },
+          {
+            "offset": 13799424,
+            "length": 53248
+          },
+          {
+            "offset": 13905920,
+            "length": 4096
+          },
+          {
+            "offset": 13918208,
+            "length": 4096
+          },
+          {
+            "offset": 14221312,
+            "length": 12288
+          },
+          {
+            "offset": 14237696,
+            "length": 28672
+          },
+          {
+            "offset": 14270464,
+            "length": 81920
+          },
+          {
+            "offset": 14360576,
+            "length": 118784
+          },
+          {
+            "offset": 14491648,
+            "length": 126976
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": true,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 30,
+        "by_type": {
+          "1": 1,
+          "3": 25,
+          "12": 1,
+          "14": 1,
+          "16": 1,
+          "24": 1
+        }
+      },
+      "authenticode": {
+        "entries": 1,
+        "subjects": []
+      },
+      "exports": {
+        "count": 2,
+        "sample": [
+          "AmdPowerXpressRequestHighPerformance",
+          "NvOptimusEnablement"
+        ]
+      },
+      "executable_section_bytes": 11654512
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x64/swopenal32.dll",
+      "bytes": 454656,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 289987,
+          "raw_size": 290304,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 136013,
+          "raw_size": 136192,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 18340,
+          "raw_size": 8192,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".pdata",
+          "virtual_size": 15036,
+          "raw_size": 15360,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 436,
+          "raw_size": 512,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 2966,
+          "raw_size": 3072,
+          "exec": false,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32-plus",
+        "architecture": "amd64",
+        "bits": 64,
+        "dll_count": 5,
+        "function_count": 124,
+        "dlls": [
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 96
+          },
+          {
+            "dll": "USER32.dll",
+            "functions": 3
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 1
+          },
+          {
+            "dll": "ole32.dll",
+            "functions": 6
+          },
+          {
+            "dll": "WINMM.dll",
+            "functions": 18
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Win32 base": 96,
+          "Win32 windowing": 3,
+          "Shell": 1,
+          "COM": 6,
+          "WinMM (timers/joystick/audio)": 18
+        },
+        "imphash_md5": "3ad2688d84273541290ce5fc792def04",
+        "key_imports": {}
+      },
+      "hardening": {
+        "architecture": "x86_64",
+        "bits": 64,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "disabled",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "unknown",
+          "authenticode_present": "disabled",
+          "debug_record_present": "disabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.6175,
+        "block_size": 4096,
+        "blocks": 111,
+        "high_entropy_blocks": 0,
+        "high_entropy_fraction": 0.0,
+        "high_entropy_runs": []
+      },
+      "load_config": {
+        "has_tls_directory": false,
+        "tls_callbacks": 0,
+        "has_load_config": false
+      },
+      "resources": {
+        "count": 1,
+        "by_type": {
+          "24": 1
+        }
+      },
+      "authenticode": {
+        "entries": 0,
+        "subjects": []
+      },
+      "exports": {
+        "count": 138,
+        "sample": [
+          "alAuxiliaryEffectSlotf",
+          "alAuxiliaryEffectSlotfv",
+          "alAuxiliaryEffectSloti",
+          "alAuxiliaryEffectSlotiv",
+          "alBuffer3f",
+          "alBuffer3i",
+          "alBufferData",
+          "alBufferSamplesSOFT",
+          "alBufferSubDataSOFT",
+          "alBufferSubSamplesSOFT",
+          "alBufferf",
+          "alBufferfv",
+          "alBufferi",
+          "alBufferiv",
+          "alDeferUpdatesSOFT",
+          "alDeleteAuxiliaryEffectSlots",
+          "alDeleteBuffers",
+          "alDeleteEffects",
+          "alDeleteFilters",
+          "alDeleteSources",
+          "alDisable",
+          "alDistanceModel",
+          "alDopplerFactor",
+          "alDopplerVelocity",
+          "alEffectf"
+        ]
+      },
+      "executable_section_bytes": 290304
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x86/swopenal32.dll",
+      "bytes": 432136,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 253194,
+          "raw_size": 253440,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 150333,
+          "raw_size": 150528,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 15300,
+          "raw_size": 6656,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 436,
+          "raw_size": 512,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 14310,
+          "raw_size": 14336,
+          "exec": false,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32",
+        "architecture": "386",
+        "bits": 32,
+        "dll_count": 5,
+        "function_count": 121,
+        "dlls": [
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 93
+          },
+          {
+            "dll": "USER32.dll",
+            "functions": 3
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 1
+          },
+          {
+            "dll": "ole32.dll",
+            "functions": 6
+          },
+          {
+            "dll": "WINMM.dll",
+            "functions": 18
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Win32 base": 93,
+          "Win32 windowing": 3,
+          "Shell": 1,
+          "COM": 6,
+          "WinMM (timers/joystick/audio)": 18
+        },
+        "imphash_md5": "fd5994b00f9c26327bbe4a0eadb2399a",
+        "key_imports": {}
+      },
+      "hardening": {
+        "architecture": "x86",
+        "bits": 32,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "not_applicable",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "unknown",
+          "authenticode_present": "enabled",
+          "debug_record_present": "disabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.9261,
+        "block_size": 4096,
+        "blocks": 106,
+        "high_entropy_blocks": 4,
+        "high_entropy_fraction": 0.0377,
+        "high_entropy_runs": [
+          {
+            "offset": 368640,
+            "length": 12288
+          },
+          {
+            "offset": 430080,
+            "length": 2056
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": false,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 1,
+        "by_type": {
+          "24": 1
+        }
+      },
+      "authenticode": {
+        "entries": 1,
+        "subjects": []
+      },
+      "exports": {
+        "count": 138,
+        "sample": [
+          "alAuxiliaryEffectSlotf",
+          "alAuxiliaryEffectSlotfv",
+          "alAuxiliaryEffectSloti",
+          "alAuxiliaryEffectSlotiv",
+          "alBuffer3f",
+          "alBuffer3i",
+          "alBufferData",
+          "alBufferSamplesSOFT",
+          "alBufferSubDataSOFT",
+          "alBufferSubSamplesSOFT",
+          "alBufferf",
+          "alBufferfv",
+          "alBufferi",
+          "alBufferiv",
+          "alDeferUpdatesSOFT",
+          "alDeleteAuxiliaryEffectSlots",
+          "alDeleteBuffers",
+          "alDeleteEffects",
+          "alDeleteFilters",
+          "alDeleteSources",
+          "alDisable",
+          "alDistanceModel",
+          "alDopplerFactor",
+          "alDopplerVelocity",
+          "alEffectf"
+        ]
+      },
+      "executable_section_bytes": 253440
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x64/steam_api64.dll",
+      "bytes": 202240,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 1,
+          "error": {
+            "code": "invalid_request",
+            "message": "Analysis input is invalid. Check the arguments and try again."
+          }
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 99131,
+          "raw_size": 99328,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 80478,
+          "raw_size": 80896,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 17824,
+          "raw_size": 7680,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".pdata",
+          "virtual_size": 6252,
+          "raw_size": 6656,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 1984,
+          "raw_size": 2048,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 4254,
+          "raw_size": 4608,
+          "exec": false,
+          "write": true,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32-plus",
+        "architecture": "amd64",
+        "bits": 64,
+        "dll_count": 4,
+        "function_count": 85,
+        "dlls": [
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 80
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 3
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 1
+          },
+          {
+            "dll": "eurotrucks64.dll",
+            "functions": 1
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Win32 base": 80,
+          "registry/security": 3,
+          "Shell": 1
+        },
+        "imphash_md5": "57b98cdb2f9cbb4f29946bf0c4c4ed6e",
+        "key_imports": {}
+      },
+      "hardening": {
+        "architecture": "x86_64",
+        "bits": 64,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "enabled",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "unknown",
+          "authenticode_present": "enabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.0728,
+        "block_size": 4096,
+        "blocks": 50,
+        "high_entropy_blocks": 0,
+        "high_entropy_fraction": 0.0,
+        "high_entropy_runs": [
+          {
+            "offset": 200704,
+            "length": 1536
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": false,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 3,
+        "by_type": {
+          "SCID": 1,
+          "16": 2
+        }
+      },
+      "authenticode": {
+        "entries": 0,
+        "subjects": []
+      },
+      "exports": {
+        "count": 700,
+        "sample": [
+          "GetHSteamPipe",
+          "GetHSteamUser",
+          "SteamAPI_GetHSteamPipe",
+          "SteamAPI_GetHSteamUser",
+          "SteamAPI_GetSteamInstallPath",
+          "SteamAPI_ISteamAppList_GetAppBuildId",
+          "SteamAPI_ISteamAppList_GetAppInstallDir",
+          "SteamAPI_ISteamAppList_GetAppName",
+          "SteamAPI_ISteamAppList_GetInstalledApps",
+          "SteamAPI_ISteamAppList_GetNumInstalledApps",
+          "SteamAPI_ISteamApps_BGetDLCDataByIndex",
+          "SteamAPI_ISteamApps_BIsAppInstalled",
+          "SteamAPI_ISteamApps_BIsCybercafe",
+          "SteamAPI_ISteamApps_BIsDlcInstalled",
+          "SteamAPI_ISteamApps_BIsLowViolence",
+          "SteamAPI_ISteamApps_BIsSubscribed",
+          "SteamAPI_ISteamApps_BIsSubscribedApp",
+          "SteamAPI_ISteamApps_BIsSubscribedFromFreeWeekend",
+          "SteamAPI_ISteamApps_BIsVACBanned",
+          "SteamAPI_ISteamApps_GetAppBuildId",
+          "SteamAPI_ISteamApps_GetAppInstallDir",
+          "SteamAPI_ISteamApps_GetAppOwner",
+          "SteamAPI_ISteamApps_GetAvailableGameLanguages",
+          "SteamAPI_ISteamApps_GetCurrentBetaName",
+          "SteamAPI_ISteamApps_GetCurrentGameLanguage"
+        ]
+      },
+      "executable_section_bytes": 99328
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x86/steam_api.dll",
+      "bytes": 185344,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 1,
+          "error": {
+            "code": "invalid_request",
+            "message": "Analysis input is invalid. Check the arguments and try again."
+          }
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 101227,
+          "raw_size": 101376,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 66234,
+          "raw_size": 66560,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 14312,
+          "raw_size": 5632,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 1984,
+          "raw_size": 2048,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 8330,
+          "raw_size": 8704,
+          "exec": false,
+          "write": true,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32",
+        "architecture": "386",
+        "bits": 32,
+        "dll_count": 4,
+        "function_count": 79,
+        "dlls": [
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 74
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 3
+          },
+          {
+            "dll": "SHELL32.dll",
+            "functions": 1
+          },
+          {
+            "dll": "eurotrucks.dll",
+            "functions": 1
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Win32 base": 74,
+          "registry/security": 3,
+          "Shell": 1
+        },
+        "imphash_md5": "f5fa6a57d40d347d56cfba284f0296cf",
+        "key_imports": {}
+      },
+      "hardening": {
+        "architecture": "x86",
+        "bits": 32,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "not_applicable",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "unknown",
+          "authenticode_present": "enabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.4841,
+        "block_size": 4096,
+        "blocks": 46,
+        "high_entropy_blocks": 0,
+        "high_entropy_fraction": 0.0,
+        "high_entropy_runs": [
+          {
+            "offset": 184320,
+            "length": 1024
+          }
+        ]
+      },
+      "load_config": {
+        "has_tls_directory": false,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 3,
+        "by_type": {
+          "SCID": 1,
+          "16": 2
+        }
+      },
+      "authenticode": {
+        "entries": 0,
+        "subjects": []
+      },
+      "exports": {
+        "count": 700,
+        "sample": [
+          "GetHSteamPipe",
+          "GetHSteamUser",
+          "SteamAPI_GetHSteamPipe",
+          "SteamAPI_GetHSteamUser",
+          "SteamAPI_GetSteamInstallPath",
+          "SteamAPI_ISteamAppList_GetAppBuildId",
+          "SteamAPI_ISteamAppList_GetAppInstallDir",
+          "SteamAPI_ISteamAppList_GetAppName",
+          "SteamAPI_ISteamAppList_GetInstalledApps",
+          "SteamAPI_ISteamAppList_GetNumInstalledApps",
+          "SteamAPI_ISteamApps_BGetDLCDataByIndex",
+          "SteamAPI_ISteamApps_BIsAppInstalled",
+          "SteamAPI_ISteamApps_BIsCybercafe",
+          "SteamAPI_ISteamApps_BIsDlcInstalled",
+          "SteamAPI_ISteamApps_BIsLowViolence",
+          "SteamAPI_ISteamApps_BIsSubscribed",
+          "SteamAPI_ISteamApps_BIsSubscribedApp",
+          "SteamAPI_ISteamApps_BIsSubscribedFromFreeWeekend",
+          "SteamAPI_ISteamApps_BIsVACBanned",
+          "SteamAPI_ISteamApps_GetAppBuildId",
+          "SteamAPI_ISteamApps_GetAppInstallDir",
+          "SteamAPI_ISteamApps_GetAppOwner",
+          "SteamAPI_ISteamApps_GetAvailableGameLanguages",
+          "SteamAPI_ISteamApps_GetCurrentBetaName",
+          "SteamAPI_ISteamApps_GetCurrentGameLanguage"
+        ]
+      },
+      "executable_section_bytes": 101376
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x64/eurotrucks64.dll",
+      "bytes": 141312,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 74196,
+          "raw_size": 74240,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 50794,
+          "raw_size": 51200,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 9872,
+          "raw_size": 5632,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".pdata",
+          "virtual_size": 4992,
+          "raw_size": 5120,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 928,
+          "raw_size": 1024,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 2976,
+          "raw_size": 3072,
+          "exec": false,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32-plus",
+        "architecture": "amd64",
+        "bits": 64,
+        "dll_count": 2,
+        "function_count": 89,
+        "dlls": [
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 85
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 4
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Win32 base": 85,
+          "registry/security": 4
+        },
+        "imphash_md5": "113a17200d150892ac1fcd30c06877f1",
+        "key_imports": {}
+      },
+      "hardening": {
+        "architecture": "x86_64",
+        "bits": 64,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "enabled",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "enabled",
+          "authenticode_present": "disabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 5.9009,
+        "block_size": 4096,
+        "blocks": 35,
+        "high_entropy_blocks": 0,
+        "high_entropy_fraction": 0.0,
+        "high_entropy_runs": []
+      },
+      "load_config": {
+        "has_tls_directory": false,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 1,
+        "by_type": {
+          "16": 1
+        }
+      },
+      "authenticode": {
+        "entries": 0,
+        "subjects": []
+      },
+      "exports": {
+        "count": 11,
+        "sample": [
+          "ETS264",
+          "SteamAPI_GetHSteamPipe",
+          "SteamAPI_GetHSteamUser",
+          "SteamAPI_InitSafe",
+          "SteamAPI_RegisterCallResult",
+          "SteamAPI_RegisterCallback",
+          "SteamAPI_RunCallbacks",
+          "SteamAPI_Shutdown",
+          "SteamAPI_UnregisterCallResult",
+          "SteamAPI_UnregisterCallback",
+          "SteamClient"
+        ]
+      },
+      "executable_section_bytes": 74240
+    },
+    {
+      "path": "Euro Truck Simulator 2 Opti/gamedata/bin/win_x86/eurotrucks.dll",
+      "bytes": 109056,
+      "commands": {
+        "inspect-artifact": {
+          "exit": 0
+        },
+        "inspect-pe-imports": {
+          "exit": 0
+        },
+        "inspect-pe-load-config": {
+          "exit": 0
+        },
+        "inspect-pe-resources": {
+          "exit": 0
+        },
+        "inspect-pe-certificates": {
+          "exit": 0
+        },
+        "inspect-binary-hardening": {
+          "exit": 0
+        },
+        "inspect-byte-entropy": {
+          "exit": 0
+        },
+        "inspect-native-exports": {
+          "exit": 0
+        }
+      },
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_size": 62944,
+          "raw_size": 62976,
+          "exec": true,
+          "write": false,
+          "code": true
+        },
+        {
+          "name": ".rdata",
+          "virtual_size": 31790,
+          "raw_size": 32256,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".data",
+          "virtual_size": 6860,
+          "raw_size": 4608,
+          "exec": false,
+          "write": true,
+          "code": false
+        },
+        {
+          "name": ".rsrc",
+          "virtual_size": 920,
+          "raw_size": 1024,
+          "exec": false,
+          "write": false,
+          "code": false
+        },
+        {
+          "name": ".reloc",
+          "virtual_size": 6660,
+          "raw_size": 7168,
+          "exec": false,
+          "write": false,
+          "code": false
+        }
+      ],
+      "imports": {
+        "format": "pe32",
+        "architecture": "386",
+        "bits": 32,
+        "dll_count": 2,
+        "function_count": 87,
+        "dlls": [
+          {
+            "dll": "KERNEL32.dll",
+            "functions": 83
+          },
+          {
+            "dll": "ADVAPI32.dll",
+            "functions": 4
+          }
+        ],
+        "delay_load_dlls": [],
+        "api_families": {
+          "Win32 base": 83,
+          "registry/security": 4
+        },
+        "imphash_md5": "8c4b2fbe5f3a951e5296fc1bf2398b37",
+        "key_imports": {}
+      },
+      "hardening": {
+        "architecture": "x86",
+        "bits": 32,
+        "rows": {
+          "dynamic_base": "enabled",
+          "high_entropy_va": "not_applicable",
+          "nx_compat": "enabled",
+          "force_integrity": "disabled",
+          "no_seh": "disabled",
+          "guard_cf": "disabled",
+          "cfg_instrumented": "enabled",
+          "authenticode_present": "disabled",
+          "debug_record_present": "enabled"
+        }
+      },
+      "entropy": {
+        "file_entropy": 6.3813,
+        "block_size": 4096,
+        "blocks": 27,
+        "high_entropy_blocks": 0,
+        "high_entropy_fraction": 0.0,
+        "high_entropy_runs": []
+      },
+      "load_config": {
+        "has_tls_directory": false,
+        "tls_callbacks": 0,
+        "has_load_config": true
+      },
+      "resources": {
+        "count": 1,
+        "by_type": {
+          "16": 1
+        }
+      },
+      "authenticode": {
+        "entries": 0,
+        "subjects": []
+      },
+      "exports": {
+        "count": 11,
+        "sample": [
+          "ETS2",
+          "SteamAPI_GetHSteamPipe",
+          "SteamAPI_GetHSteamUser",
+          "SteamAPI_InitSafe",
+          "SteamAPI_RegisterCallResult",
+          "SteamAPI_RegisterCallback",
+          "SteamAPI_RunCallbacks",
+          "SteamAPI_Shutdown",
+          "SteamAPI_UnregisterCallResult",
+          "SteamAPI_UnregisterCallback",
+          "SteamClient"
+        ]
+      },
+      "executable_section_bytes": 62976
+    }
+  ]
+}
