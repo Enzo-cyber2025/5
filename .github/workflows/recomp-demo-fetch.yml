@@ -1,0 +1,52 @@
+name: recomp - fetch official ETS2 demo
+# Downloads the official free ETS2 demo (SCS Software) and caches only its executables
+# for the static recompiler. Game files never leave the runner / private Actions cache.
+on:
+  push:
+    branches: ['arena/fbb31d25-5']
+    paths:
+      - 'recomp/ci/fetch_demo.sh'
+      - '.github/workflows/recomp-demo-fetch.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-demo-fetch
+  cancel-in-progress: true
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scratch space
+        run: |
+          sudo mkdir -p /mnt/ets2demo && sudo chown "$(id -u):$(id -g)" /mnt/ets2demo
+          df -h /mnt | tail -1
+      - uses: actions/cache@v4
+        with:
+          path: /mnt/ets2demo/keep
+          key: ets2demo-exe-v1
+      - name: Tools
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aria2 p7zip-full innoextract xvfb lib32gcc-s1 wine64 wine >/dev/null 2>&1 || sudo apt-get install -y -qq aria2 p7zip-full innoextract xvfb lib32gcc-s1
+          innoextract --version | head -1
+      - name: Fetch the demo executables
+        run: bash recomp/ci/fetch_demo.sh
+      - name: Publish the fetch report
+        if: always()
+        run: |
+          R=ci-results/recomp/demo-fetch
+          rm -rf "$R" && mkdir -p "$R"
+          for f in /mnt/ets2demo/out/*.log /mnt/ets2demo/out/demo.json; do
+            [ -f "$f" ] && tail -c 30000 "$f" > "$R/$(basename "$f")"
+          done
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo fetch report for run ${GITHUB_RUN_ID}"
