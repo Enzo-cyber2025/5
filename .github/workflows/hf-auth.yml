@@ -1,37 +1,49 @@
-name: Hugging Face Auth Check
+name: Hugging Face Access
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Hugging Face repo name or id'
+        required: false
+        default: 'sla1'
   push:
     branches: [arena/b8b72406-5]
     paths:
       - '.github/workflows/hf-auth.yml'
+      - 'scripts/hf_inspect.py'
 permissions:
-  contents: read
+  contents: write
 jobs:
-  hf-check:
+  hf-access:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Verify HF_TOKEN with Hugging Face API
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/b8b72406-5
+      - name: Access Hugging Face target (sla1)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_TARGET: ${{ github.event.inputs.target || 'sla1' }}
         run: |
           set -euo pipefail
-          if [ -z "${HF_TOKEN:-}" ]; then
-            echo "::error::O secret HF_TOKEN nao foi encontrado! Adicione-o nos Secrets do repositorio."
-            exit 1
-          fi
           python3 -m pip install --quiet huggingface_hub
-          python3 - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-
-          api = HfApi(token=os.environ["HF_TOKEN"])
-          info = api.whoami()
-          auth = info.get("auth", {}).get("accessToken", {})
-          print("Autenticado no Hugging Face com sucesso!")
-          print(f"Usuario: {info.get('name')}")
-          print(f"Tipo de conta: {info.get('type')}")
-          print(f"Nome do token: {auth.get('displayName', 'N/A')}")
-          print(f"Permissao (role): {auth.get('role', 'N/A')}")
-          PY
+          python3 scripts/hf_inspect.py
+      - name: Publish bounded report to branch
+        run: |
+          set -euo pipefail
+          BRANCH=arena/b8b72406-5
+          [[ "$(git branch --show-current)" == "$BRANCH" ]]
+          git config user.name 'HF CI Inspector'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ci-results/hf-sla1
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: record Hugging Face sla1 inspection [skip ci]"
+            git pull --rebase origin "$BRANCH"
+            git push origin "$BRANCH"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hf-sla1-report
+          path: ci-results/hf-sla1/
