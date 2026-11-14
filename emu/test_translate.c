@@ -2466,10 +2466,95 @@ static void test_lea_and_imm64_translation(void)
               "memory-not-on-guest-stack - a scaled index needs a general register, "
               "not just an absolute address", tr_reason_name(f.reason));
     }
-    {   static const uint8_t g[] = { 0x48,0x8D,0x01, 0xC3 };
+    /* A base in a general guest register. This used to be the refusal above, and the
+     * refusal was over-broad: lea dereferences nothing, so unlike a load there is no
+     * pointer to bound and no reason to care which register holds the base. It is one
+     * ADD. What still has to be checked is WHICH register, because picking the wrong
+     * host register yields a valid encoding and a plausible address. */
+    {   static const uint8_t g[] = { 0x48,0x8D,0x01, 0xC3 };   /* lea rax,[rcx] */
         st = tr_translate_function(g, sizeof(g), IMAGE_BASE, NULL, NULL, &f);
-        CHECK(st == TR_UNSUPPORTED && f.reason == TRR_GUEST_MEM,
-              "lea rax,[rcx] was reported as %s", tr_reason_name(f.reason));
+        CHECK(st == TR_OK, "lea rax,[rcx] returned %s (%s)", tr_status_name(st),
+              f.detail ? f.detail : "?");
+        if (st == TR_OK) {
+            CHECK(f.words[0] == a64_add_x_imm(0u, 1u, 0u),
+                  "lea rax,[rcx] -> 0x%08X, expected ADD X0,X1,#0 (guest RCX is X1) "
+                  "0x%08X", f.n ? f.words[0] : 0u, a64_add_x_imm(0u,1u,0u));
+            CHECK(f.needs_gstack == 0 && f.needs_imgbase == 0,
+                  "lea from a general register asked for an arena or an image base "
+                  "it does not use");
+        }
+    }
+    {   static const uint8_t g[] = { 0x48,0x8D,0x53,0x20, 0xC3 };  /* lea rdx,[rbx+0x20] */
+        st = tr_translate_function(g, sizeof(g), IMAGE_BASE, NULL, NULL, &f);
+        CHECK(st == TR_OK, "lea rdx,[rbx+0x20] returned %s", tr_status_name(st));
+        if (st == TR_OK && f.n >= 1)
+            CHECK(f.words[0] == a64_add_x_imm(2u, 3u, 0x20u),
+                  "lea rdx,[rbx+0x20] -> 0x%08X, expected ADD X2,X3,#0x20 0x%08X",
+                  f.words[0], a64_add_x_imm(2u,3u,0x20u));
+    }
+    /* REX.R on the destination and REX.B on the base, at once: r13 <- r11 + 8. Both
+     * halves have to survive, and they take different routes: REX.R is folded by the
+     * call that maps the destination, while REX.B is already inside the index that
+     * classify_mem_base returns. A base register selected from that index without
+     * undoing the fold comes out eight places earlier - RBX instead of R11 - and the
+     * encoding it produces is still perfectly valid. */
+    {   static const uint8_t g[] = { 0x4D,0x8D,0x6B,0x08, 0xC3 };  /* lea r13,[r11+8] */
+        st = tr_translate_function(g, sizeof(g), IMAGE_BASE, NULL, NULL, &f);
+        CHECK(st == TR_OK, "lea r13,[r11+8] returned %s (%s)", tr_status_name(st),
+              f.detail ? f.detail : "?");
+        if (st == TR_OK && f.n >= 1) {
+            CHECK(f.words[0] == a64_add_x_imm(11u, 9u, 8u),
+                  "lea r13,[r11+8] -> 0x%08X, expected ADD X11,X9,#8 0x%08X - guest "
+                  "R13 is X11 and guest R11 is X9, and R3 in the base slot would mean "
+                  "REX.B was dropped", f.words[0], a64_add_x_imm(11u,9u,8u));
+            CHECK(f.needs_gstack == 0,
+                  "lea r13,[r11+8] asked for the guest stack arena: a base that came "
+                  "out as X15 would do that, and X15 is RBP");
+        }
+    }
+    /* A displacement past the 12-bit field takes the magnitude through X16, exactly
+     * as the frame-pointer form does. */
+    {   static const uint8_t g[] = { 0x48,0x8D,0x83,0x00,0xF0,0xFF,0xFF, 0xC3 };
+        st = tr_translate_function(g, sizeof(g), IMAGE_BASE, NULL, NULL, &f);   /* lea rax,[rbx-0x1000] */
+        CHECK(st == TR_OK, "lea rax,[rbx-0x1000] returned %s", tr_status_name(st));
+        if (st == TR_OK && f.n > 1) {
+            CHECK(f.words[0] == a64_movz_x(16u, 0x1000u),
+                  "lea rax,[rbx-0x1000] materialises 0x%08X, expected MOVZ X16,#0x1000",
+                  f.words[0]);
+            CHECK(f.words[1] == a64_sub_reg(0u, 3u, 16u),
+                  "lea rax,[rbx-0x1000] subtracts with 0x%08X, expected SUB X0,X3,X16 "
+                  "0x%08X", f.words[1], a64_sub_reg(0u,3u,16u));
+        }
+    }
+    /* mov rax,[r11] - the register-base LOAD, which reads its pointer out of the same
+     * combined index. It had no REX.B coverage at all, and the execution test for it
+     * uses `mov rax,[rax]`, where the fold cannot matter. Without this the wrong
+     * register is invisible: the bounds check still runs, on a pointer from RBX. */
+    {   static const uint8_t g[] = { 0x49,0x8B,0x03, 0xC3 };   /* mov rax,[r11] */
+        st = tr_translate_function_img(g, sizeof(g), IMAGE_BASE, 0, IMAGE_BASE,
+                                       0x2000ULL, NULL, NULL, &f);
+        CHECK(st == TR_OK, "mov rax,[r11] returned %s (%s)", tr_status_name(st),
+              f.detail ? f.detail : "?");
+        if (st == TR_OK && f.n >= 2)
+            CHECK(f.words[1] == a64_mov_reg(16u, 9u),
+                  "mov rax,[r11] moves the pointer with 0x%08X, expected MOV X16,X9 "
+                  "(guest R11) 0x%08X - X16,X3 would mean REX.B was dropped and the "
+                  "load reads RBX", f.words[1], a64_mov_reg(16u,9u));
+    }
+
+    /* The 32-bit form must use the W encoder: a 32-bit lea truncates its result and
+     * zero-extends, and only the W form does that. */
+    {   static const uint8_t g[] = { 0x8D,0x43,0x08, 0xC3 };   /* lea eax,[ebx+8] */
+        st = tr_translate_function(g, sizeof(g), IMAGE_BASE, NULL, NULL, &f);
+        CHECK(st == TR_OK, "lea eax,[ebx+8] returned %s", tr_status_name(st));
+        if (st == TR_OK && f.n >= 1) {
+            CHECK((f.words[0] >> 31) == 0u,
+                  "lea eax,[ebx+8] emitted 0x%08X, the 64-bit form: the upper half "
+                  "would not be zeroed", f.words[0]);
+            CHECK(f.words[0] == a64_add_w_imm(0u, 3u, 8u),
+                  "lea eax,[ebx+8] -> 0x%08X, expected ADD W0,W3,#8 0x%08X",
+                  f.words[0], a64_add_w_imm(0u,3u,8u));
+        }
     }
 }
 
@@ -2779,6 +2864,36 @@ static void test_lea_and_imm64_executes(void)
                   (unsigned long long)((uint64_t)a.top - 8u - 0x1000u));
         else
             CHECK(0, "lea rax,[rbp-0x1000] did not run");
+    }
+
+    /* lea from a base in a GENERAL guest register, executed. The body loads the base
+     * first because run_guest sets only the argument register: nothing else in the
+     * guest state is defined. A wrong base register here returns a wrong address
+     * rather than trapping, so this is one of the cases where running it is the only
+     * check that means anything. */
+    {   static const uint8_t g[] = { 0x48,0xB9,0x78,0x56,0x34,0x12,0x00,0x00,0x00,0x00,
+                                     0x48,0x8D,0x41,0x08, 0xC3 };
+        if (run_guest("lea rax,[rcx+8]", g, sizeof(g), &a, 0u, &r, &sig))
+            CHECK(r == 0x12345680ULL,
+                  "lea rax,[rcx+8] returned %#llx, expected 0x12345680",
+                  (unsigned long long)r);
+        else
+            CHECK(0, "lea rax,[rcx+8] did not run");
+    }
+    /* The same with REX.B on the base and REX.R on the destination: r13 <- r11 + 8,
+     * then r13 copied out. This is the encoding that caught a real defect - the base
+     * index arriving from classify_mem_base already has REX.B folded in, and mapping
+     * it as a plain field silently selects the register eight places earlier, which
+     * emits a valid ADD against the wrong guest register. */
+    {   static const uint8_t g[] = { 0x49,0xBB,0x78,0x56,0x34,0x12,0x00,0x00,0x00,0x00,
+                                     0x4D,0x8D,0x6B,0x08,
+                                     0x4C,0x89,0xE8, 0xC3 };
+        if (run_guest("lea r13,[r11+8]; mov rax,r13", g, sizeof(g), &a, 0u, &r, &sig))
+            CHECK(r == 0x12345680ULL,
+                  "lea r13,[r11+8] returned %#llx, expected 0x12345680 - a base read "
+                  "from RBX instead of R11 gives 8", (unsigned long long)r);
+        else
+            CHECK(0, "lea r13,[r11+8] did not run");
     }
 
     gs_free(&a);
@@ -3149,6 +3264,42 @@ static void test_image_relative_executes(void)
                   "with the global one past the operand it returned %llu, expected "
                   "11: the branch was taken when it should not have been",
                   (unsigned long long)r);
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 12. a register-base load whose pointer arrives in an EXTENDED register ----
+     *
+     * mov r11,rax ; mov rax,[r11] ; ret, with the argument holding the guest VA of the
+     * qword global. Case 6 covers the same instruction with the pointer in RAX, where
+     * REX.B cannot matter, so it could not have caught the fold being dropped: the
+     * bounds check still runs and still passes, on a pointer read out of the wrong
+     * guest register. What makes this sharp is that RBX is zero here, so a dropped
+     * REX.B bounds-checks address 0 and stops instead of loading. */
+    memset(body, 0, sizeof body);
+    k = 0;
+    body[k++] = 0x49; body[k++] = 0x89; body[k++] = 0xC3;   /* mov r11,rax   */
+    body[k++] = 0x49; body[k++] = 0x8B; body[k++] = 0x03;   /* mov rax,[r11] */
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    *(uint64_t *)((uint8_t *)img + d64_rva) = 0x1122334455667788ULL;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "register-base load through r11: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, img_va + d64_rva, a.top, (uint64_t)img,
+                              f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        CHECK(page != NULL, "could not map an executable page");
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && sig == 0,
+                  "a pointer in an extended register did not run cleanly (ok=%d "
+                  "to=%d sig=%d)", ok, to, sig);
+            CHECK(r == 0x1122334455667788ULL,
+                  "loaded %#llx through [r11], expected the qword global "
+                  "0x1122334455667788", (unsigned long long)r);
             munmap(page, plen); page = NULL;
         }
     }

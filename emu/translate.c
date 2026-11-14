@@ -387,6 +387,20 @@ static int map_guest_reg(unsigned field, int extended, unsigned *host)
     return 1;
 }
 
+/* The base register of a memory operand, from the index classify_mem_base produced.
+ *
+ * That index already has REX.B folded in, and map_guest_reg folds its own `extended`
+ * flag in after masking the field to three bits - so passing the combined index with
+ * extended=0 silently drops REX.B and selects the register eight places earlier. The
+ * result is a perfectly valid encoding that reads the wrong guest register, which is
+ * why this deserves its own function rather than a corrected argument at each call
+ * site: `mov rax,[r11]` reading RBX looks right in a word dump and is wrong in every
+ * run. Decomposing here makes the two conventions meet in exactly one place. */
+static int map_guest_base(unsigned gbase, unsigned *host)
+{
+    return map_guest_reg(gbase & 7u, (gbase >> 3) & 1u, host);
+}
+
 /* The 14 conditions that map exactly onto AArch64 after a SUBS/ANDS. JP and JNP
  * are refused rather than dropped: AArch64 has no parity flag, so there is no
  * condition code that means the same thing, and picking one would be a guess. */
@@ -961,10 +975,35 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
                           "second guest register";
             return TR_UNSUPPORTED;
         }
+        /* A base in a general guest register.
+         *
+         * lea dereferences nothing - it is address arithmetic that leaves its result
+         * in a register - so the base may be ANY mapped guest register and no bounds
+         * check applies. That is what separates it from the loads and stores, which
+         * have to bound a pointer they are about to read through. Refusing this left
+         * 168 functions on a real module stopping at an instruction that needs one
+         * ADD, and the emission below already handled an arbitrary p->rn: the only
+         * thing missing was naming the register.
+         *
+         * REX.B is already folded into gbase by classify_mem_base, so the extended
+         * flag here is 0 - passing it again would select a different register. */
         if (k != MB_STACK) {
-            out->reason = TRR_GUEST_MEM;
-            out->detail = "lea from a base this translator does not model";
-            return TR_UNSUPPORTED;
+            unsigned vbase;
+            if (!map_guest_base(gbase, &vbase)) {
+                out->reason = TRR_REGISTER;
+                out->detail = "lea: base register outside the mapped set";
+                return TR_UNSUPPORTED;
+            }
+            p->op = P_LEA_IMM;
+            p->rd = vreg;
+            p->rn = vbase;
+            p->delta = d;
+            p->w32 = w32;
+            if ((d >= 0 && d <= 0xFFF) || (d < 0 && d >= -0xFFF))
+                p->words = 1u;
+            else
+                p->words = const_words_w((uint64_t)(d < 0 ? -d : d), 0) + 1u;
+            return TR_OK;
         }
         p->op = P_LEA_IMM;
         p->rd = vreg;
@@ -1468,8 +1507,9 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
                               "module's image base and size were not supplied";
                 return TR_UNSUPPORTED;
             }
-            /* gbase already has REX.B folded in by classify_mem_base. */
-            if (!map_guest_reg(gbase, 0, &bhost)) {
+            /* gbase already has REX.B folded in by classify_mem_base, and
+             * map_guest_base is what undoes that folding. */
+            if (!map_guest_base(gbase, &bhost)) {
                 out->reason = TRR_REGISTER;
                 out->detail = "memory operand: base register outside the mapped set";
                 return TR_UNSUPPORTED;
