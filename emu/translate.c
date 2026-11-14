@@ -303,6 +303,11 @@ typedef enum {
     /* guest stack */
     P_PUSH_REG, P_POP_REG, P_PUSH_IMM, P_LEAVE, P_ST_LOCAL, P_LD_LOCAL,
     P_ST_LOCAL_IMM, P_CALL_TABLE,
+    /* GRP1 with a memory destination: read the slot, apply the immediate, write it
+     * back. CMP has no write-back, so it is its own op rather than a flag on the
+     * others - the word count differs, and a store emitted for a compare would corrupt
+     * a guest stack slot the instruction is defined to leave alone. */
+    P_ADD_LOCAL_IMM, P_SUB_LOCAL_IMM, P_CMP_LOCAL_IMM,
     /* the module's own image, reached by a RIP-relative operand */
     P_LD_IMG, P_ST_IMG,
     /* a guest pointer held in a general register, bounds-checked at run time */
@@ -324,7 +329,15 @@ typedef struct {
     unsigned rd, rn, rm;   /* host registers */
     uint64_t const_val;    /* MOV_IMM value, or the resolved host call target */
     uint64_t img_size;     /* P_LD_GUEST/P_ST_GUEST: extent the RVA is checked against */
-    int64_t  delta;        /* effective signed immediate for ADD/SUB/CMP imm */
+    int64_t  delta;        /* effective signed immediate for ADD/SUB/CMP imm, and the
+                            * stack displacement for the local-memory ops */
+    /* GRP1 with a memory destination needs BOTH numbers at once: where the slot is and
+     * what to do to it. delta already means "displacement" to every other local-memory
+     * op and "immediate" to every register op, so reusing it here would put two
+     * meanings in one field within a single instruction - and the first version of this
+     * did exactly that, loading from the immediate as though it were the offset. A
+     * field of its own makes the collision impossible rather than unlikely. */
+    int64_t  grp_imm;      /* GRP1 memory form: the signed effect of the immediate */
     unsigned cond;         /* AArch64 condition code, for P_JCC */
     uint64_t target_va;    /* P_JCC and P_JMP */
     int      sets_flags;   /* leaves NZCV matching an x86 CMP */
@@ -549,6 +562,7 @@ static int plan_uses_gstack(const plan *p)
     switch (p->op) {
     case P_PUSH_REG: case P_POP_REG: case P_PUSH_IMM:
     case P_LEAVE: case P_ST_LOCAL: case P_LD_LOCAL: case P_ST_LOCAL_IMM:
+    case P_ADD_LOCAL_IMM: case P_SUB_LOCAL_IMM: case P_CMP_LOCAL_IMM:
         return 1;
     default: break;
     }
@@ -1079,6 +1093,87 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
         }
         p->w32 = !in.rex_w;
         p->words = 1u;
+        return TR_OK;
+    }
+
+    /* GRP1 with a MEMORY destination - 0x83 (imm8, sign-extended) and 0x81 (imm32),
+     * /0 ADD, /5 SUB, /7 CMP. Measured as the second largest blocker on a real game
+     * module: 459 functions stopped at 0x83 and 109 at 0x81, while the register form
+     * of the same group was already supported. This is the same operation with the
+     * operand in a stack slot instead of in a register, which is what a compiler emits
+     * for a spill, a stack argument, or a counter it chose not to keep live.
+     *
+     * Read-modify-write, because AArch64 has no arithmetic instruction with a memory
+     * operand: load into the scratch register, apply the immediate, store back. CMP
+     * stops after the compare and sets flags, so a following jcc uses it exactly as it
+     * uses the register form.
+     *
+     * 0x80, the byte-width form of the same group, is deliberately absent: it needs
+     * LDURB/STURB, which the emitter does not have, and a byte store bolted onto a
+     * 64-bit read-modify-write would silently widen the guest's operand.
+     *
+     * The same four refusals as C7 with a memory destination, in the same order, so a
+     * function refused by one is refused identically by the other. */
+    if (is_grp1 && in.has_modrm && in.mod != 3 &&
+        (in.reg == 0 || in.reg == 5 || in.reg == 7)) {
+        unsigned      gbase = 0;
+        int64_t       d = in.disp;
+        int64_t       value;
+        mem_base_kind k = classify_mem_base(&in, &gbase);
+
+        if (k != MB_STACK) {
+            out->reason = TRR_UNSUPPORTED_OP;
+            out->detail = "grp1 with a memory destination: only a guest-stack "
+                          "destination is modelled";
+            return TR_UNSUPPORTED;
+        }
+        if (gbase == 5u && d >= 0) {
+            out->reason = TRR_STACK;
+            out->detail = "a non-negative RBP displacement reaches into the caller's "
+                          "frame, which this model does not lay out";
+            return TR_UNSUPPORTED;
+        }
+        if (gbase == 4u && d < 0) {
+            out->reason = TRR_STACK;
+            out->detail = "a negative RSP displacement is the red zone, which is "
+                          "unmapped below the guest stack arena";
+            return TR_UNSUPPORTED;
+        }
+        if (!a64_imm9_range_ok((int)d)) {
+            out->reason = TRR_IMM_RANGE;
+            out->detail = "stack displacement does not fit a signed 9-bit offset";
+            return TR_UNSUPPORTED;
+        }
+
+        value    = (in.op[0] == 0x83) ? (int64_t)(int8_t)in.imm
+                                      : (int64_t)(int32_t)in.imm;
+        p->delta = d;                            /* where the slot is */
+        p->rn    = (gbase == 4u) ? HOST_RSP : HOST_RBP;
+        p->grp_imm = value;                      /* what to do to it */
+        if (in.reg == 0) {
+            p->op = P_ADD_LOCAL_IMM;
+            p->words = 3u;                       /* load, add, store */
+        } else if (in.reg == 5) {
+            p->op = P_SUB_LOCAL_IMM;
+            /* The negated effect, matching what the register form stores in delta, so
+             * one signed number decides the AArch64 encoding in both places. */
+            p->grp_imm = -value;
+            p->words = 3u;
+        } else {
+            p->op = P_CMP_LOCAL_IMM;
+            p->sets_flags = 1;
+            p->words = 2u;                       /* load, compare - nothing written */
+        }
+        /* The immediate still has to fit AArch64's unsigned 12-bit field in whichever
+         * direction the operation ended up needing. Checked after the operation is
+         * settled, as the register form does, because the bound is on the effect and
+         * not on the source immediate. */
+        if (p->grp_imm > 0xFFF || p->grp_imm < -0xFFF) {
+            out->reason = TRR_IMM_RANGE;
+            out->detail = "immediate does not fit in 12 bits";
+            return TR_UNSUPPORTED;
+        }
+        p->w32 = !in.rex_w;
         return TR_OK;
     }
 
@@ -1815,6 +1910,49 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
             if (!pushf(out, p->w32 ? a64_ldur_w(p->rd, p->rn, (int)p->delta)
                                    : a64_ldur(p->rd, p->rn, (int)p->delta)))
                 return TR_OVERFLOW;
+            break;
+        case P_ADD_LOCAL_IMM:
+        case P_SUB_LOCAL_IMM:
+            /* Load, apply, store back. X16 is the scratch register and nothing else in
+             * these three words holds it - the same reasoning the immediate store
+             * records. p->delta is the slot's displacement and p->grp_imm the signed
+             * effect of the immediate; one ADD/SUB pair serves both ops because a SUB
+             * arrives with grp_imm already negated, which is exactly the convention
+             * P_ADD_IMM and P_SUB_IMM share. */
+            if (!pushf(out, p->w32 ? a64_ldur_w(HOST_SCRATCH, p->rn, (int)p->delta)
+                                   : a64_ldur(HOST_SCRATCH, p->rn, (int)p->delta)))
+                return TR_OVERFLOW;
+            if (p->grp_imm >= 0) {
+                if (!pushf(out, p->w32
+                    ? a64_add_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->grp_imm)
+                    : a64_add_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->grp_imm)))
+                    return TR_OVERFLOW;
+            } else {
+                if (!pushf(out, p->w32
+                    ? a64_sub_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->grp_imm))
+                    : a64_sub_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->grp_imm))))
+                    return TR_OVERFLOW;
+            }
+            if (!pushf(out, p->w32 ? a64_stur_w(HOST_SCRATCH, p->rn, (int)p->delta)
+                                   : a64_stur(HOST_SCRATCH, p->rn, (int)p->delta)))
+                return TR_OVERFLOW;
+            break;
+        case P_CMP_LOCAL_IMM:
+            /* Load and compare, and write nothing back. */
+            if (!pushf(out, p->w32 ? a64_ldur_w(HOST_SCRATCH, p->rn, (int)p->delta)
+                                   : a64_ldur(HOST_SCRATCH, p->rn, (int)p->delta)))
+                return TR_OVERFLOW;
+            if (p->grp_imm >= 0) {
+                if (!pushf(out, p->w32
+                    ? a64_subs_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->grp_imm)
+                    : a64_subs_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->grp_imm)))
+                    return TR_OVERFLOW;
+            } else {
+                if (!pushf(out, p->w32
+                    ? a64_adds_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->grp_imm))
+                    : a64_adds_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->grp_imm))))
+                    return TR_OVERFLOW;
+            }
             break;
         case P_ST_LOCAL_IMM:
             /* The scratch register is X16, reserved as IP0 by the register mapping,

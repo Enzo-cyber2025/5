@@ -3719,6 +3719,179 @@ static void test_guest_program_loops(void)
  * stopped there - and it is padding, not code. These check both halves of the
  * decision: that a NOP costs nothing, and that the prefix is what distinguishes it
  * from the instruction sharing its opcode byte. */
+/* Does this exact three-word sequence appear contiguously anywhere in the body? Used
+ * instead of fixed indices because where a body starts depends on which frame records
+ * the whole function needs, not on the instruction being tested. */
+static int has_seq3(const tr_func *f, uint32_t a, uint32_t b, uint32_t c)
+{
+    size_t k;
+    for (k = 0; k + 2u < f->n; k++)
+        if (f->words[k] == a && f->words[k + 1u] == b && f->words[k + 2u] == c)
+            return 1;
+    return 0;
+}
+
+/* GRP1 with a memory destination: 459 functions on a real game module stopped at 0x83
+ * and 109 at 0x81, while the register form of the same group already worked. The sharp
+ * assertion here is that the load uses the DISPLACEMENT and the arithmetic uses the
+ * IMMEDIATE, because those are two different numbers in one instruction and one field
+ * cannot hold both - the first version of this did try, and loaded from the immediate. */
+static void test_grp1_memory(void)
+{
+    /* add qword [rbp-8], 1 ; ret */
+    static const uint8_t addq[] = { 0x48,0x83,0x45,0xF8,0x01, 0xC3 };
+    /* sub qword [rbp-8], 1 ; ret */
+    static const uint8_t subq[] = { 0x48,0x83,0x6D,0xF8,0x01, 0xC3 };
+    /* cmp qword [rbp-8], 0 ; ret */
+    static const uint8_t cmpq[] = { 0x48,0x83,0x7D,0xF8,0x00, 0xC3 };
+    /* add dword [rbp-8], 1 ; ret - the 32-bit form */
+    static const uint8_t addd[] = { 0x83,0x45,0xF8,0x01, 0xC3 };
+    /* add qword [rsp+0x10], 5 ; ret - an RSP base, which needs a SIB byte */
+    static const uint8_t addsp[] = { 0x48,0x83,0x44,0x24,0x10,0x05, 0xC3 };
+    /* cmp qword [rbp-8], 0 ; jz to the ret ; ret - the flags have to reach a branch */
+    static const uint8_t cmpjz[] = { 0x48,0x83,0x7D,0xF8,0x00, 0x74,0x00, 0xC3 };
+    /* add qword [rbp+8], 1 - the caller's frame */
+    static const uint8_t caller[] = { 0x48,0x83,0x45,0x08,0x01, 0xC3 };
+    /* add qword [rsp-8], 1 - the red zone */
+    static const uint8_t red[] = { 0x48,0x83,0x44,0x24,0xF8,0x01, 0xC3 };
+    /* add qword [rbp-8], 0x10000 - an immediate past the 12-bit field */
+    static const uint8_t big[] = { 0x48,0x81,0x45,0xF8, 0x00,0x00,0x01,0x00, 0xC3 };
+    /* add qword [rbp-8], 256 - the imm32 opcode, and this one does fit */
+    static const uint8_t imm32[] = { 0x48,0x81,0x45,0xF8, 0x00,0x01,0x00,0x00, 0xC3 };
+    tr_func   f;
+    tr_status st;
+
+    printf("grp1 with a memory destination reads, applies, and writes back\n");
+
+    st = tr_translate_function(addq, sizeof(addq), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "add qword [rbp-8],1 was refused: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        /* Six, and the composition matters more than the number: one word for the
+         * guest-stack record this function needs, three for the read-modify-write, and
+         * two for the epilogue that restores it and returns. Asserting three - just the
+         * instruction itself - is what the first version of this test did, and it was
+         * wrong about the translation rather than about the instruction. */
+        CHECK(f.n == 6u, "gstack record + load/add/store + pop/ret is six words, got %zu",
+              f.n);
+        CHECK(f.insns == 2u, "two guest instructions translated, got %u", f.insns);
+        CHECK(f.needs_gstack == 1,
+              "a stack-slot read-modify-write needs the X14/X15 record");
+        /* Found by search, not by index. Where the body starts is a property of the
+         * whole translation - which records it needs - and not of this instruction, so
+         * indexing from words[0] breaks the first time a prologue is emitted ahead of
+         * the body. That is not hypothetical; it is how this test first failed. */
+        {
+            size_t k, at = (size_t)-1;
+            for (k = 0; k + 2u < f.n; k++)
+                if (f.words[k] == a64_ldur(16u, 15u, -8)) { at = k; break; }
+            CHECK(at != (size_t)-1,
+                  "no LDUR X16,[X15,#-8] anywhere in the body: the load is missing or "
+                  "used the wrong offset");
+            if (at != (size_t)-1) {
+                /* The displacement and the immediate, kept apart. If one field held
+                 * both, the load would be at offset 1 and the add would be by 8, and
+                 * every word would still be a valid encoding. */
+                CHECK(f.words[at + 1u] == a64_add_x_imm(16u, 16u, 1u),
+                      "the arithmetic must use the IMMEDIATE 1, got 0x%08X",
+                      f.words[at + 1u]);
+                CHECK(f.words[at + 2u] == a64_stur(16u, 15u, -8),
+                      "the store must go back to the same slot at -8, got 0x%08X",
+                      f.words[at + 2u]);
+            }
+        }
+        /* No sets_flags assertion: tr_func does not expose it, and the observable form
+         * of the same fact is pinned above - the arithmetic word is ADD, not ADDS, so
+         * nothing downstream can mistake this instruction for a compare. */
+    }
+
+    st = tr_translate_function(subq, sizeof(subq), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "sub qword [rbp-8],1 was refused: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        size_t k, at = (size_t)-1;
+        for (k = 0; k + 2u < f.n; k++)
+            if (f.words[k] == a64_ldur(16u, 15u, -8)) { at = k; break; }
+        CHECK(at != (size_t)-1, "sub: no load of the slot was emitted");
+        if (at != (size_t)-1) {
+            /* sub 1 is planned as the negated effect, so the emitted form is SUB by 1. */
+            CHECK(f.words[at + 1u] == a64_sub_x_imm(16u, 16u, 1u),
+                  "sub must emit a subtract of the immediate, got 0x%08X",
+                  f.words[at + 1u]);
+            CHECK(f.words[at + 2u] == a64_stur(16u, 15u, -8),
+                  "sub must write the same slot it read, got 0x%08X", f.words[at + 2u]);
+        }
+    }
+
+    st = tr_translate_function(cmpq, sizeof(cmpq), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "cmp qword [rbp-8],0 was refused: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        size_t k, at = (size_t)-1, stores = 0;
+        CHECK(f.n == 5u, "gstack record + load/compare + pop/ret is five words, got %zu",
+              f.n);
+        for (k = 0; k < f.n; k++) {
+            if (f.words[k] == a64_stur(16u, 15u, -8)) stores++;
+            if (k + 1u < f.n && f.words[k] == a64_ldur(16u, 15u, -8) && at == (size_t)-1)
+                at = k;
+        }
+        CHECK(at != (size_t)-1, "cmp: no load of the slot was emitted");
+        if (at != (size_t)-1)
+            CHECK(f.words[at + 1u] == a64_subs_imm(31u, 16u, 0u),
+                  "cmp must emit SUBS against XZR, got 0x%08X", f.words[at + 1u]);
+        /* The important negative, and position-independent: a compare that also stored
+         * would corrupt a guest slot the instruction is defined to leave alone, and it
+         * would still run - the failure would surface later, in whatever read that
+         * slot next. */
+        CHECK(stores == 0,
+              "cmp emitted %zu store(s) to the slot: a compare must write nothing back",
+              stores);
+    }
+
+    /* The flags have to be usable, which is the only reason to model CMP at all. */
+    st = tr_translate_function(cmpjz, sizeof(cmpjz), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "cmp [rbp-8],0 followed by jz was refused: %s (%s)",
+          tr_status_name(st), f.detail ? f.detail : "?");
+    if (st == TR_OK)
+        CHECK(f.branches >= 1u, "the jz after a memory compare was not counted");
+
+    /* Each of these asks the same question of a different encoding: is the sequence
+     * present, in order, anywhere in the body. */
+    st = tr_translate_function(addd, sizeof(addd), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_seq3(&f, a64_ldur_w(16u, 15u, -8),
+                                      a64_add_w_imm(16u, 16u, 1u),
+                                      a64_stur_w(16u, 15u, -8)),
+          "the 32-bit form must use the W encodings throughout, so that the "
+          "zero-extension a 32-bit x86-64 write performs is the one AArch64 performs");
+
+    st = tr_translate_function(addsp, sizeof(addsp), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_seq3(&f, a64_ldur(16u, 14u, 0x10),
+                                      a64_add_x_imm(16u, 16u, 5u),
+                                      a64_stur(16u, 14u, 0x10)),
+          "an RSP base must read and write X14 at +0x10");
+
+    st = tr_translate_function(imm32, sizeof(imm32), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_seq3(&f, a64_ldur(16u, 15u, -8),
+                                      a64_add_x_imm(16u, 16u, 256u),
+                                      a64_stur(16u, 15u, -8)),
+          "the imm32 opcode 0x81 must sign-extend and still fit");
+
+    st = tr_translate_function(caller, sizeof(caller), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_STACK,
+          "[rbp+8] is the caller's frame and must be refused as such, got %s (%s)",
+          tr_status_name(st), f.detail ? f.detail : "?");
+
+    st = tr_translate_function(red, sizeof(red), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_STACK,
+          "[rsp-8] is the red zone and must be refused as such, got %s (%s)",
+          tr_status_name(st), f.detail ? f.detail : "?");
+
+    st = tr_translate_function(big, sizeof(big), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMM_RANGE,
+          "an immediate past the 12-bit field must be refused, not truncated: got %s (%s)",
+          tr_status_name(st), f.detail ? f.detail : "?");
+}
+
 static void test_nop(void)
 {
     /* nop ; ret */
@@ -4117,6 +4290,7 @@ int main(void)
     test_guest_program_loops();
     test_mov_imm_to_stack();
     test_nop();
+    test_grp1_memory();
     test_resolver_tag_mismatch();
     test_import_cell_needs_no_resolver();
     test_guest_to_guest_call();
