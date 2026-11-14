@@ -326,6 +326,9 @@ typedef enum {
      * bound is checked in the emitted code on every access, exactly as the loads and
      * stores through a guest pointer already do. */
     P_ADD_GUEST_IMM, P_SUB_GUEST_IMM, P_CMP_GUEST_IMM, P_ST_GUEST_IMM,
+    /* movzx, movsx and movsxd: register source, guest-stack source, RIP-relative
+     * image source, and a pointer held in a guest register. */
+    P_CONVERT_REG, P_CONVERT_LOCAL, P_CONVERT_IMG, P_CONVERT_GUEST,
     /* the module's own image, reached by a RIP-relative operand */
     P_LD_IMG, P_ST_IMG,
     /* a guest pointer held in a general register, bounds-checked at run time */
@@ -346,7 +349,10 @@ typedef struct {
     uint32_t guest_len;
     unsigned rd, rn, rm;   /* host registers */
     uint64_t const_val;    /* MOV_IMM value, or the resolved host call target */
-    uint64_t img_size;     /* P_LD_GUEST/P_ST_GUEST: extent the RVA is checked against */
+    uint64_t img_size;
+    /* Bytes this access touches, subtracted from the image size before the bounds
+     * compare. Zero means the plan is not a bounded access. */
+    uint64_t acc_bytes;     /* P_LD_GUEST/P_ST_GUEST: extent the RVA is checked against */
     int64_t  delta;        /* effective signed immediate for ADD/SUB/CMP imm, and the
                             * stack displacement for the local-memory ops */
     /* A second number, for the instructions that need two at once. delta already means
@@ -371,6 +377,15 @@ typedef struct {
      * W-form zero-extends into the X register, so the two agree without any
      * masking - but only if the W form is the one emitted. */
     int      w32;
+    /* The 64-bit sign-extending forms have to reach an X register, and the narrow
+     * loads that sign-extend already do; the ones that zero-extend land in W, whose
+     * write zeroes the upper half of X. So no extra word is needed either way. */
+    /* Width conversions: how many bits the source is, and whether it sign-extends.
+     * Separate from w32 because the two are independent - `movzx rax, cl` is a byte
+     * source into a 64-bit destination, and `movzx eax, byte ptr [x]` a byte source
+     * into a 32-bit one. */
+    int      srcw;
+    int      sgn;
     uint32_t words;        /* emitted size, fixed before layout */
     uint32_t word_at;      /* assigned by layout */
 } plan;
@@ -495,6 +510,19 @@ static uint32_t guest_mem_words(int64_t d, uint64_t base_va, uint64_t size,
               + 1u;                         /* BRK               */
 }
 
+/* How many bytes an access of this width reads or writes. The bounds check compares the
+ * address against the image size, and comparing only the first byte would let a wide
+ * access run off the end of the mapping: an 8-byte load whose first byte is the last one
+ * in the image reads seven bytes of whatever the host put next to it and returns a
+ * plausible value that nothing at run time would notice. */
+static uint64_t access_bytes(int srcw)
+{
+    /* The width of the ACCESS, which for a conversion is the source and not the
+     * destination: movsxd reads four bytes and writes eight, and bounding it by the
+     * destination would let it read four bytes past the end of the mapping. */
+    return (uint64_t)(srcw / 8);
+}
+
 /* The displacement the bounds-check branch has to carry, given how many words the
  * access takes. It lands ON the BRK, so it counts the ADD, the access, the closing B
  * and the trap.
@@ -540,6 +568,49 @@ static int emit_const_f_w(tr_func *o, unsigned rd, uint64_t v, int w32)
 static int emit_const_f(tr_func *o, unsigned rd, uint64_t v)
 { return emit_const_f_w(o, rd, v, 0); }
 
+/* The load a width conversion needs, at an unscaled offset. A narrow load performs the
+ * conversion: LDURB and LDURH zero-extend into W, and LDURSB, LDURSH and LDURSW
+ * sign-extend into X, so there is no second instruction and nothing to keep in step. */
+static uint32_t convert_load(const plan *p, unsigned rn, int off)
+{
+    unsigned imms = (unsigned)(p->srcw - 1);
+    (void)imms;
+    if (p->sgn) {
+        /* A 32-bit destination has to use the Wt variant of the sign-extending load,
+         * which exists for byte and half and NOT for word: at size=10 the Wt encoding
+         * is not an instruction. For movsxd into a 32-bit register there is therefore
+         * no single load that does the job, so the planner refuses it rather than
+         * emitting something undefined. */
+        switch (p->srcw) {
+        case 8:  return p->w32 ? a64_ldursb_w(p->rd, rn, off) : a64_ldursb(p->rd, rn, off);
+        case 16: return p->w32 ? a64_ldursh_w(p->rd, rn, off) : a64_ldursh(p->rd, rn, off);
+        default: return a64_ldursw(p->rd, rn, off);
+        }
+    }
+    switch (p->srcw) {
+    case 8:  return a64_ldurb(p->rd, rn, off);
+    case 16: return a64_ldurh(p->rd, rn, off);
+    default: return a64_ldur_w(p->rd, rn, off);
+    }
+}
+
+/* The same, with the offset in a register - how a RIP-relative global is reached. */
+static uint32_t convert_load_reg(const plan *p, unsigned rn, unsigned rm)
+{
+    if (p->sgn) {
+        switch (p->srcw) {
+        case 8:  return p->w32 ? a64_ldrsb_reg_w(p->rd, rn, rm) : a64_ldrsb_reg(p->rd, rn, rm);
+        case 16: return p->w32 ? a64_ldrsh_reg_w(p->rd, rn, rm) : a64_ldrsh_reg(p->rd, rn, rm);
+        default: return a64_ldrsw_reg(p->rd, rn, rm);
+        }
+    }
+    switch (p->srcw) {
+    case 8:  return a64_ldrb_reg(p->rd, rn, rm);
+    case 16: return a64_ldrh_reg(p->rd, rn, rm);
+    default: return a64_ldr_reg_w(p->rd, rn, rm);
+    }
+}
+
 /* Emits the bounds check and leaves the host address in X17, ready for the caller's
  * access. access_words is how many words the caller will put between the ADD below and
  * the closing branch, which is what the trap displacement has to skip.
@@ -549,6 +620,16 @@ static int emit_const_f(tr_func *o, unsigned rd, uint64_t v)
  * whose correctness depends on a literal count is how they stop agreeing. */
 static int emit_guest_addr(tr_func *out, const plan *p, uint32_t access_words)
 {
+    /* Every bounded access sets this. A plan that did not would compare the address
+     * against the full image size, which for anything wider than a byte lets the tail
+     * of the access run off the end of the mapping and read host memory that nothing
+     * would notice was wrong. */
+    if (p->acc_bytes == 0 || p->acc_bytes > p->img_size) {
+        out->reason = TRR_INTERNAL;
+        out->detail = "a bounds-checked access has no width, or a width larger than the "
+                      "whole image";
+        return 0;
+    }
     uint64_t mag = (p->delta < 0) ? (uint64_t)(-(p->delta + 1)) + 1u
                                   : (uint64_t)p->delta;
 
@@ -576,8 +657,10 @@ static int emit_guest_addr(tr_func *out, const plan *p, uint32_t access_words)
     if (!pushf(out, a64_sub_reg(HOST_TMP2, HOST_SCRATCH, HOST_TMP2))) return 0;
 
     /* 3. one unsigned compare rejects both ends, because the wrapped value from a VA
-     *    below the base is >= any real image size. */
-    if (!emit_const_f(out, HOST_SCRATCH, p->img_size)) return 0;
+     *    below the base is >= any real image size. The limit is reduced by the width of
+     *    the access, so that the LAST byte touched is inside the image and not just the
+     *    first: a qword whose first byte is the final byte of the mapping must trap. */
+    if (!emit_const_f(out, HOST_SCRATCH, p->img_size - p->acc_bytes)) return 0;
     if (!pushf(out, a64_subs_reg(A64_XZR, HOST_TMP2, HOST_SCRATCH))) return 0;
     if (!pushf(out, a64_b_cond(A64_HS, guest_mem_trap_skip(access_words)))) return 0;
 
@@ -677,6 +760,156 @@ static mem_base_kind classify_mem_base(const x86_insn *in, unsigned *guest_base)
     return MB_STACK;
 }
 
+/* movzx / movsx / movsxd, the 0F B6, 0F B7, 0F BE, 0F BF and 63 forms.
+ *
+ * What each needs is a source width, a sign, and a destination width, and every
+ * combination the x86 encodings express is one AArch64 bit-field operation or one
+ * narrow load:
+ *
+ *   register source   UBFM zeroes the bits above the field, SBFM sign-extends from it
+ *   stack source      LDURB/LDURH load the narrow value and zero-extend into W, and
+ *                     LDURSB/LDURSH/LDURSW load it sign-extended into X
+ *   image source      the same loads through X19 + the RVA
+ *
+ * A 32-bit destination is emitted with the W forms throughout, because a 32-bit x86
+ * write zero-extends into the full register and so does an AArch64 W-form write - the
+ * two agree without any masking, which is the same reason the rest of this file uses
+ * the W forms. */
+/* Returns WC_MINE when the instruction is a width conversion this function planned,
+ * WC_NOT_MINE when it is some other opcode and the caller should carry on, and
+ * WC_REFUSED when it IS one and cannot be translated. The three have to be distinct:
+ * collapsing "mine" and "not mine" into one value makes a successful plan look like
+ * someone else's instruction, which is silently refused by whatever comes next. */
+enum { WC_NOT_MINE = 0, WC_MINE = 1, WC_REFUSED = 2 };
+
+static int plan_width_convert(const x86_insn *in, plan *p, tr_func *out,
+                              uint64_t image_base_va, uint64_t image_size)
+{
+    unsigned vreg, src, bhost;
+    int      src_bits, sign;
+    mem_base_kind k;
+    unsigned gbase = 0;
+    int64_t  d = 0;
+
+    /* op[1] identifies the instruction and op[0] the map, for a two-byte opcode as
+     * much as for a one-byte one: the decoder stores the 0x0F escape in op[0], so
+     * `in->map ? in->op[1] : in->op[0]` never reaches 0xB6 and every movzx fell
+     * through to the refusal below. map says which table to look in, not which byte
+     * of op[] holds the opcode - the confusion the Jcc comment in plan_one records,
+     * arriving a second time in new code. */
+    switch (in->op_len == 2 ? in->op[1] : in->op[0]) {
+    case 0xB6: src_bits = 8;  sign = 0; break;
+    case 0xB7: src_bits = 16; sign = 0; break;
+    case 0xBE: src_bits = 8;  sign = 1; break;
+    case 0xBF: src_bits = 16; sign = 1; break;
+    case 0x63: src_bits = 32; sign = 1; break;   /* movsxd, a one-byte opcode */
+    default:   return WC_NOT_MINE;
+    }
+    if (!in->has_modrm) {
+        out->reason = TRR_INTERNAL;
+        out->detail = "a width conversion reached planning without a ModRM byte";
+        return WC_REFUSED;
+    }
+    if (!map_guest_reg(in->reg, in->rex_r, &vreg)) {
+        out->reason = TRR_REGISTER;
+        out->detail = "movzx/movsx: destination register outside the mapped set";
+        return WC_REFUSED;
+    }
+    p->rd  = vreg;
+    p->w32 = !in->rex_w;
+
+    if (in->mod == 3) {
+        if (!map_guest_reg(in->rm, in->rex_b, &src)) {
+            out->reason = TRR_REGISTER;
+            out->detail = "movzx/movsx: source register outside the mapped set";
+            return WC_REFUSED;
+        }
+        p->op   = P_CONVERT_REG;
+        p->rn   = src;
+        p->srcw = src_bits;
+        p->sgn  = sign;
+        p->words = 1u;
+        return WC_MINE;
+    }
+
+    k = classify_mem_base(in, &gbase);
+    if (k == MB_STACK) {
+        d = in->disp;
+        if (gbase == 5u && d >= 0) {
+            out->reason = TRR_STACK;
+            out->detail = "a non-negative RBP displacement reaches into the caller's "
+                          "frame, which this model does not lay out";
+            return WC_REFUSED;
+        }
+        if (gbase == 4u && d < 0) {
+            out->reason = TRR_STACK;
+            out->detail = "a negative RSP displacement is the red zone, which is not "
+                          "mapped below the guest arena";
+            return WC_REFUSED;
+        }
+        if (!a64_imm9_range_ok(d)) {
+            out->reason = TRR_STACK;
+            out->detail = "stack displacement does not fit a signed 9-bit offset";
+            return WC_REFUSED;
+        }
+        p->op    = P_CONVERT_LOCAL;
+        p->rn    = (gbase == 4u) ? HOST_RSP : HOST_RBP;
+        p->delta = d;
+        p->srcw  = src_bits;
+        p->sgn   = sign;
+        p->words = 1u;
+        return WC_MINE;
+    }
+    if (k == MB_RIP_REL) {
+        uint64_t tgt = in->rip_rel_target;
+        if (image_base_va == 0 || image_size == 0) {
+            out->reason = TRR_IMG_BASE;
+            out->detail = "the instruction is RIP-relative, but the module's image "
+                          "base and size were not supplied";
+            return WC_REFUSED;
+        }
+        if (tgt < image_base_va || tgt + 4u > image_base_va + image_size) {
+            out->reason = TRR_IMG_BASE;
+            out->detail = "the RIP-relative target points outside the module image, "
+                          "so it is not a global this module owns";
+            return WC_REFUSED;
+        }
+        p->op        = P_CONVERT_IMG;
+        p->const_val = tgt - image_base_va;
+        p->srcw      = src_bits;
+        p->sgn       = sign;
+        p->words     = const_words(p->const_val) + 1u;
+        return WC_MINE;
+    }
+    if (k == MB_OTHER) {
+        if (image_base_va == 0 || image_size == 0) {
+            out->reason = TRR_IMG_BASE;
+            out->detail = "a register-base operand is translatable, but the module's "
+                          "image base and size were not supplied";
+            return WC_REFUSED;
+        }
+        if (!map_guest_base(gbase, &bhost)) {
+            out->reason = TRR_REGISTER;
+            out->detail = "movzx/movsx: base register outside the mapped set";
+            return WC_REFUSED;
+        }
+        p->op        = P_CONVERT_GUEST;
+        p->rn        = bhost;
+        p->delta     = in->disp;
+        p->const_val = image_base_va;
+        p->img_size  = image_size;
+        p->acc_bytes = access_bytes(src_bits);
+        p->srcw      = src_bits;
+        p->sgn       = sign;
+        p->words     = guest_mem_words(in->disp, image_base_va, image_size, 1u);
+        return WC_MINE;
+    }
+    out->reason = TRR_GUEST_MEM;
+    out->detail = "movzx/movsx from a memory operand this translator does not model";
+    return WC_REFUSED;
+}
+
+
 /* Whether a plan uses the guest stack at all, which decides if the X14/X15 frame
  * record has to be emitted. Reading the rd/rn/rm fields is safe because a plan is
  * zero-initialised and neither X14 nor X15 is register 0. */
@@ -710,6 +943,7 @@ static int plan_uses_imgbase(const plan *p)
         || p->op == P_CMP_IMG_IMM || p->op == P_ST_IMG_IMM
         || p->op == P_ADD_GUEST_IMM || p->op == P_SUB_GUEST_IMM
         || p->op == P_CMP_GUEST_IMM || p->op == P_ST_GUEST_IMM
+        || p->op == P_CONVERT_GUEST || p->op == P_CONVERT_IMG
         /* An indirect call reads its target from a cell in the image, so it needs
          * the base register exactly as the image-relative loads and stores do. */
         || (p->op == P_CALL_IAT && p->indirect);
@@ -811,6 +1045,30 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
      * "0F 0F". Both come from assuming op[0] identifies the instruction. It
      * identifies the map; the last byte the decoder recorded identifies the
      * instruction, which is what tr_fail_opcode() exists to say. */
+    if (in.map == 1 && (in.op[1] == 0xB6u || in.op[1] == 0xB7u ||
+                        in.op[1] == 0xBEu || in.op[1] == 0xBFu)) {
+        int r = plan_width_convert(&in, p, out, image_base_va, image_size);
+        if (r == WC_MINE) return TR_OK;
+        if (r == WC_REFUSED) return TR_UNSUPPORTED;
+    }
+    if (in.op_len == 1 && in.op[0] == 0x63u) {
+        /* movsxd, which needs REX.W: without it the encoding is a 32-bit destination
+         * taking a sign-extended 16-bit source, and AArch64 has no single load or
+         * bit-field operation for that pair - the Wt form of a word sign-extend is not
+         * an instruction. It still gets its own refusal, with the reason in the detail,
+         * rather than landing in the bucket that reports "outside the translated
+         * subset" for an opcode this file otherwise handles. */
+        if (!in.rex_w) {
+            out->reason = TRR_UNSUPPORTED_OP;
+            out->detail = "movsxd with a 32-bit destination: a word sign-extended into "
+                          "a 32-bit register has no single AArch64 equivalent, since "
+                          "the Wt form of LDRSW is not an instruction";
+            return TR_UNSUPPORTED;
+        }
+        int r = plan_width_convert(&in, p, out, image_base_va, image_size);
+        if (r == WC_MINE) return TR_OK;
+        if (r == WC_REFUSED) return TR_UNSUPPORTED;
+    }
     if (in.map == 1) {
         if (in.op[1] >= 0x80u && in.op[1] <= 0x8Fu)
             return plan_jcc(in.op[1] & 0xFu, va, &in, p, out);
@@ -1378,6 +1636,7 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             p->imm2      = (in.reg == 5) ? -value : value;
             p->const_val = image_base_va;
             p->img_size  = image_size;
+            p->acc_bytes = in.rex_w ? 8u : 4u;
             p->w32       = !in.rex_w;
             if (p->op != P_CMP_GUEST_IMM)
                 p->sets_flags = grp1_flags_exact(in.reg == 5, p->imm2);
@@ -1587,6 +1846,7 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             p->op        = P_ST_GUEST_IMM;
             p->rn        = bhost;
             p->delta     = d;
+            p->acc_bytes = in.rex_w ? 8u : 4u;
             /* const_val is the image base for every guest-pointer access, so the value
              * to store goes in the second-number field. */
             p->imm2      = in.rex_w ? (int64_t)(int32_t)in.imm
@@ -1739,6 +1999,7 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             p->delta     = d;
             p->const_val = image_base_va;
             p->img_size  = image_size;
+            p->acc_bytes = w32 ? 4u : 8u;
             p->w32       = w32;
             p->words     = guest_mem_words(d, image_base_va, image_size, 1u);
             return TR_OK;
@@ -2252,6 +2513,39 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
             if (!emit_guest_trap_tail(out)) return TR_OVERFLOW;
             break;
         }
+        case P_CONVERT_REG:
+            /* movzx/movsx with a register source: one bit-field operation. UBFM zeroes
+             * the bits outside the field, SBFM sign-extends from the top of it, and the
+             * W form additionally zeroes the upper half of the destination - which is
+             * what a 32-bit x86 write does. The field is imms = srcw-1 and immr = 0. */
+            if (!pushf(out, (p->sgn
+                    ? (p->srcw == 32 ? a64_sbfm_x(p->rd, p->rn, 32u, 63u)
+                                     : (p->w32 ? a64_sbfm_w(p->rd, p->rn, 0u,
+                                                            (unsigned)(p->srcw - 1))
+                                               : a64_sbfm_x(p->rd, p->rn, 0u,
+                                                            (unsigned)(p->srcw - 1))))
+                    : (p->w32 ? a64_ubfm_w(p->rd, p->rn, 0u, (unsigned)(p->srcw - 1))
+                              : a64_ubfm_x(p->rd, p->rn, 0u, (unsigned)(p->srcw - 1))))))
+                return TR_OVERFLOW;
+            break;
+        case P_CONVERT_LOCAL:
+            /* A narrow load already zero- or sign-extends into the register it lands in,
+             * so the load IS the conversion. The W form of the load additionally zeroes
+             * the upper half of the destination, matching a 32-bit x86 write. */
+            if (!pushf(out, convert_load(p, p->rn, (int)p->delta))) return TR_OVERFLOW;
+            break;
+        case P_CONVERT_IMG:
+            /* RVA into X16, then the narrow load through X19 + X16. The RVA needs no
+             * second register here because nothing else is live across the load. */
+            if (!emit_const_f(out, HOST_SCRATCH, p->const_val)) return TR_OVERFLOW;
+            if (!pushf(out, convert_load_reg(p, HOST_IMGBASE, HOST_SCRATCH)))
+                return TR_OVERFLOW;
+            break;
+        case P_CONVERT_GUEST:
+            if (!emit_guest_addr(out, p, 1u)) return TR_OVERFLOW;
+            if (!pushf(out, convert_load(p, HOST_TMP2, 0))) return TR_OVERFLOW;
+            if (!emit_guest_trap_tail(out)) return TR_OVERFLOW;
+            break;
         case P_ADD_GUEST_IMM:
         case P_SUB_GUEST_IMM:
         case P_CMP_GUEST_IMM:

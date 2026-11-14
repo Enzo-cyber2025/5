@@ -264,6 +264,17 @@ uint32_t a64_ldursh(unsigned rt, unsigned rn, int off)
 uint32_t a64_ldursw(unsigned rt, unsigned rn, int off)
 { return ls_uns(0xB8800000u, rt, rn, off); }
 
+/* The sign-extending loads with a 32-bit destination, opc=11. These exist ONLY for
+ * size=00 and size=01: at size=10 the encoding is not an instruction, and at size=11
+ * it is a prefetch. A movsx into a 32-bit register has to use these rather than the Xt
+ * forms, because an x86 32-bit write zeroes the upper half of the destination and the
+ * Xt form would leave the sign extension there. */
+uint32_t a64_ldursb_w(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x38C00000u, rt, rn, off); }
+
+uint32_t a64_ldursh_w(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x78C00000u, rt, rn, off); }
+
 uint32_t a64_stp_gstack_push(void) { return a64_stp_pre(14u, 15u, 31u, -16); }
 uint32_t a64_ldp_gstack_pop(void)  { return a64_ldp_post(14u, 15u, 31u, 16); }
 
@@ -316,6 +327,14 @@ uint32_t a64_ldrsh_reg(unsigned rt, unsigned rn, unsigned rm)
 
 uint32_t a64_ldrsw_reg(unsigned rt, unsigned rn, unsigned rm)
 { return ls_reg(0xB8A06800u, rt, rn, rm); }
+
+/* The register-offset sign-extending loads with a 32-bit destination, for the reason
+ * recorded on the unscaled ones. */
+uint32_t a64_ldrsb_reg_w(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x38E06800u, rt, rn, rm); }
+
+uint32_t a64_ldrsh_reg_w(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x78E06800u, rt, rn, rm); }
 
 /* Shifted-register data processing: sf=1, then opc, then 01011 for ADD/SUB or
  * 01010 for the logical group, shift=00, N, Rm, imm6=0, Rn, Rd.

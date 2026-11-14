@@ -2360,6 +2360,228 @@ static void test_grp1_guest_pointer(void)
           tr_status_name(st), tr_reason_name(f.reason));
 }
 
+/* movzx, movsx and movsxd - 0F B6, 0F B7, 0F BE, 0F BF and 63.
+ *
+ * These were the largest two-byte blocker on a real module, 183 functions stopping at
+ * 0F B6 alone, and they are also where the width rules are easiest to get subtly wrong:
+ * x86 zeroes or sign-extends the source into the destination AND, for a 32-bit
+ * destination, zeroes the upper half of the register. The AArch64 equivalents differ by
+ * one bit in the encoding - UBFM against SBFM, and the Wt form of a sign-extending load
+ * against the Xt form - so every case below pins the word rather than the status. */
+static void test_width_conversions(void)
+{
+    static const uint64_t img_va = 0x140000000ULL;
+    static const uint64_t img_sz = 0x2000ULL;
+    static const uint64_t g_rva  = 0x1000ULL;      /* a global, at a 16-bit RVA */
+    /* movzx eax,cl */
+    static const uint8_t zx32r[] = { 0x0F,0xB6,0xC1, 0xC3 };
+    /* movzx rax,cl */
+    static const uint8_t zx64r[] = { 0x48,0x0F,0xB6,0xC1, 0xC3 };
+    /* movzx eax,cx */
+    static const uint8_t zxh[]   = { 0x0F,0xB7,0xC1, 0xC3 };
+    /* movsx eax,cl */
+    static const uint8_t sx32r[] = { 0x0F,0xBE,0xC1, 0xC3 };
+    /* movsx rax,cx */
+    static const uint8_t sx64h[] = { 0x48,0x0F,0xBF,0xC1, 0xC3 };
+    /* movsxd rax,ecx */
+    static const uint8_t sxd[]   = { 0x48,0x63,0xC1, 0xC3 };
+    /* movsxd eax,ecx - the pair with no single AArch64 equivalent */
+    static const uint8_t sxd32[] = { 0x63,0xC1, 0xC3 };
+    /* movzx r9d, r11b: REX.R and REX.B both set, no REX.W */
+    static const uint8_t zxrex[] = { 0x45,0x0F,0xB6,0xCB, 0xC3 };
+    /* movzx eax,[rbp-8] */
+    static const uint8_t zx32m[] = { 0x0F,0xB6,0x45,0xF8, 0xC3 };
+    /* movsx eax,[rbp-8] */
+    static const uint8_t sx32m[] = { 0x0F,0xBE,0x45,0xF8, 0xC3 };
+    /* movsx rax,[rbp-8] */
+    static const uint8_t sx64m[] = { 0x48,0x0F,0xBE,0x45,0xF8, 0xC3 };
+    /* movsxd rax,[rbp-8] */
+    static const uint8_t sxdm[]  = { 0x48,0x63,0x45,0xF8, 0xC3 };
+    /* movzx eax,[rsp] - a SIB-encoded stack base */
+    static const uint8_t zxrsp[] = { 0x0F,0xB6,0x04,0x24, 0xC3 };
+    /* movzx eax,[rbx] */
+    static const uint8_t zxptr[] = { 0x0F,0xB6,0x03, 0xC3 };
+    /* movsx rax,[rbx] */
+    static const uint8_t sxptr[] = { 0x48,0x0F,0xBE,0x03, 0xC3 };
+    /* movsxd rax,[rbx] */
+    static const uint8_t sxdptr[]= { 0x48,0x63,0x03, 0xC3 };
+    /* movzx eax,[rbx+rcx*4] - a scaled index, which needs a shift and a second live
+     * register and is refused on its own terms rather than as an unknown opcode */
+    static const uint8_t zxidx[] = { 0x0F,0xB6,0x04,0x8B, 0xC3 };
+    uint8_t   rip[12];
+    size_t    k;
+    tr_func   f;
+    tr_status st;
+
+    printf("translating movzx, movsx and movsxd\n");
+
+    /* ---- register sources: one bit-field operation each ---- */
+    st = tr_translate_function(zx32r, sizeof(zx32r), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_ubfm_w(0u, 1u, 0u, 7u),
+          "movzx eax,cl emitted 0x%08X, expected UXTB W0,W1 0x%08X - a 32-bit "
+          "destination has to zero the upper half, which the W form does and the X "
+          "form does not",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_ubfm_w(0u,1u,0u,7u));
+
+    st = tr_translate_function(zx64r, sizeof(zx64r), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_ubfm_x(0u, 1u, 0u, 7u),
+          "movzx rax,cl emitted 0x%08X, expected UBFX X0,X1,#0,#8 0x%08X",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_ubfm_x(0u,1u,0u,7u));
+
+    st = tr_translate_function(zxh, sizeof(zxh), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_ubfm_w(0u, 1u, 0u, 15u),
+          "movzx eax,cx emitted 0x%08X, expected the 16-bit field 0x%08X",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_ubfm_w(0u,1u,0u,15u));
+
+    st = tr_translate_function(sx32r, sizeof(sx32r), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_sbfm_w(0u, 1u, 0u, 7u),
+          "movsx eax,cl emitted 0x%08X, expected SXTB W0,W1 0x%08X - SBFM, not UBFM: "
+          "the bits above the field are a sign extension and not zeroes",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_sbfm_w(0u,1u,0u,7u));
+
+    st = tr_translate_function(sx64h, sizeof(sx64h), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_sbfm_x(0u, 1u, 0u, 15u),
+          "movsx rax,cx emitted 0x%08X, expected SXTH X0,X1 0x%08X",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_sbfm_x(0u,1u,0u,15u));
+
+    st = tr_translate_function(sxd, sizeof(sxd), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_sbfm_x(0u, 1u, 32u, 63u),
+          "movsxd rax,ecx emitted 0x%08X, expected SXTW 0x%08X",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_sbfm_x(0u,1u,32u,63u));
+    CHECK(f.needs_gstack == 0 && f.needs_imgbase == 0,
+          "a register-to-register conversion asked for a frame record it does not use");
+
+    st = tr_translate_function(sxd32, sizeof(sxd32), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_UNSUPPORTED_OP,
+          "movsxd eax,ecx returned %s/%s, expected a refusal naming the opcode",
+          tr_status_name(st), tr_reason_name(f.reason));
+    CHECK(f.detail && strstr(f.detail, "movsxd") != NULL,
+          "the refusal says '%s', which does not name the instruction it declined",
+          f.detail ? f.detail : "?");
+
+    /* Both extension bits set at once. Getting either wrong selects a different
+     * register and every emitted word stays a legal encoding. */
+    st = tr_translate_function(zxrex, sizeof(zxrex), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && f.n >= 1 && f.words[0] == a64_ubfm_w(7u, 9u, 0u, 7u),
+          "movzx r9d,r11b emitted 0x%08X, expected UXTB W7,W9 0x%08X - R9 maps to X7 "
+          "and R11 to X9, and a dropped REX.R or REX.B would name X0 and X3 instead",
+          st == TR_OK && f.n ? f.words[0] : 0u, a64_ubfm_w(7u,9u,0u,7u));
+
+    /* ---- guest-stack sources: the narrow load IS the conversion ---- */
+    st = tr_translate_function(zx32m, sizeof(zx32m), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "movzx eax,[rbp-8] returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_word(&f, a64_ldurb(0u, 15u, -8)),
+              "movzx eax,[rbp-8] did not emit LDURB W0,[X15,#-8]");
+        CHECK(f.needs_gstack == 1,
+              "reading a byte off the guest stack did not ask for the arena");
+    }
+
+    st = tr_translate_function(sx32m, sizeof(sx32m), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_word(&f, a64_ldursb_w(0u, 15u, -8)),
+          "movsx eax,[rbp-8] emitted the wrong load: a 32-bit destination needs the "
+          "Wt form of the sign-extending byte load, or the sign extension survives "
+          "into the upper half that x86 zeroes");
+
+    st = tr_translate_function(sx64m, sizeof(sx64m), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_word(&f, a64_ldursb(0u, 15u, -8)),
+          "movsx rax,[rbp-8] did not emit LDURSB X0,[X15,#-8]");
+    CHECK(st == TR_OK && !has_word(&f, a64_ldursb_w(0u, 15u, -8)),
+          "movsx rax,[rbp-8] used the 32-bit form, which would zero the upper half of "
+          "a 64-bit destination");
+
+    st = tr_translate_function(sxdm, sizeof(sxdm), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_word(&f, a64_ldursw(0u, 15u, -8)),
+          "movsxd rax,[rbp-8] did not emit LDURSW X0,[X15,#-8]");
+
+    st = tr_translate_function(zxrsp, sizeof(zxrsp), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_word(&f, a64_ldurb(0u, 14u, 0)),
+          "movzx eax,[rsp] did not read a byte from X14, the host register RSP maps to");
+
+    /* ---- RIP-relative sources: the RVA in X16, then the narrow load through X19 ---- */
+    memset(rip, 0, sizeof rip);
+    k = 0;
+    rip[k++] = 0x0F; rip[k++] = 0xB6; rip[k++] = 0x05;
+    {   int64_t d = (int64_t)(g_rva - 0x100ULL) - 7;
+        rip[k++] = (uint8_t)(d & 0xFF); rip[k++] = (uint8_t)((d >> 8) & 0xFF);
+        rip[k++] = (uint8_t)((d >> 16) & 0xFF); rip[k++] = (uint8_t)((d >> 24) & 0xFF);
+    }
+    rip[k++] = 0xC3;
+    st = tr_translate_function_img(rip, k, img_va + 0x100, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "movzx eax,[rip+g] returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        /* The load follows the RVA immediately. RET does not: asking for the image
+         * base adds an epilogue record between them, which is why this is a pair and
+         * not a triple. */
+        CHECK(has_seq3(&f, a64_movz_x(16u, (uint16_t)g_rva),
+                          a64_ldrb_reg(0u, 19u, 16u), a64_ldp_imgbase_pop()),
+              "movzx eax,[rip+g] did not emit MOVZ X16,#RVA / LDRB W0,[X19,X16] / "
+              "the image-base epilogue");
+        CHECK(f.needs_imgbase == 1, "a RIP-relative load did not ask for the image base");
+    }
+
+    /* out of the image */
+    memset(rip, 0, sizeof rip);
+    k = 0;
+    rip[k++] = 0x0F; rip[k++] = 0xB6; rip[k++] = 0x05;
+    {   int64_t d = (int64_t)(img_sz + 0x100ULL) - 7;
+        rip[k++] = (uint8_t)(d & 0xFF); rip[k++] = (uint8_t)((d >> 8) & 0xFF);
+        rip[k++] = (uint8_t)((d >> 16) & 0xFF); rip[k++] = (uint8_t)((d >> 24) & 0xFF);
+    }
+    rip[k++] = 0xC3;
+    st = tr_translate_function_img(rip, k, img_va + 0x100, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMG_BASE,
+          "a movzx reaching past the image returned %s/%s",
+          tr_status_name(st), tr_reason_name(f.reason));
+
+    /* ---- pointer sources: bounds-checked, and the bound covers the width ---- */
+    st = tr_translate_function_img(zxptr, sizeof(zxptr), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "movzx eax,[rbx] returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_word(&f, a64_ldurb(0u, 17u, 0)),
+              "movzx eax,[rbx] did not load the byte through the bounds-checked "
+              "address in X17");
+        CHECK(bounds_trap_is_wired(&f),
+              "the trap around a byte load through a pointer is not wired");
+        /* The compare is against image_size minus the width of the access, so that
+         * the last byte touched is inside the mapping and not only the first. */
+        CHECK(has_word(&f, a64_movz_x(16u, (uint16_t)(img_sz - 1u))),
+              "a byte access through a pointer did not bound against image_size-1, so "
+              "it would allow a read whose last byte is outside the mapping");
+    }
+
+    st = tr_translate_function_img(sxptr, sizeof(sxptr), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_word(&f, a64_ldursb(0u, 17u, 0)),
+          "movsx rax,[rbx] did not emit the sign-extending byte load");
+    if (st == TR_OK)
+        CHECK(has_word(&f, a64_movz_x(16u, (uint16_t)(img_sz - 1u))),
+              "a byte load bounded against the wrong limit");
+
+    st = tr_translate_function_img(sxdptr, sizeof(sxdptr), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK && has_word(&f, a64_ldursw(0u, 17u, 0)),
+          "movsxd rax,[rbx] did not emit the sign-extending word load");
+    if (st == TR_OK)
+        CHECK(has_word(&f, a64_movz_x(16u, (uint16_t)(img_sz - 4u))),
+              "a word load bounded against image_size-1 instead of image_size-4, which "
+              "would let the top three bytes of the access fall outside the mapping");
+
+    /* ---- and the forms that stay refused say which ---- */
+    st = tr_translate_function_img(zxidx, sizeof(zxidx), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_GUEST_MEM,
+          "movzx eax,[rbx+rcx*4] returned %s/%s, expected a memory-model refusal that "
+          "names the scaled index rather than an unknown opcode",
+          tr_status_name(st), tr_reason_name(f.reason));
+}
+
 #if defined(__aarch64__)
 /* GRP1's own flags, executed on real ARM64.
  *
@@ -3275,7 +3497,101 @@ static void test_lea_and_imm64_executes(void)
             CHECK(0, "lea r13,[r11+8] did not run");
     }
 
+    /* lea from a general register base, executed. The trampoline puts its argument in
+     * X0, which is guest RAX, so a `mov rcx,rax` first gives the lea a base whose value
+     * the test controls - and a translation that read the base from the wrong host
+     * register returns whatever that register happened to hold, which is not this. */
+    {   static const uint8_t g[] = { 0x48,0x89,0xC1,              /* mov rcx,rax    */
+                                     0x48,0x8D,0x49,0x08,          /* lea rax,[rcx+8] */
+                                     0xC3 };
+        if (run_guest("lea rax,[rcx+8]", g, sizeof(g), &a, 0x12345678u, &r, &sig))
+            CHECK(r == 0x12345680ULL,
+                  "lea rax,[rcx+8] with rcx=0x12345678 returned %#llx, expected "
+                  "0x12345680", (unsigned long long)r);
+        else
+            CHECK(0, "lea from a general base did not run");
+    }
+    /* The same with REX.R and REX.B both set, which is the case where the two register
+     * conventions in this file meet: the decoder hands the translator a ModRM field and
+     * an extension bit, and classify_mem_base folds them into one index. Passing that
+     * index to a function that folds its own flag selects the register eight places
+     * earlier, every emitted word stays legal, and `lea r13,[r11+8]` adds 8 to RBX. */
+    {   static const uint8_t g[] = { 0x49,0x89,0xC3,              /* mov r11,rax    */
+                                     0x4D,0x8D,0x6B,0x08,          /* lea r13,[r11+8] */
+                                     0x4C,0x89,0xE8,              /* mov rax,r13    */
+                                     0xC3 };
+        if (run_guest("lea r13,[r11+8]", g, sizeof(g), &a, 0x12345678u, &r, &sig))
+            CHECK(r == 0x12345680ULL,
+                  "lea r13,[r11+8] returned %#llx, expected 0x12345680 - a dropped "
+                  "REX.B here reads RBX instead of R11", (unsigned long long)r);
+        else
+            CHECK(0, "lea from a REX.B base did not run");
+    }
+
+    /* A byte read of a register whose upper bits are set: movzx has to clear them and
+     * movsx has to fill them, which is the whole difference between UBFM and SBFM. */
+    {   static const uint8_t g[] = { 0x48,0x89,0xC1,              /* mov rcx,rax     */
+                                     0x0F,0xB6,0xC1,              /* movzx eax,cl    */
+                                     0xC3 };
+        if (run_guest("movzx eax,cl", g, sizeof(g), &a, 0xDEADBEEFCAFEBABEULL, &r, &sig))
+            CHECK(r == 0xBEULL,
+                  "movzx eax,cl of 0x..BE returned %#llx, expected 0xBE with the upper "
+                  "half zeroed", (unsigned long long)r);
+        else
+            CHECK(0, "movzx from a register did not run");
+    }
+    {   static const uint8_t g[] = { 0x48,0x89,0xC1,              /* mov rcx,rax     */
+                                     0x48,0x0F,0xBE,0xC1,          /* movsx rax,cl    */
+                                     0xC3 };
+        if (run_guest("movsx rax,cl", g, sizeof(g), &a, 0x0000000000000080ULL, &r, &sig))
+            CHECK(r == 0xFFFFFFFFFFFFFF80ULL,
+                  "movsx rax,cl of 0x80 returned %#llx, expected the sign extended "
+                  "0xFFFFFFFFFFFFFF80", (unsigned long long)r);
+        else
+            CHECK(0, "movsx from a register did not run");
+    }
+    {   static const uint8_t g[] = { 0x48,0x89,0xC1,              /* mov rcx,rax     */
+                                     0x48,0x63,0xC1,               /* movsxd rax,ecx  */
+                                     0xC3 };
+        if (run_guest("movsxd rax,ecx", g, sizeof(g), &a, 0x0000000080000000ULL, &r, &sig))
+            CHECK(r == 0xFFFFFFFF80000000ULL,
+                  "movsxd rax,ecx of 0x80000000 returned %#llx, expected "
+                  "0xFFFFFFFF80000000", (unsigned long long)r);
+        else
+            CHECK(0, "movsxd from a register did not run");
+    }
+    /* A byte on the guest stack, read two ways. The 64-bit store writes 0xFF..FE, so a
+     * load that took more than one byte could not return 0xFE, and one that took the
+     * wrong byte of it could not either. */
+    {   static const uint8_t g[] = { 0x48,0x89,0xC1,              /* mov rcx,rax      */
+                                     0x48,0x89,0x4D,0xF8,          /* mov [rbp-8],rcx  */
+                                     0x0F,0xB6,0x45,0xF8,          /* movzx eax,[rbp-8]*/
+                                     0xC3 };
+        if (run_guest("movzx eax,[rbp-8]", g, sizeof(g), &a, 0xDEADBEEFCAFEBABEULL,
+                      &r, &sig))
+            CHECK(r == 0xBEULL,
+                  "movzx eax,byte ptr [rbp-8] returned %#llx, expected 0xBE",
+                  (unsigned long long)r);
+        else
+            CHECK(0, "movzx from the guest stack did not run");
+    }
+    {   static const uint8_t g[] = { 0x48,0x89,0xC1,              /* mov rcx,rax      */
+                                     0x48,0x89,0x4D,0xF8,          /* mov [rbp-8],rcx  */
+                                     0x48,0x0F,0xBE,0x45,0xF8,      /* movsx rax,[rbp-8]*/
+                                     0xC3 };
+        if (run_guest("movsx rax,[rbp-8]", g, sizeof(g), &a, 0x00000000000000FEULL,
+                      &r, &sig))
+            CHECK(r == 0xFFFFFFFFFFFFFFFEULL,
+                  "movsx rax,byte ptr [rbp-8] of 0xFE returned %#llx, expected the sign "
+                  "extended 0xFFFFFFFFFFFFFFFE", (unsigned long long)r);
+        else
+            CHECK(0, "movsx from the guest stack did not run");
+    }
+
     gs_free(&a);
+    printf("  EXECUTED ON aarch64: lea from a general register base including one "
+           "with REX.B set, and movzx/movsx/movsxd from a register and from the guest "
+           "stack\n");
     printf("  EXECUTED ON aarch64: lea and the 64-bit immediate - all eight "
            "immediate bytes, an address formed from the frame pointer, and a guest "
            "VA taken from a rip-relative operand\n");
@@ -5326,6 +5642,7 @@ int main(void)
     test_grp1_memory();
     test_grp1_flags_translation();
     test_grp1_guest_pointer();
+    test_width_conversions();
     test_grp1_flags_execute();
     test_grp1_image_destination();
     test_resolver_tag_mismatch();

@@ -281,6 +281,13 @@ uint32_t a64_ldrb_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_strb_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_ldrh_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_strh_reg(unsigned rt, unsigned rn, unsigned rm);
+/* The sign-extending loads with a 32-bit destination, which exist only for byte and
+ * half. A movsx into a 32-bit register must use these: an x86 32-bit write zeroes the
+ * upper half of the destination, and the Xt forms would leave the sign extension there. */
+uint32_t a64_ldursb_w(unsigned rt, unsigned rn, int off);
+uint32_t a64_ldursh_w(unsigned rt, unsigned rn, int off);
+uint32_t a64_ldrsb_reg_w(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_ldrsh_reg_w(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_ldrsb_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_ldrsh_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_ldrsw_reg(unsigned rt, unsigned rn, unsigned rm);
