@@ -1397,82 +1397,222 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v108: ATUALIZA a demo 1.40.4.8 -> versao ATUAL (online_updater oficial da SCS) — a v107 provou com Procmon que o loader de plugins NAO EXISTE na 1.40.4.8"
+      - name: "v109: UPDATER 2.0 — demo 1.40.4.8 -> versao ATUAL (online_updater oficial SCS): v108 provou que o updater ABRE mas o UIAutomation NAO VE os botoes (controles custom) — agora com OCR WinRT literal + dump UIA completo + cliques fisicos em lanes + 2o dir"
         shell: pwsh
         run: |
-          # v108: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
+          # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
           # ESD, TechSpot/SCS) NUNCA executa o loader de plugins de telemetria:
-          # 1.458.904 eventos do Procmon cobrindo o init COMPLETO do processo
-          # (dispatch/exit em 3 s de relogio) com ZERO operacoes na chave
-          # HKLM\SOFTWARE\SCS Software\...\Plugins ou no dir plugins/ — e o
-          # plugin conhecido-bom RenCloud ao lado da nossa DLL tambem nunca
-          # carregou (mark=0 mmf=0). O codigo existe no exe (strings
-          # scs_telemetry_init / %s/plugins / registry) mas nao roda nesta
-          # build. As builds ATUAIS (1.5x) carregam plugins normalmente (o
-          # readme do SDK SCS documenta os 2 metodos; a RenCloud V.1.12.x
-          # suporta 1.4x+ e milhoes de usuarios usam).
-          # O UPDATER OFICIAL da SCS (download.eurotrucksimulator2.com/
-          # online_updater.exe) atualiza a instalacao nao-Steam "a partir de
-          # qualquer versao antiga" (update.php: "Patch from any older
-          # version"). Rodamos AQUI, ANTES do Prepara: as DLLs/registro sao
-          # instalados DEPOIS sobre a build nova. Se o update falhar (torrent
-          # lento/recusar a demo), a run segue com a 1.40.4.8 = status quo.
+          # 1.458.904 eventos do Procmon cobrindo o init COMPLETO (dispatch/
+          # exit em 3 s de relogio) com ZERO operacoes na chave SCS Software\
+          # ...\Plugins ou no dir plugins/ — e o RenCloud conhecido-bom ao
+          # lado da nossa DLL tambem nunca carregou. As builds ATUAIS (1.5x)
+          # carregam plugins normalmente; o UPDATER OFICIAL da SCS
+          # (download.eurotrucksimulator2.com/online_updater.exe) atualiza a
+          # instalacao nao-Steam "a partir de qualquer versao antiga".
+          # A v108 provou que o updater ABRE (janela 'Euro Truck Simulator 2
+          # - Online Updater 1.0.14' visivel por 40 min) mas o UIAutomation
+          # NAO VE botoes (botoes= vazio em 54 leituras — controles custom/
+          # owner-drawn) e o Continue nunca foi clicado. v109:
+          #   LANE 1: OCR WinRT LITERAL da tela — powershell.exe 5.1 (o pwsh
+          #           7 do runner nao projeta WinRT) com Windows.Media.Ocr:
+          #           lemos NO DIAG exatamente o que a janela pede;
+          #   LANE 2: dump UIA COMPLETO com rects (elementos pequenos na
+          #           metade inferior da janela = botoes, mesmo sem nome);
+          #   LANE 3: cliques FISICOS (SetCursorPos+mouse_event) em lanes
+          #           separadas — Enter no default, depois centro de todo
+          #           elemento nomeado, depois grade 3x3 na metade inferior —
+          #           com OCR entre lanes para ISOLAR o efeito de cada uma;
+          #   TENTATIVA 2: updater copiado para bin\win_x64 (caso ele espere
+          #           o eurotrucks2.exe no mesmo dir dele);
+          #   MONITOR: ate 15 min (patch via torrent), cliques nomeados a
+          #           cada ciclo (estagios de confirmacao).
           try {
-            function Shot108([string]$tag) {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+            @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class M109 {
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint data, UIntPtr extra);
+          }
+          '@ | Set-Content "$PWD\clique109.cs" -Encoding ASCII
+            Add-Type -Path "$PWD\clique109.cs"
+            function Shot109([string]$tag) {
               try {
-                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-                $b108 = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-                $bmp108 = New-Object System.Drawing.Bitmap $b108.Width, $b108.Height
-                $g108 = [System.Drawing.Graphics]::FromImage($bmp108)
-                $g108.CopyFromScreen($b108.Location, [System.Drawing.Point]::Empty, $b108.Size)
-                $bmp108.Save("$PWD\shot-upd-$tag.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
-                $g108.Dispose(); $bmp108.Dispose()
+                $b109 = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+                $bmp109 = New-Object System.Drawing.Bitmap $b109.Width, $b109.Height
+                $g109 = [System.Drawing.Graphics]::FromImage($bmp109)
+                $g109.CopyFromScreen($b109.Location, [System.Drawing.Point]::Empty, $b109.Size)
+                $bmp109.Save("$PWD\shot-upd-$tag.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+                $g109.Dispose(); $bmp109.Dispose()
               } catch { }
             }
+            function Ocr109([string]$tag) {
+              try {
+                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PWD\ocr-updater.ps1" "$PWD\shot-upd-$tag.jpg" "$PWD\updater-ocr-$tag.txt" 2>&1 | Out-Null
+              } catch { $_.Exception.Message | Out-File "$PWD\updater-ocr-$tag.txt" -Append -Encoding utf8 }
+            }
+            function Clica109([int]$x, [int]$y) {
+              [void][M109]::SetCursorPos($x, $y)
+              Start-Sleep -Milliseconds 350
+              [M109]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+              Start-Sleep -Milliseconds 160
+              [M109]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+              Start-Sleep -Milliseconds 250
+            }
+            # devolve a janela UIA do updater (ou $null) + dump COMPLETO
+            function Janela109([string]$tag) {
+              $upds = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue)
+              if ($upds.Count -eq 0) { "[$tag] processo online_updater AUSENTE" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8; return $null }
+              $root = [System.Windows.Automation.AutomationElement]::RootElement
+              $win = $null
+              foreach ($u in $upds) {
+                $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $u.Id)
+                $w = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
+                if ($w) { $win = $w; break }
+              }
+              if (-not $win) { "[$tag] janela do updater AUSENTE (processo vivo sem janela?)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8; return $null }
+              $r = $win.Current.BoundingRectangle
+              $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+              $sb = New-Object System.Text.StringBuilder
+              [void]$sb.AppendLine(("[{0}] win='{1}' rect=({2},{3})-({4},{5}) elems={6}" -f $tag, $win.Current.Name, [math]::Round($r.X), [math]::Round($r.Y), [math]::Round($r.Right), [math]::Round($r.Bottom), $all.Count))
+              foreach ($e in $all) {
+                $c = $e.Current
+                $rr = $c.BoundingRectangle
+                [void]$sb.AppendLine(("  {0} name='{1}' cls='{2}' rect=({3},{4}) {5}x{6} on={7}" -f $c.ControlType.ProgrammaticName, $c.Name, $c.ClassName, [math]::Round($rr.X), [math]::Round($rr.Y), [math]::Round($rr.Width), [math]::Round($rr.Height), $c.IsEnabled))
+              }
+              $sb.ToString() | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+              return $win
+            }
+            # script OCR (PowerShell 5.1 — WinRT) escrito aqui e chamado por ciclo
+            @'
+          param([string]$Jpg, [string]$Out)
+          try {
+            Add-Type -AssemblyName System.Runtime.WindowsRuntime
+            $null = [Windows.Media.Ocr.OcrEngine, Windows.Media.Ocr, ContentType=WindowsRuntime]
+            $null = [Windows.Media.Ocr.OcrResult, Windows.Media.Ocr, ContentType=WindowsRuntime]
+            $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging, ContentType=WindowsRuntime]
+            $null = [Windows.Graphics.Imaging.SoftwareBitmap, Windows.Graphics.Imaging, ContentType=WindowsRuntime]
+            $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType=WindowsRuntime]
+            $null = [Windows.Storage.Streams.IRandomAccessStream, Windows.Storage.Streams, ContentType=WindowsRuntime]
+            $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+            function Await($op, $t) {
+              $tk = $asTask.MakeGenericMethod($t).Invoke($null, @($op))
+              $tk.Wait(-1) | Out-Null
+              $tk.Result
+            }
+            $eng = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+            if (-not $eng) { "OCR: engine nula (sem lingua de usuario instalada)" | Out-File $Out -Encoding utf8; exit 0 }
+            $f = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($Jpg)) ([Windows.Storage.StorageFile])
+            $s = Await ($f.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+            $d = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($s)) ([Windows.Graphics.Imaging.BitmapDecoder])
+            $b = Await ($d.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+            $r = Await ($eng.RecognizeAsync($b)) ([Windows.Media.Ocr.OcrResult])
+            $r.Text | Out-File $Out -Encoding utf8
+          } catch {
+            ("OCR ERRO: " + $_.Exception.Message) | Out-File $Out -Encoding utf8
+          }
+          '@ | Set-Content "$PWD\ocr-updater.ps1" -Encoding UTF8
             $exe0 = "C:\ets2demo\bin\win_x64\eurotrucks2.exe"
             $v0 = (Get-Item $exe0 -ErrorAction Stop).VersionInfo.FileVersion
-            Write-Host "v108: versao ANTES: $v0"
-            # espaco: o instalador completo (~5,56 GB em C:) nao serve mais
-            if (Test-Path "C:\demo-setup.exe") { Remove-Item "C:\demo-setup.exe" -Force -ErrorAction SilentlyContinue; Write-Host "v108: C:\demo-setup.exe liberado" }
-            Write-Host ("v108: livres em C: {0:N1} GB" -f ((Get-PSDrive C).Free / 1GB))
+            Write-Host "v109: versao ANTES: $v0"
+            if (Test-Path "C:\demo-setup.exe") { Remove-Item "C:\demo-setup.exe" -Force -ErrorAction SilentlyContinue; Write-Host "v109: C:\demo-setup.exe liberado" }
+            Write-Host ("v109: livres em C: {0:N1} GB" -f ((Get-PSDrive C).Free / 1GB))
             Invoke-WebRequest -Uri "https://download.eurotrucksimulator2.com/online_updater.exe" -OutFile "C:\ets2demo\online_updater.exe" -UseBasicParsing
-            Write-Host ("v108: online_updater.exe baixado ({0} bytes)" -f (Get-Item "C:\ets2demo\online_updater.exe").Length)
-            Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-            $null = Start-Process -FilePath "C:\ets2demo\online_updater.exe" -WorkingDirectory "C:\ets2demo" -PassThru
-            Start-Sleep -Seconds 10
-            Shot108 "01-inicio"
-            # wizard best-effort: a cada 45 s, invoca TODO botao
-            # Continue/OK/Install/Next/Update habilitado de QUALQUER janela
-            # do updater (UIAutomation nao depende de pixel) e fotografa o
-            # estado — o updater pode ter varios estagios de confirmacao.
-            $t0 = Get-Date
-            $nSh = 1
-            while (((Get-Date) - $t0).TotalMinutes -lt 40) {
-              try {
-                $upds = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue)
-                if ($upds.Count -eq 0) { Write-Host "v108: updater ENCERROU sozinho"; break }
-                $root = [System.Windows.Automation.AutomationElement]::RootElement
-                foreach ($u in $upds) {
-                  $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $u.Id)
-                  $win = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
-                  if ($win) {
-                    $btnCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
-                    $btns = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, $btnCond)
-                    $names = @()
-                    foreach ($bt in $btns) {
-                      $nm = $bt.Current.Name
-                      $names += $nm
-                      if ($nm -match "Continue|OK|Yes|Install|Next|Update|Start") {
-                        try { $bt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Write-Host "v108: clicado '$nm'" } catch { }
-                      }
+            Write-Host ("v109: online_updater.exe baixado ({0} bytes)" -f (Get-Item "C:\ets2demo\online_updater.exe").Length)
+            foreach ($dirTry in @("C:\ets2demo", "C:\ets2demo\bin\win_x64")) {
+              $tag0 = "raiz"
+              if ($dirTry -ne "C:\ets2demo") { $tag0 = "bin" }
+              Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              Start-Sleep -Seconds 2
+              Copy-Item "C:\ets2demo\online_updater.exe" (Join-Path $dirTry "online_updater.exe") -Force
+              $null = Start-Process -FilePath (Join-Path $dirTry "online_updater.exe") -WorkingDirectory $dirTry -PassThru
+              Write-Host "v109: updater lancado em $dirTry"
+              Start-Sleep -Seconds 8
+              Shot109 "$tag0-01-abre"
+              Ocr109 "$tag0-01-abre"
+              $win = Janela109 "$tag0-01-abre"
+              # LANE A: Enter no botao default da janela focada
+              if ($win) {
+                try { $win.SetFocus() } catch { }
+                Start-Sleep -Milliseconds 500
+                [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+                "[$tag0] lane A: Enter enviado" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                Start-Sleep -Seconds 6
+                Shot109 "$tag0-02-enter"; Ocr109 "$tag0-02-enter"
+              }
+              # LANE B: clique no centro de TODO elemento nomeado util
+              $win = Janela109 "$tag0-02-enter"
+              if ($win) {
+                $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+                foreach ($e in $all) {
+                  $c = $e.Current
+                  if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Atualizar|Avancar") {
+                    $rr = $c.BoundingRectangle
+                    $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
+                    if ($cx -gt 0 -and $cy -gt 0) {
+                      Clica109 $cx $cy
+                      "[$tag0] lane B: clique em '$($c.Name)' @($cx,$cy)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
                     }
-                    ("[{0}] pid={1} janela='{2}' botoes={3}" -f (Get-Date -Format HH:mm:ss), $u.Id, $win.Current.Name, ($names -join "|")) | Out-File "$PWD\updater-janela.txt" -Append -Encoding utf8
                   }
                 }
-              } catch { $_.Exception.Message | Out-File "$PWD\updater-janela.txt" -Append -Encoding utf8 }
-              $nSh++
-              Shot108 ("{0:d2}-monitor" -f $nSh)
-              Start-Sleep -Seconds 45
+                Start-Sleep -Seconds 6
+                Shot109 "$tag0-03-nomeados"; Ocr109 "$tag0-03-nomeados"
+              }
+              # LANE C: grade 3x3 de cliques fisicos na metade inferior da janela
+              $win = Janela109 "$tag0-03-nomeados"
+              if ($win) {
+                $r = $win.Current.BoundingRectangle
+                $W = [int]($r.Right - $r.X); $H = [int]($r.Bottom - $r.Y)
+                if ($W -gt 50 -and $H -gt 50) {
+                  foreach ($fy in @(0.62, 0.72, 0.82)) {
+                    foreach ($fx in @(0.35, 0.5, 0.65)) {
+                      Clica109 ([int]($r.X + $fx * $W)) ([int]($r.Y + $fy * $H))
+                    }
+                  }
+                  "[$tag0] lane C: grade 9 cliques na metade inferior ($W x $H)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                  Start-Sleep -Seconds 6
+                  Shot109 "$tag0-04-grade"; Ocr109 "$tag0-04-grade"
+                }
+              }
+              # MONITOR: ate 15 min — o patch via torrent pode demorar;
+              # cliques nomeados a cada ciclo (estagios de confirmacao)
+              $t0 = Get-Date
+              $nM = 0
+              while (((Get-Date) - $t0).TotalMinutes -lt 15) {
+                Start-Sleep -Seconds 60
+                $nM++
+                $vivo = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue).Count -gt 0
+                $vAgora = ""
+                try { $vAgora = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
+                if ($vAgora -and $vAgora -ne $v0) { Write-Host "v109: EXE ATUALIZADO PARA $vAgora — saindo do monitor"; break }
+                if (-not $vivo) { Write-Host "v109: updater encerrou sozinho (tentativa $tag0)"; break }
+                $win = Janela109 ("{0}-m{1:d2}" -f $tag0, $nM)
+                if ($win) {
+                  $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+                  foreach ($e in $all) {
+                    $c = $e.Current
+                    if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Atualizar|Avancar") {
+                      $rr = $c.BoundingRectangle
+                      $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
+                      if ($cx -gt 0 -and $cy -gt 0) {
+                        Clica109 $cx $cy
+                        "[$tag0] monitor: clique em '$($c.Name)' @($cx,$cy)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                      }
+                    }
+                  }
+                  try { $win.SetFocus(); Start-Sleep -Milliseconds 300; [System.Windows.Forms.SendKeys]::SendWait("{ENTER}") } catch { }
+                }
+                if ($nM % 2 -eq 0) { Shot109 ("{0}-m{1:d2}" -f $tag0, $nM); Ocr109 ("{0}-m{1:d2}" -f $tag0, $nM) }
+              }
+              $vAgora = ""
+              try { $vAgora = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
+              if ($vAgora -and $vAgora -ne $v0) { break }
+              # se a janela SUMIU (download em andamento sem UI?) continua o
+              # monitor um pouco mais antes de trocar de dir
+              $vivo = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue).Count -gt 0
+              if (-not $vivo) { break }
             }
             Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 5
@@ -1480,11 +1620,12 @@ jobs:
             try { $v1 = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
             "antes=$v0" | Out-File "$PWD\updater-versao.txt" -Encoding utf8
             "depois=$v1" | Add-Content "$PWD\updater-versao.txt" -Encoding utf8
-            Shot108 "99-fim"
-            Write-Host "v108: versao DEPOIS: $v1 (antes: $v0)"
-            if ($v1 -and $v1 -ne $v0) { Write-Host "v108: DEMO ATUALIZADA — o loader de plugins deve existir nesta build" }
-            else { Write-Host "v108: versao INALTERADA — seguindo com a 1.40.4.8 (status quo da v107)" }
-          } catch { Write-Host "v108 ERRO: $($_.Exception.Message)" }
+            Shot109 "99-fim"
+            Ocr109 "99-fim"
+            Write-Host "v109: versao DEPOIS: $v1 (antes: $v0)"
+            if ($v1 -and $v1 -ne $v0) { Write-Host "v109: DEMO ATUALIZADA — o loader de plugins deve existir nesta build" }
+            else { Write-Host "v109: versao INALTERADA — o OCR/dump do diag dira o que a janela pedia" }
+          } catch { Write-Host "v109 ERRO: $($_.Exception.Message)" }
       - name: Prepara a demo — DLL universal na pasta de plugins + steam_appid (SCS e DRM-free)
         shell: pwsh
         run: |
@@ -5397,9 +5538,10 @@ jobs:
           cp shot-ascii-*.txt "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp shot-pmon-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp shot-upd-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
+          cp updater-ocr-*.txt "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-janela.txt rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
