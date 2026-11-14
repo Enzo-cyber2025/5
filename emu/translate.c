@@ -320,6 +320,12 @@ typedef enum {
      * base register and a signed offset, so they cannot share the local ops: the
      * addressing is a different instruction and the RVA needs a register of its own. */
     P_ADD_IMG_IMM, P_SUB_IMG_IMM, P_CMP_IMG_IMM, P_ST_IMG_IMM,
+    /* And the same four through a pointer held in a guest register, which is where the
+     * remaining 502 refusals on a real module were: 305 GRP1 and 197 mov-imm. Unlike
+     * the RIP-relative form the address is not knowable during translation, so the
+     * bound is checked in the emitted code on every access, exactly as the loads and
+     * stores through a guest pointer already do. */
+    P_ADD_GUEST_IMM, P_SUB_GUEST_IMM, P_CMP_GUEST_IMM, P_ST_GUEST_IMM,
     /* the module's own image, reached by a RIP-relative operand */
     P_LD_IMG, P_ST_IMG,
     /* a guest pointer held in a general register, bounds-checked at run time */
@@ -475,7 +481,8 @@ static uint32_t const_words(uint64_t v) { return const_words_w(v, 0); }
  * the image base from a guest VA *below* the base wraps to a value near 2^64, which
  * is certainly >= any real image size, so one CMP + one B.HS rejects both ends of
  * the range. Written the obvious way it would need two compares and two branches. */
-static uint32_t guest_mem_words(int64_t d, uint64_t base_va, uint64_t size)
+static uint32_t guest_mem_words(int64_t d, uint64_t base_va, uint64_t size,
+                                uint32_t access_words)
 {
     uint64_t mag = (d < 0) ? (uint64_t)(-(d + 1)) + 1u : (uint64_t)d;
     uint32_t va  = (d == 0 || mag <= 0xFFFu) ? 1u : const_words(mag) + 1u;
@@ -483,9 +490,25 @@ static uint32_t guest_mem_words(int64_t d, uint64_t base_va, uint64_t size)
               + const_words(size)    + 1u   /* CMP X17, X16      */
               + 1u                          /* B.HS -> trap      */
               + 1u                          /* ADD X17, X19, X17 */
-              + 1u                          /* the access        */
+              + access_words                /* the access itself */
               + 1u                          /* B -> past trap    */
               + 1u;                         /* BRK               */
+}
+
+/* The displacement the bounds-check branch has to carry, given how many words the
+ * access takes. It lands ON the BRK, so it counts the ADD, the access, the closing B
+ * and the trap.
+ *
+ * This is a function rather than a literal at the emission site because the emission
+ * used to carry the number 4 as a comment-adjusted constant, correct only for a
+ * one-word access. A read-modify-write is three words and an immediate store is
+ * however many the constant takes, so a literal would be wrong for every access that
+ * is not a single load - and wrong in the way that is hardest to see, since the branch
+ * still lands on a valid instruction. Computing it from the same count the word total
+ * uses makes the two disagree only if the emission itself does. */
+static uint32_t guest_mem_trap_skip(uint32_t access_words)
+{
+    return access_words + 3u;
 }
 
 static int pushf(tr_func *o, uint32_t insn)
@@ -516,6 +539,59 @@ static int emit_const_f_w(tr_func *o, unsigned rd, uint64_t v, int w32)
 
 static int emit_const_f(tr_func *o, unsigned rd, uint64_t v)
 { return emit_const_f_w(o, rd, v, 0); }
+
+/* Emits the bounds check and leaves the host address in X17, ready for the caller's
+ * access. access_words is how many words the caller will put between the ADD below and
+ * the closing branch, which is what the trap displacement has to skip.
+ *
+ * Factored out of the load/store case rather than copied next to it: the displacement
+ * and the word total have to agree with the emission, and two copies of a sequence
+ * whose correctness depends on a literal count is how they stop agreeing. */
+static int emit_guest_addr(tr_func *out, const plan *p, uint32_t access_words)
+{
+    uint64_t mag = (p->delta < 0) ? (uint64_t)(-(p->delta + 1)) + 1u
+                                  : (uint64_t)p->delta;
+
+    /* 1. the guest virtual address into X16. */
+    if (p->delta == 0) {
+        if (!pushf(out, a64_mov_reg(HOST_SCRATCH, p->rn))) return 0;
+    } else if (mag <= 0xFFFu) {
+        if (!pushf(out, (p->delta < 0)
+                ? a64_sub_x_imm(HOST_SCRATCH, p->rn, (uint16_t)mag)
+                : a64_add_x_imm(HOST_SCRATCH, p->rn, (uint16_t)mag)))
+            return 0;
+    } else {
+        /* Beyond the 12-bit immediate field: materialise the magnitude and use the
+         * register form. Truncating it instead would address a different guest
+         * location that still looks valid. */
+        if (!emit_const_f(out, HOST_SCRATCH, mag)) return 0;
+        if (!pushf(out, (p->delta < 0)
+                ? a64_sub_reg(HOST_SCRATCH, p->rn, HOST_SCRATCH)
+                : a64_add_reg(HOST_SCRATCH, p->rn, HOST_SCRATCH)))
+            return 0;
+    }
+
+    /* 2. X17 = guest VA - image base. A VA below the base wraps. */
+    if (!emit_const_f(out, HOST_TMP2, p->const_val)) return 0;
+    if (!pushf(out, a64_sub_reg(HOST_TMP2, HOST_SCRATCH, HOST_TMP2))) return 0;
+
+    /* 3. one unsigned compare rejects both ends, because the wrapped value from a VA
+     *    below the base is >= any real image size. */
+    if (!emit_const_f(out, HOST_SCRATCH, p->img_size)) return 0;
+    if (!pushf(out, a64_subs_reg(A64_XZR, HOST_TMP2, HOST_SCRATCH))) return 0;
+    if (!pushf(out, a64_b_cond(A64_HS, guest_mem_trap_skip(access_words)))) return 0;
+
+    /* 4. the host address. X16 is free again from here: step 3 overwrote it. */
+    return pushf(out, a64_add_reg(HOST_TMP2, HOST_IMGBASE, HOST_TMP2));
+}
+
+/* Steps over the trap the bounds check branches to. The BRK is one word ahead and the
+ * next guest instruction's code is two, which is why the displacement is 2 and not 1. */
+static int emit_guest_trap_tail(tr_func *out)
+{
+    if (!pushf(out, a64_b(2))) return 0;
+    return pushf(out, a64_brk(A64_BRK_GUEST_OOB));
+}
 
 /* Discovery marks, one BIT per guest byte rather than one byte per guest byte.
  *
@@ -632,6 +708,8 @@ static int plan_uses_imgbase(const plan *p)
         || p->op == P_LD_GUEST || p->op == P_ST_GUEST
         || p->op == P_ADD_IMG_IMM || p->op == P_SUB_IMG_IMM
         || p->op == P_CMP_IMG_IMM || p->op == P_ST_IMG_IMM
+        || p->op == P_ADD_GUEST_IMM || p->op == P_SUB_GUEST_IMM
+        || p->op == P_CMP_GUEST_IMM || p->op == P_ST_GUEST_IMM
         /* An indirect call reads its target from a cell in the image, so it needs
          * the base register exactly as the image-relative loads and stores do. */
         || (p->op == P_CALL_IAT && p->indirect);
@@ -1268,11 +1346,54 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
                           "second guest register live across the read-modify-write";
             return TR_UNSUPPORTED;
         }
+        /* A destination in a guest pointer register. The bounds check the loads and
+         * stores through a guest pointer already make is what this needed, wrapped
+         * around a read-modify-write instead of a single access. A pointer into a heap,
+         * another module or the guest stack fails that check and takes the trap, which
+         * is the honest outcome: there is still no general guest address space, and
+         * inventing a plausible value for one would be worse than stopping. */
+        if (k == MB_OTHER) {
+            unsigned bhost;
+            if (image_base_va == 0 || image_size == 0) {
+                out->reason = TRR_IMG_BASE;
+                out->detail = "a register-base operand is translatable, but the "
+                              "module's image base and size were not supplied";
+                return TR_UNSUPPORTED;
+            }
+            if (!map_guest_base(gbase, &bhost)) {
+                out->reason = TRR_REGISTER;
+                out->detail = "grp1: base register outside the mapped set";
+                return TR_UNSUPPORTED;
+            }
+            if (in.reg == 0) {
+                p->op = P_ADD_GUEST_IMM;
+            } else if (in.reg == 5) {
+                p->op = P_SUB_GUEST_IMM;
+            } else {
+                p->op = P_CMP_GUEST_IMM;
+                p->sets_flags = 1;
+            }
+            p->rn        = bhost;
+            p->delta     = d;
+            p->imm2      = (in.reg == 5) ? -value : value;
+            p->const_val = image_base_va;
+            p->img_size  = image_size;
+            p->w32       = !in.rex_w;
+            if (p->op != P_CMP_GUEST_IMM)
+                p->sets_flags = grp1_flags_exact(in.reg == 5, p->imm2);
+            if (p->imm2 > 0xFFF || p->imm2 < -0xFFF) {
+                out->reason = TRR_IMM_RANGE;
+                out->detail = "immediate does not fit in 12 bits";
+                return TR_UNSUPPORTED;
+            }
+            p->words = guest_mem_words(d, image_base_va, image_size,
+                                       (p->op == P_CMP_GUEST_IMM) ? 2u : 3u);
+            return TR_OK;
+        }
         if (k != MB_STACK) {
             out->reason = TRR_GUEST_MEM;
-            out->detail = "grp1 with a destination in a guest pointer register: needs "
-                          "a run-time bounds check around the read-modify-write, not "
-                          "just another addressing mode";
+            out->detail = "grp1 with a memory destination this translator does not "
+                          "model";
             return TR_UNSUPPORTED;
         }
         if (gbase == 5u && d >= 0) {
@@ -1450,10 +1571,37 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
                           "guest register live across the store";
             return TR_UNSUPPORTED;
         }
+        if (k == MB_OTHER) {
+            unsigned bhost;
+            if (image_base_va == 0 || image_size == 0) {
+                out->reason = TRR_IMG_BASE;
+                out->detail = "a register-base operand is translatable, but the "
+                              "module's image base and size were not supplied";
+                return TR_UNSUPPORTED;
+            }
+            if (!map_guest_base(gbase, &bhost)) {
+                out->reason = TRR_REGISTER;
+                out->detail = "mov imm: base register outside the mapped set";
+                return TR_UNSUPPORTED;
+            }
+            p->op        = P_ST_GUEST_IMM;
+            p->rn        = bhost;
+            p->delta     = d;
+            /* const_val is the image base for every guest-pointer access, so the value
+             * to store goes in the second-number field. */
+            p->imm2      = in.rex_w ? (int64_t)(int32_t)in.imm
+                                    : (int64_t)(uint32_t)in.imm;
+            p->const_val = image_base_va;
+            p->img_size  = image_size;
+            p->w32       = !in.rex_w;
+            p->words     = guest_mem_words(d, image_base_va, image_size,
+                                           const_words_w((uint64_t)p->imm2, p->w32) + 1u);
+            return TR_OK;
+        }
         if (k != MB_STACK) {
             out->reason = TRR_GUEST_MEM;
-            out->detail = "mov imm to a destination in a guest pointer register: "
-                          "needs a run-time bounds check before the store";
+            out->detail = "mov imm to a memory destination this translator does not "
+                          "model";
             return TR_UNSUPPORTED;
         }
         if (gbase == 5u && d >= 0) {
@@ -1592,7 +1740,7 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             p->const_val = image_base_va;
             p->img_size  = image_size;
             p->w32       = w32;
-            p->words     = guest_mem_words(d, image_base_va, image_size);
+            p->words     = guest_mem_words(d, image_base_va, image_size, 1u);
             return TR_OK;
         }
 
@@ -2089,68 +2237,72 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
         case P_LD_GUEST:
         case P_ST_GUEST: {
             /* A guest pointer in a general register, dereferenced against the one
-             * region this model maps. Word for word this must match
-             * guest_mem_words(); the branch displacements below are literals that
-             * are only correct for that exact sequence, so the two are deliberately
-             * written next to each other in shape.
-             *
-             * No absolute host address appears anywhere in it. The image base and
-             * size are *guest* constants - the same kind of value the RIP-relative
-             * case already bakes in - and the host base arrives in X19 at run time,
-             * so the emitted words stay valid in any process that maps the image
-             * anywhere. That is what keeps this in the persistent cache. */
-            uint64_t mag = (p->delta < 0) ? (uint64_t)(-(p->delta + 1)) + 1u
-                                          : (uint64_t)p->delta;
+             * region this model maps. No absolute host address appears anywhere in it:
+             * the image base and size are *guest* constants and the host base arrives
+             * in X19 at run time, so the emitted words stay valid in any process that
+             * maps the image anywhere. That is what keeps this in the persistent cache. */
             uint32_t access;
-
-            /* 1. the guest virtual address into X16. */
-            if (p->delta == 0) {
-                if (!pushf(out, a64_mov_reg(HOST_SCRATCH, p->rn))) return TR_OVERFLOW;
-            } else if (mag <= 0xFFFu) {
-                if (!pushf(out, (p->delta < 0)
-                        ? a64_sub_x_imm(HOST_SCRATCH, p->rn, (uint16_t)mag)
-                        : a64_add_x_imm(HOST_SCRATCH, p->rn, (uint16_t)mag)))
-                    return TR_OVERFLOW;
-            } else {
-                /* Beyond the 12-bit immediate field: materialise the magnitude and
-                 * use the register form. Truncating it instead would address a
-                 * different guest location that still looks valid. */
-                if (!emit_const_f(out, HOST_SCRATCH, mag)) return TR_OVERFLOW;
-                if (!pushf(out, (p->delta < 0)
-                        ? a64_sub_reg(HOST_SCRATCH, p->rn, HOST_SCRATCH)
-                        : a64_add_reg(HOST_SCRATCH, p->rn, HOST_SCRATCH)))
-                    return TR_OVERFLOW;
-            }
-
-            /* 2. X17 = guest VA - image base. A VA below the base wraps. */
-            if (!emit_const_f(out, HOST_TMP2, p->const_val)) return TR_OVERFLOW;
-            if (!pushf(out, a64_sub_reg(HOST_TMP2, HOST_SCRATCH, HOST_TMP2)))
-                return TR_OVERFLOW;
-
-            /* 3. one unsigned compare rejects both ends, because the wrapped value
-             *    from a VA below the base is >= any real image size. */
-            if (!emit_const_f(out, HOST_SCRATCH, p->img_size)) return TR_OVERFLOW;
-            if (!pushf(out, a64_subs_reg(A64_XZR, HOST_TMP2, HOST_SCRATCH)))
-                return TR_OVERFLOW;
-            /* -> the BRK, which sits 4 words ahead: ADD, access, B, BRK. */
-            if (!pushf(out, a64_b_cond(A64_HS, 4))) return TR_OVERFLOW;
-
-            /* 4. host address, then the access itself. */
-            if (!pushf(out, a64_add_reg(HOST_TMP2, HOST_IMGBASE, HOST_TMP2)))
-                return TR_OVERFLOW;
+            if (!emit_guest_addr(out, p, 1u)) return TR_OVERFLOW;
             access = (p->op == P_LD_GUEST)
                 ? (p->w32 ? a64_ldur_w(p->rd, HOST_TMP2, 0)
                           : a64_ldur  (p->rd, HOST_TMP2, 0))
                 : (p->w32 ? a64_stur_w(p->rd, HOST_TMP2, 0)
                           : a64_stur  (p->rd, HOST_TMP2, 0));
             if (!pushf(out, access)) return TR_OVERFLOW;
-
-            /* 5. step over the trap: BRK is 1 word ahead, the next guest
-             *    instruction is 2. */
-            if (!pushf(out, a64_b(2))) return TR_OVERFLOW;
-            if (!pushf(out, a64_brk(A64_BRK_GUEST_OOB))) return TR_OVERFLOW;
+            if (!emit_guest_trap_tail(out)) return TR_OVERFLOW;
             break;
         }
+        case P_ADD_GUEST_IMM:
+        case P_SUB_GUEST_IMM:
+        case P_CMP_GUEST_IMM:
+            /* Read-modify-write through a bounded guest pointer: load into X16, apply
+             * the immediate, store back - and for CMP only the first two, because a
+             * compare writes nothing. X17 still holds the host address across all of
+             * it, which is why the value goes in X16 and not the other way round. */
+            if (!emit_guest_addr(out, p, (p->op == P_CMP_GUEST_IMM) ? 2u : 3u))
+                return TR_OVERFLOW;
+            if (!pushf(out, p->w32 ? a64_ldur_w(HOST_SCRATCH, HOST_TMP2, 0)
+                                   : a64_ldur(HOST_SCRATCH, HOST_TMP2, 0)))
+                return TR_OVERFLOW;
+            if (p->imm2 >= 0) {
+                if (!pushf(out, (p->op == P_CMP_GUEST_IMM)
+                        ? (p->w32 ? a64_subs_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->imm2)
+                                  : a64_subs_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->imm2))
+                        : (p->w32 ? a64_adds_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
+                                  : a64_adds_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2))))
+                    return TR_OVERFLOW;
+            } else {
+                if (!pushf(out, (p->op == P_CMP_GUEST_IMM)
+                        ? (p->w32 ? a64_adds_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                                  : a64_adds_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->imm2)))
+                        : (p->w32 ? a64_subs_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                                  : a64_subs_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2)))))
+                    return TR_OVERFLOW;
+            }
+            if (p->op != P_CMP_GUEST_IMM) {
+                if (!pushf(out, p->w32 ? a64_stur_w(HOST_SCRATCH, HOST_TMP2, 0)
+                                       : a64_stur(HOST_SCRATCH, HOST_TMP2, 0)))
+                    return TR_OVERFLOW;
+            }
+            if (!emit_guest_trap_tail(out)) return TR_OVERFLOW;
+            break;
+        case P_ST_GUEST_IMM:
+            /* An immediate stored through a bounded guest pointer. The value has to be
+             * built after the bounds check, because building it uses X16 and the check
+             * needs X16 for the address - and it counts towards the words the trap
+             * branch skips, which is exactly what the parameter to emit_guest_addr is
+             * for. */
+            {
+                uint32_t value_words = const_words_w((uint64_t)p->imm2, p->w32);
+                if (!emit_guest_addr(out, p, value_words + 1u)) return TR_OVERFLOW;
+                if (!emit_const_f_w(out, HOST_SCRATCH, (uint64_t)p->imm2, p->w32))
+                    return TR_OVERFLOW;
+                if (!pushf(out, p->w32 ? a64_stur_w(HOST_SCRATCH, HOST_TMP2, 0)
+                                       : a64_stur(HOST_SCRATCH, HOST_TMP2, 0)))
+                    return TR_OVERFLOW;
+                if (!emit_guest_trap_tail(out)) return TR_OVERFLOW;
+            }
+            break;
 
         case P_ST_LOCAL:
             /* The W form writes 4 bytes and leaves the upper half of the register

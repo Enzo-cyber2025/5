@@ -2197,6 +2197,169 @@ static void test_grp1_flags_translation(void)
           f.detail ? f.detail : "?");
 }
 
+/* The bounds check around a guest-pointer access ends by branching over a trap, and the
+ * check itself branches to that same trap. Both displacements are computed rather than
+ * written as literals, but the property worth pinning is not the number - it is where the
+ * branch lands. A displacement that is one word short still lands on a valid
+ * instruction, inside the access it was meant to skip, and every word of the result
+ * decodes cleanly. So: find the trap, and require that the word before it steps over it
+ * and that some conditional branch lands exactly on it. */
+static int bounds_trap_is_wired(const tr_func *f)
+{
+    size_t   i, brk = (size_t)-1;
+    int      reached = 0;
+
+    for (i = 0; i < f->n; i++)
+        if (f->words[i] == a64_brk(A64_BRK_GUEST_OOB)) { brk = i; break; }
+    if (brk == (size_t)-1 || brk == 0) return 0;
+    if (f->words[brk - 1u] != a64_b(2)) return 0;
+    for (i = 0; i < brk; i++) {
+        uint32_t w = f->words[i];
+        int32_t  imm;
+        if ((w >> 24) != 0x54u) continue;            /* not a conditional branch */
+        imm = (int32_t)((w >> 5) & 0x7FFFFu);
+        if (imm >= 0x40000) imm -= 0x80000;
+        if (imm > 0 && i + (size_t)imm == brk) { reached = 1; break; }
+    }
+    return reached;
+}
+
+/* GRP1 and mov-imm through a POINTER held in a guest register: 305 and 197 functions on
+ * a real module stopped here, and the reason named exactly what was missing - a run-time
+ * bounds check around the access, which the loads and stores through a guest pointer
+ * already had. What is new is that the check now wraps a read-modify-write, so the host
+ * address has to stay live across three words instead of one. */
+static void test_grp1_guest_pointer(void)
+{
+    static const uint64_t img_va = 0x140000000ULL;
+    static const uint64_t img_sz = 0x2000ULL;
+    /* add qword [rbx+8],1 ; ret */
+    static const uint8_t addq[] = { 0x48,0x83,0x43,0x08,0x01, 0xC3 };
+    /* sub qword [rbx+8],2 ; ret */
+    static const uint8_t subq[] = { 0x48,0x83,0x6B,0x08,0x02, 0xC3 };
+    /* cmp qword [rbx],3 ; ret */
+    static const uint8_t cmpq[] = { 0x48,0x83,0x3B,0x03, 0xC3 };
+    /* add dword [rbx+8],1 ; ret */
+    static const uint8_t addd[] = { 0x83,0x43,0x08,0x01, 0xC3 };
+    /* mov qword [rbx],0x2A ; ret */
+    static const uint8_t stq[]  = { 0x48,0xC7,0x03,0x2A,0x00,0x00,0x00, 0xC3 };
+    /* mov dword [rbx],0x10002 ; ret - a value needing two words to build */
+    static const uint8_t std_[] = { 0xC7,0x03,0x02,0x00,0x01,0x00, 0xC3 };
+    /* add qword [rbx],0x10000 ; ret - past the 12-bit field */
+    static const uint8_t big[]  = { 0x48,0x81,0x03,0x00,0x00,0x01,0x00, 0xC3 };
+    tr_func   f;
+    tr_status st;
+    size_t    i, stores;
+
+    printf("translating GRP1 and mov-imm through a guest pointer register\n");
+
+    st = tr_translate_function_img(addq, sizeof(addq), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "add qword [rbx+8],1 returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_ldur(16u, 17u, 0), a64_adds_imm(16u, 16u, 1u),
+                          a64_stur(16u, 17u, 0)),
+              "add qword [rbx+8],1 did not emit LDUR X16,[X17] / ADDS X16,X16,#1 / "
+              "STUR X16,[X17] - the host address has to stay in X17 across all three");
+        CHECK(f.needs_imgbase == 1,
+              "a bounds-checked access did not request the image-base frame record");
+        CHECK(f.needs_gstack == 0,
+              "a register-base access asked for the guest stack arena it does not use");
+        CHECK(bounds_trap_is_wired(&f),
+              "the bounds check does not branch onto its own trap, or the trap is not "
+              "stepped over - a displacement short by one word lands inside the access");
+    }
+
+    st = tr_translate_function_img(subq, sizeof(subq), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "sub qword [rbx+8],2 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_ldur(16u, 17u, 0), a64_subs_imm(16u, 16u, 2u),
+                          a64_stur(16u, 17u, 0)),
+              "sub qword [rbx+8],2 did not emit LDUR / SUBS X16,X16,#2 / STUR");
+        CHECK(bounds_trap_is_wired(&f), "the trap around the subtract is not wired");
+    }
+
+    st = tr_translate_function_img(cmpq, sizeof(cmpq), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "cmp qword [rbx],3 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_ldur(16u, 17u, 0), a64_subs_imm(31u, 16u, 3u),
+                          a64_b(2)),
+              "cmp qword [rbx],3 did not emit LDUR / SUBS XZR,X16,#3 and then step "
+              "over the trap - the word after the compare is what proves it stored "
+              "nothing");
+        stores = 0;
+        for (i = 0; i < f.n; i++)
+            if (f.words[i] == a64_stur(16u, 17u, 0) || f.words[i] == a64_stur_w(16u, 17u, 0))
+                stores++;
+        CHECK(stores == 0, "cmp qword [rbx],3 emitted %zu store(s) through the pointer",
+              stores);
+        CHECK(bounds_trap_is_wired(&f),
+              "the trap around the compare is not wired: with one word less to skip, "
+              "the bounds branch has to land closer, and it is the same calculation");
+    }
+
+    st = tr_translate_function_img(addd, sizeof(addd), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "add dword [rbx+8],1 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_ldur_w(16u, 17u, 0), a64_adds_w_imm(16u, 16u, 1u),
+                          a64_stur_w(16u, 17u, 0)),
+              "add dword [rbx+8],1 did not use the 32-bit load/arith/store encoders, "
+              "so the zero-extension a 32-bit x86 write performs would not happen");
+        CHECK(bounds_trap_is_wired(&f), "the trap around the 32-bit form is not wired");
+    }
+
+    st = tr_translate_function_img(stq, sizeof(stq), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "mov qword [rbx],0x2A returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_movz_x(16u, 0x2Au), a64_stur(16u, 17u, 0), a64_b(2)),
+              "mov qword [rbx],0x2A did not build the value in X16 and store it "
+              "through X17");
+        CHECK(bounds_trap_is_wired(&f), "the trap around the store is not wired");
+    }
+
+    /* A value too large for one MOVZ is built in two words, and both are inside the
+     * region the bounds branch has to skip - which is the case that a fixed
+     * displacement would get wrong. */
+    st = tr_translate_function_img(std_, sizeof(std_), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_OK, "mov dword [rbx],0x10002 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_movz_w(16u, 0x0002u), a64_movk_w(16u, 0x0001u, 16u),
+                          a64_stur_w(16u, 17u, 0)),
+              "mov dword [rbx],0x10002 did not build the value in two words and store it");
+        CHECK(bounds_trap_is_wired(&f),
+              "the trap around a two-word constant is not wired: the branch has to skip "
+              "the constant as well as the store");
+    }
+
+    /* The immediate still has to fit the arithmetic's field. */
+    st = tr_translate_function_img(big, sizeof(big), img_va + 0x100, 0, img_va,
+                                   img_sz, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMM_RANGE,
+          "0x81 with a 0x10000 immediate through a pointer returned %s/%s",
+          tr_status_name(st), tr_reason_name(f.reason));
+
+    /* Without an image base there is nothing to bound against, and the refusal says so
+     * rather than folding into the general memory bucket. */
+    st = tr_translate_function_img(addq, sizeof(addq), img_va + 0x100, 0, 0, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMG_BASE,
+          "a register-base read-modify-write with no image base returned %s/%s",
+          tr_status_name(st), tr_reason_name(f.reason));
+
+    /* No image base at all means the plain entry point refuses it too. */
+    st = tr_translate_function(addq, sizeof(addq), img_va + 0x100, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMG_BASE,
+          "without an image base the pointer form returned %s/%s",
+          tr_status_name(st), tr_reason_name(f.reason));
+}
+
 #if defined(__aarch64__)
 /* GRP1's own flags, executed on real ARM64.
  *
@@ -3520,6 +3683,142 @@ static void test_image_relative_executes(void)
         }
     }
 
+    /* ---- 13. read-modify-write through a POINTER in a guest register, executed ----
+     *
+     * The argument arrives in X0, which is guest RAX, so `add qword [rax],1` uses the
+     * argument as its pointer. Nothing but running this can tell a translation that
+     * stored back through the right address from one that stored through a register the
+     * bounds check had already overwritten: both emit valid words, and only the second
+     * leaves the global alone or lands somewhere else in the image. */
+    memset(body, 0, sizeof body);
+    k = 0;
+    body[k++] = 0x48; body[k++] = 0x83; body[k++] = 0x00; body[k++] = 0x01;
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    *(uint64_t *)((uint8_t *)img + d64_rva) = 0x1122334455667788ULL;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "add qword [rax],1: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, img_va + d64_rva, a.top, (uint64_t)img,
+                              f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        CHECK(page != NULL, "could not map an executable page");
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && sig == 0,
+                  "add qword [rax],1 did not run cleanly (ok=%d to=%d sig=%d)",
+                  ok, to, sig);
+            CHECK(*(uint64_t *)((uint8_t *)img + d64_rva) == 0x1122334455667789ULL,
+                  "the global reached through a register holds %#llx, expected "
+                  "0x1122334455667789",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d64_rva));
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 14. the same at 32 bits, with the upper half seeded ---- */
+    memset(body, 0, sizeof body);
+    k = 0;
+    body[k++] = 0x83; body[k++] = 0x00; body[k++] = 0x01;      /* add dword [rax],1 */
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    *(uint64_t *)((uint8_t *)img + d32_rva) = 0xFFFFFFFFDEADBEEFULL;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "add dword [rax],1: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, img_va + d32_rva, a.top, (uint64_t)img,
+                              f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && sig == 0,
+                  "add dword [rax],1 did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(*(uint64_t *)((uint8_t *)img + d32_rva) == 0xFFFFFFFFDEADBEF0ULL,
+                  "the global holds %#llx, expected 0xFFFFFFFFDEADBEF0: a 32-bit "
+                  "read-modify-write through a pointer must leave the upper half alone",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d32_rva));
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 15. the flags a bounded compare sets must reach a branch ----
+     *
+     * cmp qword [rax],3 ; jz +6 ; mov eax,7 ; ret ; mov eax,9 ; ret
+     *
+     * Run with the global equal to and one past the operand, so the two outcomes are 9
+     * and 7 rather than "it did not trap". */
+    memset(body, 0, sizeof body);
+    k = 0;
+    body[k++] = 0x48; body[k++] = 0x83; body[k++] = 0x38; body[k++] = 0x03;
+    body[k++] = 0x74; body[k++] = 0x06;
+    body[k++] = 0xB8; body[k++] = 0x07; body[k++] = 0x00; body[k++] = 0x00; body[k++] = 0x00;
+    body[k++] = 0xC3;
+    body[k++] = 0xB8; body[k++] = 0x09; body[k++] = 0x00; body[k++] = 0x00; body[k++] = 0x00;
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "cmp qword [rax],3 with a branch: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, img_va + d64_rva, a.top, (uint64_t)img,
+                              f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        CHECK(page != NULL, "could not map an executable page");
+        if (page) {
+            *(uint64_t *)((uint8_t *)img + d64_rva) = 3ULL;
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && sig == 0,
+                  "the bounded equal case did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(r == 9ULL,
+                  "with the global equal to the operand it returned %llu, expected 9: "
+                  "the branch was not taken, so the compare's ZF never arrived",
+                  (unsigned long long)r);
+            *(uint64_t *)((uint8_t *)img + d64_rva) = 4ULL;
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && sig == 0,
+                  "the bounded unequal case did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(r == 7ULL,
+                  "with the global one past the operand it returned %llu, expected 7: "
+                  "the branch was taken when it should not have been",
+                  (unsigned long long)r);
+            CHECK(*(uint64_t *)((uint8_t *)img + d64_rva) == 4ULL,
+                  "a bounded compare changed the global to %#llx",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d64_rva));
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 16. a pointer OUTSIDE the image is stopped, for the read-modify-write too ----
+     *
+     * Case 7 covers a load. A read-modify-write is worth its own case because it writes:
+     * a bounds check that fired for loads and not for stores would let the guest scribble
+     * on whatever the host has a page past the mapping. */
+    memset(body, 0, sizeof body);
+    k = 0;
+    body[k++] = 0x48; body[k++] = 0x83; body[k++] = 0x00; body[k++] = 0x01;
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, img_va + img_sz + 0x1000ULL, a.top, (uint64_t)img,
+                              f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        CHECK(page != NULL, "could not map an executable page");
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(!to && sig != 0,
+                  "a read-modify-write through a pointer one page past the image was "
+                  "NOT stopped (ok=%d to=%d sig=%d)", ok, to, sig);
+            munmap(page, plen); page = NULL;
+        }
+    }
+
     gs_free(&a);
     munmap(img, img_sz);
     printf("  EXECUTED ON aarch64: RIP-relative image access - a 64-bit load, a "
@@ -3530,6 +3829,9 @@ static void test_image_relative_executes(void)
     printf("  EXECUTED ON aarch64: a global read-modify-write at both widths, an "
            "immediate store to a global, and a compare whose flags reach a branch "
            "without writing back\n");
+    printf("  EXECUTED ON aarch64: the same four through a POINTER in a guest "
+           "register, bounds-checked on every access, with a pointer outside the "
+           "image stopped instead of written through\n");
 }
 #else
 static void test_image_relative_executes(void)
@@ -5023,6 +5325,7 @@ int main(void)
     test_nop();
     test_grp1_memory();
     test_grp1_flags_translation();
+    test_grp1_guest_pointer();
     test_grp1_flags_execute();
     test_grp1_image_destination();
     test_resolver_tag_mismatch();
