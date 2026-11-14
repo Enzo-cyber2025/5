@@ -91,30 +91,34 @@ static void test_encodings_are_what_the_manual_says(void)
      * form already executed by this file in nothing but the size and opc fields:
      *   ldurb w0,[x1] = 0x38400020   sturb w0,[x1] = 0x38000020
      *   ldurh w0,[x1] = 0x78400020   sturh w0,[x1] = 0x78000020
-     *   ldursb x0,[x1] = 0x38C00020  ldursh x0,[x1] = 0x78C00020
-     *   ldursw x0,[x1] = 0xB8C00020
+     *   ldursb x0,[x1] = 0x38800020  ldursh x0,[x1] = 0x78800020
+     *   ldursw x0,[x1] = 0xB8800020
+     * The sign-extending loads are opc=10. opc=11 is the Wt variant and at size 10 and
+     * 11 it is undefined, which reached CI as a SIGILL in this very harness before the
+     * encodings were checked against a disassembler.
      */
     CHECK(a64_ldurb(0, 1, 0) == 0x38400020u, "ldurb w0,[x1] = 0x%08X", a64_ldurb(0,1,0));
     CHECK(a64_sturb(0, 1, 0) == 0x38000020u, "sturb w0,[x1] = 0x%08X", a64_sturb(0,1,0));
     CHECK(a64_ldurh(0, 1, 0) == 0x78400020u, "ldurh w0,[x1] = 0x%08X", a64_ldurh(0,1,0));
     CHECK(a64_sturh(0, 1, 0) == 0x78000020u, "sturh w0,[x1] = 0x%08X", a64_sturh(0,1,0));
-    CHECK(a64_ldursb(0, 1, 0) == 0x38C00020u, "ldursb x0,[x1] = 0x%08X", a64_ldursb(0,1,0));
-    CHECK(a64_ldursh(0, 1, 0) == 0x78C00020u, "ldursh x0,[x1] = 0x%08X", a64_ldursh(0,1,0));
-    CHECK(a64_ldursw(0, 1, 0) == 0xB8C00020u, "ldursw x0,[x1] = 0x%08X", a64_ldursw(0,1,0));
+    CHECK(a64_ldursb(0, 1, 0) == 0x38800020u, "ldursb x0,[x1] = 0x%08X", a64_ldursb(0,1,0));
+    CHECK(a64_ldursh(0, 1, 0) == 0x78800020u, "ldursh x0,[x1] = 0x%08X", a64_ldursh(0,1,0));
+    CHECK(a64_ldursw(0, 1, 0) == 0xB8800020u, "ldursw x0,[x1] = 0x%08X", a64_ldursw(0,1,0));
     /* The offset has to reach the imm9 field at bits 21:12, and a negative one has
      * to wrap into it rather than be rejected: -8 is 0x1F8 in nine bits. */
     CHECK(a64_ldurb(0, 15, -8) == 0x385F81E0u,
           "ldurb w0,[x15,#-8] = 0x%08X, expected 0x385F81E0", a64_ldurb(0,15,-8));
 
     /* The narrow register-offset forms, against the four wide words the header
-     * records: ldrb w0,[x1,x2] = 0x38626820 where ldr w0,[x1,x2] = 0xB8626820. */
+     * records: ldrb w0,[x1,x2] = 0x38626820 where ldr w0,[x1,x2] = 0xB8626820. The
+     * sign-extending ones are opc=10, for the reason above. */
     CHECK(a64_ldrb_reg(0, 1, 2) == 0x38626820u, "ldrb w0,[x1,x2] = 0x%08X", a64_ldrb_reg(0,1,2));
     CHECK(a64_strb_reg(0, 1, 2) == 0x38226820u, "strb w0,[x1,x2] = 0x%08X", a64_strb_reg(0,1,2));
     CHECK(a64_ldrh_reg(0, 1, 2) == 0x78626820u, "ldrh w0,[x1,x2] = 0x%08X", a64_ldrh_reg(0,1,2));
     CHECK(a64_strh_reg(0, 1, 2) == 0x78226820u, "strh w0,[x1,x2] = 0x%08X", a64_strh_reg(0,1,2));
-    CHECK(a64_ldrsb_reg(0, 1, 2) == 0x38E26820u, "ldrsb x0,[x1,x2] = 0x%08X", a64_ldrsb_reg(0,1,2));
-    CHECK(a64_ldrsh_reg(0, 1, 2) == 0x78E26820u, "ldrsh x0,[x1,x2] = 0x%08X", a64_ldrsh_reg(0,1,2));
-    CHECK(a64_ldrsw_reg(0, 1, 2) == 0xB8E26820u, "ldrsw x0,[x1,x2] = 0x%08X", a64_ldrsw_reg(0,1,2));
+    CHECK(a64_ldrsb_reg(0, 1, 2) == 0x38A26820u, "ldrsb x0,[x1,x2] = 0x%08X", a64_ldrsb_reg(0,1,2));
+    CHECK(a64_ldrsh_reg(0, 1, 2) == 0x78A26820u, "ldrsh x0,[x1,x2] = 0x%08X", a64_ldrsh_reg(0,1,2));
+    CHECK(a64_ldrsw_reg(0, 1, 2) == 0xB8A26820u, "ldrsw x0,[x1,x2] = 0x%08X", a64_ldrsw_reg(0,1,2));
 }
 
 #if defined(__aarch64__)

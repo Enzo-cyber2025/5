@@ -194,15 +194,21 @@ uint32_t a64_sturh(unsigned rt, unsigned rn, int off)
 uint32_t a64_ldurh(unsigned rt, unsigned rn, int off)
 { return ls_uns(0x78400000u, rt, rn, off); }
 
-/* Sign-extending loads, which is what movsx and movsxd need. */
+/* Sign-extending loads into a 64-bit register, which is what movsx and movsxd need.
+ * opc is 10 here and NOT 11: opc=11 is the same load with a 32-bit destination, and at
+ * size=10 and size=11 it is not an instruction at all. Both mistakes were made once and
+ * caught by execution - the 32-bit variant sign-extends into W and leaves the upper half
+ * zero, so a test expecting all ones would have failed, and the undefined one SIGILLed
+ * the harness outright. The field table is size[31:30] and opc[23:22] with opc=00 store,
+ * 01 zero-extending load, 10 sign-extending load into Xt, 11 sign-extending load into Wt. */
 uint32_t a64_ldursb(unsigned rt, unsigned rn, int off)
-{ return ls_uns(0x38C00000u, rt, rn, off); }
+{ return ls_uns(0x38800000u, rt, rn, off); }
 
 uint32_t a64_ldursh(unsigned rt, unsigned rn, int off)
-{ return ls_uns(0x78C00000u, rt, rn, off); }
+{ return ls_uns(0x78800000u, rt, rn, off); }
 
 uint32_t a64_ldursw(unsigned rt, unsigned rn, int off)
-{ return ls_uns(0xB8C00000u, rt, rn, off); }
+{ return ls_uns(0xB8800000u, rt, rn, off); }
 
 uint32_t a64_stp_gstack_push(void) { return a64_stp_pre(14u, 15u, 31u, -16); }
 uint32_t a64_ldp_gstack_pop(void)  { return a64_ldp_post(14u, 15u, 31u, 16); }
@@ -249,13 +255,13 @@ uint32_t a64_strh_reg(unsigned rt, unsigned rn, unsigned rm)
 { return ls_reg(0x78206800u, rt, rn, rm); }
 
 uint32_t a64_ldrsb_reg(unsigned rt, unsigned rn, unsigned rm)
-{ return ls_reg(0x38E06800u, rt, rn, rm); }
+{ return ls_reg(0x38A06800u, rt, rn, rm); }
 
 uint32_t a64_ldrsh_reg(unsigned rt, unsigned rn, unsigned rm)
-{ return ls_reg(0x78E06800u, rt, rn, rm); }
+{ return ls_reg(0x78A06800u, rt, rn, rm); }
 
 uint32_t a64_ldrsw_reg(unsigned rt, unsigned rn, unsigned rm)
-{ return ls_reg(0xB8E06800u, rt, rn, rm); }
+{ return ls_reg(0xB8A06800u, rt, rn, rm); }
 
 /* Shifted-register data processing: sf=1, then opc, then 01011 for ADD/SUB or
  * 01010 for the logical group, shift=00, N, Rm, imm6=0, Rn, Rd.
