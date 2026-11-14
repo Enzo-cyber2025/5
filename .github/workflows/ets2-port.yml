@@ -1,0 +1,118 @@
+name: ETS2 port
+# Fetches the user's own game archive from their private Hugging Face dataset and
+# analyses it with REA (Reverse Engineer Anything). This repository is public, so
+# the archive and everything extracted from it stay on the runner's scratch disk.
+# Only bounded metadata (names, sizes, headers, API names, counts) is committed.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/e57999d9-5']
+    paths:
+      - '.github/workflows/ets2-port.yml'
+      - 'scripts/ets2/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ets2-port
+  cancel-in-progress: false
+
+env:
+  BRANCH: arena/e57999d9-5
+  HF_REPO: enzo123456789/sla1
+  HF_REPO_TYPE: dataset
+  HF_FILE: 'Euro Truck Simulator 2 Opti.zip'
+  REPORT: ci-results/ets2-port
+  REA_VERSION: 6.9.0
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/e57999d9-5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+
+      - name: Prepare scratch space outside the checkout
+        run: |
+          set -euo pipefail
+          if sudo mkdir -p /mnt/ets2 2>/dev/null && sudo chown "$(id -u):$(id -g)" /mnt/ets2; then
+            WORK=/mnt/ets2
+          else
+            WORK="$RUNNER_TEMP/ets2"; mkdir -p "$WORK"
+          fi
+          mkdir -p "$WORK/logs"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          df -h "$WORK" | tee "$WORK/logs/00-disk.log"
+
+      - name: Download from Hugging Face and inventory
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet huggingface_hub
+          "$RUNNER_TEMP/venv/bin/python" scripts/ets2/fetch_and_inventory.py 2>&1 | tee "$WORK/logs/10-inventory.log"
+
+      - name: Install REA
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rea" && cd "$RUNNER_TEMP/rea"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "rea-agents@${REA_VERSION}" 2>&1 | tail -5 | tee "$WORK/logs/20-rea-install.log"
+          echo "REA_BIN=$RUNNER_TEMP/rea/node_modules/.bin/rea" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/rea/node_modules/.bin/rea" --version | tee -a "$WORK/logs/20-rea-install.log"
+
+      - name: REA static inspection of the executables
+        run: |
+          set -euo pipefail
+          python3 scripts/ets2/rea_static.py 2>&1 | tee "$WORK/logs/30-rea-static.log"
+
+      - name: Publish bounded report to the branch
+        if: always()
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          OUT="$REPORT/inspect"
+          mkdir -p "$OUT/logs"
+          if [ -n "${WORK:-}" ] && [ -d "$WORK/logs" ]; then
+            for f in "$WORK"/logs/*.log; do
+              [ -f "$f" ] || continue
+              tail -c 20000 "$f" > "$OUT/logs/$(basename "$f")"
+            done
+          fi
+          cat > "$OUT/run.json" <<EOF
+          {"run_id": "${GITHUB_RUN_ID}", "run_attempt": "${GITHUB_RUN_ATTEMPT}", "sha": "${GITHUB_SHA}",
+           "job_status": "${{ job.status }}", "finished_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+          EOF
+          # Guard rails: this repository is public.
+          if [ -n "${HF_TOKEN:-}" ] && grep -rIlF -- "$HF_TOKEN" "$REPORT" >/dev/null 2>&1; then
+            echo "refusing to publish: token found in report"; exit 1
+          fi
+          if find "$REPORT" -type f -size +1024k | grep -q .; then
+            echo "refusing to publish: report file larger than 1 MiB"; find "$REPORT" -type f -size +1024k; exit 1
+          fi
+          if find "$REPORT" -type f \( -iname '*.exe' -o -iname '*.dll' -o -iname '*.scs' -o -iname '*.zip' -o -iname '*.apk' \) | grep -q .; then
+            echo "refusing to publish: binary payload in report"; exit 1
+          fi
+          git config user.name 'ETS2 port CI'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$REPORT"
+          if git diff --cached --quiet; then
+            echo "nothing to publish"; exit 0
+          fi
+          git commit -m "ci(ets2-port): inspection report for run ${GITHUB_RUN_ID} [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1
