@@ -1,0 +1,103 @@
+name: recomp - official ETS2 demo executable
+# Measures how much of the official free ETS2 demo executable (SCS Software) the static
+# recompiler translates. The installer already sits in the Actions cache of branch
+# arena/01a0f37d-5; GitHub only lets a run read another branch's cache when it runs as a
+# pull_request against that branch, hence the trigger. Game files never leave the runner
+# and the Actions cache; only text reports are committed.
+on:
+  pull_request:
+    branches: ['arena/01a0f37d-5']
+    paths:
+      - 'recomp/lifter/**'
+      - 'recomp/ci/demo_*'
+      - '.github/workflows/recomp-demo.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-demo
+  cancel-in-progress: true
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  extract:
+    name: executables from the cached installer
+    runs-on: windows-latest
+    timeout-minutes: 90
+    outputs:
+      have: ${{ steps.check.outputs.have }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Executables already cached?
+        id: exe
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v2
+          enableCrossOsArchive: true
+      - name: Installer from the cache of arena/01a0f37d-5
+        if: steps.exe.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\demo-setup.exe
+          key: ets2demo-installer-v1
+      - name: Extract only the executables
+        if: steps.exe.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: recomp/ci/demo_extract.ps1
+      - name: Check
+        id: check
+        shell: bash
+        run: |
+          ls -la demo-exe || true
+          if [ -f demo-exe/eurotrucks2_x64.exe ]; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Keep the executables in the cache
+        if: steps.exe.outputs.cache-hit != 'true' && steps.check.outputs.have == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v2
+          enableCrossOsArchive: true
+      - name: Publish the extraction log
+        if: always()
+        shell: bash
+        run: |
+          R=ci-results/recomp/demo-extract
+          rm -rf "$R" && mkdir -p "$R"
+          [ -f demo-exe/extract.log ] && tail -c 20000 demo-exe/extract.log > "$R/extract.log"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"have_x64\": \"${{ steps.check.outputs.have }}\", \"cache_hit\": \"${{ steps.exe.outputs.cache-hit }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo extraction log for run ${GITHUB_RUN_ID}"
+
+  analyze:
+    name: recompile the demo executable
+    needs: extract
+    if: needs.extract.outputs.have == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v2
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Tools
+        run: pip install --quiet capstone==5.0.6
+      - name: Translate
+        run: bash recomp/ci/demo_analyze.sh
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/demo
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable translation report for run ${GITHUB_RUN_ID}"
