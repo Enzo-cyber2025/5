@@ -1433,6 +1433,53 @@ jobs:
             New-ItemProperty -Path "HKLM:\SOFTWARE\SCS Software\Euro Truck Simulator 2\Plugins" -Name "ets2ai" -Value "C:\ets2demo\bin\win_x64\plugins\scs-telemetry.dll" -PropertyType String -Force | Out-Null
             Write-Host "v105: DLL registrada em HKLM\SOFTWARE\SCS Software\Euro Truck Simulator 2\Plugins (metodo 2 do SDK)"
           } catch { Write-Host "v105 reg: $($_.Exception.Message)" }
+          # v106: A/B COM O PLUGIN CONHECIDO-BOM — se o loader desta demo
+          # funciona, o plugin da RenCloud (o mais usado do mundo, MIT,
+          # prebuilt da release oficial) CARREGA ao lado do nosso e cria a
+          # mesma MMF Local\SCSTelemetry (probe/sonda distinguem o magic).
+          # Se nem ELE carrega, o problema nao e a nossa DLL: e o loader
+          # do jogo (demo) — e o Procmon do v106 mostrara o por que.
+          try {
+            $rcZip = "$env:TEMP\rencloud.zip"
+            Invoke-WebRequest -Uri "https://github.com/RenCloud/scs-sdk-plugin/releases/download/V.1.12.1/release_v_1_12_1.zip" -OutFile $rcZip -UseBasicParsing
+            Expand-Archive -Path $rcZip -DestinationPath "$env:TEMP\rencloud" -Force
+            $rcDll = Get-ChildItem "$env:TEMP\rencloud" -Recurse -Filter *.dll |
+              Where-Object { $_.FullName -match "x64|win64|64" } | Select-Object -First 1
+            if (-not $rcDll) { $rcDll = Get-ChildItem "$env:TEMP\rencloud" -Recurse -Filter *.dll | Select-Object -First 1 }
+            if ($rcDll) {
+              foreach ($pd in $plugDirs) { Copy-Item $rcDll.FullName "$pd\ets2-telemetry-rencloud.dll" -Force }
+              $sha = (Get-FileHash $rcDll.FullName -Algorithm SHA256).Hash
+              "rencloud: $($rcDll.FullName) | $($rcDll.Length) bytes | SHA256=$sha | copiado como ets2-telemetry-rencloud.dll nos 4 dirs" |
+                Out-File "rencloud-ab.txt" -Encoding utf8
+              Write-Host "v106: plugin RenCloud (conhecido-bom) instalado ao lado do nosso — A/B no mesmo boot"
+            } else { "rencloud: NENHUMA dll no zip" | Out-File "rencloud-ab.txt" -Encoding utf8 }
+          } catch { "rencloud FALHOU: $($_.Exception.Message)" | Out-File "rencloud-ab.txt" -Encoding utf8 }
+          # v106: variantes paranoicas de registro — HKCU (hive do usuario)
+          # e valor com NOME = caminho (forma invertida). Custo zero.
+          try {
+            New-Item -Path "HKCU:\SOFTWARE\SCS Software\Euro Truck Simulator 2\Plugins" -Force | Out-Null
+            New-ItemProperty -Path "HKCU:\SOFTWARE\SCS Software\Euro Truck Simulator 2\Plugins" -Name "ets2ai" -Value "C:\ets2demo\bin\win_x64\plugins\scs-telemetry.dll" -PropertyType String -Force | Out-Null
+            New-ItemProperty -Path "HKLM:\SOFTWARE\SCS Software\Euro Truck Simulator 2\Plugins" -Name "C:\ets2demo\bin\win_x64\plugins\scs-telemetry.dll" -Value "C:\ets2demo\bin\win_x64\plugins\scs-telemetry.dll" -PropertyType String -Force | Out-Null
+            Write-Host "v106: HKCU + forma nome=caminho registradas"
+          } catch { Write-Host "v106 reg: $($_.Exception.Message)" }
+          # v106: strings do exe focadas em PLUGIN — a extracao da v99 so
+          # filtrava ativacao; agora varremos tudo procurando plugins /
+          # scs_telemetry / sdk reload: o carregador existe MESMO nesta demo?
+          @'
+          import re
+          data = open(r"C:\ets2demo\bin\win_x64\eurotrucks2.exe","rb").read()
+          toks = [b"plugins", b"Plugins", b"scs_telemetry", b"Telemetry", b"SCS Software", b"sdk reload", b"sdk reinit", b"sdk unload"]
+          seen = set()
+          out = []
+          for m in re.finditer(rb"[ -~]{6,}", data):
+              s = m.group()
+              for tk in toks:
+                  if tk in s and s not in seen:
+                      seen.add(s); out.append(s.decode("ascii","replace")); break
+          open("strings-plugin.txt","w").write("\n".join(out))
+          print("strings-plugin.txt:", len(out), "linhas com tokens de plugin")
+          '@ | Set-Content "$PWD\strings_plugin.py" -Encoding UTF8
+          try { python "$PWD\strings_plugin.py" 2>&1 | Out-File "strings-plugin-run.txt" -Encoding utf8 } catch { $_ | Out-File "strings-plugin-run.txt" -Encoding utf8 }
           reg query "HKLM\SOFTWARE\SCS Software" 2>&1 | Out-File "reg-scs.txt" -Encoding utf8
           reg query "HKLM\SOFTWARE\SCS Software\Euro Truck Simulator 2" /s 2>&1 | Out-File "reg-scs-ets2.txt" -Encoding utf8
           Set-Content "C:\ets2demo\bin\win_x64\steam_appid.txt" "231120" -Encoding ascii
@@ -3739,6 +3786,83 @@ jobs:
                 # DIRETORIO onde o dxvk.log nasce (o Boot ja o copia por tag).
                 $env:DXVK_LOG_PATH = $wdir
                 Trace "hibrido: DXVK_LOG_PATH=$env:DXVK_LOG_PATH"
+                # v106: PROCMON — 105 versoes e o LoadLibrary do plugin
+                # JAMAIS aconteceu sem o jogo dizer por que. O Procmon
+                # (Sysinternals) grava CADA chave de registro e arquivo que
+                # cada processo toca: se o eurotrucks2.exe NEM ABRE a chave
+                # \Plugins nem o dir \plugins, o loader desta build nao
+                # existe (ou e gated); se abre e desiste, o CSV filtrado
+                # mostra exatamente onde. Mini-boot de 90 s AQUI (ambiente
+                # hibrido pronto, ANTES do menuwalk comecar a clicar) com os
+                # DOIS plugins no lugar (nosso + RenCloud do v106).
+                try {
+                  $pmZip = "$env:TEMP\ProcessMonitor.zip"
+                  Invoke-WebRequest -Uri "https://download.sysinternals.com/files/ProcessMonitor.zip" -OutFile $pmZip -UseBasicParsing
+                  Expand-Archive -Path $pmZip -DestinationPath "$env:TEMP\procmon" -Force
+                  $pmExe = "$env:TEMP\procmon\Procmon64.exe"
+                  if (-not (Test-Path $pmExe)) { $pmExe = "$env:TEMP\procmon\Procmon.exe" }
+                  if (Test-Path $pmExe) {
+                    try { Unblock-File $pmExe } catch { }
+                    Trace "v106: procmon pronto — mini-boot de 90 s sob observacao total do SO"
+                    $null = Start-Process -FilePath $pmExe -ArgumentList "/AcceptEula","/Quiet","/Minimized","/BackingFile","$PWD\pmon-boot.pml"
+                    Start-Sleep -Seconds 4
+                    $pMini = Start-Process -FilePath $exe -WorkingDirectory $wdir -ArgumentList "-nointro" -PassThru
+                    Start-Sleep -Seconds 80
+                    # modulos carregados NO PROCESSO do mini-boot: prova
+                    # DIRETA se o loader carregou nosso/rencloud (ou nada)
+                    try {
+                      $gpMini = Get-Process -Id $pMini.Id -ErrorAction SilentlyContinue
+                      $mods = @($gpMini.Modules | Where-Object { $_.ModuleName -match "telemetry|scs" } | Select-Object -ExpandProperty ModuleName)
+                      Trace "v106: modulos telemetry no mini-boot: $($mods -join ', ')"
+                      ("modulos telemetry no processo do mini-boot (vazio = nenhum carregado): " + ($mods -join ", ")) | Out-File "$PWD\pmon-modulos.txt" -Encoding utf8
+                    } catch { Trace "v106 mods: $($_.Exception.Message)" }
+                    # screenshot (~85 s): o dialogo 'SDK activated' apareceria
+                    try {
+                      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                      $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+                      $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+                      $g = [System.Drawing.Graphics]::FromImage($bmp)
+                      $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+                      $bmp.Save("$PWD\shot-pmon-01.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+                      $g.Dispose(); $bmp.Dispose()
+                    } catch { }
+                    Start-Sleep -Seconds 8
+                    try { Stop-Process -Id $pMini.Id -Force -ErrorAction SilentlyContinue } catch { }
+                    Start-Sleep -Seconds 2
+                    & $pmExe /Terminate 2>$null
+                    Start-Sleep -Seconds 4
+                    $mkMini = Test-Path "C:\ets2demo\game-ets2ai-telemetry.log"
+                    try { $null = [System.IO.MemoryMappedFiles.MemoryMappedFile]::OpenExisting("Local\SCSTelemetry"); $mmfMini = $true } catch { $mmfMini = $false }
+                    Trace "v106: mini-boot FIM — mark=$([int]$mkMini) mmf=$([int]$mmfMini)"
+                    "mark=$([int]$mkMini) mmf=$([int]$mmfMini)" | Out-File "$PWD\pmon-mini.txt" -Encoding utf8
+                    # exporta CSV (pode ser grande) e filtra SO o que importa
+                    # (job com teto de 5 min: se o export do procmon travar,
+                    # o SOBE continua em vez de esperar o timeout do runner)
+                    try {
+                      $expJob = Start-Job -ScriptBlock {
+                        param($e, $pml, $csv)
+                        & $e /OpenLog $pml /SaveAs $csv
+                      } -ArgumentList $pmExe, "$PWD\pmon-boot.pml", "$PWD\pmon-boot.csv"
+                      if (Wait-Job $expJob -Timeout 300) { $null = Receive-Job $expJob }
+                      else { Stop-Job $expJob -Force; Trace "v106: export procmon TIMEOUT (5 min) — seguindo sem CSV" }
+                      Remove-Job $expJob -Force -ErrorAction SilentlyContinue
+                      Start-Sleep -Seconds 3
+                      if (Test-Path "$PWD\pmon-boot.csv") {
+                        $tot = 0
+                        $sw = [System.IO.StreamWriter]::new("$PWD\pmon-filtrado.csv")
+                        $sr = [System.IO.StreamReader]::new("$PWD\pmon-boot.csv")
+                        while ($null -ne ($ln = $sr.ReadLine())) {
+                          $tot++
+                          if ($ln -match "eurotrucks2" -and $ln -match "Plugins|plugins|scs-telemetry|ets2-telemetry|SCS Software") { $sw.WriteLine($ln) }
+                        }
+                        $sr.Close(); $sw.Close()
+                        Remove-Item "$PWD\pmon-boot.csv" -Force -ErrorAction SilentlyContinue
+                        Remove-Item "$PWD\pmon-boot.pml" -Force -ErrorAction SilentlyContinue
+                        Trace "v106: procmon CSV filtrado — $tot eventos totais em pmon-filtrado.csv"
+                      } else { Trace "v106: procmon NAO gerou CSV (export falhou)" }
+                    } catch { Trace "v106 csv: $($_.Exception.Message)" }
+                  } else { Trace "v106: procmon.exe nao encontrado no zip" }
+                } catch { Trace "v106 procmon: $($_.Exception.Message)" }
                 # v88: MENU-WALK — a v87 provou o device dx11 NO AR (SM5X,
                 # adapter RTX3070 16378MB, display, fisica bullet, 10 min
                 # estaveis) mas a MMF nunca nasceu: o jogo so carrega a DLL
@@ -5005,9 +5129,10 @@ jobs:
           cp shot-mw*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp shot-drv-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp shot-ascii-*.txt "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
+          cp shot-pmon-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-modulos.txt pmon-mini.txt rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
