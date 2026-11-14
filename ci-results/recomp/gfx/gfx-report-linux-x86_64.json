@@ -1,7 +1,7 @@
 {
  "tag": "linux-x86_64",
  "machine": "x86_64",
- "instructions": 5419,
+ "instructions": 5422,
  "unsupported": 0,
  "functions": 77,
  "import_dlls": {
@@ -40,17 +40,14 @@
    "identical": true
   },
   "wine": {
-   "stdout_identical": false,
-   "stdout_bytes": 4141,
+   "stdout_identical": true,
+   "stdout_bytes": 4013,
    "frames": {
     "frame_000.bmp": true,
     "frame_045.bmp": true,
     "frame_089.bmp": true
    },
-   "identical": false,
-   "first_difference_at_byte": 4013,
-   "original": "d0cf971\nframe  89 verts= 4353 hash=325b1330b0b8cd79\nall frames 953c802eaad2bf4e\nX connection to :99 broken (explicit kill or server shutdown).\r\nX connection to ",
-   "recompiled": "d0cf971\nframe  89 verts= 4353 hash=325b1330b0b8cd79\nall frames 953c802eaad2bf4e\n"
+   "identical": true
   }
  },
  "ok": true
