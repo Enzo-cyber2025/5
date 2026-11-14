@@ -308,6 +308,11 @@ typedef enum {
      * others - the word count differs, and a store emitted for a compare would corrupt
      * a guest stack slot the instruction is defined to leave alone. */
     P_ADD_LOCAL_IMM, P_SUB_LOCAL_IMM, P_CMP_LOCAL_IMM,
+    /* The same three against a RIP-relative global in the module's own image, plus the
+     * immediate store to one. Image destinations go through X19 + an RVA rather than a
+     * base register and a signed offset, so they cannot share the local ops: the
+     * addressing is a different instruction and the RVA needs a register of its own. */
+    P_ADD_IMG_IMM, P_SUB_IMG_IMM, P_CMP_IMG_IMM, P_ST_IMG_IMM,
     /* the module's own image, reached by a RIP-relative operand */
     P_LD_IMG, P_ST_IMG,
     /* a guest pointer held in a general register, bounds-checked at run time */
@@ -331,13 +336,15 @@ typedef struct {
     uint64_t img_size;     /* P_LD_GUEST/P_ST_GUEST: extent the RVA is checked against */
     int64_t  delta;        /* effective signed immediate for ADD/SUB/CMP imm, and the
                             * stack displacement for the local-memory ops */
-    /* GRP1 with a memory destination needs BOTH numbers at once: where the slot is and
-     * what to do to it. delta already means "displacement" to every other local-memory
-     * op and "immediate" to every register op, so reusing it here would put two
-     * meanings in one field within a single instruction - and the first version of this
-     * did exactly that, loading from the immediate as though it were the offset. A
-     * field of its own makes the collision impossible rather than unlikely. */
-    int64_t  grp_imm;      /* GRP1 memory form: the signed effect of the immediate */
+    /* A second number, for the instructions that need two at once. delta already means
+     * "displacement" to every local-memory op and "signed immediate" to every register
+     * op, and const_val already means "RVA" to every image op, so a read-modify-write
+     * against a global needs a third slot: where the operand is, what to do to it, and
+     * - for an immediate store - the value to put there. The first version of the GRP1
+     * memory form reused delta for the immediate and loaded from the immediate as
+     * though it were the offset. Every word it produced was a valid encoding. A field
+     * of its own makes the collision impossible rather than unlikely. */
+    int64_t  imm2;
     unsigned cond;         /* AArch64 condition code, for P_JCC */
     uint64_t target_va;    /* P_JCC and P_JMP */
     int      sets_flags;   /* leaves NZCV matching an x86 CMP */
@@ -583,6 +590,8 @@ static int plan_uses_imgbase(const plan *p)
 {
     return p->op == P_LD_IMG || p->op == P_ST_IMG
         || p->op == P_LD_GUEST || p->op == P_ST_GUEST
+        || p->op == P_ADD_IMG_IMM || p->op == P_SUB_IMG_IMM
+        || p->op == P_CMP_IMG_IMM || p->op == P_ST_IMG_IMM
         /* An indirect call reads its target from a cell in the image, so it needs
          * the base register exactly as the image-relative loads and stores do. */
         || (p->op == P_CALL_IAT && p->indirect);
@@ -1121,10 +1130,54 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
         int64_t       value;
         mem_base_kind k = classify_mem_base(&in, &gbase);
 
+        value = (in.op[0] == 0x83) ? (int64_t)(int8_t)in.imm
+                                   : (int64_t)(int32_t)in.imm;
+
+        /* A RIP-relative global: the destination the 305 remaining refusals were
+         * naming. Same bounds check the image loads and stores make, for the same
+         * reason - a displacement that leaves the image would read whatever the host
+         * has past the mapping, and nothing at run time would notice. */
+        if (k == MB_RIP_REL) {
+            uint64_t tgt = in.rip_rel_target;
+            if (image_base_va == 0 || image_size == 0) {
+                out->reason = TRR_IMG_BASE;
+                out->detail = "a RIP-relative operand is translatable, but the "
+                              "module's image base was not supplied";
+                return TR_UNSUPPORTED;
+            }
+            if (tgt < image_base_va || tgt - image_base_va >= image_size) {
+                out->reason = TRR_IMG_BASE;
+                out->detail = "a RIP-relative operand points outside the module "
+                              "image, so it is not a global this module owns";
+                return TR_UNSUPPORTED;
+            }
+            p->const_val = tgt - image_base_va;      /* the RVA */
+            p->imm2      = value;
+            if (in.reg == 0) {
+                p->op = P_ADD_IMG_IMM;
+            } else if (in.reg == 5) {
+                p->op = P_SUB_IMG_IMM;
+                p->imm2 = -value;
+            } else {
+                p->op = P_CMP_IMG_IMM;
+                p->sets_flags = 1;
+            }
+            if (p->imm2 > 0xFFF || p->imm2 < -0xFFF) {
+                out->reason = TRR_IMM_RANGE;
+                out->detail = "immediate does not fit in 12 bits";
+                return TR_UNSUPPORTED;
+            }
+            /* RVA into X17, then load/apply/store - and for CMP just load/compare. */
+            p->words = const_words_w(p->const_val, 0)
+                     + ((p->op == P_CMP_IMG_IMM) ? 2u : 3u);
+            p->w32 = !in.rex_w;
+            return TR_OK;
+        }
+
         if (k != MB_STACK) {
             out->reason = TRR_UNSUPPORTED_OP;
-            out->detail = "grp1 with a memory destination: only a guest-stack "
-                          "destination is modelled";
+            out->detail = "grp1 with a memory destination: only a guest-stack or "
+                          "RIP-relative destination is modelled";
             return TR_UNSUPPORTED;
         }
         if (gbase == 5u && d >= 0) {
@@ -1145,11 +1198,9 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             return TR_UNSUPPORTED;
         }
 
-        value    = (in.op[0] == 0x83) ? (int64_t)(int8_t)in.imm
-                                      : (int64_t)(int32_t)in.imm;
         p->delta = d;                            /* where the slot is */
         p->rn    = (gbase == 4u) ? HOST_RSP : HOST_RBP;
-        p->grp_imm = value;                      /* what to do to it */
+        p->imm2      = value;                    /* what to do to it */
         if (in.reg == 0) {
             p->op = P_ADD_LOCAL_IMM;
             p->words = 3u;                       /* load, add, store */
@@ -1157,7 +1208,7 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             p->op = P_SUB_LOCAL_IMM;
             /* The negated effect, matching what the register form stores in delta, so
              * one signed number decides the AArch64 encoding in both places. */
-            p->grp_imm = -value;
+            p->imm2 = -value;
             p->words = 3u;
         } else {
             p->op = P_CMP_LOCAL_IMM;
@@ -1168,7 +1219,7 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
          * direction the operation ended up needing. Checked after the operation is
          * settled, as the register form does, because the bound is on the effect and
          * not on the source immediate. */
-        if (p->grp_imm > 0xFFF || p->grp_imm < -0xFFF) {
+        if (p->imm2 > 0xFFF || p->imm2 < -0xFFF) {
             out->reason = TRR_IMM_RANGE;
             out->detail = "immediate does not fit in 12 bits";
             return TR_UNSUPPORTED;
@@ -1263,9 +1314,36 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
         int64_t       d = in.disp;
         mem_base_kind k = classify_mem_base(&in, &gbase);
 
+        /* A RIP-relative global. This is how a compiler initialises a file-scope
+         * variable, and refusing it left 181 functions stopping here. */
+        if (k == MB_RIP_REL) {
+            uint64_t tgt = in.rip_rel_target;
+            if (image_base_va == 0 || image_size == 0) {
+                out->reason = TRR_IMG_BASE;
+                out->detail = "a RIP-relative operand is translatable, but the "
+                              "module's image base was not supplied";
+                return TR_UNSUPPORTED;
+            }
+            if (tgt < image_base_va || tgt - image_base_va >= image_size) {
+                out->reason = TRR_IMG_BASE;
+                out->detail = "a RIP-relative operand points outside the module "
+                              "image, so it is not a global this module owns";
+                return TR_UNSUPPORTED;
+            }
+            p->op = P_ST_IMG_IMM;
+            p->const_val = tgt - image_base_va;      /* the RVA */
+            p->imm2 = in.rex_w ? (int64_t)(int32_t)in.imm
+                               : (int64_t)(uint32_t)in.imm;
+            p->w32 = !in.rex_w;
+            p->words = const_words_w(p->const_val, 0)
+                     + const_words_w((uint64_t)p->imm2, p->w32) + 1u;
+            return TR_OK;
+        }
+
         if (k != MB_STACK) {
             out->reason = TRR_UNSUPPORTED_OP;
-            out->detail = "mov imm to memory: only a guest-stack destination is modelled";
+            out->detail = "mov imm to memory: only a guest-stack or RIP-relative "
+                          "destination is modelled";
             return TR_UNSUPPORTED;
         }
         if (gbase == 5u && d >= 0) {
@@ -1832,6 +1910,65 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
             if (!pushf(out, acc)) return TR_OVERFLOW;
             break;
         }
+        case P_ADD_IMG_IMM:
+        case P_SUB_IMG_IMM:
+        case P_CMP_IMG_IMM:
+            /* Read-modify-write against a global, and it needs TWO scratch registers
+             * where the stack form needed one: the RVA has to stay live across the
+             * arithmetic because the store addresses through it again. X17 holds the
+             * RVA and X16 the value, which is why the image load/store above puts its
+             * RVA in X16 and this cannot reuse that arrangement.
+             *
+             * No absolute address is written into the code, for the reason the image
+             * accesses record: the translation stays valid in any process that maps the
+             * same image, which is what keeps it in the persistent cache. */
+            if (!emit_const_f(out, HOST_TMP2, p->const_val)) return TR_OVERFLOW;
+            if (!pushf(out, p->w32
+                    ? a64_ldr_reg_w(HOST_SCRATCH, HOST_IMGBASE, HOST_TMP2)
+                    : a64_ldr_reg(HOST_SCRATCH, HOST_IMGBASE, HOST_TMP2)))
+                return TR_OVERFLOW;
+            if (p->op == P_CMP_IMG_IMM) {
+                if (p->imm2 >= 0) {
+                    if (!pushf(out, p->w32
+                        ? a64_subs_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->imm2)
+                        : a64_subs_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->imm2)))
+                        return TR_OVERFLOW;
+                } else {
+                    if (!pushf(out, p->w32
+                        ? a64_adds_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                        : a64_adds_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->imm2))))
+                        return TR_OVERFLOW;
+                }
+                break;                          /* a compare stores nothing */
+            }
+            if (p->imm2 >= 0) {
+                if (!pushf(out, p->w32
+                    ? a64_add_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
+                    : a64_add_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)))
+                    return TR_OVERFLOW;
+            } else {
+                if (!pushf(out, p->w32
+                    ? a64_sub_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                    : a64_sub_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))))
+                    return TR_OVERFLOW;
+            }
+            if (!pushf(out, p->w32
+                    ? a64_str_reg_w(HOST_SCRATCH, HOST_IMGBASE, HOST_TMP2)
+                    : a64_str_reg(HOST_SCRATCH, HOST_IMGBASE, HOST_TMP2)))
+                return TR_OVERFLOW;
+            break;
+        case P_ST_IMG_IMM:
+            /* The RVA and the value are both constants, so both need materialising and
+             * the store is the third word. Two scratch registers again, for the same
+             * reason: the RVA is addressed through after the value is built. */
+            if (!emit_const_f(out, HOST_TMP2, p->const_val)) return TR_OVERFLOW;
+            if (!emit_const_f_w(out, HOST_SCRATCH, (uint64_t)p->imm2, p->w32))
+                return TR_OVERFLOW;
+            if (!pushf(out, p->w32
+                    ? a64_str_reg_w(HOST_SCRATCH, HOST_IMGBASE, HOST_TMP2)
+                    : a64_str_reg(HOST_SCRATCH, HOST_IMGBASE, HOST_TMP2)))
+                return TR_OVERFLOW;
+            break;
 
         case P_LD_GUEST:
         case P_ST_GUEST: {
@@ -1915,22 +2052,22 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
         case P_SUB_LOCAL_IMM:
             /* Load, apply, store back. X16 is the scratch register and nothing else in
              * these three words holds it - the same reasoning the immediate store
-             * records. p->delta is the slot's displacement and p->grp_imm the signed
+             * records. p->delta is the slot's displacement and p->imm2 the signed
              * effect of the immediate; one ADD/SUB pair serves both ops because a SUB
-             * arrives with grp_imm already negated, which is exactly the convention
+             * arrives with imm2 already negated, which is exactly the convention
              * P_ADD_IMM and P_SUB_IMM share. */
             if (!pushf(out, p->w32 ? a64_ldur_w(HOST_SCRATCH, p->rn, (int)p->delta)
                                    : a64_ldur(HOST_SCRATCH, p->rn, (int)p->delta)))
                 return TR_OVERFLOW;
-            if (p->grp_imm >= 0) {
+            if (p->imm2 >= 0) {
                 if (!pushf(out, p->w32
-                    ? a64_add_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->grp_imm)
-                    : a64_add_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->grp_imm)))
+                    ? a64_add_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
+                    : a64_add_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)))
                     return TR_OVERFLOW;
             } else {
                 if (!pushf(out, p->w32
-                    ? a64_sub_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->grp_imm))
-                    : a64_sub_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->grp_imm))))
+                    ? a64_sub_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                    : a64_sub_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))))
                     return TR_OVERFLOW;
             }
             if (!pushf(out, p->w32 ? a64_stur_w(HOST_SCRATCH, p->rn, (int)p->delta)
@@ -1942,15 +2079,15 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
             if (!pushf(out, p->w32 ? a64_ldur_w(HOST_SCRATCH, p->rn, (int)p->delta)
                                    : a64_ldur(HOST_SCRATCH, p->rn, (int)p->delta)))
                 return TR_OVERFLOW;
-            if (p->grp_imm >= 0) {
+            if (p->imm2 >= 0) {
                 if (!pushf(out, p->w32
-                    ? a64_subs_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->grp_imm)
-                    : a64_subs_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->grp_imm)))
+                    ? a64_subs_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->imm2)
+                    : a64_subs_imm(A64_XZR, HOST_SCRATCH, (uint16_t)p->imm2)))
                     return TR_OVERFLOW;
             } else {
                 if (!pushf(out, p->w32
-                    ? a64_adds_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->grp_imm))
-                    : a64_adds_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->grp_imm))))
+                    ? a64_adds_w_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                    : a64_adds_imm(A64_XZR, HOST_SCRATCH, (uint16_t)(-p->imm2))))
                     return TR_OVERFLOW;
             }
             break;

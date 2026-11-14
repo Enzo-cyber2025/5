@@ -2175,6 +2175,45 @@ static size_t put_rip_rel(uint8_t *b, size_t off, int store, int w32,
     return len;
 }
 
+/* RIP-relative GRP1 / C7 encodings. `target` is measured from the start of the
+ * function, matching put_rip_rel above, so the caller passes g_rva - code_rva. */
+static size_t put_rip_rel_grp1(uint8_t *b, size_t off, unsigned regfield, int w32,
+                               uint64_t target, int64_t imm)
+{
+    size_t  len = w32 ? 7u : 8u;   /* opcode+modrm+disp32+imm8, plus REX.W */
+    int64_t d = (int64_t)target - (int64_t)(off + len);
+    size_t  k = 0;
+    if (!w32) b[off + k++] = 0x48u;                 /* REX.W */
+    b[off + k++] = 0x83u;                           /* GRP1 imm8 */
+    b[off + k++] = (uint8_t)((regfield << 3) | 0x05u);   /* mod=00 rm=101 */
+    b[off + k++] = (uint8_t)(d & 0xFF);
+    b[off + k++] = (uint8_t)((d >> 8) & 0xFF);
+    b[off + k++] = (uint8_t)((d >> 16) & 0xFF);
+    b[off + k++] = (uint8_t)((d >> 24) & 0xFF);
+    b[off + k++] = (uint8_t)(imm & 0xFF);
+    return len;
+}
+
+static size_t put_rip_rel_c7(uint8_t *b, size_t off, int w32, uint64_t target,
+                             uint32_t imm32)
+{
+    size_t  len = w32 ? 10u : 11u; /* opcode+modrm+disp32+imm32, plus REX.W */
+    int64_t d = (int64_t)target - (int64_t)(off + len);
+    size_t  k = 0;
+    if (!w32) b[off + k++] = 0x48u;
+    b[off + k++] = 0xC7u;
+    b[off + k++] = 0x05u;                           /* mod=00 reg=000 rm=101 */
+    b[off + k++] = (uint8_t)(d & 0xFF);
+    b[off + k++] = (uint8_t)((d >> 8) & 0xFF);
+    b[off + k++] = (uint8_t)((d >> 16) & 0xFF);
+    b[off + k++] = (uint8_t)((d >> 24) & 0xFF);
+    b[off + k++] = (uint8_t)(imm32 & 0xFF);
+    b[off + k++] = (uint8_t)((imm32 >> 8) & 0xFF);
+    b[off + k++] = (uint8_t)((imm32 >> 16) & 0xFF);
+    b[off + k++] = (uint8_t)((imm32 >> 24) & 0xFF);
+    return len;
+}
+
 /* ---------------------------------------------------------------------------
  * RIP-relative image access: the translation side, which is architecture
  * independent and so runs everywhere. What is NOT checked here is that the words
@@ -2977,6 +3016,143 @@ static void test_image_relative_executes(void)
         }
     }
 
+    /* ---- 8. read-modify-write against a global, executed ----
+     *
+     * Word-level assertions cannot prove this one. LDR / ADD / STR through X19+X17 is
+     * three valid encodings whether or not X17 still holds the RVA by the time the
+     * store runs, and a translation that clobbered it would store somewhere else in
+     * the image rather than trap. Only running it and looking at the global tells the
+     * two apart - which is why these cases come after the load cases above: they
+     * change the memory those cases read. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 0u, 0, d64_rva - code_rva, 1);   /* add [rip],1 */
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    *(uint64_t *)((uint8_t *)img + d64_rva) = 0x1122334455667788ULL;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "add qword [rip],1: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, 0, a.top, (uint64_t)img, f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        CHECK(page != NULL, "could not map an executable page");
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && !sig,
+                  "add qword [rip],1 did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(*(uint64_t *)((uint8_t *)img + d64_rva) == 0x1122334455667789ULL,
+                  "the global holds %#llx, expected 0x1122334455667789: a "
+                  "read-modify-write that lost its RVA would not land here",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d64_rva));
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 9. the same at 32 bits must not widen the store ----
+     *
+     * The upper half is set to all-ones on purpose. A 64-bit store of a zero-extended
+     * W value would clear it, and the lower half would still come out right, so
+     * checking only the dword would pass on a translation that writes eight bytes
+     * where the guest wrote four. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 0u, 1, d32_rva - code_rva, 1);   /* add [rip],1 */
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    *(uint64_t *)((uint8_t *)img + d32_rva) = 0xFFFFFFFFDEADBEEFULL;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "add dword [rip],1: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, 0, a.top, (uint64_t)img, f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && !sig,
+                  "add dword [rip],1 did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(*(uint64_t *)((uint8_t *)img + d32_rva) == 0xFFFFFFFFDEADBEF0ULL,
+                  "the global holds %#llx, expected 0xFFFFFFFFDEADBEF0: a 32-bit "
+                  "read-modify-write must leave the upper half alone",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d32_rva));
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 10. an immediate store to a global, executed ---- */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_c7(body, 0, 0, d64_rva - code_rva, 0x2Au);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    *(uint64_t *)((uint8_t *)img + d64_rva) = 0ULL;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "mov qword [rip],0x2A: %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, 0, a.top, (uint64_t)img, f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        if (page) {
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && !sig,
+                  "mov qword [rip],0x2A did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(*(uint64_t *)((uint8_t *)img + d64_rva) == 0x2AULL,
+                  "the global holds %#llx, expected 0x2A",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d64_rva));
+            munmap(page, plen); page = NULL;
+        }
+    }
+
+    /* ---- 11. the flags a global compare sets must reach a branch ----
+     *
+     * cmp qword [rip+d],3 ; jz +4 ; add rax,1 ; ret
+     *
+     * Run twice with the global set to 3 and then to 4, so the two outcomes are
+     * different return values rather than "it did not trap". RAX arrives as the
+     * trampoline argument, which is why there is no `mov rax` in the body. A
+     * read-modify-write that emitted ADDS instead of SUBS, or a compare that stored,
+     * shows up here as the wrong branch - and the second run also checks the compare
+     * left the global alone, which is the run-time half of "a compare writes nothing
+     * back". */
+    memset(body, 0, sizeof body);
+    k  = put_rip_rel_grp1(body, 0, 7u, 0, d64_rva - code_rva, 3);
+    body[k++] = 0x74; body[k++] = 0x04;              /* jz over the add */
+    body[k++] = 0x48; body[k++] = 0x83; body[k++] = 0xC0; body[k++] = 0x01;
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "cmp qword [rip],3 with a branch: %s (%s)",
+          tr_status_name(st), f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        pn = build_trampoline(prog, 10, a.top, (uint64_t)img, f.words, f.n);
+        page = code_page(prog, pn, &plen);
+        CHECK(page != NULL, "could not map an executable page");
+        if (page) {
+            *(uint64_t *)((uint8_t *)img + d64_rva) = 3ULL;
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && !sig,
+                  "the equal case did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(r == 10ULL,
+                  "with the global equal to the operand it returned %llu, expected "
+                  "10: the branch was not taken, so ZF was not set",
+                  (unsigned long long)r);
+            CHECK(*(uint64_t *)((uint8_t *)img + d64_rva) == 3ULL,
+                  "a compare changed the global to %#llx",
+                  (unsigned long long)*(uint64_t *)((uint8_t *)img + d64_rva));
+
+            *(uint64_t *)((uint8_t *)img + d64_rva) = 4ULL;
+            ok = exec_generated((uint64_t (*)(void))page, &r, &to, &sig);
+            CHECK(ok && !to && !sig,
+                  "the unequal case did not run cleanly (to=%d sig=%d)", to, sig);
+            CHECK(r == 11ULL,
+                  "with the global one past the operand it returned %llu, expected "
+                  "11: the branch was taken when it should not have been",
+                  (unsigned long long)r);
+            munmap(page, plen); page = NULL;
+        }
+    }
+
     gs_free(&a);
     munmap(img, img_sz);
     printf("  EXECUTED ON aarch64: RIP-relative image access - a 64-bit load, a "
@@ -2984,6 +3160,9 @@ static void test_image_relative_executes(void)
     printf("  EXECUTED ON aarch64: a guest pointer in a register - an in-image "
            "address loads exactly, an out-of-image address is stopped by the "
            "bounds check\n");
+    printf("  EXECUTED ON aarch64: a global read-modify-write at both widths, an "
+           "immediate store to a global, and a compare whose flags reach a branch "
+           "without writing back\n");
 }
 #else
 static void test_image_relative_executes(void)
@@ -3060,6 +3239,218 @@ static uint64_t resolve_import_indirect(uint64_t iat_va, tr_question q, void *us
     (void)q;
     (void)user;
     return (uint64_t)(iat_va - IMAGE_BASE) | TR_ABI_HOST | TR_ABI_INDIRECT;
+}
+
+/* Locate a contiguous triple of emitted words. Emitted bodies do not start at a fixed
+ * index: the prologue in front of them depends on which frame records the whole
+ * function needs, so an assertion on words[0] tests the prologue, not the instruction. */
+static int has_seq3(const tr_func *f, uint32_t a, uint32_t b, uint32_t c)
+{
+    size_t k;
+    for (k = 0; k + 2u < f->n; k++)
+        if (f->words[k] == a && f->words[k + 1u] == b && f->words[k + 2u] == c)
+            return 1;
+    return 0;
+}
+
+static int has_word(const tr_func *f, uint32_t w)
+{
+    size_t k;
+    for (k = 0; k < f->n; k++)
+        if (f->words[k] == w) return 1;
+    return 0;
+}
+
+/* GRP1 and `mov imm` against a GLOBAL rather than a stack slot.
+ *
+ * Why this is a separate test from test_grp1_memory: the destination changes the
+ * addressing, not the arithmetic. A stack slot is X14/X15 plus a signed offset that
+ * the load itself can carry. A global is X19 plus an RVA, and the RVA has to stay
+ * live in a register across the whole read-modify-write because the store addresses
+ * through it a second time. That is the part worth pinning: it is where a
+ * one-scratch implementation would silently overwrite the RVA with the value. */
+static void test_grp1_image_destination(void)
+{
+    static const uint64_t img_va   = 0x140000000ULL;
+    static const uint64_t img_sz   = 0x2000ULL;
+    static const uint64_t code_rva = 0x100ULL;
+    static const uint64_t g_rva    = 0x1800ULL;
+    uint8_t   g[32], body[24];
+    size_t    k, gn;
+    tr_func   f;
+    tr_status st;
+
+    printf("translating GRP1 and mov-imm against a RIP-relative global\n");
+
+    /* add qword [rip+d], 1 ; ret  ->  MOVZ X17 / LDR X16 / ADD X16 / STR X16 */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 0u, 0, g_rva - code_rva, 1);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "add qword [rip],1 returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_movz_x(17u, (uint16_t)g_rva),
+                          a64_ldr_reg(16u, 19u, 17u),
+                          a64_add_x_imm(16u, 16u, 1u)),
+              "add qword [rip],1 did not emit MOVZ X17,#%#llx / LDR X16,[X19,X17] / "
+              "ADD X16,X16,#1 in that order", (unsigned long long)g_rva);
+        CHECK(has_seq3(&f, a64_ldr_reg(16u, 19u, 17u),
+                          a64_add_x_imm(16u, 16u, 1u),
+                          a64_str_reg(16u, 19u, 17u)),
+              "add qword [rip],1 did not store back through the same X17 RVA");
+        /* The RVA goes in X17, not X16: X16 is the value. A translation that put the
+         * RVA in X16 would still look right until the ADD clobbered it. */
+        CHECK(!has_seq3(&f, a64_movz_x(16u, (uint16_t)g_rva),
+                           a64_ldr_reg(16u, 19u, 16u),
+                           a64_add_x_imm(16u, 16u, 1u)),
+              "add qword [rip],1 put the RVA in X16, which the ADD then clobbers");
+        CHECK(f.needs_imgbase, "a global read-modify-write did not request the "
+                               "image-base frame record");
+    }
+
+    /* sub qword [rip+d], 2 ; ret - the same shape with a SUB and a negated effect. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 5u, 0, g_rva - code_rva, 2);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "sub qword [rip],2 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_ldr_reg(16u, 19u, 17u),
+                          a64_sub_x_imm(16u, 16u, 2u),
+                          a64_str_reg(16u, 19u, 17u)),
+              "sub qword [rip],2 did not emit LDR / SUB X16,X16,#2 / STR");
+        CHECK(has_word(&f, a64_movz_x(17u, (uint16_t)g_rva)),
+              "sub qword [rip],2 did not materialise the RVA in X17");
+        CHECK(!has_word(&f, a64_movz_x(16u, (uint16_t)g_rva)),
+              "sub qword [rip],2 put the RVA in X16, which the SUB then clobbers");
+    }
+
+    /* cmp qword [rip+d], 3 ; ret - and it must store NOTHING. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 7u, 0, g_rva - code_rva, 3);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "cmp qword [rip],3 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        size_t i, stores = 0;
+        CHECK(has_seq3(&f, a64_ldr_reg(16u, 19u, 17u),
+                          a64_subs_imm(31u, 16u, 3u),
+                          a64_ldp_imgbase_pop()),
+              "cmp qword [rip],3 did not emit LDR / SUBS XZR,X16,#3 and then stop");
+        CHECK(has_word(&f, a64_movz_x(17u, (uint16_t)g_rva)) &&
+              !has_word(&f, a64_movz_x(16u, (uint16_t)g_rva)),
+              "cmp qword [rip],3 did not keep the RVA in X17 and out of X16");
+        for (i = 0; i < f.n; i++)
+            if (f.words[i] == a64_str_reg(16u, 19u, 17u) ||
+                f.words[i] == a64_stur(16u, 15u, 0))
+                stores++;
+        CHECK(stores == 0,
+              "cmp qword [rip],3 emitted %zu store(s): a compare writes nothing back",
+              stores);
+    }
+
+    /* The 32-bit form must use the W encoders throughout, because AArch64's
+     * zero-extension is what makes a 32-bit x86 write match. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 0u, 1, g_rva - code_rva, 1);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "add dword [rip],1 returned %s", tr_status_name(st));
+    if (st == TR_OK)
+        CHECK(has_seq3(&f, a64_ldr_reg_w(16u, 19u, 17u),
+                          a64_add_w_imm(16u, 16u, 1u),
+                          a64_str_reg_w(16u, 19u, 17u)),
+              "add dword [rip],1 did not use the 32-bit load/arith/store encoders");
+
+    /* mov qword [rip+d], imm32 ; ret - an immediate store to a global. This is how a
+     * compiler initialises a file-scope variable, and 181 functions stopped here. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_c7(body, 0, 0, g_rva - code_rva, 0x2Au);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "mov qword [rip],0x2A returned %s (%s)", tr_status_name(st),
+          f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_movz_x(17u, (uint16_t)g_rva),
+                          a64_movz_x(16u, 0x2Au),
+                          a64_str_reg(16u, 19u, 17u)),
+              "mov qword [rip],0x2A did not emit RVA / value / STR in that order");
+        CHECK(!has_word(&f, a64_movz_x(16u, (uint16_t)g_rva)),
+              "mov qword [rip],0x2A built the RVA in X16, which the value overwrites");
+    }
+
+    /* The 32-bit immediate store, with a value that needs two words to build: the
+     * RVA still has to survive them, which is why it lives in X17. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_c7(body, 0, 1, g_rva - code_rva, 0x00010002u);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_OK, "mov dword [rip],0x10002 returned %s", tr_status_name(st));
+    if (st == TR_OK) {
+        CHECK(has_seq3(&f, a64_movz_w(16u, 0x0002u), a64_movk_w(16u, 0x0001u, 16u),
+                          a64_str_reg_w(16u, 19u, 17u)),
+              "mov dword [rip],0x10002 did not build the value in X16 and store it");
+        CHECK(f.words[0] == a64_stp_imgbase_push() &&
+              f.words[1] == a64_movz_x(17u, (uint16_t)g_rva),
+              "the RVA was not materialised before the value that clobbers X16");
+    }
+
+    /* An RVA outside the image is refused on its own reason, not translated into an
+     * access past the host mapping - the same bound the loads and stores make. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_grp1(body, 0, 0u, 0, 0x9000ULL - code_rva, 1);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMG_BASE,
+          "an out-of-image global returned %s/%s, expected TRR_IMG_BASE",
+          tr_status_name(st), tr_reason_name(f.reason));
+
+    /* No image base supplied at all: refused, with the reason that names the fix. */
+    memset(body, 0, sizeof body);
+    k = put_rip_rel_c7(body, 0, 0, g_rva - code_rva, 1u);
+    body[k++] = 0xC3;
+    memcpy(g, body, k); gn = k;
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, 0, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMG_BASE,
+          "a global store with no image base returned %s/%s",
+          tr_status_name(st), tr_reason_name(f.reason));
+
+    /* An immediate past the 12-bit field is still refused, now for the image form
+     * too: the arithmetic instruction cannot carry it. */
+    {   /* add qword [rip+d], 0x10000 : 48 81 05 d32 imm32 */
+        int64_t d = (int64_t)(g_rva - code_rva) - 11;
+        memset(body, 0, sizeof body);
+        k = 0;
+        body[k++] = 0x48u; body[k++] = 0x81u; body[k++] = 0x05u;
+        body[k++] = (uint8_t)(d & 0xFF);
+        body[k++] = (uint8_t)((d >> 8) & 0xFF);
+        body[k++] = (uint8_t)((d >> 16) & 0xFF);
+        body[k++] = (uint8_t)((d >> 24) & 0xFF);
+        body[k++] = 0x00; body[k++] = 0x00; body[k++] = 0x01; body[k++] = 0x00;
+        body[k++] = 0xC3;
+        memcpy(g, body, k); gn = k;
+    }
+    st = tr_translate_function_img(g, gn, img_va + code_rva, 0, img_va, img_sz,
+                                   NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_IMM_RANGE,
+          "0x81 with a 0x10000 immediate against a global returned %s/%s",
+          tr_status_name(st), tr_reason_name(f.reason));
 }
 
 static void test_resolver_tag_mismatch(void)
@@ -3722,14 +4113,6 @@ static void test_guest_program_loops(void)
 /* Does this exact three-word sequence appear contiguously anywhere in the body? Used
  * instead of fixed indices because where a body starts depends on which frame records
  * the whole function needs, not on the instruction being tested. */
-static int has_seq3(const tr_func *f, uint32_t a, uint32_t b, uint32_t c)
-{
-    size_t k;
-    for (k = 0; k + 2u < f->n; k++)
-        if (f->words[k] == a && f->words[k + 1u] == b && f->words[k + 2u] == c)
-            return 1;
-    return 0;
-}
 
 /* GRP1 with a memory destination: 459 functions on a real game module stopped at 0x83
  * and 109 at 0x81, while the register form of the same group already worked. The sharp
@@ -4291,6 +4674,7 @@ int main(void)
     test_mov_imm_to_stack();
     test_nop();
     test_grp1_memory();
+    test_grp1_image_destination();
     test_resolver_tag_mismatch();
     test_import_cell_needs_no_resolver();
     test_guest_to_guest_call();
