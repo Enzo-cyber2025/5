@@ -3835,6 +3835,26 @@ jobs:
                     try { $null = [System.IO.MemoryMappedFiles.MemoryMappedFile]::OpenExisting("Local\SCSTelemetry"); $mmfMini = $true } catch { $mmfMini = $false }
                     Trace "v106: mini-boot FIM — mark=$([int]$mkMini) mmf=$([int]$mmfMini)"
                     "mark=$([int]$mkMini) mmf=$([int]$mmfMini)" | Out-File "$PWD\pmon-mini.txt" -Encoding utf8
+                    # v107: (1) preserva o game.log do MINI-BOOT (o boot
+                    # principal vai sobrescreve-lo); (2) habilita o console
+                    # de desenvolvimento (~) — o ETS2 so abre o console com
+                    # g_console "1" no config.cfg do Documents; sem isso o
+                    # 'sdk reload' do menuwalk nao pode ser digitado. O
+                    # mini-boot ja criou o config.cfg no primeiro boot.
+                    try {
+                      Copy-Item "$env:USERPROFILE\Documents\Euro Truck Simulator 2\game.log.txt" "$PWD\game-log-miniboot.txt" -Force -ErrorAction Stop
+                      Trace "v107: game.log do mini-boot preservado"
+                    } catch { Trace "v107 miniboot-log: $($_.Exception.Message)" }
+                    try {
+                      $cfg107 = "$env:USERPROFILE\Documents\Euro Truck Simulator 2\config.cfg"
+                      if (Test-Path $cfg107) {
+                        $c107 = Get-Content $cfg107 -Raw
+                        if ($c107 -match 'uset g_console "0"') { $c107 = $c107 -replace 'uset g_console "0"', 'uset g_console "1"'; Trace "v107: g_console 0->1 (console ~ habilitado)" }
+                        if ($c107 -match 'uset g_developer "0"') { $c107 = $c107 -replace 'uset g_developer "0"', 'uset g_developer "1"'; Trace "v107: g_developer 0->1" }
+                        Set-Content $cfg107 $c107 -NoNewline -Encoding ASCII
+                        Trace "v107: config.cfg reescrito"
+                      } else { Trace "v107: config.cfg AUSENTE — console ficara OFF neste boot" }
+                    } catch { Trace "v107 cfg: $($_.Exception.Message)" }
                     # exporta CSV (pode ser grande) e filtra SO o que importa
                     # (job com teto de 5 min: se o export do procmon travar,
                     # o SOBE continua em vez de esperar o timeout do runner)
@@ -3846,21 +3866,53 @@ jobs:
                       if (Wait-Job $expJob -Timeout 300) { $null = Receive-Job $expJob }
                       else { Stop-Job $expJob -Force; Trace "v106: export procmon TIMEOUT (5 min) — seguindo sem CSV" }
                       Remove-Job $expJob -Force -ErrorAction SilentlyContinue
-                      Start-Sleep -Seconds 3
-                      if (Test-Path "$PWD\pmon-boot.csv") {
-                        $tot = 0
+                      # v107: A v106 PERDEU o dado decisivo — o /SaveAs roda
+                      # numa instancia GUI do procmon que CONTINUA viva depois
+                      # que o job do pwsh sai; 3 s depois o CSV ainda estava
+                      # aberto ("being used by another process") e o filtro
+                      # NUNCA rodou (pmon-filtrado.csv vazio = INCONCLUSIVO,
+                      # o PML foi deletado com o runner). Agora: esperar o CSV
+                      # parar de crescer, SO ENTAO matar a instancia
+                      # (/Terminate) e abrir com retry de 12x10 s.
+                      $csvP = "$PWD\pmon-boot.csv"
+                      $lastLen = -1; $estb = 0
+                      for ($k107 = 0; $k107 -lt 60; $k107++) {
+                        Start-Sleep -Seconds 5
+                        $curLen = if (Test-Path $csvP) { (Get-Item $csvP).Length } else { -1 }
+                        if ($curLen -ge 0 -and $curLen -eq $lastLen) { $estb++; if ($estb -ge 2) { break } } else { $estb = 0 }
+                        $lastLen = $curLen
+                      }
+                      Trace "v107: csv do procmon estabilizado em $lastLen bytes ($($k107*5)s)"
+                      & $pmExe /Terminate 2>$null
+                      Start-Sleep -Seconds 5
+                      $sr107 = $null
+                      for ($k107 = 0; $k107 -lt 12 -and -not $sr107; $k107++) {
+                        try { $sr107 = [System.IO.StreamReader]::new($csvP) } catch { Start-Sleep -Seconds 10 }
+                      }
+                      if ($sr107) {
+                        # 3 saidas: (1) pmon-filtrado.csv = MESMO filtro v106
+                        # (responde: o jogo tocou chave/dir de plugins?);
+                        # (2) pmon-jogo-todo.txt = TODO registro/load/library
+                        # do eurotrucks2 (cap 30000 — mostra QUAIS chaves o
+                        # loader deveria ter tocado e nao tocou);
+                        # (3) pmon-bruto-head.txt = 300 primeiras linhas do
+                        # CSV bruto (formato/colunas para debug).
+                        $tot = 0; $nF = 0; $nT = 0
                         $sw = [System.IO.StreamWriter]::new("$PWD\pmon-filtrado.csv")
-                        $sr = [System.IO.StreamReader]::new("$PWD\pmon-boot.csv")
-                        while ($null -ne ($ln = $sr.ReadLine())) {
+                        $st = [System.IO.StreamWriter]::new("$PWD\pmon-jogo-todo.txt")
+                        $sh = [System.IO.StreamWriter]::new("$PWD\pmon-bruto-head.txt")
+                        while ($null -ne ($ln = $sr107.ReadLine())) {
                           $tot++
-                          if ($ln -match "eurotrucks2" -and $ln -match "Plugins|plugins|scs-telemetry|ets2-telemetry|SCS Software") { $sw.WriteLine($ln) }
+                          if ($tot -le 300) { $sh.WriteLine($ln) }
+                          if ($ln -match "eurotrucks2" -and $ln -match "Plugins|plugins|scs-telemetry|ets2-telemetry|SCS Software") { $sw.WriteLine($ln); $nF++ }
+                          if ($nT -lt 30000 -and $ln -match "eurotrucks2" -and $ln -match "RegOpenKey|RegQueryKey|RegEnumKey|Load Image|LoadLibrary|Thread Create|Process Create|CreateFile") { $st.WriteLine($ln); $nT++ }
                         }
-                        $sr.Close(); $sw.Close()
-                        Remove-Item "$PWD\pmon-boot.csv" -Force -ErrorAction SilentlyContinue
+                        $sr107.Close(); $sw.Close(); $st.Close(); $sh.Close()
+                        Remove-Item $csvP -Force -ErrorAction SilentlyContinue
                         Remove-Item "$PWD\pmon-boot.pml" -Force -ErrorAction SilentlyContinue
-                        Trace "v106: procmon CSV filtrado — $tot eventos totais em pmon-filtrado.csv"
-                      } else { Trace "v106: procmon NAO gerou CSV (export falhou)" }
-                    } catch { Trace "v106 csv: $($_.Exception.Message)" }
+                        Trace "v107: procmon CSV LIDO — $tot eventos, $nF de plugins, $nT reg/load em pmon-jogo-todo.txt"
+                      } else { Trace "v107: CSV do procmon NUNCA liberado (handle preso — sem filtro)" }
+                    } catch { Trace "v107 csv: $($_.Exception.Message)" }
                   } else { Trace "v106: procmon.exe nao encontrado no zip" }
                 } catch { Trace "v106 procmon: $($_.Exception.Message)" }
                 # v88: MENU-WALK — a v87 provou o device dx11 NO AR (SM5X,
@@ -3888,6 +3940,39 @@ jobs:
             if (SendInput(2, in, sizeof(INPUT)) != 2 && lg) { fprintf(lg, "[%u] ERRO SendInput (%s) gle=%u\n", GetTickCount(), what, GetLastError()); fflush(lg); }
             else if (lg) { fprintf(lg, "[%u] tap %s\n", GetTickCount(), what); fflush(lg); }
             Sleep(ms);
+          }
+          /* v107: digitar texto no jogo — SCAN CODES (set 1), o mesmo
+           * mecanismo das teclas W/Enter que o jogo ACEITOU (DirectInput8
+           * ler raw input; KEYEVENTF_UNICODE/VK_PACKET pode ser ignorado). */
+          static WORD scan_de(char c) {
+            switch (c) {
+              case 'a': return 0x1E; case 'b': return 0x30; case 'c': return 0x2E; case 'd': return 0x20;
+              case 'e': return 0x12; case 'f': return 0x21; case 'g': return 0x22; case 'h': return 0x23;
+              case 'i': return 0x17; case 'j': return 0x24; case 'k': return 0x25; case 'l': return 0x26;
+              case 'm': return 0x32; case 'n': return 0x31; case 'o': return 0x18; case 'p': return 0x19;
+              case 'q': return 0x10; case 'r': return 0x13; case 's': return 0x1F; case 't': return 0x14;
+              case 'u': return 0x16; case 'v': return 0x2F; case 'w': return 0x11; case 'x': return 0x2D;
+              case 'y': return 0x15; case 'z': return 0x2C; case ' ': return 0x39;
+              case '0': return 0x0B; case '1': return 0x02; case '2': return 0x03; case '3': return 0x04;
+              case '4': return 0x05; case '5': return 0x06; case '6': return 0x07; case '7': return 0x08;
+              case '8': return 0x09; case '9': return 0x0A; case '.': return 0x34; case '_': return 0x0C;
+              default: return 0;
+            }
+          }
+          static void digita(const char *s) {
+            INPUT in[2];
+            const char *p;
+            WORD sc;
+            for (p = s; *p; p++) {
+              sc = scan_de(*p);
+              if (!sc) continue;
+              ZeroMemory(in, sizeof(in));
+              in[0].type = INPUT_KEYBOARD; in[0].ki.wScan = sc; in[0].ki.dwFlags = KEYEVENTF_SCANCODE;
+              in[1].type = INPUT_KEYBOARD; in[1].ki.wScan = sc; in[1].ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
+              SendInput(2, in, sizeof(INPUT));
+              Sleep(120);
+            }
+            if (lg) { fprintf(lg, "[%u] digitado '%s'\n", GetTickCount(), s); fflush(lg); }
           }
           static int foca_forte(void) {
             HWND w = FindWindowW(NULL, L"Euro Truck Simulator 2");
@@ -4090,6 +4175,56 @@ jobs:
             SelectObject(dc, old);
             DeleteObject(bm); DeleteDC(dc); ReleaseDC(NULL, sc);
             if (lg) { fprintf(lg, "---- fim ascii %s ----\n", tag); fflush(lg); }
+          }
+          /* v107: ASCII da METADE INFERIOR — o console do ETS2 (overlay
+           * aberto com ~) ocupa a parte de baixo da tela; o ascii_dump
+           * classico corta em y=600 e perderia a area do comando. */
+          static void ascii_dump_low(const char *tag) {
+            HDC sc = GetDC(NULL);
+            HDC dc = CreateCompatibleDC(sc);
+            int x0 = 10, y0 = 390, x1 = 1010, y1 = 755, w = x1 - x0 + 1, h = y1 - y0 + 1;
+            int cols = 100, rows = 26, stride, gx, gy, x, y, som, cnt;
+            HBITMAP bm = CreateCompatibleBitmap(sc, w, h);
+            HBITMAP old = (HBITMAP)SelectObject(dc, bm);
+            BITMAPINFO bi;
+            unsigned char *bits;
+            static const char ramp2[11] = " .:-=+*#%@";
+            char line[104];
+            ZeroMemory(&bi, sizeof(bi));
+            bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+            bi.bmiHeader.biWidth = w;
+            bi.bmiHeader.biHeight = h;
+            bi.bmiHeader.biPlanes = 1;
+            bi.bmiHeader.biBitCount = 24;
+            bi.bmiHeader.biCompression = BI_RGB;
+            stride = (w * 3 + 3) & ~3;
+            bits = (unsigned char *)malloc(stride * h);
+            if (lg) { fprintf(lg, "---- ascii-low %s ----\n", tag); fflush(lg); }
+            if (bits) {
+              BitBlt(dc, 0, 0, w, h, sc, x0, y0, SRCCOPY);
+              SelectObject(dc, old);
+              if (GetDIBits(sc, bm, 0, h, bits, &bi, DIB_RGB_COLORS)) {
+                for (gy = 0; gy < rows; gy++) {
+                  for (gx = 0; gx < cols; gx++) {
+                    som = 0; cnt = 0;
+                    for (y = gy * h / rows; y < (gy + 1) * h / rows; y += 3) {
+                      unsigned char *rowb = bits + (h - 1 - y) * stride;
+                      for (x = gx * w / cols; x < (gx + 1) * w / cols; x += 3) {
+                        unsigned char *px = rowb + x * 3;
+                        som += (px[2] * 30 + px[1] * 59 + px[0] * 11) / 100; cnt++;
+                      }
+                    }
+                    line[gx] = ramp2[(cnt ? som / cnt : 0) * 10 / 256];
+                  }
+                  line[cols] = 0;
+                  if (lg) { fprintf(lg, "%s\n", line); fflush(lg); }
+                }
+              }
+              free(bits);
+            }
+            SelectObject(dc, old);
+            DeleteObject(bm); DeleteDC(dc); ReleaseDC(NULL, sc);
+            if (lg) { fprintf(lg, "---- fim ascii-low %s ----\n", tag); fflush(lg); }
           }
           static int conta_bright(int x0, int y0, int x1, int y1, int thr) {
             HDC sc = GetDC(NULL);
@@ -4489,6 +4624,49 @@ jobs:
             }
             Sleep(15000);
             ascii_dump("fim");
+            /* v107: CONSOLE DO JOGO — 'sdk reload' / 'sdk reinit'. O readme
+             * oficial do SDK SCS (scs_sdk/readme.txt) documenta os comandos
+             * console que re-enumera TODOS os plugins (dir plugins/ ao lado
+             * do binario + valores em HKLM\...\SCS Software\<GAME>\Plugins).
+             * v104-v106: o load NO BOOT nunca aconteceu (mark=0 mmf=0 com
+             * DLL valida em 4 dirs, registro metodo 2 e o plugin conhecido-
+             * -bom RenCloud presente) — o 'sdk reload' e a via de carregar
+             * AGORA com o jogo ja no gameworld. Requer g_console "1" no
+             * config.cfg (setado no passo SOBE antes do boot principal).
+             * Resposta binaria: mark (arquivo do DllMain) + MMF viva. */
+            {
+              FILE *fc;
+              int mk1 = 0, mm1 = 0, mk2 = 0, mm2 = 0;
+              HANDLE hm;
+              foca_forte();
+              tap(0x29, 6000, "~ abre console");
+              ascii_dump_low("cons-aberto");
+              digita("sdk reload");
+              tap(0x1C, 20000, "Enter (sdk reload)");
+              ascii_dump_low("cons-reload");
+              shot("cons-reload");
+              mk1 = (GetFileAttributesA("C:\\ets2demo\\game-ets2ai-telemetry.log") != INVALID_FILE_ATTRIBUTES);
+              hm = OpenFileMappingA(FILE_MAP_READ, FALSE, "Local\\SCSTelemetry");
+              if (hm) { mm1 = 1; CloseHandle(hm); }
+              if (lg) { fprintf(lg, "[%u] v107 sdk reload: mark=%d mmf=%d\n", GetTickCount(), mk1, mm1); fflush(lg); }
+              Sleep(15000);
+              digita("sdk reinit");
+              tap(0x1C, 20000, "Enter (sdk reinit)");
+              ascii_dump_low("cons-reinit");
+              shot("cons-reinit");
+              mk2 = (GetFileAttributesA("C:\\ets2demo\\game-ets2ai-telemetry.log") != INVALID_FILE_ATTRIBUTES);
+              hm = OpenFileMappingA(FILE_MAP_READ, FALSE, "Local\\SCSTelemetry");
+              if (hm) { mm2 = 1; CloseHandle(hm); }
+              if (lg) { fprintf(lg, "[%u] v107 sdk reinit: mark=%d mmf=%d\n", GetTickCount(), mk2, mm2); fflush(lg); }
+              tap(0x29, 4000, "~ fecha console");
+              ascii_dump_low("cons-fim");
+              fc = fopen("console-sdk.txt", "w");
+              if (fc) {
+                fprintf(fc, "sdk reload: mark=%d mmf=%d\n", mk1, mm1);
+                fprintf(fc, "sdk reinit: mark=%d mmf=%d\n", mk2, mm2);
+                fclose(fc);
+              }
+            }
             if (lg) { fprintf(lg, "[%u] fim (1a)\n", GetTickCount()); fflush(lg); fclose(lg); }
             return 0;
           }
@@ -5132,7 +5310,7 @@ jobs:
           cp shot-pmon-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-modulos.txt pmon-mini.txt rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
