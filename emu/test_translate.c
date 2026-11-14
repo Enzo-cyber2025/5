@@ -362,9 +362,11 @@ static void check_exe_shape(const uint32_t *words, size_t n, uint64_t host_addr,
     CHECK(words[0] == 0xA9BF7BFDu, "%s: STP encoding drifted", where);
     CHECK(words[1] == a64_movz_x(1, imm), "%s: mov rcx,imm -> 0x%08X", where, words[1]);
     CHECK(words[n - 4u] == a64_blr(16), "%s: blr -> 0x%08X", where, words[n - 4u]);
-    CHECK(words[n - 3u] == a64_add_x_imm(0, 0, 1), "%s: add rax,1 -> 0x%08X", where,
+    /* ADDS rather than ADD: x86's `add rax,1` writes flags and the emitted form now
+     * does too. Both halves of the pin move together, the encoder and the literal. */
+    CHECK(words[n - 3u] == a64_adds_imm(0, 0, 1), "%s: add rax,1 -> 0x%08X", where,
           words[n - 3u]);
-    CHECK(words[n - 3u] == 0x91000400u, "%s: add x0,x0,#1 drifted", where);
+    CHECK(words[n - 3u] == 0xB1000400u, "%s: adds x0,x0,#1 drifted", where);
     CHECK(words[n - 2u] == a64_ldp_frame_pop(), "%s: word n-2 is 0x%08X, not the pop",
           where, words[n - 2u]);
     CHECK(words[n - 2u] == 0xA8C17BFDu, "%s: LDP encoding drifted", where);
@@ -472,6 +474,26 @@ static void *code_page(const uint32_t *words, size_t n, size_t *out_len)
 
 /* ------------------------------------------------------------------ tests */
 
+/* Locate a contiguous triple of emitted words. Emitted bodies do not start at a fixed
+ * index: the prologue in front of them depends on which frame records the whole
+ * function needs, so an assertion on words[0] tests the prologue, not the instruction. */
+static int has_seq3(const tr_func *f, uint32_t a, uint32_t b, uint32_t c)
+{
+    size_t k;
+    for (k = 0; k + 2u < f->n; k++)
+        if (f->words[k] == a && f->words[k + 1u] == b && f->words[k + 2u] == c)
+            return 1;
+    return 0;
+}
+
+static int has_word(const tr_func *f, uint32_t w)
+{
+    size_t k;
+    for (k = 0; k < f->n; k++)
+        if (f->words[k] == w) return 1;
+    return 0;
+}
+
 static void test_images_are_real(void)
 {
     buf dll = build_dll(), exe = build_exe();
@@ -531,10 +553,10 @@ static void test_translation(void)
     CHECK(o.guest_bytes == sizeof(DLL_CODE), "dll consumed %u of %zu bytes",
           o.guest_bytes, sizeof(DLL_CODE));
     if (o.n == 3) {
-        CHECK(o.words[0] == a64_add_x_imm(1, 1, 3),
+        CHECK(o.words[0] == a64_adds_imm(1, 1, 3),
               "add rcx,3 -> 0x%08X, expected 0x%08X", o.words[0],
-              a64_add_x_imm(1, 1, 3));
-        CHECK(o.words[0] == 0x91000C21u, "add x1,x1,#3 encoding drifted");
+              a64_adds_imm(1, 1, 3));
+        CHECK(o.words[0] == 0xB1000C21u, "adds x1,x1,#3 encoding drifted");
         CHECK(o.words[1] == 0xAA0103E0u, "mov x0,x1 -> 0x%08X", o.words[1]);
         CHECK(o.words[2] == 0xD65F03C0u, "ret -> 0x%08X", o.words[2]);
     }
@@ -603,7 +625,8 @@ static void test_function_translation(void)
               f.words[0]);
         CHECK(f.words[1] == 0x8B010000u, "add rax,rcx -> 0x%08X, expected ADD X0,X0,X1",
               f.words[1]);
-        CHECK(f.words[2] == 0xD1000421u, "sub rcx,1 -> 0x%08X, expected SUB X1,X1,#1",
+        CHECK(f.words[2] == 0xF1000421u,
+              "sub rcx,1 -> 0x%08X, expected SUBS X1,X1,#1 - x86 writes flags here",
               f.words[2]);
         CHECK(f.words[3] == 0xF100003Fu, "cmp rcx,0 -> 0x%08X, expected SUBS XZR,X1,#0",
               f.words[3]);
@@ -623,14 +646,20 @@ static void test_function_translation(void)
 
     printf("flags are only read where this translator produced them\n");
     {
-        /* add rax,1 ; jz +2 ; ret  -- the jz would read flags that x86 set but
-         * the emitted ADD did not. */
+        /* mov rax,1 ; jz +0 ; ret  -- the jz would read flags that nothing produced.
+         *
+         * This case used to be `add rax,1`, which was a fair example only while the
+         * emitted ADD did not set flags. x86's ADD does set them, so the translator now
+         * emits ADDS and that sequence translates correctly - leaving the guard with no
+         * coverage if this test had simply been deleted. A MOV sets no flags on either
+         * architecture, so refusing it is right and stays right. */
         /* disp 0, so the jz targets the RET and stays inside the buffer: a
          * displacement of 2 would leave the function and be refused for that
          * reason first, never reaching the flag check under test. */
-        static const uint8_t bad[] = { 0x48,0x83,0xC0,0x01, 0x74,0x00, 0xC3 };
+        static const uint8_t bad[] = { 0x48,0xC7,0xC0,0x01,0x00,0x00,0x00,
+                                       0x74,0x00, 0xC3 };
         st = tr_translate_function(bad, sizeof(bad), IMAGE_BASE, NULL, NULL, &f);
-        CHECK(st == TR_UNSUPPORTED, "jz after a plain add returned %s",
+        CHECK(st == TR_UNSUPPORTED, "jz after a mov returned %s",
               tr_status_name(st));
         CHECK(f.detail && strstr(f.detail, "flags") != NULL,
               "detail '%s' does not say the problem is flags", f.detail ? f.detail : "?");
@@ -689,10 +718,13 @@ static void test_function_translation(void)
         CHECK(f.needs_frame == 0, "a function with no call was given a frame record");
     }
     {
-        /* add rax,1 ; jz 0 ; ret - refused by the flag-liveness rule, which fires
+        /* mov rax,1 ; jz 0 ; ret - refused by the flag-liveness rule, which fires
          * after planning. The record must point at the branch and must NOT offer
-         * an opcode, because the branch is not what the subset lacks. */
-        static const uint8_t g[] = { 0x48,0x83,0xC0,0x01, 0x74,0x00, 0xC3 };
+         * an opcode, because the branch is not what the subset lacks. The instruction
+         * before the branch is a MOV rather than an ADD for the reason recorded above:
+         * an ADD now sets flags and would no longer reach this rule. */
+        static const uint8_t g[] = { 0x48,0xC7,0xC0,0x01,0x00,0x00,0x00,
+                                     0x74,0x00, 0xC3 };
         st = tr_translate_function(g, sizeof(g), IMAGE_BASE, NULL, NULL, &f);
         CHECK(st == TR_UNSUPPORTED, "flags case returned %s", tr_status_name(st));
         CHECK(f.reason == TRR_FLAGS, "reason %s, expected flags",
@@ -850,7 +882,7 @@ static void test_unsupported_is_refused(void)
         static const uint8_t neg[] = { 0x48, 0x83, 0xE8, 0x05, 0xC3 }; /* sub rax,5 */
         st = tr_translate_run(neg, sizeof(neg), IMAGE_BASE + TEXT_VA, NULL, NULL, &o);
         CHECK(st == TR_OK, "sub rax,5 returned %s", tr_status_name(st));
-        CHECK(o.n == 2 && o.words[0] == a64_sub_x_imm(0, 0, 5),
+        CHECK(o.n == 2 && o.words[0] == a64_subs_imm(0, 0, 5),
               "sub rax,5 -> 0x%08X", o.n ? o.words[0] : 0u);
     }
     {
@@ -862,7 +894,7 @@ static void test_unsupported_is_refused(void)
                                         0xC3 };   /* add rcx, 0x10000 */
         st = tr_translate_run(fits, sizeof(fits), IMAGE_BASE + TEXT_VA, NULL, NULL, &o);
         CHECK(st == TR_OK, "add rax,1000 returned %s", tr_status_name(st));
-        CHECK(o.n == 2 && o.words[0] == a64_add_x_imm(0, 0, 1000),
+        CHECK(o.n == 2 && o.words[0] == a64_adds_imm(0, 0, 1000),
               "add rax,1000 -> 0x%08X", o.n ? o.words[0] : 0u);
         st = tr_translate_run(big, sizeof(big), IMAGE_BASE + TEXT_VA, NULL, NULL, &o);
         CHECK(st == TR_UNSUPPORTED, "add rcx,0x10000 returned %s", tr_status_name(st));
@@ -877,13 +909,54 @@ static void test_unsupported_is_refused(void)
                                           0xC3 };  /* add rax, -5 */
         st = tr_translate_run(subbig, sizeof(subbig), IMAGE_BASE + TEXT_VA,
                               NULL, NULL, &o);
-        CHECK(st == TR_OK && o.n == 2 && o.words[0] == a64_sub_x_imm(0, 0, 256),
+        CHECK(st == TR_OK && o.n == 2 && o.words[0] == a64_subs_imm(0, 0, 256),
               "sub rax,256 -> 0x%08X (%s)", o.n ? o.words[0] : 0u, tr_status_name(st));
         st = tr_translate_run(addneg, sizeof(addneg), IMAGE_BASE + TEXT_VA,
                               NULL, NULL, &o);
-        CHECK(st == TR_OK && o.n == 2 && o.words[0] == a64_sub_x_imm(0, 0, 5),
+        CHECK(st == TR_OK && o.n == 2 && o.words[0] == a64_subs_imm(0, 0, 5),
               "add rax,-5 must emit SUB -> 0x%08X (%s)",
               o.n ? o.words[0] : 0u, tr_status_name(st));
+    }
+
+    /* The two emitters must agree, word for word.
+     *
+     * tr_translate_run has no production caller: the sweep, the prewarmer and every
+     * test that executes code all go through tr_translate_function. So it is a second
+     * emitter for the same subset, kept alive by tests that pin its own output - which
+     * is the weakest kind of pin, because it passes whatever this path happens to do.
+     * It drifted once already, when the live path started setting flags on GRP1 and
+     * this one did not, and the only reason that showed up is that a literal here
+     * disagreed. Comparing the two directly turns every future change to either one
+     * into a failure until they are brought back together. */
+    {
+        static const uint8_t both[] = {
+            0x48,0xC7,0xC1,0x05,0x00,0x00,0x00,   /* mov rcx,5   */
+            0x48,0x83,0xC1,0x03,                  /* add rcx,3   */
+            0x48,0x83,0xE9,0x01,                  /* sub rcx,1   */
+            0x48,0x89,0xC8,                       /* mov rax,rcx */
+            0xC3                                  /* ret         */
+        };
+        tr_output o2;
+        tr_func   f2;
+        tr_status s1, s2;
+        size_t    wi;      /* not `i`: the enclosing function already has one, and
+                            * -Wshadow is on */
+        s1 = tr_translate_run(both, sizeof(both), IMAGE_BASE + TEXT_VA, NULL, NULL, &o2);
+        s2 = tr_translate_function(both, sizeof(both), IMAGE_BASE + TEXT_VA,
+                                   NULL, NULL, &f2);
+        CHECK(s1 == TR_OK && s2 == TR_OK,
+              "the equivalence case returned %s from the straight-line path and %s "
+              "from the live one", tr_status_name(s1), tr_status_name(s2));
+        if (s1 == TR_OK && s2 == TR_OK) {
+            CHECK(o2.n == f2.n,
+                  "the two emitters produced %zu and %zu words for the same bytes",
+                  o2.n, f2.n);
+            for (wi = 0; wi < o2.n && wi < f2.n; wi++)
+                CHECK(o2.words[wi] == f2.words[wi],
+                      "word %zu differs: the straight-line path emitted 0x%08X, the "
+                      "live one 0x%08X - the two emitters have drifted",
+                      wi, o2.words[wi], f2.words[wi]);
+        }
     }
 }
 
@@ -1355,11 +1428,13 @@ static void test_guest_stack_translation(void)
             CHECK(f.words[0] == a64_stp_gstack_push(),
                   "prologue 0x%08X, expected STP X14,X15,[SP,#-16]! 0x%08X",
                   f.words[0], a64_stp_gstack_push());
-            CHECK(f.words[1] == a64_sub_x_imm(14, 14, 0x28),
-                  "sub rsp,0x28 -> 0x%08X, expected SUB X14,X14,#0x28 0x%08X",
-                  f.words[1], a64_sub_x_imm(14, 14, 0x28));
-            CHECK(f.words[2] == a64_add_x_imm(14, 14, 0x28),
-                  "add rsp,0x28 -> 0x%08X, expected ADD X14,X14,#0x28", f.words[2]);
+            CHECK(f.words[1] == a64_subs_imm(14, 14, 0x28),
+                  "sub rsp,0x28 -> 0x%08X, expected SUBS X14,X14,#0x28 "
+                  "0x%08X - a GRP1 with a register destination writes flags in x86, "
+                  "so it does here too",
+                  f.words[1], a64_subs_imm(14, 14, 0x28));
+            CHECK(f.words[2] == a64_adds_imm(14, 14, 0x28),
+                  "add rsp,0x28 -> 0x%08X, expected ADDS X14,X14,#0x28", f.words[2]);
             CHECK(f.words[3] == a64_ldp_gstack_pop(),
                   "epilogue 0x%08X, expected LDP X14,X15,[SP],#16", f.words[3]);
             CHECK(f.words[4] == a64_ret(), "last word 0x%08X, expected RET", f.words[4]);
@@ -1405,7 +1480,7 @@ static void test_guest_stack_translation(void)
                   f.words[1], a64_str_pre(15, 14, -8));
             CHECK(f.words[2] == a64_mov_reg(15, 14),
                   "mov rbp,rsp -> 0x%08X, expected MOV X15,X14", f.words[2]);
-            CHECK(f.words[3] == a64_sub_x_imm(14, 14, 0x20),
+            CHECK(f.words[3] == a64_subs_imm(14, 14, 0x20),
                   "sub rsp,0x20 -> 0x%08X", f.words[3]);
             CHECK(f.words[4] == a64_stur(0, 15, -8),
                   "mov [rbp-8],rax -> 0x%08X, expected STUR X0,[X15,#-8] 0x%08X",
@@ -1436,13 +1511,13 @@ static void test_guest_stack_translation(void)
         CHECK(f.n == 7, "emitted %zu words, expected 7", f.n);
         if (f.n == 7) {
             CHECK(f.words[0] == a64_stp_gstack_push(), "prologue 0x%08X", f.words[0]);
-            CHECK(f.words[1] == a64_sub_x_imm(14, 14, 0x20),
+            CHECK(f.words[1] == a64_subs_imm(14, 14, 0x20),
                   "sub rsp,0x20 -> 0x%08X", f.words[1]);
             CHECK(f.words[2] == a64_str_pre(0, 14, -8),
                   "push rax -> 0x%08X, expected STR X0,[X14,#-8]!", f.words[2]);
             CHECK(f.words[3] == a64_ldr_post(0, 14, 8),
                   "pop rax -> 0x%08X, expected LDR X0,[X14],#8", f.words[3]);
-            CHECK(f.words[4] == a64_add_x_imm(14, 14, 0x20),
+            CHECK(f.words[4] == a64_adds_imm(14, 14, 0x20),
                   "add rsp,0x20 -> 0x%08X", f.words[4]);
             CHECK(f.words[5] == a64_ldp_gstack_pop(), "epilogue 0x%08X", f.words[5]);
             CHECK(f.words[6] == a64_ret(), "last word 0x%08X, expected RET", f.words[6]);
@@ -2061,6 +2136,147 @@ static void test_width32_translation(void)
               "xor rax,rax -> 0x%08X, expected 0xD2800000", f.n ? f.words[0] : 0u);
     }
 }
+
+/* GRP1 writes flags, so a conditional branch straight after one is now translatable -
+ * and in exactly one combination it still is not. These four cases are the whole rule,
+ * checked at translation level so they run on every host rather than only under QEMU.
+ *
+ * AArch64 has no negative immediate, so the emitter picks ADDS or SUBS from the sign of
+ * the effect. Where the emitted direction matches the guest's the flags are identical;
+ * where it does not, carry and overflow are not, because x86 sets CF from a borrow out
+ * of a subtraction and ARM sets C from a carry out of an addition. `sub rax,-5` is the
+ * mismatch and stays refused. Producing flags nobody declared is harmless; declaring
+ * flags that are wrong would let a branch take the wrong edge. */
+static void test_grp1_flags_translation(void)
+{
+    /* add rax,1 ; jz -> ret ; ret */
+    static const uint8_t addpos[] = { 0x48,0x83,0xC0,0x01, 0x74,0x00, 0xC3 };
+    /* sub rcx,1 ; jz -> ret ; ret */
+    static const uint8_t subpo[]  = { 0x48,0x83,0xE9,0x01, 0x74,0x00, 0xC3 };
+    /* sub rax,-5 ; jz -> ret ; ret - the inexact direction */
+    static const uint8_t subneg[] = { 0x48,0x83,0xE8,0xFB, 0x74,0x00, 0xC3 };
+    /* add rax,-5 ; jz -> ret ; ret - a negative add, which emits an exact SUBS */
+    static const uint8_t addneg[] = { 0x48,0x83,0xC0,0xFB, 0x74,0x00, 0xC3 };
+    tr_func   f;
+    tr_status st;
+
+    printf("GRP1 flags reach the branch that follows, except where they would be wrong\n");
+
+    st = tr_translate_function(addpos, sizeof(addpos), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "add rax,1 followed by jz returned %s (%s) - x86 sets flags "
+                       "here, so refusing this was giving up an exact translation",
+          tr_status_name(st), f.detail ? f.detail : "?");
+    if (st == TR_OK) {
+        CHECK(has_word(&f, a64_adds_imm(0u, 0u, 1u)),
+              "add rax,1 did not emit ADDS X0,X0,#1");
+        CHECK(!has_word(&f, a64_add_x_imm(0u, 0u, 1u)),
+              "add rax,1 still emits the flag-clearing ADD, which the jz after it "
+              "would read as stale flags");
+    }
+
+    st = tr_translate_function(subpo, sizeof(subpo), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "sub rcx,1 followed by jz returned %s", tr_status_name(st));
+    if (st == TR_OK)
+        CHECK(has_word(&f, a64_subs_imm(1u, 1u, 1u)),
+              "sub rcx,1 did not emit SUBS X1,X1,#1");
+
+    st = tr_translate_function(addneg, sizeof(addneg), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_OK, "add rax,-5 followed by jz returned %s", tr_status_name(st));
+    if (st == TR_OK)
+        CHECK(has_word(&f, a64_subs_imm(0u, 0u, 5u)),
+              "add rax,-5 did not emit SUBS X0,X0,#5: adding -5 and subtracting 5 are "
+              "the same arithmetic, flags included");
+
+    st = tr_translate_function(subneg, sizeof(subneg), IMAGE_BASE, NULL, NULL, &f);
+    CHECK(st == TR_UNSUPPORTED && f.reason == TRR_FLAGS,
+          "sub rax,-5 followed by jz returned %s/%s, expected a flags refusal - the "
+          "emitted form would be an addition of 5, whose carry and overflow are not "
+          "the ones x86 sets", tr_status_name(st), tr_reason_name(f.reason));
+    CHECK(f.detail && strstr(f.detail, "flags") != NULL,
+          "the refusal says '%s', which does not name flags as the problem",
+          f.detail ? f.detail : "?");
+}
+
+#if defined(__aarch64__)
+/* GRP1's own flags, executed on real ARM64.
+ *
+ * x86's `add`/`sub`/`cmp` with an immediate all write flags, and until now only the
+ * compare did in the emitted code - so `sub rcx,1 ; jnz loop` was refused for want of
+ * flags the guest instruction really does produce. Emitting SUBS/ADDS instead of
+ * SUB/ADD supplies them, and these two programs are the evidence that what arrives is
+ * what x86 would have set: one drives a countdown loop with no compare anywhere in it,
+ * the other separates the 32-bit from the 64-bit flag result. */
+static void test_grp1_flags_execute(void)
+{
+    gs_arena a;
+    uint64_t r = 0;
+    int      sig = 0;
+
+    printf("executing a branch driven by GRP1's own flags\n");
+    if (!gs_alloc(4096, &a)) {
+        CHECK(0, "could not allocate a guest stack arena: %s", gs_last_error());
+        return;
+    }
+
+    /* mov rcx,5 ; xor rax,rax ; L: add rax,rcx ; sub rcx,1 ; jnz L ; ret
+     *
+     * There is no cmp in this program. The branch reads the flags `sub rcx,1` wrote.
+     * The sum 5+4+3+2+1 is 15, and the three ways this can go wrong all give a
+     * different number: no flags at all and the branch is refused before it runs,
+     * flags that never clear and it loops until the alarm, flags that clear a
+     * iteration early and the sum is short. */
+    {   static const uint8_t g[] = { 0x48,0xC7,0xC1,0x05,0x00,0x00,0x00,
+                                     0x48,0x31,0xC0,
+                                     0x48,0x01,0xC8,
+                                     0x48,0x83,0xE9,0x01,
+                                     0x75,0xF7,
+                                     0xC3 };
+        if (run_guest("64-bit countdown on SUB's own flags", g, sizeof(g), &a, 0u,
+                      &r, &sig))
+            CHECK(r == 15u,
+                  "5+4+3+2+1 returned %llu, expected 15 - the branch reads the flags "
+                  "`sub rcx,1` writes, and there is no cmp in the program",
+                  (unsigned long long)r);
+        else
+            CHECK(0, "the countdown did not run");
+    }
+
+    /* mov rcx,0x100000000 ; sub ecx,1 ; js -> nine ; mov eax,7 ; ret ; mov eax,9 ; ret
+     *
+     * The counter's upper half is dirty on purpose. `sub ecx,1` is a 32-bit
+     * operation, so the result is 0xFFFFFFFF and the sign flag comes from bit 31:
+     * JS is taken and the program returns 9. A translation that emitted the 64-bit
+     * SUBS instead would compute the same low half but take N from bit 63, which is
+     * clear, fall through, and return 7. Both are plausible return values from a
+     * program that ran to completion without trapping, which is what makes this
+     * worth running rather than only checking the emitted word. */
+    {   static const uint8_t g[] = { 0x48,0xB9,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,
+                                     0x83,0xE9,0x01,
+                                     0x78,0x06,
+                                     0xB8,0x07,0x00,0x00,0x00,
+                                     0xC3,
+                                     0xB8,0x09,0x00,0x00,0x00,
+                                     0xC3 };
+        if (run_guest("32-bit SUB sets N from bit 31", g, sizeof(g), &a, 0u, &r, &sig))
+            CHECK(r == 9u,
+                  "sub ecx,1 on a dirty upper half returned %llu, expected 9: the "
+                  "sign flag must come from bit 31 of the 32-bit result, and 7 would "
+                  "mean a 64-bit SUBS took it from bit 63", (unsigned long long)r);
+        else
+            CHECK(0, "the 32-bit sign-flag case did not run");
+    }
+
+    gs_free(&a);
+    printf("  EXECUTED ON aarch64: GRP1 flags - a countdown loop with no compare in "
+           "it, and a 32-bit subtract whose sign flag reaches a branch\n");
+}
+#else
+static void test_grp1_flags_execute(void)
+{
+    printf("executing a branch driven by GRP1's own flags\n");
+    printf("  SKIP: host is not aarch64 - nothing was run\n");
+}
+#endif
 
 #if defined(__aarch64__)
 static void test_width32_executes(void)
@@ -3392,25 +3608,6 @@ static uint64_t resolve_import_indirect(uint64_t iat_va, tr_question q, void *us
     return (uint64_t)(iat_va - IMAGE_BASE) | TR_ABI_HOST | TR_ABI_INDIRECT;
 }
 
-/* Locate a contiguous triple of emitted words. Emitted bodies do not start at a fixed
- * index: the prologue in front of them depends on which frame records the whole
- * function needs, so an assertion on words[0] tests the prologue, not the instruction. */
-static int has_seq3(const tr_func *f, uint32_t a, uint32_t b, uint32_t c)
-{
-    size_t k;
-    for (k = 0; k + 2u < f->n; k++)
-        if (f->words[k] == a && f->words[k + 1u] == b && f->words[k + 2u] == c)
-            return 1;
-    return 0;
-}
-
-static int has_word(const tr_func *f, uint32_t w)
-{
-    size_t k;
-    for (k = 0; k < f->n; k++)
-        if (f->words[k] == w) return 1;
-    return 0;
-}
 
 /* GRP1 and `mov imm` against a GLOBAL rather than a stack slot.
  *
@@ -3445,18 +3642,18 @@ static void test_grp1_image_destination(void)
     if (st == TR_OK) {
         CHECK(has_seq3(&f, a64_movz_x(17u, (uint16_t)g_rva),
                           a64_ldr_reg(16u, 19u, 17u),
-                          a64_add_x_imm(16u, 16u, 1u)),
+                          a64_adds_imm(16u, 16u, 1u)),
               "add qword [rip],1 did not emit MOVZ X17,#%#llx / LDR X16,[X19,X17] / "
               "ADD X16,X16,#1 in that order", (unsigned long long)g_rva);
         CHECK(has_seq3(&f, a64_ldr_reg(16u, 19u, 17u),
-                          a64_add_x_imm(16u, 16u, 1u),
+                          a64_adds_imm(16u, 16u, 1u),
                           a64_str_reg(16u, 19u, 17u)),
               "add qword [rip],1 did not store back through the same X17 RVA");
         /* The RVA goes in X17, not X16: X16 is the value. A translation that put the
          * RVA in X16 would still look right until the ADD clobbered it. */
         CHECK(!has_seq3(&f, a64_movz_x(16u, (uint16_t)g_rva),
                            a64_ldr_reg(16u, 19u, 16u),
-                           a64_add_x_imm(16u, 16u, 1u)),
+                           a64_adds_imm(16u, 16u, 1u)),
               "add qword [rip],1 put the RVA in X16, which the ADD then clobbers");
         CHECK(f.needs_imgbase, "a global read-modify-write did not request the "
                                "image-base frame record");
@@ -3472,7 +3669,7 @@ static void test_grp1_image_destination(void)
     CHECK(st == TR_OK, "sub qword [rip],2 returned %s", tr_status_name(st));
     if (st == TR_OK) {
         CHECK(has_seq3(&f, a64_ldr_reg(16u, 19u, 17u),
-                          a64_sub_x_imm(16u, 16u, 2u),
+                          a64_subs_imm(16u, 16u, 2u),
                           a64_str_reg(16u, 19u, 17u)),
               "sub qword [rip],2 did not emit LDR / SUB X16,X16,#2 / STR");
         CHECK(has_word(&f, a64_movz_x(17u, (uint16_t)g_rva)),
@@ -3518,7 +3715,7 @@ static void test_grp1_image_destination(void)
     CHECK(st == TR_OK, "add dword [rip],1 returned %s", tr_status_name(st));
     if (st == TR_OK)
         CHECK(has_seq3(&f, a64_ldr_reg_w(16u, 19u, 17u),
-                          a64_add_w_imm(16u, 16u, 1u),
+                          a64_adds_w_imm(16u, 16u, 1u),
                           a64_str_reg_w(16u, 19u, 17u)),
               "add dword [rip],1 did not use the 32-bit load/arith/store encoders");
 
@@ -4326,7 +4523,7 @@ static void test_grp1_memory(void)
                 /* The displacement and the immediate, kept apart. If one field held
                  * both, the load would be at offset 1 and the add would be by 8, and
                  * every word would still be a valid encoding. */
-                CHECK(f.words[at + 1u] == a64_add_x_imm(16u, 16u, 1u),
+                CHECK(f.words[at + 1u] == a64_adds_imm(16u, 16u, 1u),
                       "the arithmetic must use the IMMEDIATE 1, got 0x%08X",
                       f.words[at + 1u]);
                 CHECK(f.words[at + 2u] == a64_stur(16u, 15u, -8),
@@ -4349,7 +4546,7 @@ static void test_grp1_memory(void)
         CHECK(at != (size_t)-1, "sub: no load of the slot was emitted");
         if (at != (size_t)-1) {
             /* sub 1 is planned as the negated effect, so the emitted form is SUB by 1. */
-            CHECK(f.words[at + 1u] == a64_sub_x_imm(16u, 16u, 1u),
+            CHECK(f.words[at + 1u] == a64_subs_imm(16u, 16u, 1u),
                   "sub must emit a subtract of the immediate, got 0x%08X",
                   f.words[at + 1u]);
             CHECK(f.words[at + 2u] == a64_stur(16u, 15u, -8),
@@ -4393,20 +4590,20 @@ static void test_grp1_memory(void)
      * present, in order, anywhere in the body. */
     st = tr_translate_function(addd, sizeof(addd), IMAGE_BASE, NULL, NULL, &f);
     CHECK(st == TR_OK && has_seq3(&f, a64_ldur_w(16u, 15u, -8),
-                                      a64_add_w_imm(16u, 16u, 1u),
+                                      a64_adds_w_imm(16u, 16u, 1u),
                                       a64_stur_w(16u, 15u, -8)),
           "the 32-bit form must use the W encodings throughout, so that the "
           "zero-extension a 32-bit x86-64 write performs is the one AArch64 performs");
 
     st = tr_translate_function(addsp, sizeof(addsp), IMAGE_BASE, NULL, NULL, &f);
     CHECK(st == TR_OK && has_seq3(&f, a64_ldur(16u, 14u, 0x10),
-                                      a64_add_x_imm(16u, 16u, 5u),
+                                      a64_adds_imm(16u, 16u, 5u),
                                       a64_stur(16u, 14u, 0x10)),
           "an RSP base must read and write X14 at +0x10");
 
     st = tr_translate_function(imm32, sizeof(imm32), IMAGE_BASE, NULL, NULL, &f);
     CHECK(st == TR_OK && has_seq3(&f, a64_ldur(16u, 15u, -8),
-                                      a64_add_x_imm(16u, 16u, 256u),
+                                      a64_adds_imm(16u, 16u, 256u),
                                       a64_stur(16u, 15u, -8)),
           "the imm32 opcode 0x81 must sign-extend and still fit");
 
@@ -4825,6 +5022,8 @@ int main(void)
     test_mov_imm_to_stack();
     test_nop();
     test_grp1_memory();
+    test_grp1_flags_translation();
+    test_grp1_flags_execute();
     test_grp1_image_destination();
     test_resolver_tag_mismatch();
     test_import_cell_needs_no_resolver();

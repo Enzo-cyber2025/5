@@ -242,6 +242,31 @@ uint32_t a64_str_reg(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_ldr_reg_w(unsigned rt, unsigned rn, unsigned rm);
 uint32_t a64_str_reg_w(unsigned rt, unsigned rn, unsigned rm);
 
+/* The same two addressing forms at byte and half width, plus the sign-extending
+ * loads that movsx and movsxd need. Derived from the wide forms by substituting the
+ * size field, which is bits 31:30, and opc for the sign-extending ones.
+ *
+ * A narrow access is NOT a general substitute for a narrow x86 write. x86-64 has no
+ * separate byte registers: `mov byte ptr [x], 1` leaves the rest of the destination
+ * alone, and an AArch64 W-form write zeroes the upper half of the register it lands
+ * in. These are correct where the value being written is the whole destination - a
+ * movzx, a read-modify-write that stores the width it loaded - and wrong where the
+ * guest expects the neighbouring bits of a wider register to survive. */
+uint32_t a64_sturb(unsigned rt, unsigned rn, int off);
+uint32_t a64_ldurb(unsigned rt, unsigned rn, int off);
+uint32_t a64_sturh(unsigned rt, unsigned rn, int off);
+uint32_t a64_ldurh(unsigned rt, unsigned rn, int off);
+uint32_t a64_ldursb(unsigned rt, unsigned rn, int off);   /* byte  -> Xt, signed */
+uint32_t a64_ldursh(unsigned rt, unsigned rn, int off);   /* half  -> Xt, signed */
+uint32_t a64_ldursw(unsigned rt, unsigned rn, int off);   /* word  -> Xt, signed */
+uint32_t a64_ldrb_reg(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_strb_reg(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_ldrh_reg(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_strh_reg(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_ldrsb_reg(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_ldrsh_reg(unsigned rt, unsigned rn, unsigned rm);
+uint32_t a64_ldrsw_reg(unsigned rt, unsigned rn, unsigned rm);
+
 /* The image-base frame record. X19 holds the mapped image base; X20 is saved only
  * because STP and LDP move two registers, and reserving it keeps the pair from
  * having to borrow a register that a later revision needs. */

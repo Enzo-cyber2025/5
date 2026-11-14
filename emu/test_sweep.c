@@ -466,7 +466,10 @@ static void test_translation_and_cache(void)
         CHECK(w[0] == 0xD28000A1u, "mov rcx,5 -> 0x%08X", w[0]);
         CHECK(w[1] == 0xD2800000u, "xor rax,rax -> 0x%08X", w[1]);
         CHECK(w[2] == 0x8B010000u, "add rax,rcx -> 0x%08X", w[2]);
-        CHECK(w[3] == 0xD1000421u, "sub rcx,1 -> 0x%08X", w[3]);
+        /* SUBS, not SUB: x86's `sub rcx,1` writes flags, and the emitted form now
+         * does too, so a conditional branch right after it is translatable instead of
+         * refused. The arithmetic result is the same word with bit 29 set. */
+        CHECK(w[3] == 0xF1000421u, "sub rcx,1 -> 0x%08X, expected SUBS 0xF1000421", w[3]);
         CHECK(w[4] == 0xF100003Fu, "cmp rcx,0 -> 0x%08X", w[4]);
         /* jnz sits at word 5, the loop top at word 2: offset -3 */
         CHECK(w[5] == 0x54FFFFA1u, "jnz loop -> 0x%08X, expected B.NE -3", w[5]);

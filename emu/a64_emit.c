@@ -148,34 +148,61 @@ uint32_t a64_ldr_post(unsigned rt, unsigned rn, int off)
          | ((uint32_t)(rn & 31u) << 5) | (uint32_t)(rt & 31u);
 }
 
-uint32_t a64_stur(unsigned rt, unsigned rn, int off)
+/* Unscaled-offset load and store: one derivation for every width.
+ *
+ *   size[31:30] 111[29:27] V=0[26] 00[25:24] opc[23:22] imm9[21:12] 00[11:10] Rn[9:5] Rt[4:0]
+ *
+ * opc=00 stores, opc=01 loads zero-extending, opc=11 loads sign-extending into a
+ * 64-bit Rt. size is the access width: 00 byte, 01 half, 10 word, 11 doubleword.
+ * The four 64/32-bit forms this replaces were written out by hand and agreed with
+ * each other only by inspection; a single base plus the field positions makes the
+ * narrow forms follow from the wide ones that are already pinned by execution.
+ */
+static uint32_t ls_uns(uint32_t base, unsigned rt, unsigned rn, int off)
 {
     uint32_t imm9 = (uint32_t)(off & 0x1FF);
-    return 0xF8000000u                          /* mode=00 unscaled offset */
-         | (imm9 << 12) | ((uint32_t)(rn & 31u) << 5) | (uint32_t)(rt & 31u);
+    return base | (imm9 << 12) | ((uint32_t)(rn & 31u) << 5) | (uint32_t)(rt & 31u);
 }
+
+uint32_t a64_stur(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0xF8000000u, rt, rn, off); }
 
 uint32_t a64_ldur(unsigned rt, unsigned rn, int off)
-{
-    uint32_t imm9 = (uint32_t)(off & 0x1FF);
-    return 0xF8400000u
-         | (imm9 << 12) | ((uint32_t)(rn & 31u) << 5) | (uint32_t)(rt & 31u);
-}
+{ return ls_uns(0xF8400000u, rt, rn, off); }
 
-/* size=10 for the 32-bit forms: the only field that differs. */
 uint32_t a64_stur_w(unsigned rt, unsigned rn, int off)
-{
-    uint32_t imm9 = (uint32_t)(off & 0x1FF);
-    return 0xB8000000u
-         | (imm9 << 12) | ((uint32_t)(rn & 31u) << 5) | (uint32_t)(rt & 31u);
-}
+{ return ls_uns(0xB8000000u, rt, rn, off); }
 
 uint32_t a64_ldur_w(unsigned rt, unsigned rn, int off)
-{
-    uint32_t imm9 = (uint32_t)(off & 0x1FF);
-    return 0xB8400000u
-         | (imm9 << 12) | ((uint32_t)(rn & 31u) << 5) | (uint32_t)(rt & 31u);
-}
+{ return ls_uns(0xB8400000u, rt, rn, off); }
+
+/* Byte and half. x86-64 has no narrow register file - a byte write leaves the rest
+ * of the register alone - while an AArch64 W write zeroes the upper half, so these
+ * are only correct for accesses whose destination IS the narrow value: a movzx, a
+ * read-modify-write that stores the same width it loaded, and a bounds-checked
+ * byte store. They are not a general substitute for a byte write to a wide guest
+ * register, which needs a mask and an insert. */
+uint32_t a64_sturb(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x38000000u, rt, rn, off); }
+
+uint32_t a64_ldurb(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x38400000u, rt, rn, off); }
+
+uint32_t a64_sturh(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x78000000u, rt, rn, off); }
+
+uint32_t a64_ldurh(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x78400000u, rt, rn, off); }
+
+/* Sign-extending loads, which is what movsx and movsxd need. */
+uint32_t a64_ldursb(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x38C00000u, rt, rn, off); }
+
+uint32_t a64_ldursh(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0x78C00000u, rt, rn, off); }
+
+uint32_t a64_ldursw(unsigned rt, unsigned rn, int off)
+{ return ls_uns(0xB8C00000u, rt, rn, off); }
 
 uint32_t a64_stp_gstack_push(void) { return a64_stp_pre(14u, 15u, 31u, -16); }
 uint32_t a64_ldp_gstack_pop(void)  { return a64_ldp_post(14u, 15u, 31u, 16); }
@@ -202,6 +229,33 @@ uint32_t a64_ldr_reg_w(unsigned rt, unsigned rn, unsigned rm)
 
 uint32_t a64_str_reg_w(unsigned rt, unsigned rn, unsigned rm)
 { return ls_reg(0xB8206800u, rt, rn, rm); }
+
+/* The same size and opc substitution on the register-offset form, so a narrow
+ * access can reach a global through X19 + an RVA exactly as a wide one does.
+ *   ldrb w0,[x1,x2] = 0x38626820    strb w0,[x1,x2] = 0x38226820
+ *   ldrh w0,[x1,x2] = 0x78626820    strh w0,[x1,x2] = 0x78226820
+ * against the four wide words already recorded in the header, which differ from
+ * these in nothing but the two size bits. */
+uint32_t a64_ldrb_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x38606800u, rt, rn, rm); }
+
+uint32_t a64_strb_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x38206800u, rt, rn, rm); }
+
+uint32_t a64_ldrh_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x78606800u, rt, rn, rm); }
+
+uint32_t a64_strh_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x78206800u, rt, rn, rm); }
+
+uint32_t a64_ldrsb_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x38E06800u, rt, rn, rm); }
+
+uint32_t a64_ldrsh_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0x78E06800u, rt, rn, rm); }
+
+uint32_t a64_ldrsw_reg(unsigned rt, unsigned rn, unsigned rm)
+{ return ls_reg(0xB8E06800u, rt, rn, rm); }
 
 /* Shifted-register data processing: sf=1, then opc, then 01011 for ADD/SUB or
  * 01010 for the logical group, shift=00, N, Rm, imm6=0, Rn, Rd.

@@ -219,11 +219,18 @@ tr_status tr_translate_run(const uint8_t *code, size_t code_len,
             /* ARM64 ADD/SUB immediate take an unsigned 12-bit field. Outside
              * +-0xFFF this needs a scratch register and a register-form add,
              * which is not in this revision; refusing beats approximating. */
+            /* ADDS/SUBS, matching what the live path emits for the same guest bytes.
+             * This function has no production caller - the sweep, the prewarmer and
+             * every test that executes code go through tr_translate_function - so it is
+             * a second, older emitter for the same subset, and the only thing that keeps
+             * the two from disagreeing is a test that compares them word for word. It
+             * drifted once already: the live path started setting flags here and this one
+             * did not, and nothing noticed until a pinned literal disagreed. */
             if (delta >= 0 && delta <= 0xFFF) {
-                if (!push(out, a64_add_x_imm(rd, rd, (uint16_t)delta)))
+                if (!push(out, a64_adds_imm(rd, rd, (uint16_t)delta)))
                     return TR_OVERFLOW;
             } else if (delta < 0 && -delta <= 0xFFF) {
-                if (!push(out, a64_sub_x_imm(rd, rd, (uint16_t)(-delta))))
+                if (!push(out, a64_subs_imm(rd, rd, (uint16_t)(-delta))))
                     return TR_OVERFLOW;
             } else {
                 out->detail = "add/sub immediate does not fit in 12 bits";
@@ -385,6 +392,25 @@ static int map_guest_reg(unsigned field, int extended, unsigned *host)
     if (g > 15u || tbl[g] < 0) return 0;
     *host = (unsigned)tbl[g];
     return 1;
+}
+
+/* Whether the flag-setting form of a GRP1 arithmetic operation produces the flags x86
+ * would, given the signed effect the emitter will apply.
+ *
+ * AArch64 has no negative immediate, so the emission picks ADDS or SUBS from the sign of
+ * the effect. Where the emitted direction matches the guest's, the flags come out
+ * identical for the same reason CMN is identical to a compare against a negative operand:
+ * adding -k and subtracting k are the same arithmetic, carry and overflow included. Where
+ * the directions differ - `sub rax,-5`, which reaches the emitter as an addition of 5 -
+ * carry and overflow do NOT match, because x86 sets CF from a borrow out of a subtraction
+ * and ARM sets C from a carry out of an addition.
+ *
+ * So sets_flags is cleared for that one combination and the branch guard refuses a
+ * conditional that would read those flags. Producing flags nobody declared is harmless;
+ * declaring flags that are wrong would let a jcc take the wrong edge. */
+static int grp1_flags_exact(int is_sub, int64_t effect)
+{
+    return !(is_sub && effect > 0);
 }
 
 /* The base register of a memory operand, from the index classify_mem_base produced.
@@ -1126,6 +1152,12 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
         } else {                    /* CMP */
             p->op = P_CMP_IMM; p->delta = value; p->sets_flags = 1;
         }
+        /* ADD and SUB write flags too, and x86's do, so the emitted form sets them -
+         * except in the one combination where the directions disagree. Until this, a
+         * `add rax,1` followed by `jz` was refused for want of flags that the guest
+         * instruction really does produce. */
+        if (p->op != P_CMP_IMM)
+            p->sets_flags = grp1_flags_exact(in.reg == 5, p->delta);
         /* The ARM64 immediate field is unsigned 12 bits, so the signed effect has
          * to fit in either direction. Outside that, a scratch register and a
          * register-form op would be needed; refusing is honest. */
@@ -1201,6 +1233,8 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
                 p->op = P_CMP_IMG_IMM;
                 p->sets_flags = 1;
             }
+            if (p->op != P_CMP_IMG_IMM)
+                p->sets_flags = grp1_flags_exact(in.reg == 5, p->imm2);
             if (p->imm2 > 0xFFF || p->imm2 < -0xFFF) {
                 out->reason = TRR_IMM_RANGE;
                 out->detail = "immediate does not fit in 12 bits";
@@ -1276,6 +1310,8 @@ static tr_status plan_one(const uint8_t *code, size_t code_len, uint32_t off,
             p->sets_flags = 1;
             p->words = 2u;                       /* load, compare - nothing written */
         }
+        if (p->op != P_CMP_LOCAL_IMM)
+            p->sets_flags = grp1_flags_exact(in.reg == 5, p->imm2);
         /* The immediate still has to fit AArch64's unsigned 12-bit field in whichever
          * direction the operation ended up needing. Checked after the operation is
          * settled, as the register form does, because the bound is on the effect and
@@ -1857,13 +1893,17 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
             break;
         case P_ADD_IMM:
         case P_SUB_IMM:
+            /* ADDS and SUBS, not ADD and SUB: x86's GRP1 writes flags, and a
+             * conditional branch immediately after is refused unless this plan says it
+             * produced them. The operands are unchanged, so the arithmetic result is
+             * identical and only NZCV is added. */
             if (p->delta >= 0) {
-                if (!pushf(out, p->w32 ? a64_add_w_imm(p->rd, p->rd, (uint16_t)p->delta)
-                                       : a64_add_x_imm(p->rd, p->rd, (uint16_t)p->delta)))
+                if (!pushf(out, p->w32 ? a64_adds_w_imm(p->rd, p->rd, (uint16_t)p->delta)
+                                       : a64_adds_imm(p->rd, p->rd, (uint16_t)p->delta)))
                     return TR_OVERFLOW;
             } else {
-                if (!pushf(out, p->w32 ? a64_sub_w_imm(p->rd, p->rd, (uint16_t)(-p->delta))
-                                       : a64_sub_x_imm(p->rd, p->rd, (uint16_t)(-p->delta))))
+                if (!pushf(out, p->w32 ? a64_subs_w_imm(p->rd, p->rd, (uint16_t)(-p->delta))
+                                       : a64_subs_imm(p->rd, p->rd, (uint16_t)(-p->delta))))
                     return TR_OVERFLOW;
             }
             break;
@@ -2016,15 +2056,16 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
                 }
                 break;                          /* a compare stores nothing */
             }
+            /* Flag-setting, for the reason the register form records. */
             if (p->imm2 >= 0) {
                 if (!pushf(out, p->w32
-                    ? a64_add_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
-                    : a64_add_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)))
+                    ? a64_adds_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
+                    : a64_adds_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)))
                     return TR_OVERFLOW;
             } else {
                 if (!pushf(out, p->w32
-                    ? a64_sub_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
-                    : a64_sub_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))))
+                    ? a64_subs_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                    : a64_subs_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))))
                     return TR_OVERFLOW;
             }
             if (!pushf(out, p->w32
@@ -2134,15 +2175,16 @@ tr_status tr_translate_function_img(const uint8_t *code, size_t code_len,
             if (!pushf(out, p->w32 ? a64_ldur_w(HOST_SCRATCH, p->rn, (int)p->delta)
                                    : a64_ldur(HOST_SCRATCH, p->rn, (int)p->delta)))
                 return TR_OVERFLOW;
+            /* Flag-setting, for the reason the register form records. */
             if (p->imm2 >= 0) {
                 if (!pushf(out, p->w32
-                    ? a64_add_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
-                    : a64_add_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)))
+                    ? a64_adds_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)
+                    : a64_adds_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)p->imm2)))
                     return TR_OVERFLOW;
             } else {
                 if (!pushf(out, p->w32
-                    ? a64_sub_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
-                    : a64_sub_x_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))))
+                    ? a64_subs_w_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))
+                    : a64_subs_imm(HOST_SCRATCH, HOST_SCRATCH, (uint16_t)(-p->imm2))))
                     return TR_OVERFLOW;
             }
             if (!pushf(out, p->w32 ? a64_stur_w(HOST_SCRATCH, p->rn, (int)p->delta)

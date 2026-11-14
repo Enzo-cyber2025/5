@@ -59,8 +59,12 @@
  * run time would notice. tr_translate_function and tr_translate_function_at have no
  * image base to bound against, so they refuse these with TRR_IMG_BASE instead.
  *
- * tr_translate_run is the earlier straight-line form and is kept because the sweep
- * uses it: it stops at the first RET and refuses any branch.
+ * tr_translate_run is the earlier straight-line form: it stops at the first RET and
+ * refuses any branch. Nothing in the product calls it - not the sweep, not the
+ * prewarmer, not the cache - and every test that executes code goes through
+ * tr_translate_function instead. It is a second emitter for the same subset, so it is
+ * kept word-identical to the live one and a test compares them directly; without that
+ * comparison the two drift, and they already have once.
  *
  * Not supported, and refused: a memory operand whose base is a general register -
  * there is still no general guest memory model, so a dereference through RAX or

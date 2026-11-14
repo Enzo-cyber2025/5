@@ -83,6 +83,38 @@ static void test_encodings_are_what_the_manual_says(void)
           a64_brk(0));
     CHECK(a64_brk(A64_BRK_GUEST_OOB) == 0xD433E3C0u,
           "brk #0x9F1E = 0x%08X, expected 0xD433E3C0", a64_brk(A64_BRK_GUEST_OOB));
+
+    /* The narrow unscaled forms, pinned against literals derived from the field
+     * positions rather than against the emitter's own expression - a helper that
+     * shares the derivation only proves the function agrees with itself, which is the
+     * mistake the BRK literals above were written to avoid. Each differs from a wide
+     * form already executed by this file in nothing but the size and opc fields:
+     *   ldurb w0,[x1] = 0x38400020   sturb w0,[x1] = 0x38000020
+     *   ldurh w0,[x1] = 0x78400020   sturh w0,[x1] = 0x78000020
+     *   ldursb x0,[x1] = 0x38C00020  ldursh x0,[x1] = 0x78C00020
+     *   ldursw x0,[x1] = 0xB8C00020
+     */
+    CHECK(a64_ldurb(0, 1, 0) == 0x38400020u, "ldurb w0,[x1] = 0x%08X", a64_ldurb(0,1,0));
+    CHECK(a64_sturb(0, 1, 0) == 0x38000020u, "sturb w0,[x1] = 0x%08X", a64_sturb(0,1,0));
+    CHECK(a64_ldurh(0, 1, 0) == 0x78400020u, "ldurh w0,[x1] = 0x%08X", a64_ldurh(0,1,0));
+    CHECK(a64_sturh(0, 1, 0) == 0x78000020u, "sturh w0,[x1] = 0x%08X", a64_sturh(0,1,0));
+    CHECK(a64_ldursb(0, 1, 0) == 0x38C00020u, "ldursb x0,[x1] = 0x%08X", a64_ldursb(0,1,0));
+    CHECK(a64_ldursh(0, 1, 0) == 0x78C00020u, "ldursh x0,[x1] = 0x%08X", a64_ldursh(0,1,0));
+    CHECK(a64_ldursw(0, 1, 0) == 0xB8C00020u, "ldursw x0,[x1] = 0x%08X", a64_ldursw(0,1,0));
+    /* The offset has to reach the imm9 field at bits 21:12, and a negative one has
+     * to wrap into it rather than be rejected: -8 is 0x1F8 in nine bits. */
+    CHECK(a64_ldurb(0, 15, -8) == 0x385F81E0u,
+          "ldurb w0,[x15,#-8] = 0x%08X, expected 0x385F81E0", a64_ldurb(0,15,-8));
+
+    /* The narrow register-offset forms, against the four wide words the header
+     * records: ldrb w0,[x1,x2] = 0x38626820 where ldr w0,[x1,x2] = 0xB8626820. */
+    CHECK(a64_ldrb_reg(0, 1, 2) == 0x38626820u, "ldrb w0,[x1,x2] = 0x%08X", a64_ldrb_reg(0,1,2));
+    CHECK(a64_strb_reg(0, 1, 2) == 0x38226820u, "strb w0,[x1,x2] = 0x%08X", a64_strb_reg(0,1,2));
+    CHECK(a64_ldrh_reg(0, 1, 2) == 0x78626820u, "ldrh w0,[x1,x2] = 0x%08X", a64_ldrh_reg(0,1,2));
+    CHECK(a64_strh_reg(0, 1, 2) == 0x78226820u, "strh w0,[x1,x2] = 0x%08X", a64_strh_reg(0,1,2));
+    CHECK(a64_ldrsb_reg(0, 1, 2) == 0x38E26820u, "ldrsb x0,[x1,x2] = 0x%08X", a64_ldrsb_reg(0,1,2));
+    CHECK(a64_ldrsh_reg(0, 1, 2) == 0x78E26820u, "ldrsh x0,[x1,x2] = 0x%08X", a64_ldrsh_reg(0,1,2));
+    CHECK(a64_ldrsw_reg(0, 1, 2) == 0xB8E26820u, "ldrsw x0,[x1,x2] = 0x%08X", a64_ldrsw_reg(0,1,2));
 }
 
 #if defined(__aarch64__)
@@ -129,6 +161,80 @@ static void test_execute_generated_code(void)
     CHECK(run_code(prog3, 3, &r, &why) == 0, "could not run prog3: %s", why ? why : "?");
     CHECK(r == 7, "movz x0,#7; add x0,x0,#0; ret returned %llu, expected 7",
           (unsigned long long)r);
+
+    /* The narrow accessors, executed. A literal only says the word matches a
+     * derivation; running it says the derivation matches the machine. Each program
+     * builds a value, stores it below SP - the callee's own frame allowance, so no
+     * register the caller cares about is disturbed - and loads it back at a width
+     * that can only be right if the size field is right. */
+    {   /* a half round-trips through the unscaled forms */
+        uint32_t prog[] = { a64_movz_x(0, 0xBEEFu), a64_sub_x_imm(2, 31, 32),
+                            a64_sturh(0, 2, 0), a64_ldurh(1, 2, 0),
+                            a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 6, &r, &why) == 0, "half round trip: %s", why ? why : "?");
+        CHECK(r == 0xBEEFu, "sturh/ldurh returned %#llx, expected 0xBEEF",
+              (unsigned long long)r);
+    }
+    {   /* a byte store keeps only the low byte: 0x1FE must come back as 0xFE */
+        uint32_t prog[] = { a64_movz_x(0, 0x01FEu), a64_sub_x_imm(2, 31, 32),
+                            a64_sturb(0, 2, 0), a64_ldurb(1, 2, 0),
+                            a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 6, &r, &why) == 0, "byte truncation: %s", why ? why : "?");
+        CHECK(r == 0xFEu, "sturb/ldurb of 0x1FE returned %#llx, expected 0xFE - a "
+                          "word-width store would have returned 0x1FE",
+              (unsigned long long)r);
+    }
+    {   /* the same byte loaded two ways: zero-extending and sign-extending. This is
+         * the pair that separates LDURB from LDURSB on the machine rather than on
+         * paper, and 0xFF is the value where they differ in every bit above the eighth. */
+        uint32_t prog[] = { a64_movz_x(0, 0x00FFu), a64_sub_x_imm(2, 31, 32),
+                            a64_sturb(0, 2, 0), a64_ldursb(1, 2, 0),
+                            a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 6, &r, &why) == 0, "sign-extending byte load: %s",
+              why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFFFFFFULL,
+              "ldursb of 0xFF returned %#llx, expected all ones", (unsigned long long)r);
+    }
+    {   /* a half whose top bit is set, sign-extended into 64 bits */
+        uint32_t prog[] = { a64_movz_x(0, 0x8000u), a64_sub_x_imm(2, 31, 32),
+                            a64_sturh(0, 2, 0), a64_ldursh(1, 2, 0),
+                            a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 6, &r, &why) == 0, "sign-extending half load: %s",
+              why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFF8000ULL,
+              "ldursh of 0x8000 returned %#llx, expected 0xFFFFFFFFFFFF8000",
+              (unsigned long long)r);
+    }
+    {   /* a word whose top bit is set, sign-extended - movsxd's memory form */
+        uint32_t prog[] = { a64_movz_x(0, 0xFFFFu), a64_movk_x(0, 0xFFFFu, 16),
+                            a64_sub_x_imm(2, 31, 32), a64_stur_w(0, 2, 0),
+                            a64_ldursw(1, 2, 0), a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 7, &r, &why) == 0, "sign-extending word load: %s",
+              why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFFFFFFULL,
+              "ldursw of 0xFFFFFFFF returned %#llx, expected all ones",
+              (unsigned long long)r);
+    }
+    {   /* the register-offset half form, with the offset in a register rather than
+         * the instruction: X3 holds 8, so the load has to add it to reach the store */
+        uint32_t prog[] = { a64_movz_x(0, 0x1234u), a64_movz_x(3, 8u),
+                            a64_sub_x_imm(2, 31, 32), a64_sturh(0, 2, 8),
+                            a64_ldrh_reg(1, 2, 3), a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 7, &r, &why) == 0, "register-offset half load: %s",
+              why ? why : "?");
+        CHECK(r == 0x1234u,
+              "ldrh w1,[x2,x3] returned %#llx, expected 0x1234 - the offset register "
+              "was not added, or the size field was wrong", (unsigned long long)r);
+    }
+    {   /* and the byte register-offset form, through the same offset register */
+        uint32_t prog[] = { a64_movz_x(0, 0x017Fu), a64_movz_x(3, 8u),
+                            a64_sub_x_imm(2, 31, 32), a64_sturb(0, 2, 8),
+                            a64_ldrb_reg(1, 2, 3), a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 7, &r, &why) == 0, "register-offset byte load: %s",
+              why ? why : "?");
+        CHECK(r == 0x7Fu, "ldrb w1,[x2,x3] returned %#llx, expected 0x7F",
+              (unsigned long long)r);
+    }
 
     printf("EXECUTED ON aarch64\n");
 }
