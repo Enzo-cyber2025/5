@@ -1,10 +1,10 @@
 {
  "tag": "linux-x86_64",
  "machine": "x86_64",
- "programs": 57,
- "identical": 48,
- "output_bytes_compared": 159490,
- "instructions_translated": 97840,
+ "programs": 60,
+ "identical": 60,
+ "output_bytes_compared": 207672,
+ "instructions_translated": 104373,
  "references": [
   "native",
   "wine"
@@ -118,25 +118,25 @@
    "variant": "clang-O0",
    "test": "t05_float",
    "ok": true,
-   "functions": 41,
-   "instructions": 2668,
+   "functions": 39,
+   "instructions": 1902,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
     "exit": 0,
     "bytes": 6785,
-    "sha256": "3f0110a08479a62b9bbf3afba156e57d03937f63f4f934d8ad8aaa5096abacb1"
+    "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
    },
    "compare": {
     "native": {
      "identical": true,
      "bytes": 6785,
-     "sha256": "3f0110a08479a62b9bbf3afba156e57d03937f63f4f934d8ad8aaa5096abacb1"
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
     },
     "wine": {
      "identical": true,
      "bytes": 6785,
-     "sha256": "3f0110a08479a62b9bbf3afba156e57d03937f63f4f934d8ad8aaa5096abacb1"
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
     }
    }
   },
@@ -379,24 +379,24 @@
    "test": "t05_float",
    "ok": true,
    "functions": 26,
-   "instructions": 5986,
+   "instructions": 5247,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
     "exit": 0,
     "bytes": 6785,
-    "sha256": "54cf21da6da8020e6b4dec27ade3526528e4212440992dd40fb3cb18b13776f5"
+    "sha256": "4e07ac5ff87bdcc04a829b41f83297153e4e80027ff430c42619a856a92bd00a"
    },
    "compare": {
     "native": {
      "identical": true,
      "bytes": 6785,
-     "sha256": "54cf21da6da8020e6b4dec27ade3526528e4212440992dd40fb3cb18b13776f5"
+     "sha256": "4e07ac5ff87bdcc04a829b41f83297153e4e80027ff430c42619a856a92bd00a"
     },
     "wine": {
      "identical": true,
      "bytes": 6785,
-     "sha256": "54cf21da6da8020e6b4dec27ade3526528e4212440992dd40fb3cb18b13776f5"
+     "sha256": "4e07ac5ff87bdcc04a829b41f83297153e4e80027ff430c42619a856a92bd00a"
     }
    }
   },
@@ -639,24 +639,24 @@
    "test": "t05_float",
    "ok": true,
    "functions": 29,
-   "instructions": 1448,
+   "instructions": 1266,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
     "exit": 0,
     "bytes": 6785,
-    "sha256": "3f0110a08479a62b9bbf3afba156e57d03937f63f4f934d8ad8aaa5096abacb1"
+    "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
    },
    "compare": {
     "native": {
      "identical": true,
      "bytes": 6785,
-     "sha256": "3f0110a08479a62b9bbf3afba156e57d03937f63f4f934d8ad8aaa5096abacb1"
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
     },
     "wine": {
      "identical": true,
      "bytes": 6785,
-     "sha256": "3f0110a08479a62b9bbf3afba156e57d03937f63f4f934d8ad8aaa5096abacb1"
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
     }
    }
   },
@@ -793,299 +793,262 @@
   {
    "variant": "gcc-O0",
    "test": "t01_int",
-   "ok": false,
+   "ok": true,
    "functions": 27,
-   "instructions": 1697,
+   "instructions": 1832,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "7441cba8622ab1002ece0f5203eba5841e7c12aa26768aa999e99e3fb8de06ab"
+    "exit": 0,
+    "bytes": 2382,
+    "sha256": "9fdc86a79e938499e73bd39a6c7fe1cfac543330170e30729afc91a1bfc84f0d"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 2382,
-     "sha256": "9fdc86a79e938499e73bd39a6c7fe1cfac543330170e30729afc91a1bfc84f0d",
-     "first_difference_at_byte": 0,
-     "original": "edge  fbfbacd5d9da21f0 241d3afc940c3bf2 c30d6fd08ce49bc8 f5f",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "9fdc86a79e938499e73bd39a6c7fe1cfac543330170e30729afc91a1bfc84f0d"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 2382,
-     "sha256": "9fdc86a79e938499e73bd39a6c7fe1cfac543330170e30729afc91a1bfc84f0d",
-     "first_difference_at_byte": 0,
-     "original": "edge  fbfbacd5d9da21f0 241d3afc940c3bf2 c30d6fd08ce49bc8 f5f",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "9fdc86a79e938499e73bd39a6c7fe1cfac543330170e30729afc91a1bfc84f0d"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x1400026f9\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t02_hash",
-   "ok": false,
+   "ok": true,
    "functions": 25,
-   "instructions": 1248,
+   "instructions": 1383,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "162a4eef96dd568e28032e7bc4c7218eaea5bb5f8e939cae7ab894606a78f4f1"
+    "exit": 0,
+    "bytes": 1685,
+    "sha256": "9cd5b9fbfbe06159afcc38d2ca2ee3db4d32c63321adaa2fd36a5deb058667bc"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 1685,
-     "sha256": "9cd5b9fbfbe06159afcc38d2ca2ee3db4d32c63321adaa2fd36a5deb058667bc",
-     "first_difference_at_byte": 0,
-     "original": "n=    0 crc=00000000 fnv=cbf29ce484222325 sha=e3b0c44298fc1c",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "9cd5b9fbfbe06159afcc38d2ca2ee3db4d32c63321adaa2fd36a5deb058667bc"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 1685,
-     "sha256": "9cd5b9fbfbe06159afcc38d2ca2ee3db4d32c63321adaa2fd36a5deb058667bc",
-     "first_difference_at_byte": 0,
-     "original": "n=    0 crc=00000000 fnv=cbf29ce484222325 sha=e3b0c44298fc1c",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "9cd5b9fbfbe06159afcc38d2ca2ee3db4d32c63321adaa2fd36a5deb058667bc"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x14000205b\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t03_sort",
-   "ok": false,
+   "ok": true,
    "functions": 29,
-   "instructions": 1603,
+   "instructions": 1738,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "0dead8e61813c60b1472a50b023c600c49767471680d5b317409bdfc1354ce44"
+    "exit": 0,
+    "bytes": 487,
+    "sha256": "fbad4e1df71d50d86842ef5c11b825afd9c293b2441648c8e6fa40893b0da5e4"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 487,
-     "sha256": "fbad4e1df71d50d86842ef5c11b825afd9c293b2441648c8e6fa40893b0da5e4",
-     "first_difference_at_byte": 0,
-     "original": "key sorted=1 sum=4114ccef031c5692 first=iyqfryet/3387604/-19",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "fbad4e1df71d50d86842ef5c11b825afd9c293b2441648c8e6fa40893b0da5e4"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 487,
-     "sha256": "fbad4e1df71d50d86842ef5c11b825afd9c293b2441648c8e6fa40893b0da5e4",
-     "first_difference_at_byte": 0,
-     "original": "key sorted=1 sum=4114ccef031c5692 first=iyqfryet/3387604/-19",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "fbad4e1df71d50d86842ef5c11b825afd9c293b2441648c8e6fa40893b0da5e4"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x140002542\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t04_vm",
-   "ok": false,
+   "ok": true,
    "functions": 30,
-   "instructions": 935,
+   "instructions": 2060,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "4b042aaf24845e3527d4dbf75daecd88a7e4a4591a5ff5e84d4fa198ca25c7a6"
+    "exit": 0,
+    "bytes": 304,
+    "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 304,
-     "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d",
-     "first_difference_at_byte": 0,
-     "original": "primes: pc=52 steps=217192 out=4aa4a50fb7f03a28 sp=0\nfib: pc",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 304,
-     "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d",
-     "first_difference_at_byte": 0,
-     "original": "primes: pc=52 steps=217192 out=4aa4a50fb7f03a28 sp=0\nfib: pc",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d"
     }
+   }
+  },
+  {
+   "variant": "gcc-O0",
+   "test": "t05_float",
+   "ok": true,
+   "functions": 39,
+   "instructions": 2211,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 6785,
+    "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
    },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x140001092\n"
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 6785,
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 6785,
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
+    }
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t06_str",
-   "ok": false,
+   "ok": true,
    "functions": 28,
-   "instructions": 1369,
+   "instructions": 1504,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "4f0a66ff13a9902304ecfe43184ddefcf3e71faa89b835570e46e23c9cd9874d"
+    "exit": 0,
+    "bytes": 554,
+    "sha256": "4f5629b6fd3c1f3f56ea5e6dbbcef487fa8dd2686f94d4567ad314e7423dac11"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 554,
-     "sha256": "4f5629b6fd3c1f3f56ea5e6dbbcef487fa8dd2686f94d4567ad314e7423dac11",
-     "first_difference_at_byte": 0,
-     "original": "memcpy sweep 0e099d7845b04ed5\nmemmove sweep e66863d294e7957a",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "4f5629b6fd3c1f3f56ea5e6dbbcef487fa8dd2686f94d4567ad314e7423dac11"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 554,
-     "sha256": "4f5629b6fd3c1f3f56ea5e6dbbcef487fa8dd2686f94d4567ad314e7423dac11",
-     "first_difference_at_byte": 0,
-     "original": "memcpy sweep 0e099d7845b04ed5\nmemmove sweep e66863d294e7957a",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "4f5629b6fd3c1f3f56ea5e6dbbcef487fa8dd2686f94d4567ad314e7423dac11"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x140002279\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t07_rec",
-   "ok": false,
+   "ok": true,
    "functions": 32,
-   "instructions": 1300,
+   "instructions": 1435,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "427cacbdba986269c38d4f80fdd6c0c74423d4384d6c8824f0f4952ef83c1cab"
+    "exit": 0,
+    "bytes": 320,
+    "sha256": "1f70f7f9fee8ae317a10a93ea8451f01dd1b5877f3e54b6db05cab757c95e646"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 320,
-     "sha256": "1f70f7f9fee8ae317a10a93ea8451f01dd1b5877f3e54b6db05cab757c95e646",
-     "first_difference_at_byte": 0,
-     "original": "ack(2,3)=9 ack(3,5)=253 ack(3,7)=1021\nfib(27)=196418\nqueens(",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "1f70f7f9fee8ae317a10a93ea8451f01dd1b5877f3e54b6db05cab757c95e646"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 320,
-     "sha256": "1f70f7f9fee8ae317a10a93ea8451f01dd1b5877f3e54b6db05cab757c95e646",
-     "first_difference_at_byte": 0,
-     "original": "ack(2,3)=9 ack(3,5)=253 ack(3,7)=1021\nfib(27)=196418\nqueens(",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "1f70f7f9fee8ae317a10a93ea8451f01dd1b5877f3e54b6db05cab757c95e646"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x140001fdb\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t08_simd",
-   "ok": false,
+   "ok": true,
    "functions": 29,
-   "instructions": 2754,
+   "instructions": 2889,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "a70ef13db498392f8a8b2007093002818a27e0e3e801c7e7cdbef77312629bd1"
+    "exit": 0,
+    "bytes": 20338,
+    "sha256": "2dfedebae9b4f79c2bf29303353e27a800207bc332a6a4b94bd5ef950ad309a0"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 20338,
-     "sha256": "2dfedebae9b4f79c2bf29303353e27a800207bc332a6a4b94bd5ef950ad309a0",
-     "first_difference_at_byte": 0,
-     "original": "-- int round 0\nadd8  30201da2423e4b319e69cb4a11dc029f\nadd16 ",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "2dfedebae9b4f79c2bf29303353e27a800207bc332a6a4b94bd5ef950ad309a0"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 20338,
-     "sha256": "2dfedebae9b4f79c2bf29303353e27a800207bc332a6a4b94bd5ef950ad309a0",
-     "first_difference_at_byte": 0,
-     "original": "-- int round 0\nadd8  30201da2423e4b319e69cb4a11dc029f\nadd16 ",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "2dfedebae9b4f79c2bf29303353e27a800207bc332a6a4b94bd5ef950ad309a0"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x140004066\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t09_thr",
-   "ok": false,
+   "ok": true,
    "functions": 20,
-   "instructions": 848,
+   "instructions": 983,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "ede1bcbcbdb0d5d32895b192c27b66ae393d3d642c088a2a97b770f07f55adf7"
+    "exit": 0,
+    "bytes": 220,
+    "sha256": "b17439bad38ce62c881408f958b82c070ae356cc949c458bd05b39e5f6e4bc5c"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 220,
-     "sha256": "b17439bad38ce62c881408f958b82c070ae356cc949c458bd05b39e5f6e4bc5c",
-     "first_difference_at_byte": 0,
-     "original": "atomic=200000 cas=400000 atomic64=500000 plain=600000 cs=125",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "b17439bad38ce62c881408f958b82c070ae356cc949c458bd05b39e5f6e4bc5c"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 220,
-     "sha256": "b17439bad38ce62c881408f958b82c070ae356cc949c458bd05b39e5f6e4bc5c",
-     "first_difference_at_byte": 0,
-     "original": "atomic=200000 cas=400000 atomic64=500000 plain=600000 cs=125",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "b17439bad38ce62c881408f958b82c070ae356cc949c458bd05b39e5f6e4bc5c"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x140001966\n"
+   }
   },
   {
    "variant": "gcc-O0",
    "test": "t10_bits",
-   "ok": false,
+   "ok": true,
    "functions": 43,
-   "instructions": 1623,
+   "instructions": 1809,
    "unsupported": 0,
    "unsupported_by_mnemonic": {},
    "recompiled": {
-    "exit": 5,
-    "bytes": 87,
-    "sha256": "6aa3453edc4c73f901a65ff68843ae6b2325099f9d5e0abbb3042740c215cb50"
+    "exit": 0,
+    "bytes": 1537,
+    "sha256": "932b48b3aa8596dad2a0ec1e5f08a88894cf80c3b15eb8cb5c29a6b98ea2a09c"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 1537,
-     "sha256": "932b48b3aa8596dad2a0ec1e5f08a88894cf80c3b15eb8cb5c29a6b98ea2a09c",
-     "first_difference_at_byte": 0,
-     "original": "0000000000000000 ctz=64 clz=64 ctz32=32 clz32=32 pop=0 bswap",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "932b48b3aa8596dad2a0ec1e5f08a88894cf80c3b15eb8cb5c29a6b98ea2a09c"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 1537,
-     "sha256": "932b48b3aa8596dad2a0ec1e5f08a88894cf80c3b15eb8cb5c29a6b98ea2a09c",
-     "first_difference_at_byte": 0,
-     "original": "0000000000000000 ctz=64 clz=64 ctz32=32 clz32=32 pop=0 bswap",
-     "recompiled": "\n[recomp] fatal: indirect call to an address that is not a k"
+     "sha256": "932b48b3aa8596dad2a0ec1e5f08a88894cf80c3b15eb8cb5c29a6b98ea2a09c"
     }
-   },
-   "stderr": "[recomp] fatal: indirect call to an address that is not a known function: 0x1400024e9\n"
+   }
   },
   {
    "variant": "gcc-O2",
@@ -1188,6 +1151,32 @@
      "identical": true,
      "bytes": 304,
      "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d"
+    }
+   }
+  },
+  {
+   "variant": "gcc-O2",
+   "test": "t05_float",
+   "ok": true,
+   "functions": 39,
+   "instructions": 1401,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 6785,
+    "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 6785,
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 6785,
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
     }
    }
   },
@@ -1422,6 +1411,32 @@
      "identical": true,
      "bytes": 304,
      "sha256": "15c1f03e0900c7a2f5dc185efaec4bac8fa44343ea0757f2e8433b8fe54d8b0d"
+    }
+   }
+  },
+  {
+   "variant": "gcc-O3",
+   "test": "t05_float",
+   "ok": true,
+   "functions": 39,
+   "instructions": 2352,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 6785,
+    "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 6785,
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 6785,
+     "sha256": "84f134dfd0bad39fbb687f9a944c04cbe01db40f1d7ca88c4b1dc7f0c49322da"
     }
    }
   },
