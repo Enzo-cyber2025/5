@@ -240,6 +240,28 @@ static void test_execute_generated_code(void)
               (unsigned long long)r);
     }
 
+    {   /* ldrsw through an offset register, on a word whose top bit is set */
+        uint32_t prog[] = { a64_movz_x(0, 0xFFFFu), a64_movk_x(0, 0xFFFFu, 16),
+                            a64_movz_x(3, 8u), a64_sub_x_imm(2, 31, 32),
+                            a64_stur_w(0, 2, 8), a64_ldrsw_reg(1, 2, 3),
+                            a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 8, &r, &why) == 0, "register-offset ldrsw: %s",
+              why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFFFFFFULL,
+              "ldrsw x1,[x2,x3] returned %#llx, expected all ones",
+              (unsigned long long)r);
+    }
+    {   /* ldrsb through an offset register, on a byte whose top bit is set */
+        uint32_t prog[] = { a64_movz_x(0, 0x0080u), a64_movz_x(3, 8u),
+                            a64_sub_x_imm(2, 31, 32), a64_sturb(0, 2, 8),
+                            a64_ldrsb_reg(1, 2, 3), a64_mov_reg(0, 1), enc_ret() };
+        CHECK(run_code(prog, 7, &r, &why) == 0, "register-offset ldrsb: %s",
+              why ? why : "?");
+        CHECK(r == 0xFFFFFFFFFFFFFF80ULL,
+              "ldrsb x1,[x2,x3] of 0x80 returned %#llx, expected 0xFFFFFFFFFFFFFF80",
+              (unsigned long long)r);
+    }
+
     printf("EXECUTED ON aarch64\n");
 }
 
