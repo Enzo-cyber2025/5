@@ -176,6 +176,7 @@ API(GDI32, SetPixelFormat) { RET(1); }
 API(GDI32, GetPixelFormat) { RET(1); }
 
 static unsigned long g_frames;
+extern unsigned long rt_frames_presented; extern unsigned rt_present_tid;   /* read by the message loop (win32_ext4.c) */
 static void save_frame(void) {
   const char *dir = getenv("RECOMP_FRAME_DIR");
   const char *latest = getenv("RECOMP_FRAME_LATEST");   /* one file, replaced each time (live sessions) */
@@ -221,6 +222,7 @@ API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
   save_frame();
   g_frames++;
+  rt_frames_presented = g_frames; rt_present_tid = (unsigned)w32_GetCurrentThreadId();
   if (g_frames == 1 || g_frames % 100 == 0) {
     static struct timespec prev;
     struct timespec now;

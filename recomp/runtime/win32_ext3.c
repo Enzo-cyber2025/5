@@ -67,7 +67,6 @@ API(USER32, CallNextHookEx) { RET(0); }
 API(USER32, GetSysColor) { RET(A0 == 5 || A0 == 15 ? 0xF0F0F0 : 0); }
 API(USER32, GetSysColorBrush) { RET(0xB2050010 + A0); }
 API(USER32, MsgWaitForMultipleObjectsEx) { usleep(1000); RET(258); }
-API(USER32, GetMessageTime) { RET(0); }
 API(USER32, EnableWindow) { RET(0); }
 API(USER32, IsWindowEnabled) { RET(1); }
 API(USER32, InvalidateRect) { RET(1); }
@@ -107,6 +106,13 @@ API(GDI32, GetObjectW) { memset(P(A2), 0, (uint32_t)A1); RET(0); }
 API(GDI32, GetTextMetricsW) { memset(P(A1), 0, 60); *(u32u *)P(A1) = 16; RET(1); }
 API(GDI32, GetTextExtentPoint32W) { u32u *s = P(A3); s[0] = (uint32_t)A2 * 8; s[1] = 16; RET(1); }
 API(GDI32, GdiFlush) { RET(1); }
+API(GDI32, CreateDCW) { RET(0xDC000003); }
+API(GDI32, GetDeviceGammaRamp) {                       /* identity ramp: three tables of 256 16-bit steps */
+  uint16_t *r = P(A1);
+  for (int ch = 0; ch < 3; ch++) for (int i = 0; i < 256; i++) r[ch * 256 + i] = (uint16_t)(i * 257);
+  RET(1);
+}
+API(GDI32, SetDeviceGammaRamp) { RET(1); }
 API(UXTHEME, IsAppThemed) { RET(0); }
 API(UXTHEME, IsThemeActive) { RET(0); }
 API(UXTHEME, OpenThemeData) { RET(0); }

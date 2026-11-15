@@ -18,10 +18,16 @@ typedef struct {
   int used; WClass *cls; uint64_t proc, userdata, style, exstyle, id, parent, hinst;
   int x, y, w, h, visible; uint32_t tid; unsigned char extra[128];
 } Wnd;
-typedef struct QMsg { struct QMsg *next; uint64_t hwnd; uint32_t msg, tid; uint64_t wp, lp; int32_t px, py; } QMsg;
+typedef struct QMsg { struct QMsg *next; uint64_t hwnd; uint32_t msg, tid; uint64_t wp, lp; int32_t px, py; uint32_t time; int scripted; } QMsg;
 static int g_cur_x = -1, g_cur_y, g_lbutton, g_rbutton;   /* pointer position on the screen, buttons held */
 static uint32_t g_msgpos;                                 /* pointer position of the message taken last */
 static uint64_t g_capture;
+static uint32_t g_msgtime;                                /* time of the message taken last */
+static int g_scripted;                                    /* set while the input script posts */
+static unsigned g_in_taken, g_in_wait_max, g_pumps, g_pump_tid;   /* scripted messages taken, longest wait in the queue (ms), empty polls */
+static int g_pace;                                        /* "pace N": message polls may lead presented frames by N at most */
+unsigned long rt_frames_presented; unsigned rt_present_tid;       /* kept by the OpenGL layer */
+static uint32_t now_ms(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint32_t)((uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000); }
 static unsigned g_n_getpos, g_n_setpos, g_n_msgpos, g_n_curinfo, g_n_capture, g_n_keystate, g_n_kbstate;   /* how the program reads the pointer and keys */
 static int g_set_x, g_set_y;
 static WClass g_cls[MAXCLS]; static int g_ncls;
@@ -188,7 +194,14 @@ API(USER32, MoveWindow) { Wnd *w = wnd(A0); if (!w) RET(0); resize(A0, w, (int32
 static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_t lp) {
   QMsg *m = calloc(1, sizeof *m);
   m->hwnd = hwnd; m->tid = tid; m->msg = msg; m->wp = wp; m->lp = lp; m->px = g_cur_x < 0 ? 0 : g_cur_x; m->py = g_cur_y;
+  m->time = now_ms(); m->scripted = g_scripted;
   pthread_mutex_lock(&g_ql);
+  if (msg == 0x200 && g_qt && g_qt->msg == 0x200 && g_qt->hwnd == hwnd && g_qt->tid == tid) {   /* pointer moves do not pile up: the newest position replaces the waiting one */
+    g_qt->wp = wp; g_qt->lp = lp; g_qt->px = m->px; g_qt->py = m->py;
+    pthread_mutex_unlock(&g_ql);
+    free(m);
+    return;
+  }
   if (g_qt) g_qt->next = m; else g_qh = m;
   g_qt = m;
   pthread_cond_broadcast(&g_qc);
@@ -232,6 +245,7 @@ static void input_key(uint64_t h, Wnd *w, unsigned vk, int down, int up) {
   if (down && up) usleep(150000);
   if (up) { g_keys[vk & 255] = 0; post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
 }
+static uint32_t g_t0;
 static void input_do(char *cmd) {
   while (*cmd == ' ') cmd++;
   char *end = cmd + strlen(cmd);
@@ -242,9 +256,19 @@ static void input_do(char *cmd) {
   uint64_t h = g_focus;
   Wnd *w = wnd(h);
   if (!w) { x_log("input \"%s\": no window has the focus", cmd); return; }
-  x_log("input: %s   [pointer %d,%d; since the last command: GetCursorPos %u, SetCursorPos %u (last %d,%d), GetMessagePos %u, GetCursorInfo %u, SetCapture %u, key state %u, keyboard state %u]",
-        cmd, g_cur_x, g_cur_y, g_n_getpos, g_n_setpos, g_set_x, g_set_y, g_n_msgpos, g_n_curinfo, g_n_capture, g_n_keystate, g_n_kbstate);
-  g_n_getpos = g_n_setpos = g_n_msgpos = g_n_curinfo = g_n_capture = g_n_keystate = g_n_kbstate = 0;
+  {
+    int waiting = 0;
+    pthread_mutex_lock(&g_ql);
+    for (QMsg *m = g_qh; m; m = m->next) waiting++;
+    pthread_mutex_unlock(&g_ql);
+    x_log("input: %s   [second %.1f; pointer %d,%d; frames %lu (thread %u); main loop turns %u (thread %u); since the last command: input messages taken %u, longest wait %u ms, still waiting %d; "
+          "SetCursorPos %u (last %d,%d), GetCursorPos %u, GetCursorInfo %u, message pos/time %u, SetCapture %u, key state %u, keyboard state %u]",
+          cmd, (double)(now_ms() - g_t0) / 1000.0, g_cur_x, g_cur_y, rt_frames_presented, rt_present_tid, g_pumps, g_pump_tid, g_in_taken, g_in_wait_max, waiting,
+          g_n_setpos, g_set_x, g_set_y, g_n_getpos, g_n_curinfo, g_n_msgpos, g_n_capture, g_n_keystate, g_n_kbstate);
+  }
+  g_n_getpos = g_n_setpos = g_n_msgpos = g_n_curinfo = g_n_capture = g_n_keystate = g_n_kbstate = 0; g_in_taken = g_in_wait_max = 0;
+  if (sscanf(cmd, "pace %d", &vk) == 1) { g_pace = vk; return; }
+  if (!strcmp(cmd, "stat")) return;
   if (sscanf(cmd, "key %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 1); return; }
   if (sscanf(cmd, "down %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 0); return; }
   if (sscanf(cmd, "up %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 0, 1); return; }
@@ -295,6 +319,8 @@ static void input_do(char *cmd) {
 }
 static void *input_script(void *arg) {
   (void)arg;
+  g_scripted = 1;                                      /* only this thread posts while the flag matters: it marks its own messages */
+  { const char *pe = getenv("RECOMP_PACE"); if (pe) g_pace = atoi(pe); }
   const char *e = getenv("RECOMP_INPUT");
   if (e && *e) {
     char *s = strdup(e), *save = 0;
@@ -327,6 +353,7 @@ static void input_start(void) {
   static int started;
   if (__sync_lock_test_and_set(&started, 1)) return;
   if (g_cur_x < 0) { g_cur_x = screen_w() / 2; g_cur_y = screen_h() / 2; }
+  g_t0 = now_ms();
   const char *e = getenv("RECOMP_INPUT"), *f = getenv("RECOMP_INPUT_FILE");
   if (!(e && *e) && !(f && *f)) return;
   pthread_t th;
@@ -335,6 +362,7 @@ static void input_start(void) {
 API(USER32, GetCursorPos) { input_start(); u32u *p = P(A0); p[0] = (uint32_t)g_cur_x; p[1] = (uint32_t)g_cur_y; g_n_getpos++; RET(1); }
 API(USER32, GetCursorInfo) { input_start(); u32u *p = P(A0); p[1] = 1; p[2] = 0x10003; p[3] = 0; p[4] = (uint32_t)g_cur_x; p[5] = (uint32_t)g_cur_y; g_n_curinfo++; RET(1); }
 API(USER32, GetMessagePos) { g_n_msgpos++; RET(g_msgpos); }
+API(USER32, GetMessageTime) { g_n_msgpos++; RET(g_msgtime); }
 API(USER32, SetCapture) { uint64_t old = g_capture; g_capture = A0; g_n_capture++; RET(old); }
 API(USER32, ReleaseCapture) { g_capture = 0; RET(1); }
 API(USER32, GetCapture) { RET(g_capture); }
@@ -344,7 +372,11 @@ API(USER32, SetCursorPos) {                            /* programs warp the poin
   static int shown;
   if ((int32_t)A0 != g_cur_x || (int32_t)A1 != g_cur_y) if (shown++ < 60) x_log("SetCursorPos %d,%d (pointer was at %d,%d)", (int32_t)A0, (int32_t)A1, g_cur_x, g_cur_y);
   g_n_setpos++; g_set_x = (int32_t)A0; g_set_y = (int32_t)A1;
+  int moved = (int32_t)A0 != g_cur_x || (int32_t)A1 != g_cur_y;
   g_cur_x = (int32_t)A0; g_cur_y = (int32_t)A1;
+  Wnd *w = wnd(g_focus);
+  if (moved && w)                                      /* as on Windows: a warp is followed by a pointer-move message at the new place */
+    post(g_focus, w->tid, 0x200, (g_lbutton ? 1 : 0) | (g_rbutton ? 2 : 0), ((uint64_t)(uint16_t)g_cur_y << 16) | (uint16_t)g_cur_x);
   RET(1);
 }   /* programs warp the pointer (to a control, or back to the centre while steering) */
 API(USER32, GetKeyState) { uint32_t k = (uint32_t)A0 & 255; g_n_keystate++; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : k == 2 ? (g_rbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
@@ -361,10 +393,12 @@ static int take(uint64_t out, uint64_t filter, uint32_t lo, uint32_t hi, int rem
     unsigned char *o = P(out);
     memset(o, 0, 48);
     *(u64u *)o = m->hwnd; *(u32u *)(o + 8) = m->msg; *(u64u *)(o + 16) = m->wp; *(u64u *)(o + 24) = m->lp;
-    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
-    *(u32u *)(o + 32) = (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+    *(u32u *)(o + 32) = m->time;
     *(u32u *)(o + 36) = (uint32_t)m->px; *(u32u *)(o + 40) = (uint32_t)m->py;
-    if (remove) g_msgpos = ((uint32_t)(uint16_t)m->py << 16) | (uint16_t)m->px;
+    if (remove) {
+      g_msgpos = ((uint32_t)(uint16_t)m->py << 16) | (uint16_t)m->px; g_msgtime = m->time;
+      if (m->scripted) { uint32_t waited = now_ms() - m->time; g_in_taken++; if (waited > g_in_wait_max) g_in_wait_max = waited; }
+    }
     if (remove) {
       if (prev) prev->next = m->next; else g_qh = m->next;
       if (g_qt == m) g_qt = prev;
@@ -378,6 +412,17 @@ static uint64_t peek(CPU *c) {
   pthread_mutex_lock(&g_ql);
   int r = take(A0, A1, (uint32_t)A2, (uint32_t)A3, (int)(AN(4) & 1));
   pthread_mutex_unlock(&g_ql);
+  if (!r) {                                                /* the queue is empty: one turn of the program's main loop */
+    static unsigned long lead_base, pump_base; static int was;
+    g_pumps++; g_pump_tid = my_tid();
+    if (g_pace > 0 && rt_present_tid && rt_present_tid != g_pump_tid) {
+      /* The main loop hands frames to another thread. When drawing is slow (software OpenGL) the loop can
+       * run ahead of what is on the screen; hold it until the presented frames catch up. */
+      if (!was) { was = 1; lead_base = rt_frames_presented; pump_base = g_pumps; }
+      for (int i = 0; i < 100 && (long)(g_pumps - pump_base) - (long)(rt_frames_presented - lead_base) > g_pace; i++) usleep(5000);
+      if ((long)(g_pumps - pump_base) - (long)(rt_frames_presented - lead_base) > g_pace) { lead_base = rt_frames_presented; pump_base = g_pumps; }   /* no frames (loading): start over */
+    } else was = 0;
+  }
   return (uint64_t)r;
 }
 static uint64_t get(CPU *c) {
