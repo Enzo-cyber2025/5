@@ -241,10 +241,23 @@ API(USER32, MapVirtualKeyW) {
   if (type == 2) RET((code >= 'A' && code <= 'Z') || (code >= '0' && code <= '9') || code == ' ' ? code : 0);
   RET(0);
 }
+unsigned x_vk_to_dik(unsigned vk) {                     /* DirectInput key code: scan code, bit 7 set for extended keys */
+  for (unsigned i = 0; i < sizeof g_scan / sizeof g_scan[0]; i++)
+    if (g_scan[i].vk == vk) return g_scan[i].scan | (g_scan[i].ext ? 0x80u : 0u);
+  return 0;
+}
+void x_di_key(unsigned vk, int down);                  /* part 5: DirectInput keyboard */
 static void input_key(uint64_t h, Wnd *w, unsigned vk, int down, int up) {
-  if (down) { g_keys[vk & 255] = 1; post(h, w->tid, 0x100, vk, key_lparam(vk, 0)); }
+  if (down) { g_keys[vk & 255] = 1; x_di_key(vk, 1); post(h, w->tid, 0x100, vk, key_lparam(vk, 0)); }
   if (down && up) usleep(150000);
-  if (up) { g_keys[vk & 255] = 0; post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
+  if (up) { g_keys[vk & 255] = 0; x_di_key(vk, 0); post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
+}
+API(USER32, keybd_event) {                             /* a program presses a key itself */
+  unsigned vk = (unsigned)A0 & 255; int up = ((uint32_t)A2 & 2) != 0;
+  Wnd *w = wnd(g_focus);
+  g_keys[vk] = !up; x_di_key(vk, !up);
+  if (w) post(g_focus, w->tid, up ? 0x101 : 0x100, vk, key_lparam(vk, up));
+  RET(0);
 }
 static uint32_t g_t0, g_t0v;
 static int g_game_x, g_game_y, g_game_known;           /* where the program draws its own pointer, as far as the script can tell */

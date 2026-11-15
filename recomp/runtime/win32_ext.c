@@ -292,6 +292,7 @@ uint64_t x_fake_module(const char *name) {
   low[k] = 0;
   for (int i = 0; g_sysdll[i]; i++) if (!strcmp(low, g_sysdll[i])) return 0x6D0D0001ull + (uint64_t)i * 0x10;
   if (!strcmp(low, "opengl32") && gl_sym) return 0x6D0D0F01ull;        /* only when the OpenGL bridge is linked in */
+  if (!strcmp(low, "dinput8")) return 0x6D0D0E01ull;                    /* DirectInput: win32_ext5.c */
   return 0;
 }
 static uint64_t module_handle(const char *name) {
