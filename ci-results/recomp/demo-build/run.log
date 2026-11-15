@@ -10,31 +10,146 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [recomp] Windows API calls so far: 19352. Last 256:
 [recomp] fatal: indirect call to an address that is not a known function: 0x1401e81ad (return address 0x755)
 [recomp] call stack, innermost first (addresses in the original executable):
-[stack] 0x1410b1030
 [stack] 0x1401e8170
 [stack] 0x1401c51e0
 [stack] 0x1401c6f40
 [stack] 0x1401c6b80
 [stack] 0x1401c1720
 [stack] 0x1401c9600
-[stack] 0x1410b1030
 [stack] 0x1401c91e0
 [stack] 0x1402b7c40
 [stack] 0x1402a6ee0
-[stack] 0x1410b1030
 [stack] 0x1402970b0
-[stack] 0x1410b1030
 [stack] 0x140125800
-[stack] 0x1410b1030
 [stack] 0x140125f20
 [stack] 0x140127640
 [stack] 0x140125970
 [stack] 0x1410ca654
 [stack] 0x1410ca7c8
-[stack] 0x1410b1030
-[recomp] Windows API calls so far: 1277680. Last 256:
+[recomp] Windows API calls so far: 1271187. Last 256:
+[reg] rax=0x2 rcx=0xffb81c26bcf0 rdx=0x141675a70 rbx=0xffb8223fe900
+[reg] rsp=0xffb8223fe5e0 rbp=0xffb8223fe6d9 rsi=0xffb8223fe900 rdi=0xffb8223fe650
+[reg] r8=0xffffffffffffffff r9=0x1401e81ad r10=0x140000000 r11=0xffb81c3254c0
+[reg] r12=0x14121d25a r13=0x755 r14=0xffffffffffffffff r15=0xffb81c26b000
+--- crash site in the original program
+function 0x1401e8170, first 140 instructions:
+  1401e8170: push rdi
+  1401e8172: sub rsp, 0x20
+  1401e8176: mov rdi, r9
+  1401e8179: test rdx, rdx
+  1401e817c: je 0x1401e82a0
+  1401e8182: mov eax, dword ptr [rdx + 0x10]
+  1401e8185: add eax, -0x26
+  1401e8188: mov qword ptr [rsp + 0x30], rbx
+  1401e818d: cmp eax, 0x14
+  1401e8190: ja 0x1401e8293
+  1401e8196: lea r10, [rip - 0x1e819d]
+  1401e819d: cdqe 
+  1401e819f: mov r9d, dword ptr [r10 + rax*4 + 0x1e82cc]
+  1401e81a7: add r9, r10
+  1401e81aa: jmp r9
+>>1401e81ad: mov r9, rdi
+  1401e81b0: mov rbx, qword ptr [rsp + 0x30]
+  1401e81b5: add rsp, 0x20
+  1401e81b9: pop rdi
+  1401e81ba: jmp 0x1401e8b20
+  1401e81bf: mov rax, qword ptr [rdx + 8]
+  1401e81c3: cmp rax, -1
+  1401e81c7: je 0x1401e8293
+  1401e81cd: lea rbx, [rax + rcx]
+  1401e81d1: test rbx, rbx
+  1401e81d4: je 0x1401e8293
+  1401e81da: cmp r8, -1
+  1401e81de: jne 0x1401e822e
+  1401e81e0: mov rax, qword ptr [rbx]
+  1401e81e3: lea edx, [r8 + 2]
+  1401e81e7: mov rcx, rbx
+  1401e81ea: call qword ptr [rax + 0x28]
+  1401e81ed: test al, al
+  1401e81ef: je 0x1401e821b
+  1401e81f1: inc qword ptr [rbx + 0x10]
+  1401e81f5: mov rax, qword ptr [rbx + 8]
+  1401e81f9: mov rdx, qword ptr [rbx + 0x10]
+  1401e81fd: sub rax, 8
+  1401e8201: mov rbx, qword ptr [rsp + 0x30]
+  1401e8206: lea rdx, [rax + rdx*8]
+  1401e820a: mov eax, dword ptr [rdi]
+  1401e820c: test rdx, rdx
+  1401e820f: mov qword ptr [rdx], rax
+  1401e8212: setne al
+  1401e8215: add rsp, 0x20
+  1401e8219: pop rdi
+  1401e821a: ret 
+  1401e821b: mov rbx, qword ptr [rsp + 0x30]
+  1401e8220: xor edx, edx
+  1401e8222: test rdx, rdx
+  1401e8225: setne al
+  1401e8228: add rsp, 0x20
+  1401e822c: pop rdi
+  1401e822d: ret 
+  1401e822e: cmp r8, qword ptr [rbx + 0x10]
+  1401e8232: ja 0x1401e8293
+  1401e8234: mov rdx, r8
+  1401e8237: mov rcx, rbx
+  1401e823a: call 0x1401ea960
+  1401e823f: test al, al
+  1401e8241: je 0x1401e82a8
+  1401e8243: mov qword ptr [rsp + 0x38], rsi
+  1401e8248: lea rsi, [r8 + 1]
+  1401e824c: mov rdx, rsi
+  1401e824f: call 0x1401eab40
+  1401e8254: test al, al
+  1401e8256: jne 0x1401e8270
+  1401e8258: mov rsi, qword ptr [rsp + 0x38]
+  1401e825d: xor edx, edx
+  1401e825f: mov rbx, qword ptr [rsp + 0x30]
+  1401e8264: test rdx, rdx
+  1401e8267: setne al
+  1401e826a: add rsp, 0x20
+  1401e826e: pop rdi
+  1401e826f: ret 
+  1401e8270: mov rax, qword ptr [rbx + 8]
+  1401e8274: mov rbx, qword ptr [rsp + 0x30]
+  1401e8279: lea rdx, [rax + rsi*8]
+  1401e827d: mov eax, dword ptr [rdi]
+  1401e827f: mov rsi, qword ptr [rsp + 0x38]
+  1401e8284: test rdx, rdx
+  1401e8287: mov qword ptr [rdx], rax
+  1401e828a: setne al
+  1401e828d: add rsp, 0x20
+  1401e8291: pop rdi
+  1401e8292: ret 
+  1401e8293: mov rbx, qword ptr [rsp + 0x30]
+  1401e8298: xor al, al
+  1401e829a: add rsp, 0x20
+  1401e829e: pop rdi
+  1401e829f: ret 
+  1401e82a0: xor al, al
+  1401e82a2: add rsp, 0x20
+  1401e82a6: pop rdi
+  1401e82a7: ret 
+  1401e82a8: lea r9, [rip + 0x110a4d9]
+  1401e82af: mov r8d, 0x2fc
+  1401e82b5: lea rdx, [rip + 0x10e5704]
+  1401e82bc: lea rcx, [rip + 0x103cd95]
+  1401e82c3: call 0x1401b0cc0
+  1401e82c8: int3 
+  1401e82c9: nop dword ptr [rax]
+  1401e82cc: xchg ebx, eax
+stack +0x28: returns to 0x1401c52cd after  1401c52c8: call 0x1401e8170
+stack +0x68: returns to 0x1401c1805 after  1401c1800: call 0x1401c6b80
+stack +0x98: returns to 0x1401c9a99 after  1401c9a94: call 0x1401c1720
+stack +0x158: returns to 0x1401c91fd after  1401c91fa: call qword ptr [rax + 8]
+stack +0x188: returns to 0x1401f2cb3 after  1401f2cae: call 0x1401b00f0
+stack +0x1c8: returns to 0x1402b7d2b after  1402b7d26: call 0x1401c91e0
+stack +0x1f8: returns to 0x14013c2d8 after  14013c2d3: call 0x14013c6f0
+stack +0x258: returns to 0x1401e2680 after  1401e267a: call qword ptr [rip + 0xfd9ec0]
+stack +0x278: returns to 0x1401e2c57 after  1401e2c51: call qword ptr [rip + 0xfd9991]
+stack +0x288: returns to 0x1401e2cc8 after  1401e2cc3: call 0x1401e2610
+stack +0x298: returns to 0x1410e6480 after  1410e647a: call qword ptr [rip + 0xd6398]
+stack +0x2b8: returns to 0x1410e08c4 after  1410e08be: call qword ptr [rip + 0xdbf5c]
 --- Windows API calls right before the last message or stop
-      1 [recomp] Windows API calls so far: 1277680. Last 256:
+      1 [recomp] Windows API calls so far: 1271187. Last 256:
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!GetLastError
@@ -186,212 +301,100 @@ Windows API calls traced: 300; distinct missing functions called: 0
 
 --- OpenGL
 --- runtime log, first part
-[w32] module not provided: api-ms-win-core-synch-l1-2-0
-[w32] module not provided: api-ms-win-core-fibers-l1-1-1
-[w32] module not provided: api-ms-win-core-synch-l1-2-0
-[w32] module not provided: api-ms-win-core-fibers-l1-1-1
-[w32] module not provided: api-ms-win-core-localization-l1-2-1
-[w32] module not provided: api-ms-win-core-synch-l1-2-0.dll
-[w32] module not provided: api-ms-win-core-string-l1-1-0
-[w32] module not provided: api-ms-win-core-datetime-l1-1-1
-[w32] module not provided: api-ms-win-core-localization-obsolete-l1-2-0
-[w32] module not provided: api-ms-win-core-sysinfo-l1-2-1
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
-[w32] module not provided: api-ms-win-appmodel-runtime-l1-1-2
 [w32] CreateIoCompletionPort (new port)
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
 [w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 54 bytes, key 0
 [w32] module not provided: Version.dll
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 56 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 108 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 89 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 47 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 51 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 55 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 67 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 44 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 44 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 48 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 48 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 64 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 62 bytes, key 0
 [w32] window class "prism3d_device_notify_window" registered
 [w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
 [w32] module not provided: dinput8.dll
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 62 bytes, key 0
 [w32] module not provided: xinput1_4.dll
 [w32] module not provided: xinput1_3.dll
 [w32] module not provided: xinput9_1_0.dll
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 60 bytes, key 0
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] FindFirstFile ../../effect.scs -> found
 [w32] CreateFile C:\game\effect.scs -> ok (read)
 [w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/effect.scs
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 32 bytes asked, 32 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 32 bytes, key 0
 [w32] GetFileInformationByHandle -> size 18448870
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 32 bytes asked, 32 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 32 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 450112 bytes asked, 450112 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 450112 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 692 bytes asked, 692 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 692 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 7 bytes asked, 7 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 7 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 24 bytes asked, 24 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 24 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 184 bytes asked, 184 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 184 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 8192 bytes asked, 8192 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 8192 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 8192 bytes asked, 8192 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 8192 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 8192 bytes asked, 8192 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 8192 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 3942 bytes asked, 3942 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 3942 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 13 bytes asked, 13 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 13 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 44 bytes asked, 44 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 44 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 53 bytes asked, 53 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 53 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 56 bytes asked, 56 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 56 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 52 bytes asked, 52 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 52 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 69 bytes asked, 69 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 69 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 54 bytes asked, 54 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 54 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 131 bytes asked, 131 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 131 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 355 bytes asked, 355 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 355 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 18 bytes asked, 18 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 18 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 51 bytes asked, 51 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 51 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 106 bytes asked, 106 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 106 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 126 bytes asked, 126 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 126 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 46 bytes asked, 46 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 46 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 14 bytes asked, 14 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 14 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 11 bytes asked, 11 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 11 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 19 bytes asked, 19 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 19 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile effect.scs: 17 bytes asked, 17 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 17 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-grep: write error: Broken pipe
-grep: write error: Broken pipe
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/base.scs
+[w32] GetFileInformationByHandle -> size 6143823061
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read)
+[w32] FindFirstFile ../../locale.scs -> found
+[w32] CreateFile C:\game\locale.scs -> ok (read)
+[w32] FindFirstFile ../../base_cfg.scs -> found
+[w32] CreateFile C:\game\base_cfg.scs -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2 -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/music
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/screenshot
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\live_streams.sii -> ok (write)
+[w32] FindFirstFile ../..//* -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mods_info.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mod//* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profile -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/.history.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/config.cfg -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+--- file reads (count per file)
+    865 base.scs
+    121 effect.scs
 --- functions asked for by name that the runtime does not provide
 CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
 eadpoolTimerCallbacks 
 --- runtime log, last part
-[w32] ReadFile base.scs: 38 bytes asked, 38 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 38 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 48 bytes asked, 48 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 48 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 72 bytes asked, 72 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 72 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 695 bytes asked, 695 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 695 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 304 bytes asked, 304 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 304 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 11 bytes asked, 11 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 11 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 40 bytes asked, 40 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 40 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 111 bytes asked, 111 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 111 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 156 bytes asked, 156 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 156 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 64 bytes asked, 64 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 64 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 181 bytes asked, 181 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 181 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 192 bytes asked, 192 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 192 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 11 bytes asked, 11 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 11 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 43 bytes asked, 43 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 43 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 136 bytes asked, 136 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 136 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 62 bytes asked, 62 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 62 bytes, key 0
-[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
-[w32] ReadFile base.scs: 10 bytes asked, 10 read, at a given offset, reported through a completion port
-[w32] GetQueuedCompletionStatus -> 10 bytes, key 0
+[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+Do you want to stop the program?
+You can also choose [Cancel] to suppress further warnings.
+[recomp] Windows API calls so far: 19163. Last 256:
+[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+Do you want to stop the program?
+You can also choose [Cancel] to suppress further warnings.
+[recomp] Windows API calls so far: 19270. Last 256:
+[message-box] Message: Warning: Failed to create cursor.
+[recomp] Windows API calls so far: 19352. Last 256:
+[w32] SetCurrentDirectory C:\game\bin\win_x64
+[w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
+[w32] CreateIoCompletionPort (new port)
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
+[w32] module not provided: Version.dll
+[w32] window class "prism3d_device_notify_window" registered
+[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
+[w32] module not provided: dinput8.dll
+[w32] module not provided: xinput1_4.dll
+[w32] module not provided: xinput1_3.dll
+[w32] module not provided: xinput9_1_0.dll
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/effect.scs
+[w32] GetFileInformationByHandle -> size 18448870
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/base.scs
+[w32] GetFileInformationByHandle -> size 6143823061
 [w32] FindFirstFile ../../core.scs -> found
 [w32] CreateFile C:\game\core.scs -> ok (read)
 [w32] FindFirstFile ../../def.scs -> found
@@ -421,7 +424,7 @@ eadpoolTimerCallbacks
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [recomp] fatal: indirect call to an address that is not a known function: 0x1401e81ad (return address 0x755)
 [recomp] call stack, innermost first (addresses in the original executable):
-[recomp] Windows API calls so far: 1277680. Last 256:
+[recomp] Windows API calls so far: 1271187. Last 256:
 --- first API calls
       1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
       1 [api] KERNEL32.dll!GetCurrentThreadId
