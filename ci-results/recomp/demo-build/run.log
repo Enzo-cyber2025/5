@@ -1,4 +1,4 @@
-run exit: 71
+run exit: 5
 Windows API calls traced: 300; distinct missing functions called: 0
 --- missing Windows functions the game called (it got 0 back)
 --- crash / fatal
@@ -8,163 +8,51 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [recomp] Windows API calls so far: 19270. Last 256:
 [message-box] Message: Warning: Failed to create cursor.
 [recomp] Windows API calls so far: 19352. Last 256:
-[recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
-[recomp] Windows API calls so far: 771422. Last 256:
+[recomp] fatal: indirect call to an address that is not a known function: 0x1401e81ad (return address 0x755)
 [recomp] call stack, innermost first (addresses in the original executable):
-[stack] 0x1410e07a0
-[stack] 0x141151074
 [stack] 0x1410b1030
-[reg] rax=0xffa740002d30 rcx=0 rdx=0xffa7601bc690 rbx=0x1
-[reg] rsp=0xffa7525ffe00 rbp=0 rsi=0 rdi=0
-[reg] r8=0 r9=0xffa7525ffdc0 r10=0x82200555f590 r11=0
-[reg] r12=0 r13=0 r14=0 r15=0
---- crash site in the original program
-function 0x1410e07a0, first 140 instructions:
-  1410e07a0: push rbx
-  1410e07a2: sub rsp, 0x20
-  1410e07a6: mov ebx, dword ptr [rip + 0x67ca38]
-  1410e07ac: test ebx, ebx
-  1410e07ae: jne 0x1410e07e9
-  1410e07b0: and dword ptr [rsp + 0x30], ebx
-  1410e07b4: mov ebx, 1
-  1410e07b9: mov rax, qword ptr gs:[0x60]
-  1410e07c2: mov rcx, qword ptr [rax + 0x20]
-  1410e07c6: cmp dword ptr [rcx + 8], 0
-  1410e07ca: jl 0x1410e07e1
-  1410e07cc: lea rcx, [rsp + 0x30]
-  1410e07d1: call 0x1410e2e60
-  1410e07d6: cmp dword ptr [rsp + 0x30], ebx
-  1410e07da: jne 0x1410e07e1
-  1410e07dc: mov ebx, 2
-  1410e07e1: mov ecx, ebx
-  1410e07e3: xchg dword ptr [rip + 0x67c9fb], ecx
-  1410e07e9: mov eax, ebx
-  1410e07eb: add rsp, 0x20
-  1410e07ef: pop rbx
-  1410e07f0: ret 
-  1410e07f1: int3 
-  1410e07f2: int3 
-  1410e07f3: int3 
-  1410e07f4: push rbx
-  1410e07f6: sub rsp, 0x20
-  1410e07fa: xor ebx, ebx
-  1410e07fc: mov dword ptr [rsp + 0x30], ebx
-  1410e0800: mov rax, qword ptr gs:[0x60]
-  1410e0809: mov rcx, qword ptr [rax + 0x20]
-  1410e080d: cmp dword ptr [rcx + 8], ebx
-  1410e0810: jl 0x1410e0823
-  1410e0812: lea rcx, [rsp + 0x30]
-  1410e0817: call 0x1410e2e10
-  1410e081c: cmp dword ptr [rsp + 0x30], 1
-  1410e0821: je 0x1410e0828
-  1410e0823: mov ebx, 1
-  1410e0828: mov eax, ebx
-  1410e082a: add rsp, 0x20
-  1410e082e: pop rbx
-  1410e082f: ret 
-  1410e0830: push rbx
-  1410e0832: sub rsp, 0x20
-  1410e0836: mov r8, rdx
-  1410e0839: mov rbx, rcx
-  1410e083c: test rcx, rcx
-  1410e083f: je 0x1410e084f
-  1410e0841: xor edx, edx
-  1410e0843: lea rax, [rdx - 0x20]
-  1410e0847: div rbx
-  1410e084a: cmp rax, r8
-  1410e084d: jb 0x1410e0892
-  1410e084f: imul rbx, r8
-  1410e0853: mov eax, 1
-  1410e0858: test rbx, rbx
-  1410e085b: cmove rbx, rax
-  1410e085f: jmp 0x1410e0876
-  1410e0861: call 0x1410d9d24
-  1410e0866: test eax, eax
-  1410e0868: je 0x1410e0892
-  1410e086a: mov rcx, rbx
-  1410e086d: call 0x1410e3ca4
-  1410e0872: test eax, eax
-  1410e0874: je 0x1410e0892
-  1410e0876: mov rcx, qword ptr [rip + 0x67cb4b]
-  1410e087d: mov r8, rbx
-  1410e0880: mov edx, 8
-  1410e0885: call qword ptr [rip + 0xdbf8d]
-  1410e088b: test rax, rax
-  1410e088e: je 0x1410e0861
-  1410e0890: jmp 0x1410e089f
-  1410e0892: call 0x1410e007c
-  1410e0897: mov dword ptr [rax], 0xc
-  1410e089d: xor eax, eax
-  1410e089f: add rsp, 0x20
-  1410e08a3: pop rbx
-  1410e08a4: ret 
-  1410e08a5: int3 
-  1410e08a6: int3 
-  1410e08a7: int3 
-  1410e08a8: test rcx, rcx
-  1410e08ab: je 0x1410e08e4
-  1410e08ad: push rbx
-  1410e08ae: sub rsp, 0x20
-  1410e08b2: mov r8, rcx
-  1410e08b5: xor edx, edx
-  1410e08b7: mov rcx, qword ptr [rip + 0x67cb0a]
-  1410e08be: call qword ptr [rip + 0xdbf5c]
-  1410e08c4: test eax, eax
-  1410e08c6: jne 0x1410e08df
-  1410e08c8: call 0x1410e007c
-  1410e08cd: mov rbx, rax
-  1410e08d0: call qword ptr [rip + 0xdbe72]
-  1410e08d6: mov ecx, eax
-  1410e08d8: call 0x1410dffc4
-  1410e08dd: mov dword ptr [rbx], eax
-  1410e08df: add rsp, 0x20
-  1410e08e3: pop rbx
-  1410e08e4: ret 
-  1410e08e5: int3 
-  1410e08e6: int3 
-  1410e08e7: int3 
-  1410e08e8: cmp rcx, rdx
-  1410e08eb: jae 0x1410e08f1
-  1410e08ed: or eax, 0xffffffff
-  1410e08f0: ret 
-  1410e08f1: xor eax, eax
-  1410e08f3: cmp rcx, rdx
-  1410e08f6: seta al
-  1410e08f9: ret 
-  1410e08fa: int3 
-  1410e08fb: int3 
-  1410e08fc: mov rax, rsp
-  1410e08ff: mov qword ptr [rax + 8], rbx
-  1410e0903: mov qword ptr [rax + 0x10], rbp
-  1410e0907: mov qword ptr [rax + 0x18], rsi
-  1410e090b: mov qword ptr [rax + 0x20], rdi
-  1410e090f: push r14
-  1410e0911: sub rsp, 0x30
-  1410e0915: xor ebx, ebx
-  1410e0917: mov ebp, r8d
-  1410e091a: mov rdi, rdx
-  1410e091d: mov rsi, rcx
-  1410e0920: test rcx, rcx
-  1410e0923: jne 0x1410e0947
-  1410e0925: cmp byte ptr [rdx + 0x28], bl
-  1410e0928: je 0x1410e0936
-  1410e092a: mov rcx, qword ptr [rdx + 0x10]
-  1410e092e: call 0x1410e08a8
-  1410e0933: mov byte ptr [rdi + 0x28], bl
-  1410e0936: mov qword ptr [rdi + 0x10], rbx
-  1410e093a: mov qword ptr [rdi + 0x18], rbx
-  1410e093e: mov qword ptr [rdi + 0x20], rbx
-  1410e0942: jmp 0x1410e0a55
-  1410e0947: cmp byte ptr [rcx], bl
-  1410e0949: jne 0x1410e09a0
-  1410e094b: cmp qword ptr [rdx + 0x18], rbx
-  1410e094f: jne 0x1410e0997
-  1410e0951: cmp byte ptr [rdx + 0x28], bl
-stack +0x28: returns to 0x1411510a2 after  14115109d: call 0x1410e07a0
+[stack] 0x1401e8170
+[stack] 0x1401c51e0
+[stack] 0x1401c6f40
+[stack] 0x1401c6b80
+[stack] 0x1401c1720
+[stack] 0x1401c9600
+[stack] 0x1410b1030
+[stack] 0x1401c91e0
+[stack] 0x1402b7c40
+[stack] 0x1402a6ee0
+[stack] 0x1410b1030
+[stack] 0x1402970b0
+[stack] 0x1410b1030
+[stack] 0x140125800
+[stack] 0x1410b1030
+[stack] 0x140125f20
+[stack] 0x140127640
+[stack] 0x140125970
+[stack] 0x1410ca654
+[stack] 0x1410ca7c8
+[stack] 0x1410b1030
+[recomp] Windows API calls so far: 1277680. Last 256:
 --- Windows API calls right before the last message or stop
-      1 [recomp] Windows API calls so far: 771422. Last 256:
-    151 [tail] KERNEL32.dll!QueryPerformanceCounter
-      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [recomp] Windows API calls so far: 1277680. Last 256:
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!GetLastError
@@ -172,97 +60,129 @@ stack +0x28: returns to 0x1411510a2 after  14115109d: call 0x1410e07a0
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!GetCurrentThread
-      1 [tail] KERNEL32.dll!SetThreadAffinityMask
-      1 [tail] KERNEL32.dll!SwitchToThread
-      1 [tail] KERNEL32.dll!GetCurrentThread
-      1 [tail] KERNEL32.dll!SetThreadAffinityMask
-      1 [tail] KERNEL32.dll!SwitchToThread
-      1 [tail] KERNEL32.dll!GetCurrentThread
-      1 [tail] KERNEL32.dll!SetThreadAffinityMask
-      1 [tail] KERNEL32.dll!SwitchToThread
-      1 [tail] KERNEL32.dll!GetCurrentThread
-      1 [tail] KERNEL32.dll!SetThreadAffinityMask
-      1 [tail] KERNEL32.dll!SwitchToThread
-      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
-      1 [tail] KERNEL32.dll!QueryPerformanceCounter
-      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
-      1 [tail] KERNEL32.dll!QueryPerformanceCounter
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!GetModuleHandleW
-      3 [tail] KERNEL32.dll!VerSetConditionMask
-      1 [tail] KERNEL32.dll!VerifyVersionInfoW
+      4 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
       5 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!CreateSemaphoreW
+      1 [tail] KERNEL32.dll!HeapFree
+      9 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+     17 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      9 [tail] KERNEL32.dll!HeapAlloc
+     48 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetModuleHandleW
+      1 [tail] KERNEL32.dll!GetProcAddress
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!ResetEvent
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!PostQueuedCompletionStatus
+      1 [tail] KERNEL32.dll!WaitForSingleObject
+      1 [tail] KERNEL32.dll!WriteFile
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
+      1 [tail] KERNEL32.dll!SetEvent
+      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
+      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      2 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!ResetEvent
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!PostQueuedCompletionStatus
+      1 [tail] KERNEL32.dll!WaitForSingleObject
+      1 [tail] KERNEL32.dll!ReadFile
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
+      1 [tail] KERNEL32.dll!SetEvent
+      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
+      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      2 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!SetThreadPriority
-      1 [tail] KERNEL32.dll!SetThreadIdealProcessor
-      1 [tail] KERNEL32.dll!ResumeThread
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!SetThreadPriority
-      1 [tail] KERNEL32.dll!SetThreadIdealProcessor
-      1 [tail] KERNEL32.dll!ResumeThread
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!SetThreadPriority
-      1 [tail] KERNEL32.dll!SetThreadIdealProcessor
-      1 [tail] KERNEL32.dll!ResumeThread
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+     12 [tail] KERNEL32.dll!HeapAlloc
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!SetThreadPriority
-      1 [tail] KERNEL32.dll!ResumeThread
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      3 [tail] KERNEL32.dll!HeapAlloc
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [recomp] call stack, innermost first (addresses in the original executable):
 --- program output (stdout), last part
+
+[recomp] fatal: indirect call to an address that is not a known function: 0x1401e81ad (return address 0x755)
 
 --- OpenGL
 --- runtime log, first part
@@ -278,54 +198,230 @@ stack +0x28: returns to 0x1411510a2 after  14115109d: call 0x1410e07a0
 [w32] module not provided: api-ms-win-core-sysinfo-l1-2-1
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
+[w32] module not provided: api-ms-win-appmodel-runtime-l1-1-2
 [w32] CreateIoCompletionPort (new port)
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
 [w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 54 bytes, key 0
+[w32] module not provided: Version.dll
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 56 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 108 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 89 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 47 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 51 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 55 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 67 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 44 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 44 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 48 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 48 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 64 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 62 bytes, key 0
+[w32] window class "prism3d_device_notify_window" registered
+[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
+[w32] module not provided: dinput8.dll
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 62 bytes, key 0
+[w32] module not provided: xinput1_4.dll
+[w32] module not provided: xinput1_3.dll
+[w32] module not provided: xinput9_1_0.dll
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 60 bytes, key 0
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/effect.scs
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 32 bytes asked, 32 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 32 bytes, key 0
+[w32] GetFileInformationByHandle -> size 18448870
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 32 bytes asked, 32 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 32 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 450112 bytes asked, 450112 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 450112 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 692 bytes asked, 692 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 692 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 7 bytes asked, 7 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 7 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 24 bytes asked, 24 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 24 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 184 bytes asked, 184 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 184 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 8192 bytes asked, 8192 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 8192 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 8192 bytes asked, 8192 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 8192 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 8192 bytes asked, 8192 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 8192 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 3942 bytes asked, 3942 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 3942 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 13 bytes asked, 13 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 13 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 44 bytes asked, 44 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 44 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 53 bytes asked, 53 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 53 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 56 bytes asked, 56 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 56 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 52 bytes asked, 52 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 52 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 69 bytes asked, 69 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 69 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 54 bytes asked, 54 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 54 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 131 bytes asked, 131 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 131 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 355 bytes asked, 355 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 355 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 18 bytes asked, 18 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 18 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 51 bytes asked, 51 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 51 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 106 bytes asked, 106 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 106 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 126 bytes asked, 126 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 126 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 46 bytes asked, 46 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 46 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 14 bytes asked, 14 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 14 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 11 bytes asked, 11 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 11 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 19 bytes asked, 19 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 19 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile effect.scs: 17 bytes asked, 17 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 17 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+grep: write error: Broken pipe
+grep: write error: Broken pipe
 --- functions asked for by name that the runtime does not provide
 CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
 eadpoolTimerCallbacks 
 --- runtime log, last part
-[w32] module not provided: api-ms-win-core-synch-l1-2-0
-[w32] module not provided: api-ms-win-core-fibers-l1-1-1
-[w32] module not provided: api-ms-win-core-synch-l1-2-0
-[w32] module not provided: api-ms-win-core-fibers-l1-1-1
-[w32] module not provided: api-ms-win-core-localization-l1-2-1
-[w32] module not provided: api-ms-win-core-synch-l1-2-0.dll
-[w32] module not provided: api-ms-win-core-string-l1-1-0
-[w32] module not provided: api-ms-win-core-datetime-l1-1-1
-[w32] module not provided: api-ms-win-core-localization-obsolete-l1-2-0
-[w32] module not provided: api-ms-win-core-sysinfo-l1-2-1
-[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
-
-[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
-Do you want to stop the program?
-You can also choose [Cancel] to suppress further warnings.
-[recomp] Windows API calls so far: 19163. Last 256:
-[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
-
-[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
-Do you want to stop the program?
-You can also choose [Cancel] to suppress further warnings.
-[recomp] Windows API calls so far: 19270. Last 256:
-[message-box] Message: Warning: Failed to create cursor.
-[recomp] Windows API calls so far: 19352. Last 256:
-[w32] SetCurrentDirectory C:\game\bin\win_x64
-[w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
-[recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
-[recomp] Windows API calls so far: 771422. Last 256:
+[w32] ReadFile base.scs: 38 bytes asked, 38 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 38 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 48 bytes asked, 48 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 48 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 72 bytes asked, 72 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 72 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 695 bytes asked, 695 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 695 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 304 bytes asked, 304 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 304 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 11 bytes asked, 11 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 11 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 40 bytes asked, 40 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 40 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 111 bytes asked, 111 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 111 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 156 bytes asked, 156 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 156 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 64 bytes asked, 64 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 64 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 181 bytes asked, 181 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 181 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 192 bytes asked, 192 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 192 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 11 bytes asked, 11 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 11 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 43 bytes asked, 43 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 43 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 136 bytes asked, 136 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 136 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 62 bytes asked, 62 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 62 bytes, key 0
+[w32] GetQueuedCompletionStatus -> 0 bytes, key 0
+[w32] ReadFile base.scs: 10 bytes asked, 10 read, at a given offset, reported through a completion port
+[w32] GetQueuedCompletionStatus -> 10 bytes, key 0
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read)
+[w32] FindFirstFile ../../locale.scs -> found
+[w32] CreateFile C:\game\locale.scs -> ok (read)
+[w32] FindFirstFile ../../base_cfg.scs -> found
+[w32] CreateFile C:\game\base_cfg.scs -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2 -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/music
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/screenshot
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\live_streams.sii -> ok (write)
+[w32] FindFirstFile ../..//* -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mods_info.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mod//* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profile -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/.history.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/config.cfg -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[recomp] fatal: indirect call to an address that is not a known function: 0x1401e81ad (return address 0x755)
 [recomp] call stack, innermost first (addresses in the original executable):
-[w32] CreateIoCompletionPort (new port)
-[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[reg] rax=0xffa740002d30 rcx=0 rdx=0xffa7601bc690 rbx=0x1
-[reg] rsp=0xffa7525ffe00 rbp=0 rsi=0 rdi=0
-[reg] r8=0 r9=0xffa7525ffdc0 r10=0x82200555f590 r11=0
-[reg] r12=0 r13=0 r14=0 r15=0
-[gstack] +0x28 0x1411510a2
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
-[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
+[recomp] Windows API calls so far: 1277680. Last 256:
 --- first API calls
       1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
       1 [api] KERNEL32.dll!GetCurrentThreadId
