@@ -142,7 +142,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [live, fast]        # live: session settings from demo_live.conf; fast: optimised build, timed start
+        variant: [live]              # live: session settings from demo_live.conf; "fast" (optimised build, timed start, report in demo-fast) is available
     steps:
       - uses: actions/checkout@v4
         with:

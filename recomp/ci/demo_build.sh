@@ -79,7 +79,7 @@ if [ "${LIVE_MINUTES:-0}" -gt 0 ]; then
   # Live session: the game runs in the background and takes input commands published on the branch.
   echo "live session: $LIVE_MINUTES minutes" | tee -a "$OUT/build.log"
   : > "$W/input.txt"
-  RECOMP_INPUT_FILE="$W/input.txt" RECOMP_FRAME_LATEST="$W/latest.ppm" RECOMP_FRAME_PERIOD=2 ./demo.bin > run.out 2> run.err &
+  RECOMP_INPUT_FILE="$W/input.txt" RECOMP_FRAME_LATEST="$W/latest.ppm" RECOMP_FRAME_PERIOD=1 ./demo.bin > run.out 2> run.err &
   GAME=$!
   ( cd "$HERE" && bash recomp/ci/demo_live.sh "$GAME" "$W" "$ROOT" "$LIVE_MINUTES" ) 2>&1 | tail -40 | tee -a "$OUT/build.log"
   if kill -0 "$GAME" 2>/dev/null; then kill -9 "$GAME"; wait "$GAME" 2>/dev/null; rc=137; else wait "$GAME"; rc=$?; fi

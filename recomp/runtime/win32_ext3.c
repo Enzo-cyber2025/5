@@ -67,9 +67,7 @@ API(USER32, CallNextHookEx) { RET(0); }
 API(USER32, GetSysColor) { RET(A0 == 5 || A0 == 15 ? 0xF0F0F0 : 0); }
 API(USER32, GetSysColorBrush) { RET(0xB2050010 + A0); }
 API(USER32, MsgWaitForMultipleObjectsEx) { usleep(1000); RET(258); }
-API(USER32, GetMessagePos) { RET(0); }
 API(USER32, GetMessageTime) { RET(0); }
-API(USER32, GetCapture) { RET(0); }
 API(USER32, EnableWindow) { RET(0); }
 API(USER32, IsWindowEnabled) { RET(1); }
 API(USER32, InvalidateRect) { RET(1); }
@@ -84,7 +82,6 @@ API(USER32, VkKeyScanW) { RET(0xFFFF); }
 API(USER32, RegisterClipboardFormatW) { RET(0xC200); }
 API(USER32, RegisterDeviceNotificationW) { RET(0xDE710001); }
 API(USER32, UnregisterDeviceNotification) { RET(1); }
-API(USER32, GetCursorInfo) { u32u *p = P(A0); p[1] = 1; RET(1); }
 API(USER32, GetWindowTextW) { if (A2) *(wch *)P(A1) = 0; RET(0); }
 API(USER32, GetWindowTextLengthW) { RET(0); }
 API(USER32, GetPropW) { RET(0); }

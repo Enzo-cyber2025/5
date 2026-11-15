@@ -12,6 +12,7 @@ mkdir -p "$R"
 git config user.name 'recomp CI'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow 2>/dev/null || pip install --quiet pillow 2>/dev/null || true
+pending=0; pending_since=0; done_seen=0
 start=$(date +%s); consumed=-1; last_pub=0; due=$((start + 20)); due2=0; shots=0; last_sum=""
 alive() { kill -0 "$GAME" 2>/dev/null; }
 
@@ -28,15 +29,17 @@ PY
     echo "session second: $((now - start)) of $((MINUTES * 60)); game running: $(alive && echo yes || echo no); screenshots published: $shots"
     echo "screen file age: $( [ -f "$W/latest.ppm" ] && echo "$((now - $(stat -c %Y "$W/latest.ppm"))) s" || echo 'no frame yet' )"
     echo "commands taken so far: $([ "$consumed" -lt 0 ] && echo 0 || echo "$consumed")"
-    echo "--- last input commands"
-    tail -6 "$W/input.txt" 2>/dev/null
+    echo "--- last input commands, as the runtime took them"
+    grep -E '^\[w32\] (input|SetCursorPos)' "$W/run.err" | tail -n 12 | cut -c1-260
+    echo "--- processor use per thread (percent of one core since the thread started)"
+    ps -L -o pcpu=,comm= -p "$GAME" 2>/dev/null | sort -rn | head -6
     echo "--- OpenGL"
     grep -E '^\[gl\] frames' "$W/run.err" | tail -2
     echo "--- the game's log, last lines"
     GL="$(find "$ROOT/c" -iname 'game.log.txt' | head -1)"
     [ -n "$GL" ] && tail -n 14 "$GL" | tr -d '\r' | cut -c1-220
     echo "--- runtime, last lines"
-    grep -vE '^\[api\]|^\[tail\]|GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' "$W/run.err" | tail -n 10 | cut -c1-220
+    grep -vE '^\[api\]|^\[tail\]|^\[w32\] (input|SetCursorPos)|GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' "$W/run.err" | tail -n 10 | cut -c1-220
     echo "--- missing Windows functions called so far"
     grep '^\[missing\]' "$W/run.err" | tail -n 12 | cut -c1-160
   } > "$R/status.txt" 2>&1
@@ -68,18 +71,23 @@ while :; do
       if grep -qx 'quit' "$W/new-input.txt"; then echo "live session: quit requested"; break; fi
       grep -vx 'shot' "$W/new-input.txt" >> "$W/input.txt"
       consumed=$avail
-      settle=$(grep -c . "$W/new-input.txt"); settle=$((settle * 2 + 6))
-      due=$((now + settle)); due2=$((now + settle + 20))
+      pending=1; pending_since=$now; due=0; due2=0
     fi
   fi
   now=$(date +%s)
+  if [ "$pending" = 1 ]; then                 # publish once the game has taken everything, plus a few frames
+    done_now=$(grep -c '^\[w32\] input: all ' "$W/run.err")
+    if [ "$done_now" -gt "$done_seen" ] || [ $((now - pending_since)) -ge 240 ]; then
+      done_seen=$done_now; pending=0; due=$((now + 4)); due2=$((now + 24))
+    fi
+  fi
   if [ "$due" -gt 0 ] && [ "$now" -ge "$due" ]; then due=0; publish
   elif [ "$due2" -gt 0 ] && [ "$now" -ge "$due2" ]; then due2=0; publish
   elif [ $((now - last_pub)) -ge 120 ]; then
     sum=$(md5sum "$W/latest.ppm" 2>/dev/null | cut -c1-32)
     if [ "$sum" != "$last_sum" ]; then last_sum=$sum; publish; else last_pub=$now; fi
   fi
-  sleep 4
+  sleep 3
 done
 publish
 exit 0

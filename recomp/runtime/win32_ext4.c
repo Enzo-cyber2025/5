@@ -18,7 +18,12 @@ typedef struct {
   int used; WClass *cls; uint64_t proc, userdata, style, exstyle, id, parent, hinst;
   int x, y, w, h, visible; uint32_t tid; unsigned char extra[128];
 } Wnd;
-typedef struct QMsg { struct QMsg *next; uint64_t hwnd; uint32_t msg, tid; uint64_t wp, lp; } QMsg;
+typedef struct QMsg { struct QMsg *next; uint64_t hwnd; uint32_t msg, tid; uint64_t wp, lp; int32_t px, py; } QMsg;
+static int g_cur_x = -1, g_cur_y, g_lbutton, g_rbutton;   /* pointer position on the screen, buttons held */
+static uint32_t g_msgpos;                                 /* pointer position of the message taken last */
+static uint64_t g_capture;
+static unsigned g_n_getpos, g_n_setpos, g_n_msgpos, g_n_curinfo, g_n_capture, g_n_keystate, g_n_kbstate;   /* how the program reads the pointer and keys */
+static int g_set_x, g_set_y;
 static WClass g_cls[MAXCLS]; static int g_ncls;
 static Wnd g_wnd[MAXWND];
 static QMsg *g_qh, *g_qt;
@@ -99,7 +104,7 @@ static uint64_t create_window(CPU *c, int wide) {
   w->used = 1; w->cls = cls_find(cn); w->proc = w->cls ? w->cls->proc : 0;
   w->exstyle = A0; w->style = A3; w->parent = A8; w->id = A9; w->hinst = A10; w->tid = my_tid();
   int32_t x = (int32_t)A4, y = (int32_t)A5, cw = (int32_t)A6, ch = (int32_t)A7;
-  w->x = x == (int32_t)0x80000000 ? 0 : x; w->y = y == (int32_t)0x80000000 ? 0 : y;
+  w->x = x == (int32_t)0x80000000 || !w->parent ? 0 : x; w->y = y == (int32_t)0x80000000 || !w->parent ? 0 : y;   /* a top-level window sits at the screen origin */
   w->w = cw == (int32_t)0x80000000 || cw <= 0 ? screen_w() : cw; w->h = ch == (int32_t)0x80000000 || ch <= 0 ? screen_h() : ch;
   uint64_t h = HWND_OF(i);
   x_log("CreateWindowEx class \"%s\" title \"%s\" %dx%d style %#x%s -> %#llx", cn, title, w->w, w->h, (unsigned)w->style, w->cls ? "" : " (system class, no window procedure)", (unsigned long long)h);
@@ -162,7 +167,7 @@ static void put_rect(uint64_t p, int l, int t, int r, int b) { u32u *q = P(p); q
 API(USER32, GetClientRect) { Wnd *w = wnd(A0); if (w) put_rect(A1, 0, 0, w->w, w->h); else put_rect(A1, 0, 0, screen_w(), screen_h()); RET(1); }
 API(USER32, GetWindowRect) { Wnd *w = wnd(A0); if (w) put_rect(A1, w->x, w->y, w->x + w->w, w->y + w->h); else put_rect(A1, 0, 0, screen_w(), screen_h()); RET(1); }
 static void resize(uint64_t h, Wnd *w, int x, int y, int cw, int ch, int move, int size) {
-  if (move) { w->x = x; w->y = y; }
+  if (move && w->parent) { w->x = x; w->y = y; }
   if (size && (cw != w->w || ch != w->h)) {
     w->w = cw; w->h = ch;
     if (w->visible) send(h, 0x05, 0, ((uint64_t)(uint16_t)ch << 16) | (uint16_t)cw);
@@ -182,7 +187,7 @@ API(USER32, MoveWindow) { Wnd *w = wnd(A0); if (!w) RET(0); resize(A0, w, (int32
 /* ---- messages ---- */
 static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_t lp) {
   QMsg *m = calloc(1, sizeof *m);
-  m->hwnd = hwnd; m->tid = tid; m->msg = msg; m->wp = wp; m->lp = lp;
+  m->hwnd = hwnd; m->tid = tid; m->msg = msg; m->wp = wp; m->lp = lp; m->px = g_cur_x < 0 ? 0 : g_cur_x; m->py = g_cur_y;
   pthread_mutex_lock(&g_ql);
   if (g_qt) g_qt->next = m; else g_qh = m;
   g_qt = m;
@@ -191,10 +196,10 @@ static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_
 }
 /* ---- pointer, keyboard and scripted input ----
  * Unattended runs feed input as text commands, one per line (or separated by ';'):
- *   click X Y | move X Y | key VK | down VK | up VK | text some words | wait SECONDS
+ *   click X Y | click | move X Y | rel DX DY | press | release | rpress | rrelease | wheel N |
+ *   key VK | down VK | up VK | text some words | wait SECONDS
  * RECOMP_INPUT holds commands to run from the start; RECOMP_INPUT_FILE names a file that
  * is followed while the program runs, so commands can be added live. */
-static int g_cur_x = -1, g_cur_y, g_lbutton;
 static unsigned char g_keys[256];
 static const struct { unsigned char vk, scan, ext; } g_scan[] = {
   {0x1B, 0x01, 0}, {0x08, 0x0E, 0}, {0x09, 0x0F, 0}, {0x0D, 0x1C, 0}, {0x20, 0x39, 0}, {0x10, 0x2A, 0}, {0x11, 0x1D, 0}, {0x12, 0x38, 0},
@@ -237,7 +242,9 @@ static void input_do(char *cmd) {
   uint64_t h = g_focus;
   Wnd *w = wnd(h);
   if (!w) { x_log("input \"%s\": no window has the focus", cmd); return; }
-  x_log("input: %s", cmd);
+  x_log("input: %s   [pointer %d,%d; since the last command: GetCursorPos %u, SetCursorPos %u (last %d,%d), GetMessagePos %u, GetCursorInfo %u, SetCapture %u, key state %u, keyboard state %u]",
+        cmd, g_cur_x, g_cur_y, g_n_getpos, g_n_setpos, g_set_x, g_set_y, g_n_msgpos, g_n_curinfo, g_n_capture, g_n_keystate, g_n_kbstate);
+  g_n_getpos = g_n_setpos = g_n_msgpos = g_n_curinfo = g_n_capture = g_n_keystate = g_n_kbstate = 0;
   if (sscanf(cmd, "key %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 1); return; }
   if (sscanf(cmd, "down %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 0); return; }
   if (sscanf(cmd, "up %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 0, 1); return; }
@@ -252,22 +259,39 @@ static void input_do(char *cmd) {
     }
     return;
   }
-  int click = sscanf(cmd, "click %d %d", &x, &y) == 2;
-  if (!click && sscanf(cmd, "move %d %d", &x, &y) != 2) { x_log("input: command not understood"); return; }
-  for (int i = 1; i <= 8; i++) {                       /* approach in steps, as a hand would */
-    int px = g_cur_x + (x - g_cur_x) * i / 8, py = g_cur_y + (y - g_cur_y) * i / 8;
-    post(h, w->tid, 0x200, 0, ((uint64_t)(uint16_t)py << 16) | (uint16_t)px);
-    usleep(60000);
+  uint64_t held = (g_lbutton ? 1 : 0) | (g_rbutton ? 2 : 0);
+  #define LP_AT(px, py) (((uint64_t)(uint16_t)(py) << 16) | (uint16_t)(px))
+  if (!strcmp(cmd, "press")) { g_lbutton = 1; post(h, w->tid, 0x201, 1, LP_AT(g_cur_x, g_cur_y)); return; }
+  if (!strcmp(cmd, "release")) { g_lbutton = 0; post(h, w->tid, 0x202, 0, LP_AT(g_cur_x, g_cur_y)); return; }
+  if (!strcmp(cmd, "rpress")) { g_rbutton = 1; post(h, w->tid, 0x204, 2, LP_AT(g_cur_x, g_cur_y)); return; }
+  if (!strcmp(cmd, "rrelease")) { g_rbutton = 0; post(h, w->tid, 0x205, 0, LP_AT(g_cur_x, g_cur_y)); return; }
+  if (sscanf(cmd, "wheel %d", &x) == 1) { post(h, w->tid, 0x20A, (uint64_t)(uint32_t)((x * 120) << 16), LP_AT(g_cur_x, g_cur_y)); return; }
+  int click = !strcmp(cmd, "click"), moving = 0;
+  if (sscanf(cmd, "click %d %d", &x, &y) == 2) click = moving = 1;
+  else if (sscanf(cmd, "move %d %d", &x, &y) == 2) moving = 1;
+  else if (sscanf(cmd, "rel %d %d", &x, &y) == 2) { x += g_cur_x; y += g_cur_y; moving = 1; }
+  if (!click && !moving) { x_log("input: command not understood"); return; }
+  if (moving) {
+    int sx = g_cur_x, sy = g_cur_y, dx = x - sx, dy = y - sy;
+    int steps = (abs(dx) > abs(dy) ? abs(dx) : abs(dy)) / 40 + 1;
+    for (int i = 1; i <= steps; i++) {                 /* approach in steps, as a hand would; the program may warp the pointer meanwhile */
+      int nx = g_cur_x + (i == steps ? sx + dx : sx + dx * i / steps) - (i == 1 ? sx : sx + dx * (i - 1) / steps);
+      int ny = g_cur_y + (i == steps ? sy + dy : sy + dy * i / steps) - (i == 1 ? sy : sy + dy * (i - 1) / steps);
+      if (nx < 0) nx = 0; if (ny < 0) ny = 0;
+      if (nx >= screen_w()) nx = screen_w() - 1; if (ny >= screen_h()) ny = screen_h() - 1;
+      g_cur_x = nx; g_cur_y = ny;
+      post(h, w->tid, 0x200, held, LP_AT(nx, ny));
+      usleep(50000);
+    }
   }
-  g_cur_x = x; g_cur_y = y;
-  uint64_t lp = ((uint64_t)(uint16_t)y << 16) | (uint16_t)x;
-  post(h, w->tid, 0x200, 0, lp);
   if (click) {
-    usleep(700000);
-    g_lbutton = 1; post(h, w->tid, 0x201, 1, lp);
-    usleep(400000);
-    g_lbutton = 0; post(h, w->tid, 0x202, 0, lp);
+    usleep(1200000);
+    g_lbutton = 1; post(h, w->tid, 0x201, 1, LP_AT(g_cur_x, g_cur_y));
+    usleep(900000);
+    g_lbutton = 0; post(h, w->tid, 0x202, 0, LP_AT(g_cur_x, g_cur_y));
+    usleep(600000);
   }
+  #undef LP_AT
 }
 static void *input_script(void *arg) {
   (void)arg;
@@ -284,13 +308,16 @@ static void *input_script(void *arg) {
   for (;;) {                                           /* follow the file: run each complete line once */
     FILE *f = fopen(path, "r");
     if (f) {
+      int ran = 0;
       fseek(f, pos, SEEK_SET);
       while (fgets(line, sizeof line, f)) {
         if (!strchr(line, '\n')) break;                /* still being written */
         pos = ftell(f);
         input_do(line);
+        ran++;
       }
       fclose(f);
+      if (ran) x_log("input: all %d commands done, pointer %d,%d", ran, g_cur_x, g_cur_y);
     }
     usleep(300000);
   }
@@ -305,10 +332,23 @@ static void input_start(void) {
   pthread_t th;
   if (!pthread_create(&th, 0, input_script, 0)) pthread_detach(th);
 }
-API(USER32, GetCursorPos) { input_start(); u32u *p = P(A0); p[0] = (uint32_t)g_cur_x; p[1] = (uint32_t)g_cur_y; RET(1); }
-API(USER32, SetCursorPos) { RET(1); }                  /* the pointer stays where the input put it */
-API(USER32, GetKeyState) { uint32_t k = (uint32_t)A0 & 255; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
-API(USER32, GetAsyncKeyState) { uint32_t k = (uint32_t)A0 & 255; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
+API(USER32, GetCursorPos) { input_start(); u32u *p = P(A0); p[0] = (uint32_t)g_cur_x; p[1] = (uint32_t)g_cur_y; g_n_getpos++; RET(1); }
+API(USER32, GetCursorInfo) { input_start(); u32u *p = P(A0); p[1] = 1; p[2] = 0x10003; p[3] = 0; p[4] = (uint32_t)g_cur_x; p[5] = (uint32_t)g_cur_y; g_n_curinfo++; RET(1); }
+API(USER32, GetMessagePos) { g_n_msgpos++; RET(g_msgpos); }
+API(USER32, SetCapture) { uint64_t old = g_capture; g_capture = A0; g_n_capture++; RET(old); }
+API(USER32, ReleaseCapture) { g_capture = 0; RET(1); }
+API(USER32, GetCapture) { RET(g_capture); }
+API(USER32, GetKeyboardState) { unsigned char *k = P(A0); g_n_kbstate++; for (int i = 0; i < 256; i++) k[i] = g_keys[i] ? 0x80 : 0; if (g_lbutton) k[1] = 0x80; if (g_rbutton) k[2] = 0x80; RET(1); }
+API(USER32, SetCursorPos) {                            /* programs warp the pointer: to a control, or back to the centre while steering */
+  input_start();
+  static int shown;
+  if ((int32_t)A0 != g_cur_x || (int32_t)A1 != g_cur_y) if (shown++ < 60) x_log("SetCursorPos %d,%d (pointer was at %d,%d)", (int32_t)A0, (int32_t)A1, g_cur_x, g_cur_y);
+  g_n_setpos++; g_set_x = (int32_t)A0; g_set_y = (int32_t)A1;
+  g_cur_x = (int32_t)A0; g_cur_y = (int32_t)A1;
+  RET(1);
+}   /* programs warp the pointer (to a control, or back to the centre while steering) */
+API(USER32, GetKeyState) { uint32_t k = (uint32_t)A0 & 255; g_n_keystate++; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : k == 2 ? (g_rbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
+API(USER32, GetAsyncKeyState) { uint32_t k = (uint32_t)A0 & 255; g_n_keystate++; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : k == 2 ? (g_rbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
 
 /* with g_ql held */
 static int take(uint64_t out, uint64_t filter, uint32_t lo, uint32_t hi, int remove) {
@@ -323,6 +363,8 @@ static int take(uint64_t out, uint64_t filter, uint32_t lo, uint32_t hi, int rem
     *(u64u *)o = m->hwnd; *(u32u *)(o + 8) = m->msg; *(u64u *)(o + 16) = m->wp; *(u64u *)(o + 24) = m->lp;
     struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
     *(u32u *)(o + 32) = (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+    *(u32u *)(o + 36) = (uint32_t)m->px; *(u32u *)(o + 40) = (uint32_t)m->py;
+    if (remove) g_msgpos = ((uint32_t)(uint16_t)m->py << 16) | (uint16_t)m->px;
     if (remove) {
       if (prev) prev->next = m->next; else g_qh = m->next;
       if (g_qt == m) g_qt = prev;
