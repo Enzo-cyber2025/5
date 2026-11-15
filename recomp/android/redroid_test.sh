@@ -14,8 +14,10 @@ LOG="$OUT/redroid.log"
   getconf PAGESIZE | sed 's/^/page size: /'
 } > "$LOG" 2>&1
 sudo apt-get update -qq >/dev/null 2>&1
-sudo apt-get install -y -qq adb "linux-modules-extra-$(uname -r)" >> "$LOG" 2>&1 || echo "apt: modules-extra/adb install reported an error" >> "$LOG"
-command -v adb >/dev/null || sudo apt-get install -y -qq android-tools-adb >> "$LOG" 2>&1
+# the binder driver is usually built into the runner's kernel package; the extra-modules package is optional
+sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" >/dev/null 2>&1 || echo "linux-modules-extra for this kernel: not available (not needed if the binder module loads)" >> "$LOG"
+sudo apt-get install -y -qq adb >/dev/null 2>&1 || sudo apt-get install -y -qq android-tools-adb >/dev/null 2>&1
+command -v adb >/dev/null || echo "adb could not be installed" >> "$LOG"
 sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" >> "$LOG" 2>&1 || sudo modprobe binder_linux >> "$LOG" 2>&1
 {
   echo "binder module: $(lsmod | grep -c '^binder_linux')"
@@ -27,10 +29,10 @@ booted=0
 for IMAGE in redroid/redroid:14.0.0_64only-latest redroid/redroid:13.0.0_64only-latest redroid/redroid:12.0.0_64only-latest; do
   echo "--- image $IMAGE" >> "$LOG"
   docker rm -f redroid >/dev/null 2>&1
-  if ! docker run -d --name redroid --privileged -p 5555:5555 "$IMAGE" \
-      androidboot.redroid_gpu_mode=guest androidboot.redroid_width=1280 androidboot.redroid_height=720 androidboot.redroid_dpi=160 >> "$LOG" 2>&1; then
-    echo "docker run failed" >> "$LOG"; continue
-  fi
+  run_out="$(docker run -d --name redroid --privileged -p 5555:5555 "$IMAGE" \
+      androidboot.redroid_gpu_mode=guest androidboot.redroid_width=1280 androidboot.redroid_height=720 androidboot.redroid_dpi=160 2>&1)"; rc=$?
+  echo "$run_out" | grep -E "Digest|Status|rror" >> "$LOG"
+  if [ "$rc" != 0 ]; then echo "docker run failed" >> "$LOG"; continue; fi
   for i in $(seq 1 90); do
     sleep 2
     adb connect localhost:5555 >/dev/null 2>&1

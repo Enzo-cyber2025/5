@@ -9,6 +9,8 @@
 #include <android/log.h>
 #include <android/native_activity.h>
 #include <android/native_window.h>
+#include <android/window.h>
+#include <jni.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,6 +93,28 @@ static void on_window_destroyed(ANativeActivity *a, ANativeWindow *w) {
   rt_host_window = 0;
 }
 
+/* Full screen without system bars (the program's window is the whole screen, as on the PC).
+ * The only Java API the app touches: View.setSystemUiVisibility, called through JNI. */
+static void hide_system_bars(ANativeActivity *a) {
+  JNIEnv *env = a->env;
+  jobject win = 0, decor = 0;
+  jmethodID m = (*env)->GetMethodID(env, (*env)->GetObjectClass(env, a->clazz), "getWindow", "()Landroid/view/Window;");
+  if (m) win = (*env)->CallObjectMethod(env, a->clazz, m);
+  if (win && !(*env)->ExceptionCheck(env)) {
+    m = (*env)->GetMethodID(env, (*env)->GetObjectClass(env, win), "getDecorView", "()Landroid/view/View;");
+    if (m) decor = (*env)->CallObjectMethod(env, win, m);
+  }
+  if (decor && !(*env)->ExceptionCheck(env)) {
+    m = (*env)->GetMethodID(env, (*env)->GetObjectClass(env, decor), "setSystemUiVisibility", "(I)V");
+    /* LAYOUT_STABLE | LAYOUT_HIDE_NAVIGATION | LAYOUT_FULLSCREEN | HIDE_NAVIGATION | FULLSCREEN | IMMERSIVE_STICKY */
+    if (m) (*env)->CallVoidMethod(env, decor, m, 0x1706);
+  }
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+static void on_focus(ANativeActivity *a, int focused) {
+  if (focused) hide_system_bars(a);
+}
+
 __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActivity *a, void *saved, size_t saved_size) {
   (void)saved; (void)saved_size;
   snprintf(g_dir, sizeof g_dir, "%s", a->internalDataPath ? a->internalDataPath : "/data/local/tmp");
@@ -98,6 +122,9 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
   rt_host_file_dir = g_dir;
   a->callbacks->onNativeWindowCreated = on_window_created;
   a->callbacks->onNativeWindowDestroyed = on_window_destroyed;
+  a->callbacks->onWindowFocusChanged = on_focus;
+  ANativeActivity_setWindowFlags(a, AWINDOW_FLAG_FULLSCREEN | AWINDOW_FLAG_KEEP_SCREEN_ON, 0);
+  hide_system_bars(a);
   LOGI("RECOMP_HOST cpu=%s",
 #if defined(__aarch64__)
        "arm64-v8a"

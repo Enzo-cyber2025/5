@@ -8,6 +8,8 @@ mkdir -p "$OUT"
 adb shell getprop ro.product.cpu.abi | tr -d '\r' > "$OUT/abi.txt"
 adb shell getprop ro.build.version.release | tr -d '\r' > "$OUT/android-version.txt"
 adb shell cmd gpu vkjson 2>/dev/null | head -c 3000 > "$OUT/vkjson-head.txt" || true
+# "app isn't responding" dialogs of the freshly booted system would cover the screen
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
 adb logcat -c
 adb install -r "$APK" | tail -1
 adb shell am start -n "$PKG/android.app.NativeActivity" | tail -1
@@ -16,6 +18,7 @@ for i in $(seq 1 60); do
   sleep 2
   if adb logcat -d -s RECOMP:I | grep -q "RECOMP_RESULT run=1 "; then ok=1; break; fi
 done
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 # the program keeps one known frame on the screen for a few seconds in every run; a burst
 # longer than one run is certain to contain it. screens.py picks and checks the shots.
 for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do adb exec-out screencap -p > "$OUT/android-shot-$n.png"; sleep 0.3; done
