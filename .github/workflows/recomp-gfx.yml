@@ -94,9 +94,33 @@ jobs:
           path: ${{ runner.temp }}/report
           retention-days: 3
 
-  android:
-    name: APK on the Android emulator
+  apk:
+    name: build the APK (arm64-v8a + x86_64)
     needs: linux-x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: recomp-gfx-work
+          path: ${{ runner.temp }}/gfx
+      - name: Recompile and build the APK
+        run: |
+          pip install --quiet capstone==5.0.6
+          python3 recomp/lifter/lift.py "$RUNNER_TEMP/gfx/g01_scene.exe" --out "$RUNNER_TEMP/lift" --quiet
+          mkdir -p "$RUNNER_TEMP/report"
+          bash recomp/android/build_apk.sh "$RUNNER_TEMP/gfx/g01_scene.exe" "$RUNNER_TEMP/lift" "$RUNNER_TEMP/gfx/orig-native/stdout.txt" "$RUNNER_TEMP/report/recomp-scene.apk" | tee "$RUNNER_TEMP/report/apk-build.log"
+          rm -f "$RUNNER_TEMP/report/recomp-scene.apk.idsig"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recomp-gfx-report-apk
+          path: ${{ runner.temp }}/report
+          retention-days: 14
+
+  android:
+    name: APK on the Android emulator (x86_64)
+    needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -105,21 +129,15 @@ jobs:
         with:
           name: recomp-gfx-work
           path: ${{ runner.temp }}/gfx
-      - name: Recompile and build the APK (arm64-v8a + x86_64)
-        run: |
-          pip install --quiet capstone==5.0.6
-          python3 recomp/lifter/lift.py "$RUNNER_TEMP/gfx/g01_scene.exe" --out "$RUNNER_TEMP/lift" --quiet
-          mkdir -p "$RUNNER_TEMP/report"
-          bash recomp/android/build_apk.sh "$RUNNER_TEMP/gfx/g01_scene.exe" "$RUNNER_TEMP/lift" "$RUNNER_TEMP/gfx/orig-native/stdout.txt" "$RUNNER_TEMP/report/recomp-scene.apk" | tee "$RUNNER_TEMP/report/apk-build.log"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: recomp-scene-apk
-          path: ${{ runner.temp }}/report/recomp-scene.apk
-          retention-days: 14
+          name: recomp-gfx-report-apk
+          path: ${{ runner.temp }}/apk
       - name: Host Vulkan for the emulator
         run: |
+          mkdir -p "$RUNNER_TEMP/report"
           sudo chmod a+rw /dev/kvm
-          bash ci/prepare_vulkan.sh > "$RUNNER_TEMP/report/host-vulkan.log" 2>&1 || tail -20 "$RUNNER_TEMP/report/host-vulkan.log"
+          bash ci/prepare_vulkan.sh > "$RUNNER_TEMP/host-vulkan.log" 2>&1 || tail -20 "$RUNNER_TEMP/host-vulkan.log"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -130,7 +148,7 @@ jobs:
           disk-size: 6144M
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu host -feature Vulkan -noaudio -no-boot-anim
-          script: bash recomp/android/emu_test.sh "$RUNNER_TEMP/report/recomp-scene.apk" "$RUNNER_TEMP/report" "$RUNNER_TEMP/gfx/orig-native"
+          script: bash recomp/android/emu_test.sh "$RUNNER_TEMP/apk/recomp-scene.apk" "$RUNNER_TEMP/report" "$RUNNER_TEMP/gfx/orig-native"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -138,8 +156,37 @@ jobs:
           path: ${{ runner.temp }}/report
           retention-days: 3
 
+  android-arm64:
+    name: APK on ARM64 Android (ARM64 machine, no emulation)
+    needs: apk
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: recomp-gfx-work
+          path: ${{ runner.temp }}/gfx
+      - uses: actions/download-artifact@v4
+        with:
+          name: recomp-gfx-report-apk
+          path: ${{ runner.temp }}/apk
+      - name: Run the APK's arm64-v8a code on ARM64 Android and compare with the original
+        run: bash recomp/android/redroid_test.sh "$RUNNER_TEMP/apk/recomp-scene.apk" "$RUNNER_TEMP/arm64" "$RUNNER_TEMP/gfx/orig-native"
+      - name: Name the ARM64 files
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          for f in "$RUNNER_TEMP"/arm64/*; do [ -f "$f" ] && mv "$f" "$RUNNER_TEMP/report/arm64-$(basename "$f")"; done; ls -la "$RUNNER_TEMP/report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-gfx-report-android-arm64
+          path: ${{ runner.temp }}/report
+          retention-days: 3
+
   publish:
-    needs: [linux-x86_64, linux-arm64, android]
+    needs: [linux-x86_64, linux-arm64, apk, android, android-arm64]
     if: always()
     runs-on: ubuntu-24.04
     steps:

@@ -74,6 +74,7 @@ static void *worker(void *arg) {
 static void on_window_created(ANativeActivity *a, ANativeWindow *w) {
   (void)a;
   rt_host_window = w;
+  LOGI("RECOMP_WINDOW %dx%d", ANativeWindow_getWidth(w), ANativeWindow_getHeight(w));
   if (!g_started) {
     g_started = 1;
     g_stop = 0;
@@ -97,5 +98,14 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
   rt_host_file_dir = g_dir;
   a->callbacks->onNativeWindowCreated = on_window_created;
   a->callbacks->onNativeWindowDestroyed = on_window_destroyed;
+  LOGI("RECOMP_HOST cpu=%s",
+#if defined(__aarch64__)
+       "arm64-v8a"
+#elif defined(__x86_64__)
+       "x86_64"
+#else
+       "other"
+#endif
+  );
   LOGI("recompiled program: %zu bytes of original image embedded as data, files in %s", (size_t)(pe_blob_end - pe_blob), g_dir);
 }

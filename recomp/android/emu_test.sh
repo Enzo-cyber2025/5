@@ -20,6 +20,9 @@ done
 # longer than one run is certain to contain it. screens.py picks and checks the shots.
 for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do adb exec-out screencap -p > "$OUT/android-shot-$n.png"; sleep 0.3; done
 adb logcat -d -s RECOMP:I | sed 's/^.*RECOMP *: //' | head -40 > "$OUT/logcat-recomp.txt"
+grep -o "RECOMP_WINDOW [0-9]*x[0-9]*" "$OUT/logcat-recomp.txt" | tail -1 | cut -d' ' -f2 > "$OUT/android-window.txt"
+adb shell uname -m | tr -d '\r' > "$OUT/kernel-arch.txt"
+adb shell getprop ro.product.cpu.abilist | tr -d '\r' > "$OUT/abilist.txt"
 adb logcat -d | grep -iE "vulkan|RECOMP|FATAL|dev.recomp|DEBUG   :" | tail -60 > "$OUT/logcat-context.txt"
 adb exec-out run-as "$PKG" cat files/result.json > "$OUT/result.json" 2>/dev/null
 adb exec-out run-as "$PKG" cat files/output.txt > "$OUT/android-output.txt" 2>/dev/null
@@ -43,9 +46,13 @@ for f in ("android-output.txt", "frame_000.bmp", "frame_045.bmp", "frame_089.bmp
         b = open(p, "rb").read()
         res[f] = {"bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()}
 res["abi"] = open(os.path.join(out, "abi.txt")).read().strip()
+res["device_kernel_arch"] = open(os.path.join(out, "kernel-arch.txt")).read().strip()
+res["device_abilist"] = open(os.path.join(out, "abilist.txt")).read().strip()
+res["window"] = open(os.path.join(out, "android-window.txt")).read().strip()
+res["ok"] = bool(ok and same and frames == 3 and isinstance(res["app"], dict) and res["app"].get("identical_runs") == res["app"].get("runs"))
 json.dump(res, open(os.path.join(out, "android-report.json"), "w"), indent=1)
 print(json.dumps(res, indent=1))
 PY
-rm -f "$OUT"/frame_*.bmp
+rm -f "$OUT"/frame_*.bmp "$OUT/kernel-arch.txt" "$OUT/abilist.txt"
 cat "$OUT/logcat-recomp.txt" | head -8
 exit 0
