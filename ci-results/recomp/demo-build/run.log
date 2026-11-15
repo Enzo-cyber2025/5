@@ -1,0 +1,846 @@
+run exit: 71
+Windows API calls traced: 300; distinct missing functions called: 1
+--- missing Windows functions the game called (it got 0 back)
+[missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
+--- crash / fatal
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+[recomp] Windows API calls so far: 19163. Last 256:
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+[recomp] Windows API calls so far: 19270. Last 256:
+[message-box] Message: Warning: Failed to create cursor.
+[recomp] Windows API calls so far: 19352. Last 256:
+[recomp] fatal: instruction not translated yet at 0x141168a20: fprem
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x1410b1030
+[stack] 0x141168820
+[stack] 0x140d38ad0
+[stack] 0x140d3cac0
+[stack] 0x1410b1030
+[stack] 0x1406f0c00
+[stack] 0x1406f03f0
+[stack] 0x1407016c0
+[stack] 0x1410b1030
+[stack] 0x1406db6f0
+[stack] 0x1406fe2e0
+[stack] 0x1410b1030
+[stack] 0x1406fe2e0
+[stack] 0x1410b1030
+[stack] 0x14068e2d0
+[stack] 0x14068d280
+[stack] 0x14068c000
+[stack] 0x14068d5b0
+[stack] 0x140537f20
+[stack] 0x140371070
+[stack] 0x140b621f0
+[stack] 0x1410b1030
+[stack] 0x140a8e8e0
+[stack] 0x14074caf0
+[stack] 0x1410b1030
+[stack] 0x1403aaad0
+[stack] 0x1410b1030
+[stack] 0x14030dc60
+[stack] 0x1410b1030
+[stack] 0x140127640
+[stack] 0x140125970
+[stack] 0x1410ca654
+[stack] 0x1410ca7c8
+[stack] 0x1410b1030
+[recomp] Windows API calls so far: 27212202. Last 256:
+[recomp] crash: signal 11 (invalid memory access), bad address 0x14142b8e8, in translated function 0x140d19fc0 (+0xa20 host bytes)
+[recomp] Windows API calls so far: 27212220. Last 256:
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x140d19fc0
+[stack] 0x140d19fb0
+[stack] 0x1410b1030
+[stack] 0x1401bf3b0
+[stack] 0x1410b1030
+[stack] 0x14116b9b0
+[stack] 0x1410b1030
+[stack] 0x141151074
+[stack] 0x1410b1030
+[reg] rax=0x1414d51a0 rcx=0xff610840f6d0 rdx=0xff6230ffe980 rbx=0xff610840f6d0
+[reg] rsp=0xff6230ffe820 rbp=0xff6230ffea20 rsi=0xff610840ec90 rdi=0xff6230ffe980
+[reg] r8=0 r9=0x401 r10=0x7ff0000000000000 r11=0xff6230ffe8e0
+[reg] r12=0xff61273ca4c0 r13=0 r14=0xff6230ffebe0 r15=0xff610840f1b0
+[reg] rax=0x14142b898 rcx=0xff622dba7320 rdx=0xff61689ffd60 rbx=0xff622dba7320
+[reg] rsp=0xff61689ffd30 rbp=0xff622c620240 rsi=0x20c49ba5e353f7cf rdi=0x7ffffffff166f2ab
+[reg] r8=0 r9=0xea60 r10=0x1 r11=0
+[reg] r12=0 r13=0xff622c620230 r14=0 r15=0xff622c6202a0
+--- crash site in the original program
+instruction not translated: fprem at 0x141168a20, in the function at 0x141168820 (40 instructions before it, 12 after):
+  141168958: subsd xmm6, xmm2
+  14116895c: movapd xmm4, xmm1
+  141168960: mulsd xmm4, xmm2
+  141168964: subsd xmm4, xmm7
+  141168968: mulsd xmm1, xmm6
+  14116896c: addsd xmm4, xmm1
+  141168970: mulsd xmm2, xmm5
+  141168974: addsd xmm4, xmm2
+  141168978: mulsd xmm6, xmm5
+  14116897c: addsd xmm6, xmm4
+  141168980: movapd xmm1, xmm0
+  141168984: pand xmm1, xmmword ptr [rip + 0x37bd74]
+  14116898c: movapd xmm2, xmm1
+  141168990: subsd xmm1, xmm7
+  141168994: subsd xmm2, xmm1
+  141168998: subsd xmm2, xmm7
+  14116899c: subsd xmm2, xmm6
+  1411689a0: addsd xmm2, xmm1
+  1411689a4: comisd xmm2, xmmword ptr [rip + 0x37bd34]
+  1411689ac: jae 0x1411689c0
+  1411689ae: addsd xmm2, xmm3
+  1411689b2: nop word ptr [rax + rax]
+  1411689c0: comisd xmm0, xmmword ptr [rip + 0x37bd18]
+  1411689c8: ja 0x1411689f0
+  1411689ca: nop word ptr [rax + rax]
+  1411689d0: movapd xmm0, xmm2
+  1411689d4: orpd xmm0, xmmword ptr [rip + 0x37bcd4]
+  1411689dc: jmp 0x141168ae0
+  1411689e1: nop word ptr [rax + rax]
+  1411689f0: movapd xmm0, xmm2
+  1411689f4: jmp 0x141168ae0
+  1411689f9: nop dword ptr [rax]
+  141168a00: movsd qword ptr [rsp + 0x30], xmm0
+  141168a06: movsd qword ptr [rsp + 0x40], xmm1
+  141168a0c: ffree st(0)
+  141168a0e: ffree st(1)
+  141168a10: fld qword ptr [rsp + 0x40]
+  141168a14: fld qword ptr [rsp + 0x30]
+  141168a18: fnclex 
+  141168a1a: nop word ptr [rax + rax]
+>>141168a20: fprem 
+  141168a22: fnstsw ax
+  141168a24: and ax, 0x400
+  141168a28: cmp ax, 0x400
+  141168a2c: je 0x141168a20
+  141168a2e: fstp qword ptr [rsp + 0x30]
+  141168a32: fstp qword ptr [rsp + 0x40]
+  141168a36: movsd xmm0, qword ptr [rsp + 0x30]
+  141168a3c: jmp 0x141168ae0
+  141168a41: nop word ptr [rax + rax]
+  141168a50: movsd xmm1, xmm0
+  141168a54: pand xmm1, xmmword ptr [rip + 0x37bc54]
+  141168a5c: movsd xmm0, qword ptr [rip + 0x37bc7c]
+function 0x140d19fc0, first 60 instructions:
+  140d19fc0: push rbp
+  140d19fc2: sub rsp, 0xc0
+  140d19fc9: lea rbp, [rcx + 0x10]
+  140d19fcd: mov qword ptr [rsp + 0xa0], r13
+  140d19fd5: mov r13, rcx
+  140d19fd8: mov rcx, rbp
+  140d19fdb: call 0x1401be100
+  140d19fe0: cmp byte ptr [r13 + 0xc0], 0
+  140d19fe8: jne 0x140d1a33c
+  140d19fee: mov qword ptr [rsp + 0xe0], rbx
+  140d19ff6: mov qword ptr [rsp + 0xb8], rsi
+  140d19ffe: movabs rsi, 0x20c49ba5e353f7cf
+  140d1a008: mov qword ptr [rsp + 0xb0], rdi
+  140d1a010: mov qword ptr [rsp + 0xa8], r12
+  140d1a018: xor r12d, r12d
+  140d1a01b: mov qword ptr [rsp + 0x98], r14
+  140d1a023: mov qword ptr [rsp + 0x90], r15
+  140d1a02b: lea r15, [r13 + 0x70]
+  140d1a02f: nop 
+  140d1a030: mov rbx, qword ptr [r15]
+  140d1a033: mov rdi, qword ptr [rip + 0xa340d6]
+  140d1a03a: cmp r15, rbx
+  140d1a03d: je 0x140d1a11a
+  140d1a043: nop dword ptr [rax]
+  140d1a047: nop word ptr [rax + rax]
+  140d1a050: mov rsi, qword ptr [rbx + 0x10]
+  140d1a054: mov rax, qword ptr [rsi + 0x20]
+  140d1a058: lea rcx, [rsi + 0x20]
+  140d1a05c: call qword ptr [rax + 8]
+  140d1a05f: mov rcx, rsi
+  140d1a062: call 0x140d1d890
+  140d1a067: test al, al
+  140d1a069: jne 0x140d1a054
+  140d1a06b: mov rdx, qword ptr [rsi + 8]
+  140d1a06f: lea rcx, [rsi + 0x20]
+  140d1a073: call 0x140d20b90
+  140d1a078: mov rcx, qword ptr [rsi + 0x180]
+  140d1a07f: mov rax, qword ptr [rip + 0xa341e2]
+  140d1a086: cmp rcx, rax
+  140d1a089: jge 0x140d1a0c2
+  140d1a08b: cmp dword ptr [rsi + 0x1b0], 5
+  140d1a092: jne 0x140d1a0c2
+  140d1a094: cmp qword ptr [rsi + 0x208], r12
+  140d1a09b: jne 0x140d1a0c2
+  140d1a09d: cmp qword ptr [rsi + 0x218], r12
+  140d1a0a4: jne 0x140d1a0c2
+  140d1a0a6: cmp qword ptr [rsi + 0x268], r12
+  140d1a0ad: jne 0x140d1a0c2
+  140d1a0af: cmp qword ptr [rsi + 0x270], r12
+  140d1a0b6: jne 0x140d1a0c2
+  140d1a0b8: mov rax, qword ptr [rsi + 0x1c8]
+  140d1a0bf: add rax, rcx
+  140d1a0c2: mov rdx, qword ptr [rsi + 0x24b0]
+  140d1a0c9: lea rcx, [rsi + 0x24c0]
+  140d1a0d0: mov qword ptr [rsp + 0xd0], rax
+  140d1a0d8: cmp rdx, rcx
+  140d1a0db: je 0x140d1a0fd
+  140d1a0dd: cmp dword ptr [rsi + 0x22e8], 5
+  140d1a0e4: jne 0x140d1a0fd
+  140d1a0e6: cmp rax, qword ptr [rdx + 0x18]
+stack +0xb8: returns to 0x140d38af9 after  140d38af4: call 0x141168820
+      140d38ad0: mov qword ptr [rsp + 8], rbx
+      140d38ad5: push rdi
+      140d38ad6: sub rsp, 0x30
+      140d38ada: movsd xmm0, qword ptr [rdx]
+      140d38ade: mov rdi, rdx
+      140d38ae1: movaps xmmword ptr [rsp + 0x20], xmm6
+      140d38ae6: mov rbx, rcx
+      140d38ae9: movsd xmm6, qword ptr [rip + 0x7a7b67]
+      140d38af1: movaps xmm1, xmm6
+      140d38af4: call 0x141168820
+stack +0xc8: returns to 0x14105a6d9 after  14105a6d4: call 0x14105bfd0
+stack +0xf8: returns to 0x140d3cf77 after  140d3cf72: call 0x140d38ad0
+      140d3cebf: addsd xmm12, xmm0
+      140d3cec4: movaps xmm0, xmm12
+      140d3cec8: unpcklpd xmm0, xmm1
+      140d3cecc: movaps xmm1, xmm2
+      140d3cecf: movaps xmmword ptr [rbp - 0x80], xmm0
+      140d3ced3: xorps xmm2, xmm2
+      140d3ced6: unpcklpd xmm1, xmm2
+      140d3ceda: movaps xmm0, xmm3
+      140d3cedd: movaps xmmword ptr [rbp - 0x70], xmm1
+      140d3cee1: movaps xmm1, xmm5
+      140d3cee4: unpcklpd xmm0, xmm4
+      140d3cee8: unpcklpd xmm1, xmm2
+      140d3ceec: movaps xmmword ptr [rbp - 0x60], xmm0
+      140d3cef0: movaps xmm0, xmm6
+      140d3cef3: movaps xmmword ptr [rbp - 0x50], xmm1
+      140d3cef7: movaps xmm1, xmm9
+      140d3cefb: unpcklpd xmm0, xmm7
+      140d3ceff: unpcklpd xmm1, xmm2
+      140d3cf03: movaps xmmword ptr [rbp - 0x40], xmm0
+      140d3cf07: movsd xmm0, qword ptr [rsp + 0x40]
+      140d3cf0d: movaps xmmword ptr [rbp - 0x30], xmm1
+      140d3cf11: movsd xmm1, qword ptr [rsp + 0x50]
+      140d3cf17: unpcklpd xmm0, xmm15
+      140d3cf1c: movaps xmmword ptr [rbp - 0x10], xmm1
+      140d3cf20: movaps xmmword ptr [rbp - 0x20], xmm0
+      140d3cf24: call 0x14105e1e0
+      140d3cf29: mov rbx, rax
+      140d3cf2c: test rax, rax
+      140d3cf2f: je 0x140d3cfb8
+      140d3cf35: lea rax, [rbp - 0x80]
+      140d3cf39: mov r8, r15
+      140d3cf3c: lea r9, [rbp]
+      140d3cf40: mov qword ptr [rsp + 0x20], rax
+      140d3cf45: mov rdx, rsi
+      140d3cf48: mov rcx, rbx
+      140d3cf4b: call 0x14105a390
+      140d3cf50: lea rax, [rip + 0x798249]
+      140d3cf57: xorps xmm0, xmm0
+      140d3cf5a: xorps xmm1, xmm1
+      140d3cf5d: mov qword ptr [rbx], rax
+      140d3cf60: lea rdx, [rsp + 0x60]
+      140d3cf65: movaps xmmword ptr [rsp + 0x60], xmm0
+      140d3cf6a: mov rcx, rbx
+      140d3cf6d: movaps xmmword ptr [rsp + 0x70], xmm1
+      140d3cf72: call 0x140d38ad0
+stack +0x358: returns to 0x1406f1066 after  1406f1063: call qword ptr [rdx + 0x70]
+stack +0x3f8: returns to 0x1405f0817 after  1405f0812: call 0x141167900
+stack +0x4e8: returns to 0x1406f04bc after  1406f04b7: call 0x1406f0c00
+stack +0x528: returns to 0x1407016ce after  1407016c9: call 0x1406f03f0
+stack +0x558: returns to 0x1406dbb7c after  1406dbb76: call qword ptr [rax + 0x198]
+stack +0x598: returns to 0x1410e8441 after  1410e843c: call 0x1410de7f0
+stack +0x5b8: returns to 0x14013b26a after  14013b265: call 0x1401340f0
+stack +0x5c8: returns to 0x1401b0839 after  1401b0834: call 0x1410d3580
+stack +0x658: returns to 0x140003034 after  14000302e: call qword ptr [rip + 0x11b966c]
+--- Windows API calls right before the last message or stop
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!SetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!WaitForSingleObject
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!EnterCriticalSection
+      2 [tail] KERNEL32.dll!LeaveCriticalSection
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!SetLastError
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] KERNEL32.dll!WaitForSingleObject
+     20 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+     14 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      7 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      4 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      4 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [recomp] call stack, innermost first (addresses in the original executable):
+--- program output (stdout), last part
+
+[recomp] fatal: instruction not translated yet at 0x141168a20: fprem
+
+--- OpenGL
+[gl] EGL 1.5 ready, off-screen surface 1280x720
+[gl] wglCreateContext -> ok
+[gl] OpenGL on the host: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] OpenGL on the host: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[gl] frames presented: 1
+[gl] frames presented: 100 (14.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 200 (27.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 300 (27.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 400 (27.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 500 (27.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 600 (27.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 700 (27.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 800 (27.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 900 (27.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1000 (27.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1100 (27.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1200 (27.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1300 (27.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1400 (27.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1500 (13.7 per second over the last 100; the program's clock runs at 0.23 of real time)
+[gl] frames presented: 1600 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1700 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1800 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1900 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2000 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2100 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2200 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2300 (25.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2400 (25.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2500 (26.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2600 (25.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2700 (24.9 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2800 (26.8 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2900 (24.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3000 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3100 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3200 (24.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3300 (25.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+--- runtime log, first part
+[w32] SetCurrentDirectory C:\game\bin\win_x64
+[w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
+[w32] CreateIoCompletionPort (new port)
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
+[w32] module not provided: Version.dll
+[w32] window class "prism3d_device_notify_window" registered
+[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
+[w32] module not provided: dinput8.dll
+[w32] module not provided: xinput1_4.dll
+[w32] module not provided: xinput1_3.dll
+[w32] module not provided: xinput9_1_0.dll
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/effect.scs
+[w32] GetFileInformationByHandle -> size 18448870
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/base.scs
+[w32] GetFileInformationByHandle -> size 6143823061
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read)
+[w32] FindFirstFile ../../locale.scs -> found
+[w32] CreateFile C:\game\locale.scs -> ok (read)
+[w32] FindFirstFile ../../base_cfg.scs -> found
+[w32] CreateFile C:\game\base_cfg.scs -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2 -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/music
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/screenshot
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\live_streams.sii -> ok (write)
+[w32] FindFirstFile ../..//* -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mods_info.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mod//* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profile -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/.history.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (read)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] window class "prism3d" registered
+[w32] module not provided: C:\Windows\system3
+[w32] module not provided: C:\Windows\system3
+[w32] module not provided: atiadlxx.dll
+[w32] module not provided: atiadlxy.dll
+[w32] CreateWindowEx class "prism3d" title "wgldetect" 1x1 style 0x86000000 -> 0x10104
+[w32] CreateWindowEx class "prism3d" title "Euro Truck Simulator 2" 1x1 style 0x6c80000 -> 0x10104
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
+[w32] module not provided: winhttp.dll
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
+[w32] module not provided: tobii_gameintegration_x64.dll
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] module not provided: RzChromaSDK64.dll
+[w32] CoCreateInstance: class 05921124 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
+[w32] FindFirstFile C:/game/readme.rtf -> found
+[w32] CoCreateInstance: class 00021401 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] input: click 787 533   [second 55.0; program clock 53.1 s; pointer 640,360 (program's 0,0); frames 1392; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] input: text Enzo   [second 78.0; program clock 75.8 s; pointer 787,533 (program's 787,533); frames 1909; since the last command: messages taken 7, longest wait 34 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 722 361   [second 79.0; program clock 76.7 s; pointer 787,533 (program's 787,533); frames 1934; since the last command: messages taken 12, longest wait 49 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: text Enzo Transportes   [second 84.0; program clock 81.7 s; pointer 722,361 (program's 722,361); frames 2067; since the last command: messages taken 7, longest wait 44 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 472 310   [second 87.8; program clock 85.6 s; pointer 722,361 (program's 722,361); frames 2169; since the last command: messages taken 48, longest wait 52 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 366 382   [second 93.9; program clock 91.7 s; pointer 472,310 (program's 472,310); frames 2325; since the last command: messages taken 9, longest wait 25 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 664 310   [second 99.8; program clock 97.6 s; pointer 366,382 (program's 366,382); frames 2478; since the last command: messages taken 5, longest wait 43 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 737 382   [second 106.0; program clock 103.8 s; pointer 664,310 (program's 664,310); frames 2635; since the last command: messages taken 10, longest wait 38 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 858 310   [second 111.8; program clock 109.6 s; pointer 737,382 (program's 737,382); frames 2786; since the last command: messages taken 4, longest wait 30 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 526 382   [second 117.8; program clock 115.5 s; pointer 858,310 (program's 858,310); frames 2932; since the last command: messages taken 6, longest wait 34 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 626 499   [second 124.0; program clock 121.8 s; pointer 526,382 (program's 526,382); frames 3096; since the last command: messages taken 11, longest wait 39 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
+[w32] input: click 421 211   [second 140.9; program clock 138.6 s; pointer 626,499 (program's 626,499); frames 3516; since the last command: messages taken 5, longest wait 42 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 421 211   [second 150.1; program clock 147.8 s; pointer 421,211 (program's 421,211); frames 3743; since the last command: messages taken 10, longest wait 33 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: click 892 660   [second 158.8; program clock 156.5 s; pointer 421,211 (program's 421,211); frames 3966; since the last command: messages taken 3, longest wait 14 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] SetCursorPos 640,360 (pointer was at 774,547)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
+[w32] SetCursorPos 640,360 (pointer was at 758,473)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+--- file reads (count per file)
+    865 base.scs
+    121 effect.scs
+--- functions asked for by name that the runtime does not provide
+CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
+eadpoolTimerCallbacks 
+--- runtime log, last part
+[w32] input: click 366 382   [second 93.9; program clock 91.7 s; pointer 472,310 (program's 472,310); frames 2325; since the last command: messages taken 9, longest wait 25 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 2400 (25.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 664 310   [second 99.8; program clock 97.6 s; pointer 366,382 (program's 366,382); frames 2478; since the last command: messages taken 5, longest wait 43 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 2500 (26.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2600 (25.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 737 382   [second 106.0; program clock 103.8 s; pointer 664,310 (program's 664,310); frames 2635; since the last command: messages taken 10, longest wait 38 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 2700 (24.9 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 858 310   [second 111.8; program clock 109.6 s; pointer 737,382 (program's 737,382); frames 2786; since the last command: messages taken 4, longest wait 30 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 2800 (26.8 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2900 (24.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 526 382   [second 117.8; program clock 115.5 s; pointer 858,310 (program's 858,310); frames 2932; since the last command: messages taken 6, longest wait 34 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 3000 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 626 499   [second 124.0; program clock 121.8 s; pointer 526,382 (program's 526,382); frames 3096; since the last command: messages taken 11, longest wait 39 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 3100 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
+[gl] frames presented: 3200 (24.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3300 (25.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3400 (24.9 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3500 (25.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 421 211   [second 140.9; program clock 138.6 s; pointer 626,499 (program's 626,499); frames 3516; since the last command: messages taken 5, longest wait 42 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 3600 (24.9 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3700 (24.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 421 211   [second 150.1; program clock 147.8 s; pointer 421,211 (program's 421,211); frames 3743; since the last command: messages taken 10, longest wait 33 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 3800 (24.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3900 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 892 660   [second 158.8; program clock 156.5 s; pointer 421,211 (program's 421,211); frames 3966; since the last command: messages taken 3, longest wait 14 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] SetCursorPos 640,360 (pointer was at 774,547)
+[gl] frames presented: 4000 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
+[w32] SetCursorPos 640,360 (pointer was at 758,473)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/cache/456E7A6F.navcache -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\cache\456E7A6F.navcache -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[gl] frames presented: 4100 (5.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4200 (13.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4300 (14.4 per second over the last 100; the program's clock runs at 0.84 of real time)
+[gl] frames presented: 4400 (14.8 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4500 (14.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4600 (14.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4700 (14.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 640 467   [second 222.3; program clock 208.7 s; pointer 640,360 (program's 892,660); frames 4714; since the last command: messages taken 16, longest wait 57 ms, waiting 0; SetCursorPos 3, GetCursorInfo 2, message pos/time 0, SetCapture 1, key state 0]
+[w32] SetCursorPos 640,360 (pointer was at 388,167)
+[gl] frames presented: 4800 (15.3 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 817 365   [second 230.4; program clock 216.8 s; pointer 640,360 (program's 640,467); frames 4842; since the last command: messages taken 10, longest wait 65 ms, waiting 0; SetCursorPos 1, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 4900 (16.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 640 682   [second 237.4; program clock 223.8 s; pointer 817,258 (program's 817,365); frames 4957; since the last command: messages taken 7, longest wait 57 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] SetCursorPos 640,360 (pointer was at 640,575)
+[gl] frames presented: 5000 (16.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 700 467   [second 246.6; program clock 232.9 s; pointer 640,360 (program's 640,682); frames 5097; since the last command: messages taken 11, longest wait 56 ms, waiting 0; SetCursorPos 1, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[gl] frames presented: 5100 (14.8 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] SetCursorPos 640,360 (pointer was at 700,145)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[recomp] fatal: instruction not translated yet at 0x141168a20: fprem
+[recomp] call stack, innermost first (addresses in the original executable):
+[recomp] Windows API calls so far: 27212202. Last 256:
+[recomp] crash: signal 11 (invalid memory access), bad address 0x14142b8e8, in translated function 0x140d19fc0 (+0xa20 host bytes)
+[recomp] Windows API calls so far: 27212220. Last 256:
+[recomp] call stack, innermost first (addresses in the original executable):
+--- first API calls
+      1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
+      1 [api] KERNEL32.dll!GetCurrentThreadId
+      1 [api] KERNEL32.dll!GetCurrentProcessId
+      1 [api] KERNEL32.dll!QueryPerformanceCounter
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!GetProcessHeap
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!SetLastError
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetStartupInfoW
+      1 [api] KERNEL32.dll!GetStdHandle
+      1 [api] KERNEL32.dll!GetFileType
+      1 [api] KERNEL32.dll!GetStdHandle
+      1 [api] KERNEL32.dll!GetFileType
+      1 [api] KERNEL32.dll!GetStdHandle
+      1 [api] KERNEL32.dll!GetFileType
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetCommandLineA
+      1 [api] KERNEL32.dll!GetCommandLineW
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetACP
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!IsValidCodePage
+      2 [api] KERNEL32.dll!GetCPInfo
+      2 [api] KERNEL32.dll!MultiByteToWideChar
+      1 [api] KERNEL32.dll!GetStringTypeW
+      2 [api] KERNEL32.dll!MultiByteToWideChar
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      2 [api] KERNEL32.dll!MultiByteToWideChar
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetModuleFileNameW
+      1 [api] KERNEL32.dll!GetProcAddress
+      2 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!InitializeSListHead
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!SetLastError
+      1 [api] KERNEL32.dll!GetEnvironmentStringsW
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!FreeEnvironmentStringsW
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!HeapFree
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
+      2 [api] KERNEL32.dll!GetModuleHandleW
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetModuleHandleW
+     40 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!QueryPerformanceFrequency
+      1 [api] KERNEL32.dll!QueryPerformanceCounter
+      1 [api] KERNEL32.dll!SetUnhandledExceptionFilter
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      5 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      2 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EncodePointer
+      1 [api] KERNEL32.dll!HeapFree
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!SetLastError
