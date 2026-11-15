@@ -1137,6 +1137,31 @@ class Lifter:
     def i_fabs(self, mn, o):
         return ["RT_ST(c,0)=__builtin_fabs(RT_ST(c,0));"]
 
+    def i_fprem(self, mn, o):
+        return ["rt_fprem(c,%d);" % (1 if mn == "fprem1" else 0)]
+
+    i_fprem1 = i_fprem
+
+    # ---- SSE4.1 widening moves and variable blends
+    def widen(self, mn, o):
+        need = {"bw": 8, "bd": 4, "bq": 2, "wd": 8, "wq": 4, "dq": 8}[mn[-2:]]
+        if o[1].type == X86_OP_REG:
+            src = "c->x[%d]" % self.xmm(o[1])
+        elif o[1].type == X86_OP_MEM:
+            src = "((XMM){.q={LD%d(%s),0}})" % (8 * need, self.ea(o[1]))
+        else:
+            raise Unsupported("widening source")
+        return ["c->x[%d]=x_%s(%s);" % (self.xmm(o[0]), mn, src)]
+
+    i_pmovzxbw = i_pmovzxbd = i_pmovzxbq = i_pmovzxwd = i_pmovzxwq = i_pmovzxdq = widen
+    i_pmovsxbw = i_pmovsxbd = i_pmovsxbq = i_pmovsxwd = i_pmovsxwq = i_pmovsxdq = widen
+
+    def blendv(self, mn, o):
+        d = self.xmm(o[0])
+        return ["c->x[%d]=x_%s(c->x[%d],%s,c->x[0]);" % (d, mn, d, self.x128(o[1]))]
+
+    i_blendvpd = i_blendvps = i_pblendvb = blendv
+
     def i_ldmxcsr(self, mn, o):
         return ["c->mxcsr=LD32(%s);" % self.ea(o[0])]
 

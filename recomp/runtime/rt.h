@@ -139,6 +139,19 @@ RT_INLINE double u2d(uint64_t u) { double f; memcpy(&f, &u, 8); return f; }
 RT_INLINE void rt_fpush(CPU *c, double v) { c->ftop = (uint8_t)((c->ftop - 1) & 7); c->st[c->ftop] = v; }
 RT_INLINE void rt_fpop(CPU *c) { c->ftop = (uint8_t)((c->ftop + 1) & 7); }
 RT_INLINE uint16_t rt_fsw(CPU *c) { return (uint16_t)((c->fsw & ~0x3800) | (c->ftop << 11)); }
+/* fprem / fprem1: ST0 = remainder of ST0 / ST1. The real instruction may stop half way and report that in C2;
+   here the reduction always completes in one step (C2 = 0). C0, C3, C1 = bits 2, 1, 0 of the quotient. */
+RT_INLINE void rt_fprem(CPU *c, int nearest) {
+  double x = RT_ST(c, 0), y = RT_ST(c, 1), r; unsigned q = 0;
+  if (nearest) { int qi = 0; r = remquo(x, y, &qi); q = (unsigned)(qi < 0 ? -qi : qi); }
+  else {
+    r = fmod(x, y);
+    double qd = __builtin_fabs((x - r) / y);
+    if (qd == qd && qd < 9007199254740992.0) q = (unsigned)((uint64_t)qd & 7);
+  }
+  RT_ST(c, 0) = r;
+  c->fsw = (uint16_t)((c->fsw & ~0x4700) | ((q & 4) ? 0x0100 : 0) | ((q & 2) ? 0x4000 : 0) | ((q & 1) ? 0x0200 : 0));
+}
 RT_INLINE double rt_f80_load(uint64_t a) {              /* 80-bit extended -> double, rounded to nearest */
   uint64_t m = LD64(a); uint16_t se = LD16(a + 8);
   uint64_t sign = (uint64_t)(se >> 15) << 63; int e = se & 0x7FFF;
@@ -335,6 +348,14 @@ RT_INLINE XMM x_pshuflw(XMM b, int m) { XMM r = b; XLOOP(4) r.w[i] = b.w[(m >> (
 RT_INLINE XMM x_pshufhw(XMM b, int m) { XMM r = b; XLOOP(4) r.w[4 + i] = b.w[4 + ((m >> (2 * i)) & 3)]; return r; }
 RT_INLINE XMM x_shufps(XMM a, XMM b, int m) { XMM r; r.d[0] = a.d[m & 3]; r.d[1] = a.d[(m >> 2) & 3]; r.d[2] = b.d[(m >> 4) & 3]; r.d[3] = b.d[(m >> 6) & 3]; return r; }
 RT_INLINE XMM x_shufpd(XMM a, XMM b, int m) { XMM r; r.q[0] = a.q[m & 1]; r.q[1] = b.q[(m >> 1) & 1]; return r; }
+/* widening moves (pmovzx*, pmovsx*): from the low elements of the source */
+#define X_WIDEN(name, n, dst, src) RT_INLINE XMM name(XMM a) { XMM r; XLOOP(n) r.dst[i] = a.src[i]; return r; }
+X_WIDEN(x_pmovzxbw, 8, w, b) X_WIDEN(x_pmovzxbd, 4, d, b) X_WIDEN(x_pmovzxbq, 2, q, b) X_WIDEN(x_pmovzxwd, 4, d, w) X_WIDEN(x_pmovzxwq, 2, q, w) X_WIDEN(x_pmovzxdq, 2, q, d)
+X_WIDEN(x_pmovsxbw, 8, sw, sb) X_WIDEN(x_pmovsxbd, 4, sd, sb) X_WIDEN(x_pmovsxbq, 2, sq, sb) X_WIDEN(x_pmovsxwd, 4, sd, sw) X_WIDEN(x_pmovsxwq, 2, sq, sw) X_WIDEN(x_pmovsxdq, 2, sq, sd)
+/* variable blends: the top bit of each mask element picks the source element */
+RT_INLINE XMM x_blendvpd(XMM a, XMM b, XMM m) { XLOOP(2) if (m.q[i] >> 63) a.q[i] = b.q[i]; return a; }
+RT_INLINE XMM x_blendvps(XMM a, XMM b, XMM m) { XLOOP(4) if (m.d[i] >> 31) a.d[i] = b.d[i]; return a; }
+RT_INLINE XMM x_pblendvb(XMM a, XMM b, XMM m) { XLOOP(16) if (m.b[i] >> 7) a.b[i] = b.b[i]; return a; }
 RT_INLINE XMM x_pshufb(XMM a, XMM b) { XMM r; XLOOP(16) r.b[i] = (b.b[i] & 0x80) ? 0 : a.b[b.b[i] & 15]; return r; }
 RT_INLINE XMM x_palignr(XMM a, XMM b, int n) { XMM r; XLOOP(16) { int k = i + n; r.b[i] = k < 16 ? b.b[k] : (k < 32 ? a.b[k - 16] : 0); } return r; }
 /* shifts: count already reduced to an integer */

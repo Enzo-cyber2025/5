@@ -16,6 +16,24 @@ static NOINLINE unsigned juggle(const double *a, const double *b, double *o) {
                    : "=a"(sw) : "r"(a), "r"(b), "r"(o) : "memory", "st", "st(1)", "st(2)");
   return sw & 0x3F;
 }
+/* the loop the C library's fmod uses: repeat fprem while the status word says "not finished" */
+static NOINLINE void rem(const double *x, const double *y, double *o) {
+  __asm__ volatile("fldl (%1)\n\tfldl (%0)\n\tfnclex\n1:\tfprem\n\tfnstsw %%ax\n\tandw $0x400, %%ax\n\tcmpw $0x400, %%ax\n\tje 1b\n\tfstpl (%2)\n\tfstp %%st(0)"
+                   : : "r"(x), "r"(y), "r"(o) : "memory", "ax", "cc", "st", "st(1)");
+}
+static NOINLINE unsigned remq(const double *x, const double *y, double *o) {   /* quotient bits of a one-step fprem */
+  unsigned short sw = 0;
+  __asm__ volatile("fldl (%2)\n\tfldl (%1)\n\tfnclex\n\tfprem\n\tfnstsw %%ax\n\tfstpl (%3)\n\tfstp %%st(0)"
+                   : "=a"(sw) : "r"(x), "r"(y), "r"(o) : "memory", "cc", "st", "st(1)");
+  return sw & 0x4700;
+}
+/* SSE4.1 widening moves and a variable blend, written as instructions so the build needs no extra flags */
+static NOINLINE void widen(const void *in, uint64_t *o) {
+  __asm__ volatile("movdqu (%0), %%xmm1\n\tpmovsxdq %%xmm1, %%xmm0\n\tmovdqu %%xmm0, (%1)\n\tpmovzxwd %%xmm1, %%xmm0\n\tmovdqu %%xmm0, 16(%1)\n\t"
+                   "pmovzxbd 5(%0), %%xmm0\n\tmovdqu %%xmm0, 32(%1)\n\tpmovsxwd 6(%0), %%xmm0\n\tmovdqu %%xmm0, 48(%1)\n\tpmovsxbw %%xmm1, %%xmm0\n\tmovdqu %%xmm0, 64(%1)\n\t"
+                   "pmovzxdq 4(%0), %%xmm0\n\tmovdqu %%xmm0, 80(%1)\n\tmovdqu 8(%0), %%xmm0\n\tmovdqu (%0), %%xmm2\n\tmovdqu 16(%0), %%xmm3\n\tblendvpd %%xmm0, %%xmm3, %%xmm2\n\tmovdqu %%xmm2, 96(%1)"
+                   : : "r"(in), "r"(o) : "memory", "xmm0", "xmm1", "xmm2", "xmm3");
+}
 static uint64_t bits(double d) { uint64_t u; memcpy(&u, &d, 8); return u; }
 static double from(uint64_t u) { double d; memcpy(&d, &u, 8); return d; }
 
@@ -58,5 +76,20 @@ int test_main(void) {
   double a = 1.5, b = -2.25, o[5] = {0, 0, 0, 0, 0};
   unsigned sw = juggle(&a, &b, o);
   pf("juggle %016llx %016llx %016llx %016llx %016llx flags=%x\n", bits(o[0]), bits(o[1]), bits(o[2]), bits(o[3]), bits(o[4]), sw);
+  static const double rs[][2] = {{10.5, 3.0}, {-10.5, 3.0}, {10.5, -3.0}, {1e15, 7.0}, {5.0, 0.3}, {0.1, 3.0}, {123456789.125, 0.001}, {7.0, 7.0},
+                                 {6.283185307179586, 1.5707963267948966}, {-0.0, 2.0}, {1e300, 3.5}, {1.7976931348623157e308, 1e-300}, {3.0, 1e308}, {27.0, 4.0}};
+  for (unsigned i = 0; i < sizeof rs / sizeof rs[0]; i++) {
+    double r = 0; rem(&rs[i][0], &rs[i][1], &r);
+    pf("rem %016llx %016llx -> %016llx\n", bits(rs[i][0]), bits(rs[i][1]), bits(r));
+  }
+  for (unsigned i = 0; i < 10; i++) {
+    double r = 0; unsigned q = remq(&rs[i][0], &rs[i][1], &r);
+    pf("remq %u -> %016llx q=%04x\n", i, bits(r), q);
+  }
+  static const unsigned char wi[32] = {0x01, 0x80, 0xFE, 0x7F, 0xF0, 0xFF, 0xFF, 0x8F, 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0,
+                                       0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x00};
+  uint64_t wo[14]; memset(wo, 0, sizeof wo);
+  widen(wi, wo);
+  for (unsigned i = 0; i < 14; i += 2) pf("widen %u: %016llx %016llx\n", i / 2, wo[i + 1], wo[i]);
   return 0;
 }
