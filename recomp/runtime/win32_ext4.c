@@ -18,7 +18,7 @@ typedef struct {
   int used; WClass *cls; uint64_t proc, userdata, style, exstyle, id, parent, hinst;
   int x, y, w, h, visible; uint32_t tid; unsigned char extra[128];
 } Wnd;
-typedef struct QMsg { struct QMsg *next; uint64_t hwnd; uint32_t msg, tid; uint64_t wp, lp; int32_t px, py; uint32_t time; int scripted; } QMsg;
+typedef struct QMsg { struct QMsg *next; uint64_t hwnd; uint32_t msg, tid; uint64_t wp, lp; int32_t px, py; uint32_t time, posted; int scripted; } QMsg;
 static int g_cur_x = -1, g_cur_y, g_lbutton, g_rbutton;   /* pointer position on the screen, buttons held */
 static uint32_t g_msgpos;                                 /* pointer position of the message taken last */
 static uint64_t g_capture;
@@ -27,7 +27,8 @@ static int g_scripted;                                    /* set while the input
 static unsigned g_in_taken, g_in_wait_max, g_pumps, g_pump_tid;   /* scripted messages taken, longest wait in the queue (ms), empty polls */
 static int g_pace;                                        /* "pace N": message polls may lead presented frames by N at most */
 unsigned long rt_frames_presented; unsigned rt_present_tid;       /* kept by the OpenGL layer */
-static uint32_t now_ms(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint32_t)((uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000); }
+static uint32_t now_ms(void) { return (uint32_t)(rt_guest_ns() / 1000000ull); }   /* message times are on the program's clock */
+static uint32_t host_ms(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint32_t)((uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000); }
 static unsigned g_n_getpos, g_n_setpos, g_n_msgpos, g_n_curinfo, g_n_capture, g_n_keystate, g_n_kbstate;   /* how the program reads the pointer and keys */
 static int g_set_x, g_set_y;
 static WClass g_cls[MAXCLS]; static int g_ncls;
@@ -194,7 +195,7 @@ API(USER32, MoveWindow) { Wnd *w = wnd(A0); if (!w) RET(0); resize(A0, w, (int32
 static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_t lp) {
   QMsg *m = calloc(1, sizeof *m);
   m->hwnd = hwnd; m->tid = tid; m->msg = msg; m->wp = wp; m->lp = lp; m->px = g_cur_x < 0 ? 0 : g_cur_x; m->py = g_cur_y;
-  m->time = now_ms(); m->scripted = g_scripted;
+  m->time = now_ms(); m->posted = host_ms(); m->scripted = g_scripted;
   pthread_mutex_lock(&g_ql);
   if (msg == 0x200 && g_qt && g_qt->msg == 0x200 && g_qt->hwnd == hwnd && g_qt->tid == tid) {   /* pointer moves do not pile up: the newest position replaces the waiting one */
     g_qt->wp = wp; g_qt->lp = lp; g_qt->px = m->px; g_qt->py = m->py;
@@ -209,8 +210,8 @@ static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_
 }
 /* ---- pointer, keyboard and scripted input ----
  * Unattended runs feed input as text commands, one per line (or separated by ';'):
- *   click X Y | click | move X Y | rel DX DY | press | release | rpress | rrelease | wheel N |
- *   key VK | down VK | up VK | text some words | wait SECONDS
+ *   click X Y | click | move X Y | rel DX DY | sync X Y | press | release | rpress | rrelease | wheel N |
+ *   key VK | down VK | up VK | text some words | wait SECONDS | stat | clock RATE | minfps N | pace N
  * RECOMP_INPUT holds commands to run from the start; RECOMP_INPUT_FILE names a file that
  * is followed while the program runs, so commands can be added live. */
 static unsigned char g_keys[256];
@@ -245,7 +246,8 @@ static void input_key(uint64_t h, Wnd *w, unsigned vk, int down, int up) {
   if (down && up) usleep(150000);
   if (up) { g_keys[vk & 255] = 0; post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
 }
-static uint32_t g_t0;
+static uint32_t g_t0, g_t0v;
+static int g_game_x, g_game_y, g_game_known;           /* where the program draws its own pointer, as far as the script can tell */
 static void input_do(char *cmd) {
   while (*cmd == ' ') cmd++;
   char *end = cmd + strlen(cmd);
@@ -261,13 +263,15 @@ static void input_do(char *cmd) {
     pthread_mutex_lock(&g_ql);
     for (QMsg *m = g_qh; m; m = m->next) waiting++;
     pthread_mutex_unlock(&g_ql);
-    x_log("input: %s   [second %.1f; pointer %d,%d; frames %lu (thread %u); main loop turns %u (thread %u); since the last command: input messages taken %u, longest wait %u ms, still waiting %d; "
-          "SetCursorPos %u (last %d,%d), GetCursorPos %u, GetCursorInfo %u, message pos/time %u, SetCapture %u, key state %u, keyboard state %u]",
-          cmd, (double)(now_ms() - g_t0) / 1000.0, g_cur_x, g_cur_y, rt_frames_presented, rt_present_tid, g_pumps, g_pump_tid, g_in_taken, g_in_wait_max, waiting,
-          g_n_setpos, g_set_x, g_set_y, g_n_getpos, g_n_curinfo, g_n_msgpos, g_n_capture, g_n_keystate, g_n_kbstate);
+    x_log("input: %s   [second %.1f; program clock %.1f s; pointer %d,%d (program's %d,%d); frames %lu; since the last command: messages taken %u, longest wait %u ms, waiting %d; "
+          "SetCursorPos %u, GetCursorInfo %u, message pos/time %u, SetCapture %u, key state %u]",
+          cmd, (double)(host_ms() - g_t0) / 1000.0, (double)(now_ms() - g_t0v) / 1000.0, g_cur_x, g_cur_y, g_game_x, g_game_y, rt_frames_presented, g_in_taken, g_in_wait_max, waiting,
+          g_n_setpos, g_n_curinfo, g_n_msgpos, g_n_capture, g_n_keystate + g_n_kbstate + g_n_getpos);
   }
   g_n_getpos = g_n_setpos = g_n_msgpos = g_n_curinfo = g_n_capture = g_n_keystate = g_n_kbstate = 0; g_in_taken = g_in_wait_max = 0;
   if (sscanf(cmd, "pace %d", &vk) == 1) { g_pace = vk; return; }
+  if (sscanf(cmd, "clock %lf", &secs) == 1) { rt_guest_clock_rate(secs, 0); return; }      /* fixed rate of the program's clock */
+  if (sscanf(cmd, "minfps %lf", &secs) == 1) { rt_guest_clock_rate(0, secs); return; }     /* slow the clock so the program sees at least this many frames per second */
   if (!strcmp(cmd, "stat")) return;
   if (sscanf(cmd, "key %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 1); return; }
   if (sscanf(cmd, "down %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 0); return; }
@@ -291,22 +295,26 @@ static void input_do(char *cmd) {
   if (!strcmp(cmd, "rrelease")) { g_rbutton = 0; post(h, w->tid, 0x205, 0, LP_AT(g_cur_x, g_cur_y)); return; }
   if (sscanf(cmd, "wheel %d", &x) == 1) { post(h, w->tid, 0x20A, (uint64_t)(uint32_t)((x * 120) << 16), LP_AT(g_cur_x, g_cur_y)); return; }
   int click = !strcmp(cmd, "click"), moving = 0;
+  if (!g_game_known) { g_game_known = 1; g_game_x = g_cur_x; g_game_y = g_cur_y; }
+  if (sscanf(cmd, "sync %d %d", &x, &y) == 2) { g_game_x = x; g_game_y = y; return; }   /* tell where the program draws its pointer */
   if (sscanf(cmd, "click %d %d", &x, &y) == 2) click = moving = 1;
   else if (sscanf(cmd, "move %d %d", &x, &y) == 2) moving = 1;
-  else if (sscanf(cmd, "rel %d %d", &x, &y) == 2) { x += g_cur_x; y += g_cur_y; moving = 1; }
+  else if (sscanf(cmd, "rel %d %d", &x, &y) == 2) { x += g_game_x; y += g_game_y; moving = 1; }
   if (!click && !moving) { x_log("input: command not understood"); return; }
   if (moving) {
-    int sx = g_cur_x, sy = g_cur_y, dx = x - sx, dy = y - sy;
+    /* X Y is where the program's own pointer should go. A program that warps the system pointer (back to the
+     * centre, say) follows the movement, not the position, so the pointer is moved by the difference. */
+    int dx = x - g_game_x, dy = y - g_game_y;
     int steps = (abs(dx) > abs(dy) ? abs(dx) : abs(dy)) / 40 + 1;
-    for (int i = 1; i <= steps; i++) {                 /* approach in steps, as a hand would; the program may warp the pointer meanwhile */
-      int nx = g_cur_x + (i == steps ? sx + dx : sx + dx * i / steps) - (i == 1 ? sx : sx + dx * (i - 1) / steps);
-      int ny = g_cur_y + (i == steps ? sy + dy : sy + dy * i / steps) - (i == 1 ? sy : sy + dy * (i - 1) / steps);
-      if (nx < 0) nx = 0; if (ny < 0) ny = 0;
-      if (nx >= screen_w()) nx = screen_w() - 1; if (ny >= screen_h()) ny = screen_h() - 1;
-      g_cur_x = nx; g_cur_y = ny;
-      post(h, w->tid, 0x200, held, LP_AT(nx, ny));
-      usleep(50000);
+    for (int i = 1; i <= steps; i++) {                 /* in steps, as a hand would */
+      int sx = dx * i / steps - dx * (i - 1) / steps, sy = dy * i / steps - dy * (i - 1) / steps;
+      g_cur_x += sx; g_cur_y += sy;
+      g_game_x += sx; g_game_y += sy;
+      post(h, w->tid, 0x200, held, LP_AT(g_cur_x, g_cur_y));
+      usleep(60000);
     }
+    if (g_game_x < 0) g_game_x = 0; if (g_game_y < 0) g_game_y = 0;
+    if (g_game_x >= screen_w()) g_game_x = screen_w() - 1; if (g_game_y >= screen_h()) g_game_y = screen_h() - 1;
   }
   if (click) {
     usleep(1200000);
@@ -353,7 +361,7 @@ static void input_start(void) {
   static int started;
   if (__sync_lock_test_and_set(&started, 1)) return;
   if (g_cur_x < 0) { g_cur_x = screen_w() / 2; g_cur_y = screen_h() / 2; }
-  g_t0 = now_ms();
+  g_t0 = host_ms(); g_t0v = now_ms();
   const char *e = getenv("RECOMP_INPUT"), *f = getenv("RECOMP_INPUT_FILE");
   if (!(e && *e) && !(f && *f)) return;
   pthread_t th;
@@ -397,7 +405,7 @@ static int take(uint64_t out, uint64_t filter, uint32_t lo, uint32_t hi, int rem
     *(u32u *)(o + 36) = (uint32_t)m->px; *(u32u *)(o + 40) = (uint32_t)m->py;
     if (remove) {
       g_msgpos = ((uint32_t)(uint16_t)m->py << 16) | (uint16_t)m->px; g_msgtime = m->time;
-      if (m->scripted) { uint32_t waited = now_ms() - m->time; g_in_taken++; if (waited > g_in_wait_max) g_in_wait_max = waited; }
+      if (m->scripted) { uint32_t waited = host_ms() - m->posted; g_in_taken++; if (waited > g_in_wait_max) g_in_wait_max = waited; }
     }
     if (remove) {
       if (prev) prev->next = m->next; else g_qh = m->next;

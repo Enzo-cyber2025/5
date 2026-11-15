@@ -30,7 +30,7 @@ PY
     echo "screen file age: $( [ -f "$W/latest.ppm" ] && echo "$((now - $(stat -c %Y "$W/latest.ppm"))) s" || echo 'no frame yet' )"
     echo "commands taken so far: $([ "$consumed" -lt 0 ] && echo 0 || echo "$consumed")"
     echo "--- last input commands, as the runtime took them"
-    grep -E '^\[w32\] (input|SetCursorPos)' "$W/run.err" | tail -n 12 | cut -c1-260
+    grep -E '^\[w32\] (input|SetCursorPos)' "$W/run.err" | tail -n 14 | cut -c1-330
     echo "--- processor use per thread (percent of one core since the thread started)"
     ps -L -o pcpu=,comm= -p "$GAME" 2>/dev/null | sort -rn | head -6
     echo "--- OpenGL"
@@ -43,7 +43,9 @@ PY
     echo "--- missing Windows functions called so far"
     grep '^\[missing\]' "$W/run.err" | tail -n 12 | cut -c1-160
   } > "$R/status.txt" 2>&1
-  git add -f "$R/frame.jpg" "$R/status.txt" 2>/dev/null
+  CF="$(find "$ROOT/c/Users" -iname 'config.cfg' 2>/dev/null | head -1)"
+  [ -n "$CF" ] && [ ! -f "$R/config.cfg.txt" ] && head -c 60000 "$CF" > "$R/config.cfg.txt"
+  git add -f "$R/frame.jpg" "$R/status.txt" "$R/config.cfg.txt" 2>/dev/null
   if ! git diff --cached --quiet; then
     git commit -q -m "ci(recomp): live session screen at second $((now - start)) [skip ci]"
     for attempt in 1 2 3; do

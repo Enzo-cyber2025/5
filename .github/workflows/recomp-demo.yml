@@ -152,7 +152,7 @@ jobs:
         run: |
           . recomp/ci/demo_live.conf
           if [ "${{ matrix.variant }}" = live ]; then
-            echo "opt=${live_opt:-O0}" >> "$GITHUB_OUTPUT"; echo "minutes=${live_minutes:-0}" >> "$GITHUB_OUTPUT"; echo "report=demo-build" >> "$GITHUB_OUTPUT"
+            echo "opt=${live_opt:-O0}" >> "$GITHUB_OUTPUT"; echo "minutes=${live_minutes:-0}" >> "$GITHUB_OUTPUT"; echo "report=demo-build" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"
           else
             echo "opt=O1" >> "$GITHUB_OUTPUT"; echo "minutes=0" >> "$GITHUB_OUTPUT"; echo "report=demo-fast" >> "$GITHUB_OUTPUT"
           fi
@@ -192,6 +192,7 @@ jobs:
         env:
           OPT: ${{ steps.cfg.outputs.opt }}
           LIVE_MINUTES: ${{ steps.cfg.outputs.minutes }}
+          RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
         run: bash recomp/ci/demo_build.sh
       - name: Keep the compiled objects
         if: steps.build.outputs.objects_new == 'true'

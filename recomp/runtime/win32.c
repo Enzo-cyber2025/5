@@ -97,7 +97,61 @@ uint64_t w32_VirtualFree(uint64_t addr, uint64_t size, uint64_t type) {
 }
 uint64_t w32_GetLastError(void) { return t_last_error; }
 uint64_t w32_SetLastError(uint64_t e) { t_last_error = (uint32_t)e; return 0; }
-static uint64_t now_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec; }
+static uint64_t host_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec; }
+/* The clock the program sees. It normally is the host clock. Where drawing is far slower than the program was
+ * made for (software OpenGL on a machine without a graphics processor), a program that limits the time step of
+ * a frame falls behind real time and handles input later and later. RECOMP_MIN_FPS=N slows the program's clock
+ * just enough that it sees at least N frames per second: it then runs in slow motion but stays in step.
+ * RECOMP_TIME_SCALE=K sets a fixed rate instead. */
+static pthread_mutex_t g_clock_lock = PTHREAD_MUTEX_INITIALIZER;
+static double g_clock_rate = 1.0, g_clock_target, g_clock_ema;
+static uint64_t g_clock_real0, g_clock_virt0, g_clock_last_frame;
+static int g_clock_init;
+static void clock_init_locked(uint64_t r) {
+  if (g_clock_init) return;
+  g_clock_init = 1; g_clock_real0 = g_clock_virt0 = r;
+  const char *e = getenv("RECOMP_TIME_SCALE");
+  if (e && atof(e) > 0) g_clock_rate = atof(e);
+  e = getenv("RECOMP_MIN_FPS");
+  if (e && atof(e) > 0) g_clock_target = 1e9 / atof(e);
+}
+uint64_t rt_guest_ns(void) {
+  uint64_t r = host_ns();
+  pthread_mutex_lock(&g_clock_lock);
+  clock_init_locked(r);
+  uint64_t v = g_clock_virt0 + (uint64_t)((double)(r - g_clock_real0) * g_clock_rate);
+  pthread_mutex_unlock(&g_clock_lock);
+  return v;
+}
+static void clock_rate_locked(uint64_t r, double rate) {
+  g_clock_virt0 += (uint64_t)((double)(r - g_clock_real0) * g_clock_rate);
+  g_clock_real0 = r; g_clock_rate = rate;
+}
+void rt_guest_clock_rate(double rate, double min_fps) {      /* from the input script: "clock RATE" / "minfps N" */
+  uint64_t r = host_ns();
+  pthread_mutex_lock(&g_clock_lock);
+  clock_init_locked(r);
+  if (rate > 0) { g_clock_target = 0; clock_rate_locked(r, rate); }
+  if (min_fps > 0) g_clock_target = 1e9 / min_fps;
+  pthread_mutex_unlock(&g_clock_lock);
+}
+double rt_guest_clock_frame(void) {                          /* called for each presented frame; returns the rate */
+  uint64_t r = host_ns();
+  pthread_mutex_lock(&g_clock_lock);
+  clock_init_locked(r);
+  if (g_clock_target > 0 && g_clock_last_frame) {
+    double dt = (double)(r - g_clock_last_frame);
+    g_clock_ema = g_clock_ema > 0 ? 0.8 * g_clock_ema + 0.2 * dt : dt;
+    double worst = dt > g_clock_ema ? dt : g_clock_ema, rate = worst > g_clock_target ? g_clock_target / worst : 1.0;
+    if (rate < 0.01) rate = 0.01;
+    clock_rate_locked(r, rate);
+  }
+  g_clock_last_frame = r;
+  double rate = g_clock_rate;
+  pthread_mutex_unlock(&g_clock_lock);
+  return rate;
+}
+static uint64_t now_ns(void) { return rt_guest_ns(); }
 uint64_t w32_GetTickCount(void) { return (uint32_t)(now_ns() / 1000000ull); }
 uint64_t w32_Sleep(uint64_t ms) { usleep((useconds_t)((uint32_t)ms * 1000u)); return 0; }
 uint64_t w32_GetCurrentThreadId(void) { return (uint64_t)(uintptr_t)pthread_self() & 0x7FFFFFF; }

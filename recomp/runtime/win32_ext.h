@@ -40,6 +40,9 @@ typedef uint16_t __attribute__((aligned(1))) u16u;
 #define HWND_MAIN 0x57494E31ull
 
 void x_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+uint64_t rt_guest_ns(void);                          /* the clock the program sees (win32.c) */
+void rt_guest_clock_rate(double rate, double min_fps);
+double rt_guest_clock_frame(void);
 void x_vlog(const char *fmt, ...) __attribute__((format(printf, 1, 2)));   /* RECOMP_LOG=2: detail, first lines only */
 void x_seterr(uint32_t e);
 size_t x_wlen(const wch *w);

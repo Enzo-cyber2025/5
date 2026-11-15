@@ -223,13 +223,14 @@ API(GDI32, SwapBuffers) {
   save_frame();
   g_frames++;
   rt_frames_presented = g_frames; rt_present_tid = (unsigned)w32_GetCurrentThreadId();
+  double rate = rt_guest_clock_frame();
   if (g_frames == 1 || g_frames % 100 == 0) {
     static struct timespec prev;
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
     double dt = (double)(now.tv_sec - prev.tv_sec) + (double)(now.tv_nsec - prev.tv_nsec) / 1e9;
     if (g_frames == 1 || dt <= 0) glog("frames presented: %lu", g_frames);
-    else glog("frames presented: %lu (%.1f per second over the last 100)", g_frames, 100.0 / dt);
+    else glog("frames presented: %lu (%.1f per second over the last 100; the program's clock runs at %.2f of real time)", g_frames, 100.0 / dt, rate);
     prev = now;
   }
   E.SwapBuffers(E.dpy, t_cur->surf);

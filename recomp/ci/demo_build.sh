@@ -127,6 +127,8 @@ head -c 400000 "$OUT/run.log" > "$OUT/run.log.t" && mv "$OUT/run.log.t" "$OUT/ru
 } > "$OUT/files.txt" 2>&1
 GL="$(find "$ROOT/c" -iname 'game.log.txt' | head -1)"
 if [ -n "$GL" ]; then head -c 200000 "$GL" > "$OUT/game.log.txt"; fi
+CF="$(find "$ROOT/c/Users" -iname 'config.cfg' 2>/dev/null | head -1)"      # the settings file the game wrote for this machine
+if [ -n "$CF" ]; then head -c 60000 "$CF" > "$OUT/config.cfg.txt"; fi
 CR="$(find "$ROOT/c" -iname 'game.crash.txt' | head -1)"
 if [ -n "$CR" ]; then head -c 100000 "$CR" > "$OUT/game.crash.txt"; fi
 # Frames the game presented, as PNG (screenshots are the only game output that is published).

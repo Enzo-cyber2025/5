@@ -490,8 +490,8 @@ API(KERNEL32, WriteConsoleA) { w32_host_output(P(A1), (uint32_t)A2); if (A3) *(u
 
 /* ---------------------------------------------------------------- time */
 static uint64_t mono_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec; }
-API(KERNEL32, GetTickCount64) { RET(mono_ns() / 1000000ull); }
-API(WINMM, timeGetTime) { RET((uint32_t)(mono_ns() / 1000000ull)); }
+API(KERNEL32, GetTickCount64) { RET(rt_guest_ns() / 1000000ull); }
+API(WINMM, timeGetTime) { RET((uint32_t)(rt_guest_ns() / 1000000ull)); }
 API(WINMM, timeBeginPeriod) { RET(0); }
 API(WINMM, timeEndPeriod) { RET(0); }
 static void systime(uint64_t p, int local) {
@@ -526,7 +526,7 @@ API(KERNEL32, GetDynamicTimeZoneInformation) { memset(P(A0), 0, 432); RET(0); }
 API(KERNEL32, GetSystemTimePreciseAsFileTime) { struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); *(u64u *)P(A0) = x_unix_to_filetime(ts.tv_sec, ts.tv_nsec); RET(0); }
 API(KERNEL32, SleepEx) { usleep((useconds_t)((uint32_t)A0 * 1000u)); RET(0); }
 API(KERNEL32, SwitchToThread) { sched_yield(); RET(1); }
-API(KERNEL32, QueryUnbiasedInterruptTime) { *(u64u *)P(A0) = mono_ns() / 100; RET(1); }
+API(KERNEL32, QueryUnbiasedInterruptTime) { *(u64u *)P(A0) = rt_guest_ns() / 100; RET(1); }
 
 /* ---------------------------------------------------------------- critical sections, SRW locks, condition variables, once */
 API(KERNEL32, InitializeCriticalSectionAndSpinCount) { w32_InitializeCriticalSection(A0); RET(1); }
