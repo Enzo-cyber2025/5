@@ -1,7 +1,9 @@
-run exit: 71
-Windows API calls traced: 300; distinct missing functions called: 1
+run exit: 137 (still running when the time limit was reached)
+Windows API calls traced: 300; distinct missing functions called: 3
 --- missing Windows functions the game called (it got 0 back)
-[missing] USER32.dll!EnumDisplayDevicesA (called from 0x14018db01)
+[missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
+[missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
+[missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
 --- crash / fatal
 [message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
 [recomp] Windows API calls so far: 19163. Last 256:
@@ -9,331 +11,139 @@ Windows API calls traced: 300; distinct missing functions called: 1
 [recomp] Windows API calls so far: 19270. Last 256:
 [message-box] Message: Warning: Failed to create cursor.
 [recomp] Windows API calls so far: 19352. Last 256:
-[recomp] crash: signal 11 (invalid memory access), bad address (nil), in translated function 0x140198e50 (+0xc8 host bytes)
-[recomp] Windows API calls so far: 1317731. Last 256:
-[recomp] call stack, innermost first (addresses in the original executable):
-[stack] 0x140198e50
-[stack] 0x14018d2f0
-[stack] 0x140132d00
-[stack] 0x140d29420
-[stack] 0x1402b0b60
-[stack] 0x1402a6ee0
-[stack] 0x1402970b0
-[stack] 0x140125800
-[stack] 0x140125f20
-[stack] 0x140127640
-[stack] 0x140125970
-[stack] 0x1410ca654
-[stack] 0x1410ca7c8
-[reg] rax=0x1412e14c0 rcx=0 rdx=0x3 rbx=0xfff900000001
-[reg] rsp=0xfff9109fe898 rbp=0xfff9109fe959 rsi=0 rdi=0xfff8bc8c5020
-[reg] r8=0 r9=0 r10=0x6636a51f0688 r11=0xfff9109fe7d0
-[reg] r12=0x1412cd400 r13=0xffffffffffffffff r14=0 r15=0xfff90c2528e0
---- crash site in the original program
-function 0x140198e50, first 140 instructions:
-  140198e50: mov rcx, qword ptr [rcx + 0x88]
-  140198e57: mov rax, qword ptr [rcx]
-  140198e5a: jmp qword ptr [rax + 0x90]
-  140198e61: int3 
-  140198e62: int3 
-  140198e63: int3 
-  140198e64: int3 
-  140198e65: int3 
-  140198e66: int3 
-  140198e67: int3 
-  140198e68: int3 
-  140198e69: int3 
-  140198e6a: int3 
-  140198e6b: int3 
-  140198e6c: int3 
-  140198e6d: int3 
-  140198e6e: int3 
-  140198e6f: int3 
-  140198e70: mov qword ptr [rsp + 0x18], rbx
-  140198e75: push rbp
-  140198e76: push rsi
-  140198e77: push r12
-  140198e79: push r13
-  140198e7b: push r15
-  140198e7d: sub rsp, 0x170
-  140198e84: mov rax, qword ptr [rcx + 0x20]
-  140198e88: lea r13, [rip + 0x10843cb]
-  140198e8f: test rax, rax
-  140198e92: mov byte ptr [rsp + 0x40], 1
-  140198e97: mov r12, rdx
-  140198e9a: mov rcx, r13
-  140198e9d: cmovne rcx, rax
-  140198ea1: mov rsi, r13
-  140198ea4: mov rax, qword ptr [rip + 0x14b472d]
-  140198eab: test rcx, rcx
-  140198eae: mov r15, r13
-  140198eb1: cmovne rsi, rcx
-  140198eb5: test rax, rax
-  140198eb8: mov rcx, r13
-  140198ebb: mov qword ptr [rsp + 0x30], rsi
-  140198ec0: cmovne rcx, rax
-  140198ec4: test rcx, rcx
-  140198ec7: cmovne r15, rcx
-  140198ecb: mov rcx, rsi
-  140198ece: mov rdx, r15
-  140198ed1: mov qword ptr [rsp + 0x38], r15
-  140198ed6: call 0x14114f850
-  140198edb: mov rbx, 0xffffffffffffffff
-  140198ee2: mov qword ptr [rsp + 0x1a0], rdi
-  140198eea: mov qword ptr [rsp + 0x1a8], r14
-  140198ef2: cmp byte ptr [rsi + rax], 0
-  140198ef6: mov dword ptr [rsp + 0x60], 0
-  140198efe: cmovne rbx, rax
-  140198f02: mov dword ptr [rsp + 0x64], 0x100
-  140198f0a: lea rax, [rsp + 0x68]
-  140198f0f: mov byte ptr [rsp + 0x68], 0
-  140198f14: mov qword ptr [rsp + 0x58], rax
-  140198f19: lea rax, [rip + 0x11344c0]
-  140198f20: mov qword ptr [rsp + 0x50], rax
-  140198f25: nop word ptr [rax + rax]
-  140198f30: mov rbp, rbx
-  140198f33: cmp rbx, -1
-  140198f37: je 0x140198fef
-  140198f3d: cmp byte ptr [rsi + rbx], 0
-  140198f41: lea rcx, [rsi + rbx]
-  140198f45: je 0x140198fef
-  140198f4b: mov rdx, r15
-  140198f4e: call 0x14114f0c0
-  140198f53: add rax, rbx
-  140198f56: mov rdi, 0xffffffffffffffff
-  140198f5d: mov r14, rbx
-  140198f60: cmp byte ptr [rsi + rax], 0
-  140198f64: cmovne rdi, rax
-  140198f68: cmp rdi, -1
-  140198f6c: jne 0x140198f73
-  140198f6e: mov rbx, rdi
-  140198f71: jmp 0x140198f98
-  140198f73: lea rbx, [rdi + 1]
-  140198f77: mov rdx, r15
-  140198f7a: lea rcx, [rsi + rbx]
-  140198f7e: call 0x14114f850
-  140198f83: add rax, rbx
-  140198f86: mov rbx, 0xffffffffffffffff
-  140198f8d: cmp byte ptr [rsi + rax], 0
-  140198f91: cmovne rbx, rax
-  140198f95: sub rdi, r14
-  140198f98: mov r9, rbp
-  140198f9b: mov qword ptr [rsp + 0x48], rbx
-  140198fa0: xor r8d, r8d
-  140198fa3: mov qword ptr [rsp + 0x20], rdi
-  140198fa8: lea rdx, [rsp + 0x30]
-  140198fad: lea rcx, [rsp + 0x50]
-  140198fb2: call 0x1401b00f0
-  140198fb7: mov rax, qword ptr [rsp + 0x58]
-  140198fbc: test r12, r12
-  140198fbf: mov r8, r13
-  140198fc2: cmovne r8, r12
-  140198fc6: sub r8, rax
-  140198fc9: nop dword ptr [rax]
-  140198fd0: movzx edx, byte ptr [rax]
-  140198fd3: movzx ecx, byte ptr [rax + r8]
-  140198fd8: sub edx, ecx
-  140198fda: jne 0x140198fe3
-  140198fdc: inc rax
-  140198fdf: test ecx, ecx
-  140198fe1: jne 0x140198fd0
-  140198fe3: test edx, edx
-  140198fe5: jne 0x140198f30
-  140198feb: mov al, 1
-  140198fed: jmp 0x140198ff1
-  140198fef: xor al, al
-  140198ff1: mov r14, qword ptr [rsp + 0x1a8]
-  140198ff9: mov rdi, qword ptr [rsp + 0x1a0]
-  140199001: mov rbx, qword ptr [rsp + 0x1b0]
-  140199009: add rsp, 0x170
-  140199010: pop r15
-  140199012: pop r13
-  140199014: pop r12
-  140199016: pop rsi
-  140199017: pop rbp
-  140199018: ret 
-  140199019: int3 
-  14019901a: int3 
-  14019901b: int3 
-  14019901c: int3 
-  14019901d: int3 
-  14019901e: int3 
-  14019901f: int3 
-  140199020: mov rax, rsp
-  140199023: push rbp
-  140199024: push rdi
-  140199025: push r14
-  140199027: push r15
-  140199029: lea rbp, [rax - 0xf8]
-  140199030: sub rsp, 0x1d8
-  140199037: mov qword ptr [rax + 8], rbx
-  14019903b: mov rdi, rcx
-  14019903e: mov qword ptr [rsp + 0x60], rcx
-  140199043: xorps xmm0, xmm0
-  140199046: mov qword ptr [rax + 0x10], rsi
-stack +0: returns to 0x14018d830 after  14018d82d: call qword ptr [rax + 0x68]
-stack +0x70: returns to 0x1401b072c after  1401b0727: call 0x1410d3580
-stack +0x80: returns to 0x1410e04c7 after  1410e04c1: call qword ptr [rip + 0xdc289]
-stack +0xa0: returns to 0x1401bafe8 after  1401bafe3: call 0x1401b0a70
-stack +0xb0: returns to 0x1410dac92 after  1410dac8d: call 0x1410e8838
-stack +0xe0: returns to 0x1410de87a after  1410de875: call 0x1410dfbe8
-stack +0x120: returns to 0x140132d11 after  140132d0e: call qword ptr [rax + 0x10]
-stack +0x150: returns to 0x140d29488 after  140d29483: call 0x140132d00
-stack +0x180: returns to 0x1402b0b6e after  1402b0b69: call 0x140d29420
-stack +0x1b0: returns to 0x1402a8491 after  1402a848e: call qword ptr [rax + 0x28]
-stack +0x250: returns to 0x1401b0e8a after  1401b0e85: call 0x1401b1130
-stack +0x280: returns to 0x1401dcf95 after  1401dcf90: call 0x1401b0e60
 --- Windows API calls right before the last message or stop
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!ResetEvent
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!PostQueuedCompletionStatus
-      1 [tail] KERNEL32.dll!WaitForSingleObject
-      1 [tail] KERNEL32.dll!WriteFile
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
-      1 [tail] KERNEL32.dll!SetEvent
-      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
-      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      2 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [recomp] Windows API calls so far: 19352. Last 256:
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      4 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
       1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!QueryPerformanceCounter
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!ResetEvent
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!PostQueuedCompletionStatus
-      1 [tail] KERNEL32.dll!WaitForSingleObject
-      1 [tail] KERNEL32.dll!WriteFile
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
-      1 [tail] KERNEL32.dll!SetEvent
-      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
-      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      2 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
+      5 [tail] KERNEL32.dll!HeapFree
+     11 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
+      2 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!QueryPerformanceCounter
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      6 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!ResetEvent
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!PostQueuedCompletionStatus
-      1 [tail] KERNEL32.dll!WaitForSingleObject
-      1 [tail] KERNEL32.dll!WriteFile
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
-      1 [tail] KERNEL32.dll!SetEvent
-      1 [tail] KERNEL32.dll!GetQueuedCompletionStatus
-      2 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      2 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
       1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] USER32.dll!EnumDisplayDevicesA
-      1 [tail] USER32.dll!ShowWindow
-      1 [tail] USER32.dll!DefWindowProcW
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!SetThreadExecutionState
-      1 [tail] USER32.dll!ShowWindow
-      3 [tail] USER32.dll!DefWindowProcW
-      1 [tail] WS2_32.dll!WSAResetEvent
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
-      1 [tail] KERNEL32.dll!QueryPerformanceCounter
-      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
-      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
-      1 [recomp] call stack, innermost first (addresses in the original executable):
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!WakeAllConditionVariable
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!OutputDebugStringW
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] USER32.dll!MessageBoxW
+      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      4 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      2 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      4 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      5 [tail] KERNEL32.dll!HeapFree
+     11 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!OutputDebugStringW
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] USER32.dll!MessageBoxW
+      6 [tail] KERNEL32.dll!HeapFree
+      5 [tail] KERNEL32.dll!HeapAlloc
+      5 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!WakeAllConditionVariable
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!GetSystemTimeAsFileTime
+      5 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] USER32.dll!MessageBoxW
 --- program output (stdout), last part
 
 --- OpenGL
@@ -343,6 +153,9 @@ stack +0x280: returns to 0x1401dcf95 after  1401dcf90: call 0x1401b0e60
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] OpenGL on the host: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[gl] frames presented: 1
+[gl] frames presented: 100
+[gl] frames presented: 200
 --- runtime log, first part
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
@@ -404,6 +217,27 @@ stack +0x280: returns to 0x1401dcf95 after  1401dcf90: call 0x1401b0e60
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
 [w32] module not provided: winhttp.dll
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
+[w32] module not provided: tobii_gameintegration_x64.dll
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] module not provided: RzChromaSDK64.dll
+[w32] CoCreateInstance: class 05921124 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
+[w32] FindFirstFile C:/game/readme.rtf -> found
+[w32] CoCreateInstance: class 00021401 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 --- file reads (count per file)
     865 base.scs
     121 effect.scs
@@ -489,12 +323,35 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
 [w32] module not provided: winhttp.dll
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] OpenGL on the host: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
-[missing] USER32.dll!EnumDisplayDevicesA (called from 0x14018db01)
-[recomp] crash: signal 11 (invalid memory access), bad address (nil), in translated function 0x140198e50 (+0xc8 host bytes)
-[recomp] Windows API calls so far: 1317731. Last 256:
-[recomp] call stack, innermost first (addresses in the original executable):
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
+[missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
+[missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
+[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
+[w32] module not provided: tobii_gameintegration_x64.dll
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] module not provided: RzChromaSDK64.dll
+[w32] CoCreateInstance: class 05921124 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
+[w32] FindFirstFile C:/game/readme.rtf -> found
+[w32] CoCreateInstance: class 00021401 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[gl] frames presented: 1
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[gl] frames presented: 100
+[gl] frames presented: 200
 --- first API calls
       1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
       1 [api] KERNEL32.dll!GetCurrentThreadId
