@@ -10,6 +10,8 @@ adb shell getprop ro.build.version.release | tr -d '\r' > "$OUT/android-version.
 adb shell cmd gpu vkjson 2>/dev/null | head -c 3000 > "$OUT/vkjson-head.txt" || true
 # "app isn't responding" dialogs of the freshly booted system would cover the screen
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
+# the first-time "Viewing full screen" hint would also cover it
+adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
 adb logcat -c
 adb install -r "$APK" | tail -1
 adb shell am start -n "$PKG/android.app.NativeActivity" | tail -1

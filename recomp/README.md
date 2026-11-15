@@ -25,6 +25,12 @@ no GitHub Actions. Os relatórios ficam em `ci-results/recomp/`.
 3. A saída do console e os quadros salvos em `.bmp` são comparados **byte a byte**.
 
 No Android o APK traz a saída do original gravada no build e compara a cada execução.
+O APK é testado em dois lugares: no emulador Android x86_64 e em Android ARM64 de verdade
+(`android/redroid_test.sh`: o sistema Android roda direto numa máquina ARM64, sem emulação
+de CPU, e o que executa é a biblioteca `arm64-v8a` do APK).
+
+As telas também são conferidas (`tests/gfx/screens.py`): o print da tela do original (Wine)
+e os prints do Android são comparados, pixel a pixel, com o quadro que o original salva.
 
 ## Gráficos
 
