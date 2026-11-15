@@ -21,6 +21,18 @@
 
 /* ---------------------------------------------------------------- helpers */
 static int g_log = -1;
+void x_vlog(const char *fmt, ...) {              /* RECOMP_LOG=2: detail, first lines only */
+  static int level = -1, left = 3000;
+  if (level < 0) { const char *e = getenv("RECOMP_LOG"); level = e ? atoi(e) : 0; }
+  if (level < 2 || left <= 0) return;
+  left--;
+  va_list ap;
+  va_start(ap, fmt);
+  fputs("[w32] ", stderr);
+  vfprintf(stderr, fmt, ap);
+  fputc('\n', stderr);
+  va_end(ap);
+}
 void x_log(const char *fmt, ...) {
   if (g_log < 0) g_log = getenv("RECOMP_LOG") != 0;
   if (!g_log) return;
@@ -855,6 +867,7 @@ API(KERNEL32, CreateIoCompletionPort) {
   if (!p) p = obj_new(K_PORT);
   XObj *f = A0 != INVALID_HANDLE ? obj(A0) : 0;
   if (f) { f->port = p; f->key = A2; }
+  x_vlog("CreateIoCompletionPort %s", f ? (f->path ? f->path : "(file)") : "(new port)");
   RET(p);
 }
 API(KERNEL32, PostQueuedCompletionStatus) {
@@ -880,6 +893,7 @@ API(KERNEL32, GetQueuedCompletionStatus) {
   int closed = p->closed;
   pthread_mutex_unlock(&g_ol);
   if (!k) { x_seterr(closed ? 735 : 258); RET(0); }
+  x_vlog("GetQueuedCompletionStatus -> %u bytes, key %#llx", k->bytes, (unsigned long long)k->key);
   *(u32u *)P(A1) = k->bytes; *(u64u *)P(A2) = k->key; *(u64u *)P(A3) = k->ovl;
   free(k);
   RET(1);
@@ -922,6 +936,7 @@ API(KERNEL32, ReadFile) {
   if (A4) { uint64_t off = *(u64u *)((char *)P(A4) + 16); n = pread(o->fd, P(A1), (uint32_t)A2, (off_t)off); }
   else n = read(o->fd, P(A1), (uint32_t)A2);
   if (n < 0) { x_seterr(errno_to_win(errno)); RET(0); }
+  x_vlog("ReadFile %s: %u bytes asked, %ld read%s%s", o->path ? strrchr(o->path, '/') + 1 : "?", (uint32_t)A2, (long)n, A4 ? ", at a given offset" : "", o->port ? ", reported through a completion port" : "");
   if (A3) *(u32u *)P(A3) = (uint32_t)n;
   if (A4) {
     *(u64u *)P(A4) = 0; *(u64u *)((char *)P(A4) + 8) = (uint64_t)n;
@@ -971,6 +986,7 @@ API(KERNEL32, GetFileSizeEx) {
   XObj *o = obj(A0); struct stat st;
   if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_seterr(6); RET(0); }
   *(u64u *)P(A1) = (uint64_t)st.st_size;
+  x_vlog("GetFileSizeEx -> %lld", (long long)st.st_size);
   RET(1);
 }
 API(KERNEL32, GetFileSize) {
@@ -1155,6 +1171,7 @@ API(KERNEL32, MapViewOfFile) {
   void *p = o->fd >= 0 ? mmap(0, n, PROT_READ | (wr ? PROT_WRITE : 0), wr ? MAP_SHARED : MAP_PRIVATE, o->fd, (off_t)off)
                        : mmap(0, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   if (p == MAP_FAILED) { x_seterr(8); x_log("MapViewOfFile failed: %s", strerror(errno)); RET(0); }
+  x_vlog("MapViewOfFile offset %llu size %llu", (unsigned long long)off, (unsigned long long)n);
   pthread_mutex_lock(&g_vl);
   region_add((uint64_t)p, n);
   pthread_mutex_unlock(&g_vl);

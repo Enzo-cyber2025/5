@@ -73,7 +73,7 @@ echo "game directory: $(find "$ROOT/c/game" -type f | wc -l) files, $(du -sm "$R
 FRAMES="$W/frames"; mkdir -p "$FRAMES"
 ARGS="${GAME_ARGS:--rdevice gl -nointro -unlimitedlog}"
 echo "game arguments: $ARGS" | tee -a "$OUT/build.log"
-RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_FRAME_DIR="$FRAMES" RECOMP_TOLERANT=1 RECOMP_LOG=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} \
+RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_FRAME_DIR="$FRAMES" RECOMP_TOLERANT=1 RECOMP_LOG=2 RECOMP_TAIL_ON_MESSAGE=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} \
   timeout -s KILL ${RUN_SECONDS:-150} ./demo.bin > run.out 2> run.err
 rc=$?
 {
@@ -82,7 +82,7 @@ rc=$?
   echo "--- missing Windows functions the game called (it got 0 back)"
   grep '^\[missing\]' run.err | head -80
   echo "--- crash / fatal"
-  grep -E '^\[recomp\]|^\[stack\]|^\[tail\]|^\[message-box\]' run.err | head -120
+  grep -E '^\[recomp\]|^\[stack\]|^\[tail\]|^\[message-box\]' run.err | uniq -c | head -400
   echo "--- program output (stdout), last part"
   tail -c 1500 run.out; echo
   echo "--- OpenGL"

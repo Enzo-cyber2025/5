@@ -40,6 +40,7 @@ typedef uint16_t __attribute__((aligned(1))) u16u;
 #define HWND_MAIN 0x57494E31ull
 
 void x_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void x_vlog(const char *fmt, ...) __attribute__((format(printf, 1, 2)));   /* RECOMP_LOG=2: detail, first lines only */
 void x_seterr(uint32_t e);
 size_t x_wlen(const wch *w);
 /* UTF-16 -> UTF-8. wn < 0: NUL terminated. Always terminates out. Returns bytes written (without NUL). */

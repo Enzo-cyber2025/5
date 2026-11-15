@@ -129,7 +129,7 @@ const char *rt_host_file_dir = ".";
 
 /* ---- Windows API dispatch ---- */
 static int g_trace = -1, g_tolerant = -1;
-#define API_RING 48
+#define API_RING 256
 static unsigned g_ring[API_RING];
 static unsigned long long g_api_calls;
 static unsigned char *g_missing_seen;
@@ -137,9 +137,7 @@ uint64_t (*rt_missing_ret)(const char *dll, const char *name);   /* optional: wh
 int (*rt_extra_call)(CPU *c, uint64_t target);   /* optional: addresses handed out by GetProcAddress */
 
 void rt_api_tail(void) {
-  static int done;
-  if (done || !g_api_calls) return;
-  done = 1;
+  if (!g_api_calls) return;
   unsigned long long n = g_api_calls, k = n < API_RING ? n : API_RING;
   fprintf(stderr, "[recomp] Windows API calls so far: %llu. Last %llu:\n", n, k);
   for (unsigned long long i = n - k; i < n; i++) {

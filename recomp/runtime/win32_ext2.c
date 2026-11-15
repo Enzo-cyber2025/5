@@ -263,7 +263,7 @@ API(OLE32, CoCreateGuid) { random_bytes(P(A0), 16); RET(0); }
 /* ---------------------------------------------------------------- user32: a single window, no real GUI */
 #define SCREEN_W 1280
 #define SCREEN_H 720
-API(USER32, MessageBoxW) { fprintf(stderr, "[message-box] %s: %s\n", x_wtmp(A2), x_wtmp(A1)); RET(1); }
+API(USER32, MessageBoxW) { fprintf(stderr, "[message-box] %s: %s\n", x_wtmp(A2), x_wtmp(A1)); if (getenv("RECOMP_TAIL_ON_MESSAGE")) rt_api_tail(); RET(1); }
 API(USER32, MessageBoxA) { fprintf(stderr, "[message-box] %s: %s\n", A2 ? (const char *)P(A2) : "", A1 ? (const char *)P(A1) : ""); RET(1); }
 API(USER32, GetSystemMetrics) { int i = (int32_t)A0; RET(i == 0 || i == 78 ? SCREEN_W : i == 1 || i == 79 ? SCREEN_H : i == 80 ? 1 : i == 43 ? 3 : i == 19 ? 1 : 0); }
 API(USER32, LoadCursorW) { RET(0xC0500001); }
