@@ -303,6 +303,7 @@ void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit) {
   return teb;
 }
 
+CPU *rt_thread_cpu_peek(void) { return t_state ? &t_state->cpu : 0; }   /* diagnostic: no allocation */
 CPU *rt_thread_cpu(void) {
   if (!t_state) {
     ThreadState *t = calloc(1, sizeof *t);

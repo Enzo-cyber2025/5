@@ -83,6 +83,11 @@ rc=$?
   grep '^\[missing\]' run.err | head -80
   echo "--- crash / fatal"
   grep -E '^\[recomp\]|^\[stack\]|^\[message-box\]' run.err | head -120
+  grep -E '^\[reg\]' run.err | head -8
+  if grep -q '^\[recomp\] crash' run.err; then
+    echo "--- crash site in the original program"
+    ${PY:-python3} "$HERE/recomp/ci/demo_crashsite.py" "$EXE" run.err 140 2>&1 | head -200
+  fi
   echo "--- Windows API calls right before the last message or stop"
   awk '/^\[recomp\] Windows API calls so far/ {buf = ""} {buf = buf $0 "\n"} END {printf "%s", buf}' run.err | grep -E '^\[tail\]|^\[recomp\]' | uniq -c | tail -150
   echo "--- program output (stdout), last part"

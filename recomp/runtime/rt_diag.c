@@ -66,6 +66,25 @@ static void frame_walk(uintptr_t pc, uintptr_t fp, uintptr_t lr) {
   if (!shown) fprintf(stderr, "[stack] (no translated function found on the stack)\n");
 }
 
+/* The program's own view at the moment of the fault: its registers, and the return
+ * addresses on its stack (the exact call chain, in addresses of the original executable). */
+static void guest_state(void) {
+  static const char *nm[16] = {"rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"};
+  CPU *c = rt_thread_cpu_peek();
+  if (!c) { fprintf(stderr, "[recomp] this thread has no program state\n"); return; }
+  for (int i = 0; i < 16; i += 4)
+    fprintf(stderr, "[reg] %s=%#llx %s=%#llx %s=%#llx %s=%#llx\n", nm[i], (unsigned long long)c->r[i], nm[i + 1], (unsigned long long)c->r[i + 1],
+            nm[i + 2], (unsigned long long)c->r[i + 2], nm[i + 3], (unsigned long long)c->r[i + 3]);
+  uint64_t lo = ~0ull, hi = 0;
+  for (unsigned i = 0; i < rt_nfuncs; i++) { if (rt_funcs[i].addr < lo) lo = rt_funcs[i].addr; if (rt_funcs[i].addr > hi) hi = rt_funcs[i].addr; }
+  int shown = 0;
+  for (int i = 0; i < 1500 && shown < 30; i++) {
+    uint64_t v;
+    if (!safe_read((uintptr_t)(c->r[4] + 8ull * (unsigned)i), &v, 8)) break;
+    if (v >= lo && v <= hi + 0x10000) { fprintf(stderr, "[gstack] +%#x %#llx\n", i * 8, (unsigned long long)v); shown++; }
+  }
+}
+
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
   static volatile int busy;
   if (__sync_lock_test_and_set(&busy, 1)) { for (;;) pause(); }   /* another thread is already reporting */
@@ -83,6 +102,8 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
   rt_api_tail();
   fflush(stderr);
   frame_walk(pc, fp, lr);
+  fflush(stderr);
+  guest_state();
   fflush(stderr);
   _exit(71);
 }

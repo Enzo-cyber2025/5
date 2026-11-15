@@ -40,6 +40,7 @@ void rt_output(const void *data, size_t n);
 void rt_exit_process(uint32_t code) __attribute__((noreturn));
 void rt_fatal(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2)));
 const char *rt_cmdline(void);
+CPU *rt_thread_cpu_peek(void);                 /* this thread's CPU state, or 0 if it never ran guest code */
 void rt_api_tail(void);                       /* diagnostic: prints the last Windows API calls */
 extern uint64_t (*rt_missing_ret)(const char *dll, const char *name);
 extern int (*rt_extra_call)(CPU *c, uint64_t target);
