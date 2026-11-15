@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/uio.h>
 #include <ucontext.h>
 #include <unistd.h>
 #include "rt.h"
@@ -40,22 +41,48 @@ void rt_guest_backtrace(void) {
   if (!shown) fprintf(stderr, "[stack] (no translated function on the host stack; %d host frames)\n", n);
 }
 
+/* Read memory that may be invalid without faulting. */
+static int safe_read(uintptr_t addr, void *out, size_t n) {
+  struct iovec l = {out, n}, r = {(void *)addr, n};
+  return process_vm_readv(getpid(), &l, 1, &r, 1, 0) == (ssize_t)n;
+}
+/* Walk the frame-pointer chain from the faulting frame. Unlike the unwinder this cannot
+ * fault, and unoptimized builds keep a frame pointer in every function. */
+static void frame_walk(uintptr_t pc, uintptr_t fp, uintptr_t lr) {
+  uint64_t last = 0, off;
+  int shown = 0;
+  fprintf(stderr, "[recomp] call stack, innermost first (addresses in the original executable):\n");
+  uint64_t g = guest_of((void *)pc, &off);
+  if (g) { fprintf(stderr, "[stack] %#llx\n", (unsigned long long)g); last = g; shown++; }
+  if (lr && (g = guest_of((void *)lr, &off)) && g != last) { fprintf(stderr, "[stack] %#llx\n", (unsigned long long)g); last = g; shown++; }
+  for (int i = 0; i < 4000 && shown < 60 && fp; i++) {
+    uintptr_t rec[2];
+    if ((fp & 7) || !safe_read(fp, rec, sizeof rec)) break;
+    g = guest_of((void *)rec[1], &off);
+    if (g && g != last) { fprintf(stderr, "[stack] %#llx\n", (unsigned long long)g); last = g; shown++; }
+    if (rec[0] <= fp) break;
+    fp = rec[0];
+  }
+  if (!shown) fprintf(stderr, "[stack] (no translated function found on the stack)\n");
+}
+
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
   static volatile int busy;
-  if (__sync_lock_test_and_set(&busy, 1)) _exit(71);
+  if (__sync_lock_test_and_set(&busy, 1)) { for (;;) pause(); }   /* another thread is already reporting */
   ucontext_t *uc = uc_;
-  void *pc = 0;
+  uintptr_t pc = 0, fp = 0, lr = 0;
 #if defined(__aarch64__)
-  pc = (void *)uc->uc_mcontext.pc;
+  pc = (uintptr_t)uc->uc_mcontext.pc; fp = (uintptr_t)uc->uc_mcontext.regs[29]; lr = (uintptr_t)uc->uc_mcontext.regs[30];
 #elif defined(__x86_64__)
-  pc = (void *)uc->uc_mcontext.gregs[REG_RIP];
+  pc = (uintptr_t)uc->uc_mcontext.gregs[REG_RIP]; fp = (uintptr_t)uc->uc_mcontext.gregs[REG_RBP];
 #endif
-  uint64_t off = 0, g = guest_of(pc, &off);
+  uint64_t off = 0, g = guest_of((void *)pc, &off);
   fprintf(stderr, "[recomp] crash: signal %d (%s), bad address %p, in translated function %#llx (+%#llx host bytes)\n",
           sig, sig == SIGSEGV ? "invalid memory access" : sig == SIGBUS ? "bus error" : sig == SIGFPE ? "arithmetic" : sig == SIGILL ? "illegal instruction" : "abort",
           si ? si->si_addr : 0, (unsigned long long)g, (unsigned long long)off);
-  rt_guest_backtrace();
   rt_api_tail();
+  fflush(stderr);
+  frame_walk(pc, fp, lr);
   fflush(stderr);
   _exit(71);
 }

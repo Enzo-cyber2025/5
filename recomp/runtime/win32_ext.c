@@ -654,7 +654,7 @@ typedef struct Pkt { struct Pkt *next; uint32_t bytes; uint64_t key, ovl; } Pkt;
 static pthread_mutex_t g_ol = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_oc = PTHREAD_COND_INITIALIZER;
 /* Handles are small numbers, as on Windows (programs keep them in 32 bits and compare them). */
-#define H_BASE 0x200ull
+#define H_BASE 0x1000ull                     /* below it: the heap, console and other fixed handles */
 #define H_MAX 15000
 static XObj *g_handles[H_MAX];
 static pthread_mutex_t g_hl = PTHREAD_MUTEX_INITIALIZER;
