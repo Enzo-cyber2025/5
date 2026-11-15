@@ -1,19 +1,19 @@
-session second: 90 of 3300; game running: yes; screenshots published: 0
-screen file age: 1 s
+session second: 108 of 3300; game running: yes; screenshots published: 1
+screen file age: 0 s
 commands taken so far: 2
 --- last input commands, as the runtime took them
 [w32] input: click 787 533   [pointer 640,360; since the last command: GetCursorPos 0, SetCursorPos 9 (last 640,360), GetMessagePos 0, GetCursorInfo 7, SetCapture 5, key state 3, keyboard state 0]
 [w32] input: all 2 commands done, pointer 787,533
 --- processor use per thread (percent of one core since the thread started)
-85.7 llvmpipe-3
-85.7 llvmpipe-2
-85.7 llvmpipe-1
-85.5 llvmpipe-0
-12.8 demo.bin
- 1.0 demo.bin
+87.9 llvmpipe-2
+87.7 llvmpipe-3
+87.7 llvmpipe-0
+87.6 llvmpipe-1
+10.8 demo.bin
+ 0.8 demo.bin
 --- OpenGL
-[gl] frames presented: 1
 [gl] frames presented: 100 (2.6 per second over the last 100)
+[gl] frames presented: 200 (2.2 per second over the last 100)
 --- the game's log, last lines
 00:00:08.284 : <ERROR> [sound] Failed to initialize internal sound system.
 00:00:08.311 : [Tobii] Tobii GameIntegration API unavailable
@@ -30,7 +30,6 @@ commands taken so far: 2
 00:01:22.190 : Steam profiles backup complete
 00:01:22.190 : Profiles backup complete
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
@@ -40,6 +39,7 @@ commands taken so far: 2
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[gl] frames presented: 200 (2.2 per second over the last 100)
 --- missing Windows functions called so far
 [missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
 [missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
