@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v109: UPDATER 2.0 — demo 1.40.4.8 -> versao ATUAL (online_updater oficial SCS): v108 provou que o updater ABRE mas o UIAutomation NAO VE os botoes (controles custom) — agora com OCR WinRT literal + dump UIA completo + cliques fisicos em lanes + 2o dir"
+      - name: "v110: UPDATER 2.1 — demo 1.40.4.8 -> versao ATUAL (online_updater oficial SCS): v108 provou que o updater ABRE mas o UIAutomation NAO VE os botoes (controles custom) — agora com OCR WinRT literal + dump UIA completo + cliques fisicos em lanes + 2o dir"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1515,12 +1515,33 @@ jobs:
           }
           '@ | Set-Content "$PWD\ocr-updater.ps1" -Encoding UTF8
             $exe0 = "C:\ets2demo\bin\win_x64\eurotrucks2.exe"
-            $v0 = (Get-Item $exe0 -ErrorAction Stop).VersionInfo.FileVersion
-            Write-Host "v109: versao ANTES: $v0"
-            if (Test-Path "C:\demo-setup.exe") { Remove-Item "C:\demo-setup.exe" -Force -ErrorAction SilentlyContinue; Write-Host "v109: C:\demo-setup.exe liberado" }
-            Write-Host ("v109: livres em C: {0:N1} GB" -f ((Get-PSDrive C).Free / 1GB))
-            Invoke-WebRequest -Uri "https://download.eurotrucksimulator2.com/online_updater.exe" -OutFile "C:\ets2demo\online_updater.exe" -UseBasicParsing
-            Write-Host ("v109: online_updater.exe baixado ({0} bytes)" -f (Get-Item "C:\ets2demo\online_updater.exe").Length)
+            $v0 = "?"
+            try { $v0 = (Get-Item $exe0 -ErrorAction Stop).VersionInfo.FileVersion } catch { Write-Host "v110: Get-Item do exe falhou: $($_.Exception.Message)" }
+            Write-Host "v110: versao ANTES: $v0"
+            try { if (Test-Path "C:\demo-setup.exe") { Remove-Item "C:\demo-setup.exe" -Force -ErrorAction SilentlyContinue; Write-Host "v110: C:\demo-setup.exe liberado" } } catch { }
+            try { Write-Host ("v110: livres em C: {0:N1} GB" -f ((Get-PSDrive C).Free / 1GB)) } catch { }
+            # v110: o download do updater e a hipotese #1 da falha da v109
+            # (step morreu DEPOIS de escrever ocr-updater.ps1 e ANTES do
+            # primeiro shot — nenhuma artefato do foreach veio). Agora: 3
+            # tentativas IWR com timeout de 300 s + fallback curl.exe, tudo
+            # logado em updater-curl.txt, e o foreach so roda se baixou.
+            $updExe = "C:\ets2demo\online_updater.exe"
+            $okDl = $false
+            foreach ($tryDl in 1..3) {
+              try {
+                Invoke-WebRequest -Uri "https://download.eurotrucksimulator2.com/online_updater.exe" -OutFile $updExe -UseBasicParsing -TimeoutSec 300
+                if ((Test-Path $updExe) -and (Get-Item $updExe).Length -gt 100000) { $okDl = $true; break }
+              } catch { ("IWR tentativa {0}: {1}" -f $tryDl, $_.Exception.Message) | Out-File "$PWD\updater-curl.txt" -Append -Encoding utf8; Start-Sleep -Seconds 10 }
+            }
+            if (-not $okDl) {
+              try {
+                & curl.exe -L --max-time 300 -o $updExe "https://download.eurotrucksimulator2.com/online_updater.exe" 2>&1 | Out-File "$PWD\updater-curl.txt" -Append -Encoding utf8
+                if ((Test-Path $updExe) -and (Get-Item $updExe).Length -gt 100000) { $okDl = $true }
+              } catch { $_ | Out-File "$PWD\updater-curl.txt" -Append -Encoding utf8 }
+            }
+            if ($okDl) { Write-Host ("v110: online_updater.exe baixado ({0} bytes)" -f (Get-Item $updExe).Length) }
+            else { Write-Host "v110: download do updater FALHOU (ver updater-curl.txt) — seguindo SEM update (status quo)" }
+            if ($okDl) {
             foreach ($dirTry in @("C:\ets2demo", "C:\ets2demo\bin\win_x64")) {
               $tag0 = "raiz"
               if ($dirTry -ne "C:\ets2demo") { $tag0 = "bin" }
@@ -1616,16 +1637,23 @@ jobs:
             }
             Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 5
+            }
             $v1 = ""
             try { $v1 = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
             "antes=$v0" | Out-File "$PWD\updater-versao.txt" -Encoding utf8
             "depois=$v1" | Add-Content "$PWD\updater-versao.txt" -Encoding utf8
-            Shot109 "99-fim"
-            Ocr109 "99-fim"
-            Write-Host "v109: versao DEPOIS: $v1 (antes: $v0)"
-            if ($v1 -and $v1 -ne $v0) { Write-Host "v109: DEMO ATUALIZADA — o loader de plugins deve existir nesta build" }
-            else { Write-Host "v109: versao INALTERADA — o OCR/dump do diag dira o que a janela pedia" }
-          } catch { Write-Host "v109 ERRO: $($_.Exception.Message)" }
+            "baixou_updater=$okDl" | Add-Content "$PWD\updater-versao.txt" -Encoding utf8
+            try { Shot109 "99-fim"; Ocr109 "99-fim" } catch { }
+            Write-Host "v110: versao DEPOIS: $v1 (antes: $v0, baixou_updater=$okDl)"
+            if ($v1 -and $v1 -ne $v0) { Write-Host "v110: DEMO ATUALIZADA — o loader de plugins deve existir nesta build" }
+            else { Write-Host "v110: versao INALTERADA — o OCR/dump/curl do diag dira o por que" }
+          } catch {
+            Write-Host "v110 ERRO: $($_.Exception.Message)"
+            try {
+              "EXCECAO: $($_.Exception.Message)" | Out-File "$PWD\updater-versao.txt" -Encoding utf8
+              "antes=$v0" | Add-Content "$PWD\updater-versao.txt" -Encoding utf8
+            } catch { }
+          }
       - name: Prepara a demo — DLL universal na pasta de plugins + steam_appid (SCS e DRM-free)
         shell: pwsh
         run: |
@@ -5541,7 +5569,7 @@ jobs:
           cp updater-ocr-*.txt "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
