@@ -6,6 +6,7 @@
 #include "rt_host.h"
 
 extern const unsigned char pe_blob[], pe_blob_end[];
+void rt_diag_install(void) __attribute__((weak));   /* rt_diag.c, optional */
 
 static void out(void *ctx, const void *data, size_t n) {
   (void)ctx;
@@ -20,6 +21,7 @@ static void out(void *ctx, const void *data, size_t n) {
 int main(int argc, char **argv) {
   (void)argc;
   if (getenv("RECOMP_FILE_DIR")) rt_host_file_dir = getenv("RECOMP_FILE_DIR");
+  if (rt_diag_install) rt_diag_install();
   int code = rt_run(pe_blob, (size_t)(pe_blob_end - pe_blob), out, 0, argv[0]);
   return code & 0xFF;
 }

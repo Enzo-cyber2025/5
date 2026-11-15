@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
@@ -32,6 +33,9 @@ static uint16_t rd16(const unsigned char *p) { uint16_t v; memcpy(&v, p, 2); ret
 static uint32_t rd32(const unsigned char *p) { uint32_t v; memcpy(&v, p, 4); return v; }
 static uint64_t rd64(const unsigned char *p) { uint64_t v; memcpy(&v, p, 8); return v; }
 
+void rt_api_tail(void);
+void rt_guest_backtrace(void) __attribute__((weak));   /* rt_diag.c, optional */
+void rt_diag_thread(void) __attribute__((weak));
 void rt_fatal(const char *fmt, ...) {
   char buf[512];
   va_list ap;
@@ -41,6 +45,8 @@ void rt_fatal(const char *fmt, ...) {
   if (n < 0) n = 0;
   if (n > (int)sizeof buf - 1) n = sizeof buf - 1;
   fprintf(stderr, "[recomp] fatal: %s\n", buf);
+  if (rt_guest_backtrace) rt_guest_backtrace();
+  rt_api_tail();
   if (g_out) {
     static const char pfx[] = "\n[recomp] fatal: ";
     g_out(g_out_ctx, pfx, sizeof pfx - 1);
@@ -121,14 +127,46 @@ rt_fn rt_find(uint64_t addr) {
 void *rt_host_window;
 const char *rt_host_file_dir = ".";
 
-static int g_trace = -1;
+/* ---- Windows API dispatch ---- */
+static int g_trace = -1, g_tolerant = -1;
+#define API_RING 48
+static unsigned g_ring[API_RING];
+static unsigned long long g_api_calls;
+static unsigned char *g_missing_seen;
+int (*rt_extra_call)(CPU *c, uint64_t target);   /* optional: addresses handed out by GetProcAddress */
+
+void rt_api_tail(void) {
+  static int done;
+  if (done || !g_api_calls) return;
+  done = 1;
+  unsigned long long n = g_api_calls, k = n < API_RING ? n : API_RING;
+  fprintf(stderr, "[recomp] Windows API calls so far: %llu. Last %llu:\n", n, k);
+  for (unsigned long long i = n - k; i < n; i++) {
+    unsigned idx = g_ring[i % API_RING];
+    fprintf(stderr, "[tail] %s!%s\n", rt_imports[idx].dll, rt_imports[idx].name);
+  }
+}
+
 void rt_import_call(CPU *c, unsigned idx) {
   rt_fn fn = rt_imports[idx].fn;
+  g_ring[g_api_calls++ % API_RING] = idx;       /* racy across threads, only a diagnostic */
   if (g_trace) {                                   /* RECOMP_TRACE_IMPORTS=N logs the first N API calls */
     if (g_trace < 0) { const char *e = getenv("RECOMP_TRACE_IMPORTS"); g_trace = e ? atoi(e) : 0; }
     if (g_trace > 0) { g_trace--; fprintf(stderr, "[api] %s!%s%s\n", rt_imports[idx].dll, rt_imports[idx].name, fn ? "" : "  <- not implemented"); }
   }
-  if (!fn) rt_fatal("Windows API not implemented yet: %s!%s", rt_imports[idx].dll, rt_imports[idx].name);
+  if (!fn) {
+    if (g_tolerant < 0) g_tolerant = getenv("RECOMP_TOLERANT") != 0;
+    if (!g_tolerant) rt_fatal("Windows API not implemented yet: %s!%s", rt_imports[idx].dll, rt_imports[idx].name);
+    /* discovery mode: report each missing function once, answer 0 and keep going */
+    if (!g_missing_seen) g_missing_seen = calloc(rt_nimports + 1, 1);
+    if (!g_missing_seen[idx]) {
+      g_missing_seen[idx] = 1;
+      fprintf(stderr, "[missing] %s!%s (called from %#llx)\n", rt_imports[idx].dll, rt_imports[idx].name, (unsigned long long)LD64(c->r[RSP]));
+    }
+    c->r[RAX] = 0;
+    c->r[RSP] += 8;
+    return;
+  }
   fn(c);
 }
 
@@ -136,8 +174,17 @@ void rt_call(CPU *c, uint64_t target) {
   uint64_t k = target - RT_IMPORT_BASE;
   if (k < (uint64_t)rt_nimports * RT_IMPORT_STEP) { rt_import_call(c, (unsigned)(k / RT_IMPORT_STEP)); return; }
   rt_fn fn = rt_find(target);
-  if (!fn) rt_fatal("indirect call to an address that is not a known function: %#llx", (unsigned long long)target);
+  if (!fn) {
+    if (rt_extra_call && rt_extra_call(c, target)) return;
+    rt_fatal("indirect call to an address that is not a known function: %#llx (return address %#llx)", (unsigned long long)target, (unsigned long long)LD64(c->r[RSP]));
+  }
   fn(c);
+}
+
+uint64_t rt_import_address(const char *name) {
+  for (unsigned i = 0; i < rt_nimports; i++)
+    if (rt_imports[i].fn && !strcmp(rt_imports[i].name, name)) return RT_IMPORT_BASE + (uint64_t)i * RT_IMPORT_STEP;
+  return 0;
 }
 
 /* ---- PE image ---- */
@@ -301,6 +348,7 @@ uint64_t rt_guest_call(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint6
 static void *main_thread(void *arg) {
   (void)arg;
   g_main_thread = pthread_self();
+  if (rt_diag_thread) rt_diag_thread();
   if (setjmp(g_exit_jmp) == 0) {
     for (unsigned i = 0; rt_tls_callbacks[i]; i++) rt_guest_call(rt_tls_callbacks[i], rt_image_base, 1, 0, 0);
     uint64_t r = rt_guest_call(rt_entry, 0, 0, 0, 0);

@@ -141,6 +141,8 @@ def recomp_one(work, tag, vname, test, cc):
     binp = os.path.join(d, "%s.recomp.%s" % (test, tag))
     srcs = [os.path.join(lift_dir, f) for f in sorted(os.listdir(lift_dir)) if f.endswith(".c")]
     srcs += [os.path.join(RUNTIME, f) for f in ("rt.c", "win32.c", "vk_bridge.c", "win32_recomp.c", "main_cli.c", "blob.S")]
+    if os.environ.get("RECOMP_EXT"):  # also link the larger Win32 layer (the one the ETS2 demo build uses)
+        srcs += [os.path.join(RUNTIME, f) for f in sorted(os.listdir(RUNTIME)) if f.startswith("win32_ext") and f.endswith(".c")]
     r = sh(cc + HOST_CFLAGS + ["-I" + RUNTIME, "-I" + lift_dir, '-DPE_PATH="%s"' % os.path.abspath(exe), "-o", binp] + srcs + ["-lpthread", "-lm", "-ldl"])
     if r.returncode:
         res["error"] = "cc: " + r.stderr.decode("utf8", "replace")[-900:]

@@ -1,0 +1,55 @@
+/* Shared helpers of the larger Win32 layer (win32_ext*.c), used by recompiled real programs. */
+#ifndef RECOMP_WIN32_EXT_H
+#define RECOMP_WIN32_EXT_H
+#define _GNU_SOURCE
+#include <stddef.h>
+#include <stdint.h>
+#include "rt_host.h"
+#include "win32.h"
+
+#define API(dll, name) void imp_##dll##_##name(CPU *c)
+#define RET(v) do { c->r[RAX] = (uint64_t)(v); c->r[RSP] += 8; return; } while (0)
+#define A0 c->r[RCX]
+#define A1 c->r[RDX]
+#define A2 c->r[R8]
+#define A3 c->r[R9]
+#define AN(n) LD64(c->r[RSP] + 0x28 + 8 * ((n) - 4))
+#define A4 AN(4)
+#define A5 AN(5)
+#define A6 AN(6)
+#define A7 AN(7)
+#define A8 AN(8)
+#define A9 AN(9)
+#define A10 AN(10)
+#define A11 AN(11)
+#define P(x) ((void *)(uintptr_t)(x))
+
+typedef uint16_t __attribute__((aligned(1))) wch;      /* guest UTF-16 unit, possibly unaligned */
+typedef uint32_t __attribute__((aligned(1))) u32u;
+typedef uint64_t __attribute__((aligned(1))) u64u;
+typedef uint16_t __attribute__((aligned(1))) u16u;
+
+#define INVALID_HANDLE ((uint64_t)-1)
+#define HWND_MAIN 0x57494E31ull
+
+void x_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void x_seterr(uint32_t e);
+size_t x_wlen(const wch *w);
+/* UTF-16 -> UTF-8. wn < 0: NUL terminated. Always terminates out. Returns bytes written (without NUL). */
+size_t x_w2u(const wch *w, long wn, char *out, size_t n);
+/* UTF-8 -> UTF-16. Returns units needed/written without NUL; terminates when there is room. */
+size_t x_u2w(const char *s, wch *out, size_t n);
+const char *x_wtmp(uint64_t wptr);                      /* short-lived UTF-8 copy for logging */
+/* Windows path (UTF-8, any form) -> absolute Windows path and host path */
+void x_winpath(const char *in, char *out, size_t n);
+void x_hostpath(const char *win_abs, char *out, size_t n);
+void x_hostpath_any(const char *in, char *out, size_t n);
+const char *x_cwd(void);
+void x_set_cwd(const char *win_abs);
+uint64_t x_unix_to_filetime(int64_t sec, long nsec);
+void *x_alloc(uint64_t size, int zero);
+void x_free(void *p);
+uint64_t x_size(void *p);
+void *x_realloc(void *p, uint64_t size, int zero, int in_place);
+uint64_t x_fake_module(const char *name_utf8);          /* 0 when the DLL is not provided */
+#endif

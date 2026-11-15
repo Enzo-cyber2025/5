@@ -10,7 +10,7 @@ on:
     paths:
       - 'recomp/lifter/**'
       - 'recomp/ci/demo_*'
-      - 'recomp/runtime/rt.c'
+      - 'recomp/runtime/**'
       - '.github/workflows/recomp-demo.yml'
 
 permissions:
@@ -121,8 +121,21 @@ jobs:
           fail-on-cache-miss: true
       - name: Tools
         run: pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ets2demo-objs-arm64-v1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
       - name: Recompile, compile for ARM64, link, start
+        id: build
         run: bash recomp/ci/demo_build.sh
+      - name: Keep the compiled objects
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ets2demo-objs-arm64-v1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
       - name: Publish the report
         if: always()
         run: |

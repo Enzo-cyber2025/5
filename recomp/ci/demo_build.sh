@@ -2,50 +2,102 @@
 # Recompiles the whole demo executable to C, compiles that C for this machine (ARM64 on the
 # CI runner), links it with the runtime and starts it to see how far it gets. Only text
 # reports leave the runner; the generated C and the binary are derived from the game and
-# are never uploaded.
+# are never uploaded. The compiled objects are kept in the Actions cache (directory
+# $RUNNER_TEMP/lift), so a change to the runtime alone only relinks.
 set -uo pipefail
 OUT="$RUNNER_TEMP/demo-build-report"; mkdir -p "$OUT"
-EXE="$PWD/demo-exe/eurotrucks2_x64.exe"; L="$RUNNER_TEMP/lift"; RT="$PWD/recomp/runtime"
+EXE="$PWD/demo-exe/eurotrucks2_x64.exe"; L="$RUNNER_TEMP/lift"; RT="$PWD/recomp/runtime"; HERE="$PWD"
 J="$(nproc)"
-{
-  echo "machine: $(uname -m), $J cores, $(cc --version | head -1)"
-  t0=$(date +%s)
-  python3 recomp/lifter/lift.py "$EXE" --out "$L" --chunk 300 --quiet
-  echo "lift exit: $? in $(( $(date +%s) - t0 )) s"
-  echo "generated C files: $(ls "$L"/lift_*.c | wc -l)"
-  echo "generated C bytes: $(cat "$L"/lift_*.c "$L"/table.c "$L"/funcs.h | wc -c)"
-} 2>&1 | tee "$OUT/build.log"
-cd "$L"
-t0=$(date +%s)
-ls lift_*.c table.c | xargs -P "$J" -I{} sh -c \
-  "timeout 2400 cc -O0 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt"
-{
-  echo "compile time: $(( $(date +%s) - t0 )) s"
-  echo "objects: $(ls *.o 2>/dev/null | wc -l)"
-  echo "files that failed to compile: $( [ -f fails.txt ] && wc -l < fails.txt || echo 0 )"
-  if [ -f fails.txt ]; then
-    for f in $(head -5 fails.txt); do echo "--- $f"; grep -m 6 "error" "$f.err" | cut -c1-300; done
-    grep -h "error:" *.err | sed 's/^[^:]*:[0-9]*:[0-9]*: //' | cut -c1-120 | sort | uniq -c | sort -rn | head -15
-  fi
-} 2>&1 | tee -a "$OUT/build.log"
-if [ ! -f fails.txt ]; then
-  t0=$(date +%s)
-  cc -O1 -w -I "$RT" -I . -DPE_PATH="\"$EXE\"" -o demo.bin *.o "$RT"/rt.c "$RT"/win32.c "$RT"/vk_bridge.c "$RT"/win32_recomp.c "$RT"/main_cli.c "$RT"/blob.S \
-    -lpthread -lm -ldl > link.err 2>&1
+echo "machine: $(uname -m), $J cores, $(cc --version | head -1)" | tee "$OUT/build.log"
+if [ -f "$L/objects.ok" ]; then
+  echo "translated C already compiled (cache): $(ls "$L"/*.o | wc -l) objects" | tee -a "$OUT/build.log"
+else
+  rm -rf "$L"
   {
-    echo "link exit: $? in $(( $(date +%s) - t0 )) s"
-    head -c 1500 link.err
-    [ -f demo.bin ] && echo "recompiled binary: $(stat -c %s demo.bin) bytes, $(readelf -h demo.bin | grep Machine | sed 's/ *Machine: *//')"
+    t0=$(date +%s)
+    ${PY:-python3} recomp/lifter/lift.py "$EXE" --out "$L" --chunk 300 --quiet
+    echo "lift exit: $? in $(( $(date +%s) - t0 )) s"
+    echo "generated C files: $(ls "$L"/lift_*.c | wc -l)"
+    echo "generated C bytes: $(cat "$L"/lift_*.c "$L"/table.c "$L"/funcs.h | wc -c)"
   } 2>&1 | tee -a "$OUT/build.log"
-  if [ -f demo.bin ]; then
-    RECOMP_TRACE_IMPORTS=400 timeout 120 ./demo.bin > run.out 2> run.err
-    {
-      echo "run exit: $?"
-      echo "--- Windows API calls made by the recompiled game before it stopped: $(grep -c '^\[api\]' run.err)"
-      grep '^\[api\]' run.err | head -60
-      echo "--- last lines"
-      tail -c 600 run.out; echo; grep -v '^\[api\]' run.err | tail -5
-    } 2>&1 | cut -c1-300 | tee "$OUT/run.log"
+  cd "$L"
+  t0=$(date +%s)
+  ls lift_*.c | xargs -P "$J" -I{} sh -c \
+    "timeout 2400 cc -O0 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt"
+  {
+    echo "compile time: $(( $(date +%s) - t0 )) s"
+    echo "objects: $(ls *.o 2>/dev/null | wc -l)"
+    echo "files that failed to compile: $( [ -f fails.txt ] && wc -l < fails.txt || echo 0 )"
+    if [ -f fails.txt ]; then
+      for f in $(head -5 fails.txt); do echo "--- $f"; grep -m 6 "error" "$f.err" | cut -c1-300; done
+      grep -h "error:" *.err | sed 's/^[^:]*:[0-9]*:[0-9]*: //' | cut -c1-120 | sort | uniq -c | sort -rn | head -15
+    fi
+  } 2>&1 | tee -a "$OUT/build.log"
+  if [ ! -f fails.txt ]; then
+    grep -o '^{"[^}]*' table.c | grep -v '^{0x' > imports.lst || true     # {"dll","name",address,symbol
+    rm -f lift_*.c *.err table.c.o meta.json report.json                   # keep objects, table.c and funcs.h only
+    touch objects.ok
+    [ -n "${GITHUB_OUTPUT:-}" ] && echo "objects_new=true" >> "$GITHUB_OUTPUT"
   fi
+  cd "$HERE"
 fi
+[ -f "$L/objects.ok" ] || exit 0
+W="$RUNNER_TEMP/demo-run"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
+
+t0=$(date +%s)
+cc -O1 -w -I "$RT" -I "$L" -DPE_PATH="\"$EXE\"" -o demo.bin "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/vk_bridge.c \
+  "$RT"/win32_recomp.c "$RT"/main_cli.c "$RT"/blob.S -lpthread -lm -ldl > link.err 2>&1
+{
+  echo "link exit: $? in $(( $(date +%s) - t0 )) s"
+  head -c 3000 link.err
+  [ -f demo.bin ] && echo "recompiled binary: $(stat -c %s demo.bin) bytes, $(readelf -h demo.bin | grep Machine | sed 's/ *Machine: *//')"
+} 2>&1 | tee -a "$OUT/build.log"
+[ -f demo.bin ] || exit 0
+
+# Which of the Windows functions the game imports does the runtime provide?
+nm demo.bin | awk '$2 ~ /^[TtW]$/ && $3 ~ /^imp_/ {print $3}' | sort -u > have.lst
+sed 's/^{"\([^"]*\)","\([^"]*\)",[^,]*,\(.*\)$/\3 \1 \2/' "$L/imports.lst" | sort -u > want.lst
+awk 'NR==FNR {h[$1]=1; next} {print (h[$1] ? "yes" : "NO ") " " $2 "!" $3}' have.lst want.lst > "$OUT/imports.txt"
+{
+  echo "Windows functions imported by the game: $(wc -l < want.lst); provided by the runtime: $(grep -c '^yes' "$OUT/imports.txt"); missing: $(grep -c '^NO' "$OUT/imports.txt")"
+} | tee -a "$OUT/build.log"
+
+# A Windows-like directory tree for the game: drive C: lives in $ROOT/c.
+ROOT="$RUNNER_TEMP/root"; rm -rf "$ROOT"; mkdir -p "$ROOT/c/game/bin/win_x64" "$ROOT/c/Users/player/Documents"
+cp "$EXE" "$ROOT/c/game/bin/win_x64/eurotrucks2.exe"
+if [ -d "$HERE/demo-data" ]; then                                        # game archives, when the cache has them
+  cp -al "$HERE"/demo-data/* "$ROOT/c/game/" 2>/dev/null || cp -a "$HERE"/demo-data/* "$ROOT/c/game/"
+fi
+echo "game directory: $(find "$ROOT/c/game" -type f | wc -l) files, $(du -sm "$ROOT/c/game" | cut -f1) MiB" | tee -a "$OUT/build.log"
+
+RECOMP_ROOT="$ROOT" RECOMP_TOLERANT=1 RECOMP_LOG=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} timeout -s KILL ${RUN_SECONDS:-90} ./demo.bin > run.out 2> run.err
+rc=$?
+{
+  echo "run exit: $rc$( [ $rc = 137 ] && echo ' (still running when the time limit was reached)')"
+  echo "Windows API calls traced: $(grep -c '^\[api\]' run.err); distinct missing functions called: $(grep -c '^\[missing\]' run.err)"
+  echo "--- missing Windows functions the game called (it got 0 back)"
+  grep '^\[missing\]' run.err | head -80
+  echo "--- crash / fatal"
+  grep -E '^\[recomp\]|^\[stack\]|^\[tail\]|^\[message-box\]' run.err | head -120
+  echo "--- program output (stdout), last part"
+  tail -c 1500 run.out; echo
+  echo "--- runtime log, first part"
+  grep -E '^\[w32\]' run.err | head -150
+  echo "--- runtime log, last part"
+  grep -vE '^\[api\]|^\[tail\]|^\[stack\]' run.err | tail -60
+  echo "--- first API calls"
+  grep '^\[api\]' run.err | head -${TRACE:-300} | uniq -c | head -120
+} 2>&1 | cut -c1-400 > "$OUT/run.log"
+head -c 400000 "$OUT/run.log" > "$OUT/run.log.t" && mv "$OUT/run.log.t" "$OUT/run.log"
+
+# Files the game wrote (its own log first of all).
+{
+  echo "files written by the game:"
+  find "$ROOT/c" -type f -newer have.lst ! -name eurotrucks2.exe -printf '%s bytes  %P\n' | head -60
+} > "$OUT/files.txt" 2>&1
+GL="$(find "$ROOT/c" -iname 'game.log.txt' | head -1)"
+if [ -n "$GL" ]; then head -c 200000 "$GL" > "$OUT/game.log.txt"; fi
+CR="$(find "$ROOT/c" -iname 'game.crash.txt' | head -1)"
+if [ -n "$CR" ]; then head -c 100000 "$CR" > "$OUT/game.crash.txt"; fi
+tail -30 "$OUT/run.log"
 exit 0
