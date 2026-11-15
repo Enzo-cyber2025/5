@@ -84,7 +84,7 @@ rc=$?
   echo "--- crash / fatal"
   grep -E '^\[recomp\]|^\[stack\]|^\[message-box\]' run.err | head -120
   grep -E '^\[reg\]' run.err | head -8
-  if grep -q '^\[recomp\] crash' run.err; then
+  if grep -qE '^\[recomp\] (crash|fatal)' run.err; then
     echo "--- crash site in the original program"
     ${PY:-python3} "$HERE/recomp/ci/demo_crashsite.py" "$EXE" run.err 140 2>&1 | head -200
   fi
@@ -95,11 +95,13 @@ rc=$?
   echo "--- OpenGL"
   grep -E '^\[gl\]' run.err | head -40
   echo "--- runtime log, first part"
-  grep -E '^\[w32\]' run.err | grep -v 'GetProcAddress: .* is not provided' | head -150
+  grep -E '^\[w32\]' run.err | grep -vE 'GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' | head -150
+  echo "--- file reads (count per file)"
+  grep -E '^\[w32\] ReadFile ' run.err | sed 's/^\[w32\] ReadFile //; s/:.*//' | sort | uniq -c | head -30
   echo "--- functions asked for by name that the runtime does not provide"
   grep -E 'GetProcAddress: .* is not provided' run.err | sed 's/.*GetProcAddress: //; s/ is not provided//' | sort -u | tr '\n' ' ' | fold -w 300; echo
   echo "--- runtime log, last part"
-  grep -vE '^\[api\]|^\[tail\]|^\[stack\]|GetProcAddress: .* is not provided' run.err | tail -80
+  grep -vE '^\[api\]|^\[tail\]|^\[stack\]|^\[reg\]|^\[gstack\]|GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' run.err | tail -120
   echo "--- first API calls"
   grep '^\[api\]' run.err | head -${TRACE:-300} | uniq -c | head -120
 } 2>&1 | cut -c1-400 > "$OUT/run.log"

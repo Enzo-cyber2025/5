@@ -15,13 +15,16 @@
 #include "rt_host.h"
 
 /* host code address -> the translated function that contains it */
+static uintptr_t g_last_fn;
 static uint64_t guest_of(void *pc, uint64_t *off) {
   uintptr_t p = (uintptr_t)pc, best = 0; uint64_t addr = 0;
+  if (!g_last_fn) for (unsigned i = 0; i < rt_nfuncs; i++) if ((uintptr_t)rt_funcs[i].fn > g_last_fn) g_last_fn = (uintptr_t)rt_funcs[i].fn;
   for (unsigned i = 0; i < rt_nfuncs; i++) {
     uintptr_t f = (uintptr_t)rt_funcs[i].fn;
     if (f <= p && f > best) { best = f; addr = rt_funcs[i].addr; }
   }
   if (!best || p - best > (1u << 20)) return 0;
+  if (best == g_last_fn && p - best > 4096) return 0;   /* past the last translated function: runtime code */
   *off = p - best;
   return addr;
 }
@@ -68,7 +71,7 @@ static void frame_walk(uintptr_t pc, uintptr_t fp, uintptr_t lr) {
 
 /* The program's own view at the moment of the fault: its registers, and the return
  * addresses on its stack (the exact call chain, in addresses of the original executable). */
-static void guest_state(void) {
+void rt_guest_state(void) {
   static const char *nm[16] = {"rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"};
   CPU *c = rt_thread_cpu_peek();
   if (!c) { fprintf(stderr, "[recomp] this thread has no program state\n"); return; }
@@ -103,7 +106,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
   fflush(stderr);
   frame_walk(pc, fp, lr);
   fflush(stderr);
-  guest_state();
+  rt_guest_state();
   fflush(stderr);
   _exit(71);
 }

@@ -13,10 +13,21 @@ def main():
     exe, log = sys.argv[1], sys.argv[2]
     limit = int(sys.argv[3]) if len(sys.argv) > 3 else 140
     text = open(log, errors="replace").read()
+    mark = None
     m = re.search(r"in translated function (0x[0-9a-f]+)", text)
-    if not m:
-        return
-    func = int(m.group(1), 16)
+    if m:
+        func = int(m.group(1), 16)
+    else:
+        m = re.search(r"not a known function: (0x[0-9a-f]+)", text) or re.search(r"rt_bad_jump\D+(0x[0-9a-f]+)", text)
+        stack = [int(x, 16) for x in re.findall(r"^\[stack\] (0x[0-9a-f]+)", text, re.M)]
+        if not stack:
+            return
+        func = stack[0]
+        if m:
+            mark = int(m.group(1), 16)
+            near = [f for f in stack if f <= mark < f + 0x8000]
+            if near:
+                func = near[0]
     pe = PE(open(exe, "rb").read())
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
@@ -31,7 +42,7 @@ def main():
     print("function %#x, first %d instructions:" % (func, limit))
     count = 0
     for ins in md.disasm(code(func, limit * 15), func):
-        print("  %x: %s %s" % (ins.address, ins.mnemonic, ins.op_str))
+        print("%s%x: %s %s" % (">>" if ins.address == mark else "  ", ins.address, ins.mnemonic, ins.op_str))
         count += 1
         if count >= limit:
             break

@@ -799,9 +799,12 @@ class Lifter:
                 self.targets.append(t)
                 cases.append("case %#xull:goto L_%x;" % (t, t))
             return ["uint64_t t=%s;" % val, "switch(t){%sdefault:rt_bad_jump(c,%#xull,t);}" % ("".join(cases), I.address)]
+        # Not a recognised table: decided when the program runs. The function gets one
+        # dispatch block (see lift_function) that jumps to any instruction of this function
+        # and otherwise treats the target as another function (a tail call).
         self.flags.add("ijmp")
         self.n_ijmp_unresolved += 1
-        return ["uint64_t t=%s;" % val, "rt_call(c,t);return;"]
+        return ["ijt=%s;" % val, "goto L_ij;"]
 
     def i_jcc(self, mn, o):
         return ["if(%s)%s" % (CC[mn[1:]], self.branch(o[0].imm & M64))]
@@ -1035,6 +1038,8 @@ class Lifter:
     # ---------------------------------------------------------------- jump tables
     def jump_table(self, I, op):
         """Recover the targets of a compiler-generated switch jump table, or None."""
+        if os.environ.get("RECOMP_NO_TABLES"):      # test switch: exercise the run-time fallback for every table
+            return None
         r = self._jump_table_pattern(I, op)
         if r or op.type != X86_OP_REG:
             return r
@@ -1169,6 +1174,48 @@ class Lifter:
             return None
         return None
 
+    def sweep_range(self, entry):
+        """Address range that belongs to the function at entry: its unwind record, or up to
+        the next known function for leaf functions that have none."""
+        i = bisect.bisect_right(self.pdata_begin, entry) - 1
+        if i >= 0:
+            b = self.pdata_begin[i]
+            e = self.pdata_end[b]
+            if b <= entry < e:
+                return b, e
+        j = bisect.bisect_right(self.pdata_begin, entry)
+        hi = self.pdata_begin[j] if j < len(self.pdata_begin) else entry + 0x4000
+        return entry, min(hi, entry + 0x4000)
+
+    BAD_IN_CODE = frozenset(("in", "out", "insb", "insd", "insw", "outsb", "outsd", "outsw", "hlt", "cli", "sti", "iretd", "iretq",
+                             "iret", "retf", "ljmp", "lcall", "int", "into", "salc", "int1", "sysret", "sysexit", "wrmsr", "rdmsr"))
+
+    def plausible_block(self, a, lo, hi, insns):
+        """Does straight-line decoding from a look like compiler output that ends properly
+        (reaches translated code or a jump/return) without leaving the function?"""
+        pe = self.pe
+        off = a - pe.image_base
+        n = 0
+        for I in self.md.disasm(pe.image[off:off + 4096], a):
+            if I.address in insns:
+                return n > 0
+            if I.address >= hi:
+                return False
+            short = I.mnemonic.rpartition(" ")[2]
+            if short in self.BAD_IN_CODE:
+                return False
+            n += 1
+            if short in ("ret", "int3", "ud2"):
+                return True
+            if short == "jmp":
+                o = I.operands[0]
+                return o.type != X86_OP_IMM or pe.is_code(o.imm & M64)
+            if short[0] == "j" and I.operands and I.operands[0].type == X86_OP_IMM:
+                t = I.operands[0].imm & M64
+                if not (lo <= t < hi):
+                    return False
+        return False
+
     # ---------------------------------------------------------------- one function
     def lift_function(self, entry):
         pe = self.pe
@@ -1181,65 +1228,95 @@ class Lifter:
         insns = {}
         labels = {entry}
         work = [entry]
-        n_uns = 0
-        while work:
-            a = work.pop()
-            self.run = []
-            stop = False
-            while not stop:
+        n_uns = [0]
+
+        def drain():
+            while work:
+                a = work.pop()
+                self.run = []
+                stop = False
+                while not stop:
+                    if a in insns:
+                        break
+                    if not pe.is_code(a):
+                        insns[a] = (0, ["rt_bad_jump(c,%#xull,%#xull);" % (a, a)], False)
+                        break
+                    off = a - base
+                    ndec = 0
+                    for I in self.md.disasm(img[off:off + 512], a):
+                        ia = I.address
+                        if ia in insns:
+                            stop = True
+                            break
+                        ndec += 1
+                        o_ = ia - base
+                        short = I.mnemonic.rpartition(" ")[2]
+                        if short in ("lea", "mov", "push", "movabs"):
+                            self.note_code_refs(I)
+                        try:
+                            lines, falls, targets = self.emit(I)
+                            if self.seen[o_] == 0:
+                                self.seen[o_] = 1
+                                self.mnemonics[short] += 1
+                        except (Unsupported, KeyError, IndexError, TypeError, AttributeError) as ex:
+                            key = short if isinstance(ex, Unsupported) else short + "?"
+                            if self.seen[o_] == 0:
+                                self.seen[o_] = 2
+                                self.unsupported[key] += 1
+                            n_uns[0] += 1
+                            self.flags.add("unsupported")
+                            lines = ['rt_unsupported(c,%#xull,"%s");' % (ia, I.mnemonic)]
+                            falls = short not in ("jmp", "ret", "retf", "iretq")
+                            targets = []
+                        for k in range(o_, o_ + I.size):
+                            self.covered[k] = 1
+                        insns[ia] = (I.size, lines, falls)
+                        self.run.append(I)
+                        for t in targets:
+                            labels.add(t)
+                            if t not in insns:
+                                work.append(t)
+                        a = ia + I.size
+                        if not falls:
+                            stop = True
+                            break
+                    else:
+                        if ndec == 0:
+                            insns[a] = (1, ['rt_unsupported(c,%#xull,"(undecodable)");' % a], False)
+                            self.flags.add("unsupported")
+                            n_uns[0] += 1
+                            if self.seen[a - base] == 0:
+                                self.seen[a - base] = 2
+                                self.unsupported["(undecodable)"] += 1
+                            stop = True
+
+        drain()
+        if "ijmp" in self.flags:
+            # Code reachable only through the unresolved jump (switch cases behind a table the
+            # patterns did not recognise): translate the untranslated parts of this function.
+            lo, hi = self.sweep_range(entry)
+            a = lo
+            while a < hi:
                 if a in insns:
+                    a += max(insns[a][0], 1)
+                    continue
+                if a != entry and a in self.entries:
                     break
-                if not pe.is_code(a):
-                    insns[a] = (0, ["rt_bad_jump(c,%#xull,%#xull);" % (a, a)], False)
-                    break
-                off = a - base
-                ndec = 0
-                for I in self.md.disasm(img[off:off + 512], a):
-                    ia = I.address
-                    if ia in insns:
-                        stop = True
+                if img[a - base] in (0xCC, 0x90):
+                    a += 1
+                    continue
+                if not self.plausible_block(a, lo, hi, insns):
+                    nxt = [x for x in insns if x > a and x < hi]
+                    if not nxt:
                         break
-                    ndec += 1
-                    o_ = ia - base
-                    short = I.mnemonic.rpartition(" ")[2]
-                    if short in ("lea", "mov", "push", "movabs"):
-                        self.note_code_refs(I)
-                    try:
-                        lines, falls, targets = self.emit(I)
-                        if self.seen[o_] == 0:
-                            self.seen[o_] = 1
-                            self.mnemonics[short] += 1
-                    except (Unsupported, KeyError, IndexError, TypeError, AttributeError) as ex:
-                        key = short if isinstance(ex, Unsupported) else short + "?"
-                        if self.seen[o_] == 0:
-                            self.seen[o_] = 2
-                            self.unsupported[key] += 1
-                        n_uns += 1
-                        self.flags.add("unsupported")
-                        lines = ['rt_unsupported(c,%#xull,"%s");' % (ia, I.mnemonic)]
-                        falls = short not in ("jmp", "ret", "retf", "iretq")
-                        targets = []
-                    for k in range(o_, o_ + I.size):
-                        self.covered[k] = 1
-                    insns[ia] = (I.size, lines, falls)
-                    self.run.append(I)
-                    for t in targets:
-                        labels.add(t)
-                        if t not in insns:
-                            work.append(t)
-                    a = ia + I.size
-                    if not falls:
-                        stop = True
-                        break
-                else:
-                    if ndec == 0:
-                        insns[a] = (1, ['rt_unsupported(c,%#xull,"(undecodable)");' % a], False)
-                        self.flags.add("unsupported")
-                        n_uns += 1
-                        if self.seen[a - base] == 0:
-                            self.seen[a - base] = 2
-                            self.unsupported["(undecodable)"] += 1
-                        stop = True
+                    a = min(nxt)
+                    continue
+                work.append(a)
+                drain()
+                a += max(insns[a][0], 1) if a in insns else 1
+            for a, (size, _l, _f) in insns.items():
+                if size:
+                    labels.add(a)
         order = sorted(insns)
         # fallthrough into an address that is not emitted next needs an explicit goto
         for i, a in enumerate(order):
@@ -1249,6 +1326,8 @@ class Lifter:
                 if i + 1 >= len(order) or order[i + 1] != nxt:
                     labels.add(nxt)
         out = ["void f_%x(CPU*c){" % entry, "uint8_t cf=0,pf=0,af=0,zf=0,sf=0,of=0;(void)cf;(void)pf;(void)af;(void)zf;(void)sf;(void)of;"]
+        if "ijmp" in self.flags:
+            out.append("uint64_t ijt=0;")
         if order[0] != entry:
             out.append("goto L_%x;" % entry)
         for i, a in enumerate(order):
@@ -1262,8 +1341,11 @@ class Lifter:
                         out.append("goto L_%x;" % nxt)
                     else:
                         out.append("rt_bad_jump(c,%#xull,%#xull);" % (a, nxt))
+        if "ijmp" in self.flags:
+            cases = "".join("case %#xull:goto L_%x;" % (a, a) for a in order if insns[a][0])
+            out.append("L_ij:;switch(ijt){%sdefault:rt_call(c,ijt);return;}" % cases)
         out.append("}")
-        self.fn_meta[entry] = {"n": len(order), "unsupported": n_uns, "flags": sorted(self.flags),
+        self.fn_meta[entry] = {"n": len(order), "unsupported": n_uns[0], "flags": sorted(self.flags),
                                "imports": sorted(self.imports_used)}
         return "\n".join(out)
 

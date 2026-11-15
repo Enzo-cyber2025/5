@@ -35,6 +35,7 @@ static uint64_t rd64(const unsigned char *p) { uint64_t v; memcpy(&v, p, 8); ret
 
 void rt_api_tail(void);
 void rt_guest_backtrace(void) __attribute__((weak));   /* rt_diag.c, optional */
+void rt_guest_state(void) __attribute__((weak));
 void rt_diag_thread(void) __attribute__((weak));
 void rt_fatal(const char *fmt, ...) {
   char buf[512];
@@ -46,6 +47,7 @@ void rt_fatal(const char *fmt, ...) {
   if (n > (int)sizeof buf - 1) n = sizeof buf - 1;
   fprintf(stderr, "[recomp] fatal: %s\n", buf);
   if (rt_guest_backtrace) rt_guest_backtrace();
+  if (rt_guest_state) rt_guest_state();
   rt_api_tail();
   if (g_out) {
     static const char pfx[] = "\n[recomp] fatal: ";
