@@ -1,45 +1,20 @@
 run exit: 3
-Windows API calls traced: 300; distinct missing functions called: 4
+Windows API calls traced: 300; distinct missing functions called: 0
 --- missing Windows functions the game called (it got 0 back)
-[missing] USER32.dll!SetWindowsHookExW (called from 0x140da1ed1)
-[missing] KERNEL32.dll!CreateIoCompletionPort (called from 0x1401e26c9)
-[missing] KERNEL32.dll!FindResourceW (called from 0x1401b7c47)
-[missing] WINMM.dll!timeGetDevCaps (called from 0x1401260af)
 --- crash / fatal
 [message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
 [message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
 [message-box] Message: Warning: Failed to create cursor.
 [message-box] Euro Truck Simulator 2: The game filesystem failed to initialize, aborting now.
 --- program output (stdout), last part
-17:06:44: Error: Module "wxIdleWakeUpModule" initialization failed
-17:06:44: Error: Initialization failed in post init, aborting.
 
 --- runtime log, first part
 [w32] module not provided: api-ms-win-core-synch-l1-2-0
-[w32] GetProcAddress: InitializeCriticalSectionEx is not provided
 [w32] module not provided: api-ms-win-core-fibers-l1-1-1
-[w32] GetProcAddress: FlsAlloc is not provided
-[w32] GetProcAddress: FlsSetValue is not provided
 [w32] module not provided: api-ms-win-core-synch-l1-2-0
-[w32] GetProcAddress: InitializeCriticalSectionEx is not provided
 [w32] module not provided: api-ms-win-core-fibers-l1-1-1
-[w32] GetProcAddress: FlsAlloc is not provided
-[w32] GetProcAddress: FlsGetValue is not provided
-[w32] GetProcAddress: FlsSetValue is not provided
 [w32] module not provided: api-ms-win-core-localization-l1-2-1
-[w32] GetProcAddress: LCMapStringEx is not provided
-[w32] GetProcAddress: LocaleNameToLCID is not provided
-[w32] GetProcAddress: AreFileApisANSI is not provided
 [w32] module not provided: api-ms-win-core-synch-l1-2-0.dll
-[w32] GetProcAddress: SleepConditionVariableCS is not provided
-[w32] GetProcAddress: FlsAlloc is not provided
-[w32] GetProcAddress: FlsFree is not provided
-[w32] GetProcAddress: FlsGetValue is not provided
-[w32] GetProcAddress: FlsSetValue is not provided
-[w32] GetProcAddress: InitializeCriticalSectionEx is not provided
-[w32] GetProcAddress: InitOnceExecuteOnce is not provided
-[w32] GetProcAddress: CreateEventExW is not provided
-[w32] GetProcAddress: CreateSemaphoreExW is not provided
 [w32] GetProcAddress: CreateThreadpoolTimer is not provided
 [w32] GetProcAddress: SetThreadpoolTimer is not provided
 [w32] GetProcAddress: WaitForThreadpoolTimerCallbacks is not provided
@@ -47,80 +22,54 @@ Windows API calls traced: 300; distinct missing functions called: 4
 [w32] GetProcAddress: CreateThreadpoolWait is not provided
 [w32] GetProcAddress: SetThreadpoolWait is not provided
 [w32] GetProcAddress: CloseThreadpoolWait is not provided
-[w32] GetProcAddress: FlushProcessWriteBuffers is not provided
 [w32] GetProcAddress: FreeLibraryWhenCallbackReturns is not provided
-[w32] GetProcAddress: GetCurrentProcessorNumber is not provided
 [w32] GetProcAddress: CreateSymbolicLinkW is not provided
-[w32] GetProcAddress: GetCurrentPackageId is not provided
-[w32] GetProcAddress: GetTickCount64 is not provided
 [w32] GetProcAddress: GetFileInformationByHandleEx is not provided
 [w32] GetProcAddress: SetFileInformationByHandle is not provided
-[w32] GetProcAddress: GetSystemTimePreciseAsFileTime is not provided
-[w32] GetProcAddress: WakeConditionVariable is not provided
-[w32] GetProcAddress: SleepConditionVariableCS is not provided
-[w32] GetProcAddress: TryAcquireSRWLockExclusive is not provided
 [w32] GetProcAddress: CreateThreadpoolWork is not provided
 [w32] GetProcAddress: SubmitThreadpoolWork is not provided
 [w32] GetProcAddress: CloseThreadpoolWork is not provided
-[w32] GetProcAddress: CompareStringEx is not provided
-[w32] GetProcAddress: GetLocaleInfoEx is not provided
-[w32] GetProcAddress: LCMapStringEx is not provided
 [w32] module not provided: api-ms-win-core-string-l1-1-0
-[w32] GetProcAddress: CompareStringEx is not provided
-[w32] GetProcAddress: EnumSystemLocalesEx is not provided
 [w32] module not provided: api-ms-win-core-datetime-l1-1-1
-[w32] GetProcAddress: GetDateFormatEx is not provided
-[w32] GetProcAddress: GetLocaleInfoEx is not provided
-[w32] GetProcAddress: GetTimeFormatEx is not provided
-[w32] GetProcAddress: GetUserDefaultLocaleName is not provided
-[w32] GetProcAddress: IsValidLocaleName is not provided
 [w32] module not provided: api-ms-win-core-localization-obsolete-l1-2-0
-[w32] GetProcAddress: LCIDToLocaleName is not provided
 [w32] module not provided: api-ms-win-core-sysinfo-l1-2-1
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> not opened (No such file or directory)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt (access 0xc0000000, disposition 1) -> not opened (No such file or directory)
 [w32] module not provided: Version.dll
 [w32] module not provided: dinput8.dll
 [w32] module not provided: xinput1_4.dll
 [w32] module not provided: xinput1_3.dll
 [w32] module not provided: xinput9_1_0.dll
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[w32] FindFirstFile ../../effect.scs -> nothing
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
 --- runtime log, last part
+[w32] module not provided: api-ms-win-core-synch-l1-2-0
+[w32] module not provided: api-ms-win-core-fibers-l1-1-1
+[w32] module not provided: api-ms-win-core-synch-l1-2-0
+[w32] module not provided: api-ms-win-core-fibers-l1-1-1
+[w32] module not provided: api-ms-win-core-localization-l1-2-1
+[w32] module not provided: api-ms-win-core-synch-l1-2-0.dll
+[w32] GetProcAddress: CreateThreadpoolTimer is not provided
+[w32] GetProcAddress: SetThreadpoolTimer is not provided
+[w32] GetProcAddress: WaitForThreadpoolTimerCallbacks is not provided
+[w32] GetProcAddress: CloseThreadpoolTimer is not provided
+[w32] GetProcAddress: CreateThreadpoolWait is not provided
 [w32] GetProcAddress: SetThreadpoolWait is not provided
 [w32] GetProcAddress: CloseThreadpoolWait is not provided
-[w32] GetProcAddress: FlushProcessWriteBuffers is not provided
 [w32] GetProcAddress: FreeLibraryWhenCallbackReturns is not provided
-[w32] GetProcAddress: GetCurrentProcessorNumber is not provided
 [w32] GetProcAddress: CreateSymbolicLinkW is not provided
-[w32] GetProcAddress: GetCurrentPackageId is not provided
-[w32] GetProcAddress: GetTickCount64 is not provided
 [w32] GetProcAddress: GetFileInformationByHandleEx is not provided
 [w32] GetProcAddress: SetFileInformationByHandle is not provided
-[w32] GetProcAddress: GetSystemTimePreciseAsFileTime is not provided
-[w32] GetProcAddress: WakeConditionVariable is not provided
-[w32] GetProcAddress: SleepConditionVariableCS is not provided
-[w32] GetProcAddress: TryAcquireSRWLockExclusive is not provided
 [w32] GetProcAddress: CreateThreadpoolWork is not provided
 [w32] GetProcAddress: SubmitThreadpoolWork is not provided
 [w32] GetProcAddress: CloseThreadpoolWork is not provided
-[w32] GetProcAddress: CompareStringEx is not provided
-[w32] GetProcAddress: GetLocaleInfoEx is not provided
-[w32] GetProcAddress: LCMapStringEx is not provided
 [w32] module not provided: api-ms-win-core-string-l1-1-0
-[w32] GetProcAddress: CompareStringEx is not provided
-[w32] GetProcAddress: EnumSystemLocalesEx is not provided
 [w32] module not provided: api-ms-win-core-datetime-l1-1-1
-[w32] GetProcAddress: GetDateFormatEx is not provided
-[w32] GetProcAddress: GetLocaleInfoEx is not provided
-[w32] GetProcAddress: GetTimeFormatEx is not provided
-[w32] GetProcAddress: GetUserDefaultLocaleName is not provided
-[w32] GetProcAddress: IsValidLocaleName is not provided
 [w32] module not provided: api-ms-win-core-localization-obsolete-l1-2-0
-[w32] GetProcAddress: LCIDToLocaleName is not provided
 [w32] module not provided: api-ms-win-core-sysinfo-l1-2-1
 [debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
 
@@ -133,22 +82,19 @@ You can also choose [Cancel] to suppress further warnings.
 Do you want to stop the program?
 You can also choose [Cancel] to suppress further warnings.
 [message-box] Message: Warning: Failed to create cursor.
-[missing] USER32.dll!SetWindowsHookExW (called from 0x140da1ed1)
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
-[missing] KERNEL32.dll!CreateIoCompletionPort (called from 0x1401e26c9)
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> not opened (No such file or directory)
-[missing] KERNEL32.dll!FindResourceW (called from 0x1401b7c47)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt (access 0xc0000000, disposition 1) -> not opened (No such file or directory)
 [w32] module not provided: Version.dll
-[missing] WINMM.dll!timeGetDevCaps (called from 0x1401260af)
 [w32] module not provided: dinput8.dll
 [w32] module not provided: xinput1_4.dll
 [w32] module not provided: xinput1_3.dll
 [w32] module not provided: xinput9_1_0.dll
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[w32] FindFirstFile ../../effect.scs -> nothing
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
 [message-box] Euro Truck Simulator 2: The game filesystem failed to initialize, aborting now.
 --- first API calls
       1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
@@ -159,30 +105,20 @@ You can also choose [Cancel] to suppress further warnings.
       1 [api] KERNEL32.dll!GetLastError
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetLastError
-      1 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!TlsAlloc
-      1 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!TlsSetValue
+      2 [api] KERNEL32.dll!GetProcAddress
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetLastError
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetProcAddress
-     14 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
       1 [api] KERNEL32.dll!GetProcessHeap
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetLastError
       1 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!TlsAlloc
       1 [api] KERNEL32.dll!GetLastError
-      1 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!TlsGetValue
-      1 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!TlsSetValue
+      2 [api] KERNEL32.dll!GetProcAddress
       1 [api] KERNEL32.dll!HeapAlloc
-      1 [api] KERNEL32.dll!TlsSetValue
       1 [api] KERNEL32.dll!EnterCriticalSection
       1 [api] KERNEL32.dll!LeaveCriticalSection
       1 [api] KERNEL32.dll!EnterCriticalSection
@@ -190,7 +126,6 @@ You can also choose [Cancel] to suppress further warnings.
       1 [api] KERNEL32.dll!SetLastError
       2 [api] KERNEL32.dll!EnterCriticalSection
       1 [api] KERNEL32.dll!HeapAlloc
-     64 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
       1 [api] KERNEL32.dll!LeaveCriticalSection
       1 [api] KERNEL32.dll!GetStartupInfoW
       1 [api] KERNEL32.dll!GetStdHandle
@@ -202,7 +137,6 @@ You can also choose [Cancel] to suppress further warnings.
       1 [api] KERNEL32.dll!LeaveCriticalSection
       1 [api] KERNEL32.dll!GetCommandLineA
       1 [api] KERNEL32.dll!GetCommandLineW
-      1 [api] KERNEL32.dll!TlsGetValue
       1 [api] KERNEL32.dll!EnterCriticalSection
       1 [api] KERNEL32.dll!LeaveCriticalSection
       1 [api] KERNEL32.dll!GetACP
@@ -214,11 +148,9 @@ You can also choose [Cancel] to suppress further warnings.
       2 [api] KERNEL32.dll!MultiByteToWideChar
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetLastError
-      2 [api] KERNEL32.dll!GetProcAddress
-      2 [api] KERNEL32.dll!LCMapStringW
+      1 [api] KERNEL32.dll!GetProcAddress
       1 [api] KERNEL32.dll!WideCharToMultiByte
       2 [api] KERNEL32.dll!MultiByteToWideChar
-      2 [api] KERNEL32.dll!LCMapStringW
       1 [api] KERNEL32.dll!WideCharToMultiByte
       1 [api] KERNEL32.dll!EnterCriticalSection
       1 [api] KERNEL32.dll!LeaveCriticalSection
@@ -231,7 +163,6 @@ You can also choose [Cancel] to suppress further warnings.
       1 [api] KERNEL32.dll!HeapAlloc
       1 [api] KERNEL32.dll!InitializeSListHead
       1 [api] KERNEL32.dll!GetLastError
-      1 [api] KERNEL32.dll!TlsGetValue
       1 [api] KERNEL32.dll!SetLastError
       1 [api] KERNEL32.dll!GetEnvironmentStringsW
       1 [api] KERNEL32.dll!WideCharToMultiByte
@@ -241,10 +172,9 @@ You can also choose [Cancel] to suppress further warnings.
       1 [api] KERNEL32.dll!HeapAlloc
       1 [api] KERNEL32.dll!HeapFree
       1 [api] KERNEL32.dll!HeapAlloc
-      4 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
+      1 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
       2 [api] KERNEL32.dll!GetModuleHandleW
       2 [api] KERNEL32.dll!GetProcAddress
-      1 [api] KERNEL32.dll!CreateEventW
       1 [api] KERNEL32.dll!EnterCriticalSection
       1 [api] KERNEL32.dll!LeaveCriticalSection
       1 [api] KERNEL32.dll!GetModuleHandleW
@@ -252,7 +182,6 @@ You can also choose [Cancel] to suppress further warnings.
       1 [api] KERNEL32.dll!QueryPerformanceFrequency
       1 [api] KERNEL32.dll!QueryPerformanceCounter
       1 [api] KERNEL32.dll!SetUnhandledExceptionFilter
-      8 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
       1 [api] KERNEL32.dll!EnterCriticalSection
       1 [api] KERNEL32.dll!LeaveCriticalSection
       1 [api] KERNEL32.dll!EnterCriticalSection
@@ -270,4 +199,22 @@ You can also choose [Cancel] to suppress further warnings.
       5 [api] KERNEL32.dll!GetProcAddress
       1 [api] KERNEL32.dll!LoadLibraryExW
       1 [api] KERNEL32.dll!GetLastError
-      1 [api] KERNEL32.dll!GetProcAddress
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      2 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EncodePointer
+      1 [api] KERNEL32.dll!HeapFree
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!SetLastError
+uniq: write error: Broken pipe
