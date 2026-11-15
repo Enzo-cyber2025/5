@@ -64,6 +64,33 @@ jobs:
           path: demo-exe
           key: ets2demo-exe-v2
           enableCrossOsArchive: true
+      - name: Game data already cached?
+        id: data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+          lookup-only: true
+      - name: Installer from the cache of arena/01a0f37d-5 (for the game data)
+        if: steps.data.outputs.cache-hit != 'true' && steps.exe.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\demo-setup.exe
+          key: ets2demo-installer-v1
+      - name: Extract the game data
+        if: steps.data.outputs.cache-hit != 'true'
+        shell: pwsh
+        env:
+          DATA_BUDGET_MB: 3300
+        run: recomp/ci/demo_data.ps1
+      - name: Keep the game data in the cache
+        if: steps.data.outputs.cache-hit != 'true' && hashFiles('demo-data/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
       - name: Publish the extraction log
         if: always()
         shell: bash
@@ -71,6 +98,9 @@ jobs:
           R=ci-results/recomp/demo-extract
           rm -rf "$R" && mkdir -p "$R"
           [ -f demo-exe/extract.log ] && tail -c 20000 demo-exe/extract.log > "$R/extract.log"
+          git show "HEAD:$R/data-files.txt" > "$R/data-files.txt" 2>/dev/null || rm -f "$R/data-files.txt"
+          git show "HEAD:$R/data.log" > "$R/data.log" 2>/dev/null || rm -f "$R/data.log"
+          [ -f demo-data-report/data.log ] && cp demo-data-report/* "$R/"
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"have_x64\": \"${{ steps.check.outputs.have }}\", \"cache_hit\": \"${{ steps.exe.outputs.cache-hit }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): demo extraction log for run ${GITHUB_RUN_ID}"
 
@@ -119,6 +149,12 @@ jobs:
           key: ets2demo-exe-v2
           enableCrossOsArchive: true
           fail-on-cache-miss: true
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
       - name: Tools
         run: pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
       - name: Compiled objects from an earlier run

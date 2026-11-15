@@ -31,6 +31,10 @@
 #define W32_IMP(dll, name, n) \
   __attribute__((weak)) void imp_##dll##_##name(CPU *c) { uint64_t r = W32_CALL_##n(name); c->r[RAX] = r; c->r[RSP] += 8; }
 W32_LIST(W32_IMP)
+/* the larger layer (win32_ext.c, optional) keeps a name table for GetProcAddress */
+void x_register(const char *dll, const char *name, rt_fn fn) __attribute__((weak));
+#define W32_REG(dll, name, n) x_register(#dll, #name, imp_##dll##_##name);
+static void __attribute__((constructor)) w32_register_all(void) { if (x_register) { W32_LIST(W32_REG) } }
 
 uint64_t w32_host_call(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3) { return rt_guest_call(fn, a0, a1, a2, a3); }
 void w32_host_exit(uint32_t code) { rt_exit_process(code); }

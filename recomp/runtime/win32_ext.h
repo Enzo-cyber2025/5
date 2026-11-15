@@ -7,7 +7,14 @@
 #include "rt_host.h"
 #include "win32.h"
 
-#define API(dll, name) void imp_##dll##_##name(CPU *c)
+/* API(DLL, Name) { ... RET(value); } defines a Windows function. It overrides the weak shim of
+ * the small layer and is entered in a name table, so GetProcAddress finds it even when the
+ * program does not import it. */
+void x_register(const char *dll, const char *name, rt_fn fn);
+#define API(dll, name) \
+  void imp_##dll##_##name(CPU *c); \
+  static void __attribute__((constructor)) reg_##dll##_##name(void) { x_register(#dll, #name, imp_##dll##_##name); } \
+  void imp_##dll##_##name(CPU *c)
 #define RET(v) do { c->r[RAX] = (uint64_t)(v); c->r[RSP] += 8; return; } while (0)
 #define A0 c->r[RCX]
 #define A1 c->r[RDX]
@@ -52,4 +59,7 @@ void x_free(void *p);
 uint64_t x_size(void *p);
 void *x_realloc(void *p, uint64_t size, int zero, int in_place);
 uint64_t x_fake_module(const char *name_utf8);          /* 0 when the DLL is not provided */
+uint64_t x_proc_address(const char *name);              /* guest-callable address of a provided function, or 0 */
+uint64_t x_new_event(int manual, int initial);
+void x_set_event(uint64_t h, int v);
 #endif

@@ -303,10 +303,31 @@ API(KERNEL32, LoadLibraryExA) { RET(module_handle(P(A0))); }
 API(KERNEL32, LoadLibraryA) { RET(module_handle(P(A0))); }
 API(KERNEL32, FreeLibrary) { RET(1); }
 API(KERNEL32, DisableThreadLibraryCalls) { RET(1); }
+/* every function of this layer by name; addresses in a range of their own for GetProcAddress */
+#define X_PROC_BASE 0xF100000000ull
+#define X_PROC_MAX 4096
+static struct { const char *dll, *name; rt_fn fn; } g_procs[X_PROC_MAX];
+static unsigned g_nprocs;
+static int proc_call(CPU *c, uint64_t target) {
+  uint64_t k = (target - X_PROC_BASE) / 16;
+  if (target < X_PROC_BASE || k >= g_nprocs) return 0;
+  g_procs[k].fn(c);
+  return 1;
+}
+void x_register(const char *dll, const char *name, rt_fn fn) {
+  rt_extra_call = proc_call;
+  if (g_nprocs < X_PROC_MAX) { g_procs[g_nprocs].dll = dll; g_procs[g_nprocs].name = name; g_procs[g_nprocs].fn = fn; g_nprocs++; }
+}
+uint64_t x_proc_address(const char *name) {
+  uint64_t r = rt_import_address(name);
+  if (r) return r;
+  for (unsigned i = 0; i < g_nprocs; i++) if (!strcmp(g_procs[i].name, name)) return X_PROC_BASE + (uint64_t)i * 16;
+  return 0;
+}
 API(KERNEL32, GetProcAddress) {
   uint64_t r = 0;
   if (A1 >= 0x10000) {
-    r = rt_import_address(P(A1));
+    r = x_proc_address(P(A1));
     if (!r) x_log("GetProcAddress: %s is not provided", (const char *)P(A1));
   }
   if (!r) x_seterr(127);
@@ -328,11 +349,17 @@ API(KERNEL32, GetModuleFileNameA) {
 /* ---------------------------------------------------------------- process, environment, system */
 API(KERNEL32, GetStartupInfoW) { memset(P(A0), 0, 104); *(u32u *)P(A0) = 104; RET(0); }
 API(KERNEL32, GetStartupInfoA) { memset(P(A0), 0, 104); *(u32u *)P(A0) = 104; RET(0); }
+static const char *cmdline(void) {               /* "C:\...\program.exe" plus $RECOMP_ARGS */
+  static char buf[1200];
+  if (!buf[0]) { const char *a = getenv("RECOMP_ARGS"); snprintf(buf, sizeof buf, "\"%s\"%s%s", g_exe_path, a ? " " : "", a ? a : ""); }
+  return buf;
+}
 API(KERNEL32, GetCommandLineW) {
   static wch *w;
-  if (!w) { const char *s = w32_host_cmdline(); size_t n = x_u2w(s, 0, 0); w = malloc((n + 1) * 2); x_u2w(s, w, n + 1); }
+  if (!w) { const char *s = cmdline(); size_t n = x_u2w(s, 0, 0); w = malloc((n + 1) * 2); x_u2w(s, w, n + 1); }
   RET(w);
 }
+API(KERNEL32, GetCommandLineA) { RET(cmdline()); }
 API(KERNEL32, GetEnvironmentStringsW) { RET(x_alloc(8, 1)); }
 API(KERNEL32, FreeEnvironmentStringsW) { x_free(P(A0)); RET(1); }
 API(KERNEL32, GetEnvironmentVariableW) { x_seterr(203); RET(0); }
@@ -595,7 +622,7 @@ API(KERNEL32, FlsSetValue) { if (A0 >= FLS_SLOTS) RET(0); t_fls[A0] = A1; RET(1)
 API(KERNEL32, FlsFree) { if (A0 < FLS_SLOTS) g_fls_used[A0] = 0; RET(1); }
 
 /* ---------------------------------------------------------------- kernel objects */
-enum { K_EVENT = 1, K_MUTEX, K_SEM, K_THREAD, K_FILE, K_FIND, K_MAPPING };
+enum { K_EVENT = 1, K_MUTEX, K_SEM, K_THREAD, K_FILE, K_FIND, K_MAPPING, K_PORT };
 #define XMAGIC 0x584F424Au
 typedef struct XObj {
   uint32_t magic; int kind, refs;
@@ -606,7 +633,10 @@ typedef struct XObj {
   int fd; char *path;                         /* file */
   DIR *dir; char mask[300], dirpath[1100];    /* find */
   uint64_t map_size;                          /* mapping */
+  struct XObj *port; uint64_t key;            /* file bound to a completion port */
+  struct Pkt *q_head, *q_tail; int closed;    /* completion port */
 } XObj;
+typedef struct Pkt { struct Pkt *next; uint32_t bytes; uint64_t key, ovl; } Pkt;
 static pthread_mutex_t g_ol = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_oc = PTHREAD_COND_INITIALIZER;
 static XObj *obj(uint64_t h) {
@@ -675,6 +705,7 @@ static uint64_t new_event(uint64_t manual, uint64_t initial) { XObj *o = obj_new
 API(KERNEL32, CreateEventW) { RET(new_event(A1, A2)); }
 API(KERNEL32, CreateEventA) { RET(new_event(A1, A2)); }
 API(KERNEL32, CreateEventExW) { RET(new_event(A2 & 1, A2 & 2)); }
+static void port_post(XObj *p, uint32_t bytes, uint64_t key, uint64_t ovl);
 static void set_event(uint64_t h, int v) {
   XObj *o = obj(h);
   if (!o) return;
@@ -791,6 +822,7 @@ API(KERNEL32, CloseHandle) {
   int left = --o->refs;
   pthread_mutex_unlock(&g_ol);
   if (left > 0 || o->kind == K_THREAD) RET(1);               /* thread records stay: they are small and still referenced by the thread */
+  if (o->kind == K_PORT) { pthread_mutex_lock(&g_ol); o->closed = 1; pthread_cond_broadcast(&g_oc); pthread_mutex_unlock(&g_ol); RET(1); }   /* kept: threads may still wait on it */
   if (o->fd >= 0) close(o->fd);
   if (o->dir) closedir(o->dir);
   free(o->path);
@@ -798,6 +830,59 @@ API(KERNEL32, CloseHandle) {
   free(o);
   RET(1);
 }
+
+/* ---------------------------------------------------------------- I/O completion ports
+ * File I/O itself is done at once; a file bound to a port reports each finished operation
+ * through the port's queue, which is what the program's I/O threads wait on. */
+static void port_post(XObj *p, uint32_t bytes, uint64_t key, uint64_t ovl) {
+  Pkt *k = malloc(sizeof *k);
+  k->next = 0; k->bytes = bytes; k->key = key; k->ovl = ovl;
+  pthread_mutex_lock(&g_ol);
+  if (p->q_tail) p->q_tail->next = k; else p->q_head = k;
+  p->q_tail = k;
+  pthread_cond_broadcast(&g_oc);
+  pthread_mutex_unlock(&g_ol);
+}
+static void deadline_after(struct timespec *ts, uint64_t ms) {
+  clock_gettime(CLOCK_REALTIME, ts);
+  ts->tv_sec += (time_t)(ms / 1000); ts->tv_nsec += (long)(ms % 1000) * 1000000L;
+  if (ts->tv_nsec >= 1000000000L) { ts->tv_sec++; ts->tv_nsec -= 1000000000L; }
+}
+API(KERNEL32, CreateIoCompletionPort) {
+  XObj *p = obj(A1);
+  if (!p) p = obj_new(K_PORT);
+  XObj *f = A0 != INVALID_HANDLE ? obj(A0) : 0;
+  if (f) { f->port = p; f->key = A2; }
+  RET(p);
+}
+API(KERNEL32, PostQueuedCompletionStatus) {
+  XObj *p = obj(A0);
+  if (!p || p->kind != K_PORT) { x_seterr(6); RET(0); }
+  port_post(p, (uint32_t)A1, A2, A3);
+  RET(1);
+}
+API(KERNEL32, GetQueuedCompletionStatus) {
+  XObj *p = obj(A0);
+  *(u64u *)P(A3) = 0;
+  if (!p || p->kind != K_PORT) { x_seterr(6); RET(0); }
+  struct timespec ts;
+  uint32_t ms = (uint32_t)A4;
+  if (ms != 0xFFFFFFFFu) deadline_after(&ts, ms);
+  pthread_mutex_lock(&g_ol);
+  while (!p->q_head && !p->closed) {
+    if (ms == 0xFFFFFFFFu) pthread_cond_wait(&g_oc, &g_ol);
+    else if (pthread_cond_timedwait(&g_oc, &g_ol, &ts)) break;
+  }
+  Pkt *k = p->q_head;
+  if (k) { p->q_head = k->next; if (!p->q_head) p->q_tail = 0; }
+  int closed = p->closed;
+  pthread_mutex_unlock(&g_ol);
+  if (!k) { x_seterr(closed ? 735 : 258); RET(0); }
+  *(u32u *)P(A1) = k->bytes; *(u64u *)P(A2) = k->key; *(u64u *)P(A3) = k->ovl;
+  free(k);
+  RET(1);
+}
+API(KERNEL32, CancelIoEx) { x_seterr(1168); RET(0); }
 
 /* ---------------------------------------------------------------- files */
 static uint32_t errno_to_win(int e) {
@@ -818,7 +903,7 @@ static uint64_t create_file(const char *name, uint64_t access, uint64_t disp) {
   switch (disp) { case 1: fl |= O_CREAT | O_EXCL; break; case 2: fl |= O_CREAT | O_TRUNC; break; case 4: fl |= O_CREAT; break; case 5: fl |= O_TRUNC; break; }
   if (existed && S_ISDIR(st.st_mode)) fl = O_RDONLY;
   int fd = open(host, fl | O_CLOEXEC, 0644);
-  if (fd < 0) { int e = errno; x_seterr(errno_to_win(e)); x_log("CreateFile %s -> not opened (%s)", win, strerror(e)); return INVALID_HANDLE; }
+  if (fd < 0) { int e = errno; x_seterr(errno_to_win(e)); x_log("CreateFile %s (access %#x, disposition %u) -> not opened (%s)", win, (unsigned)access, (unsigned)disp, strerror(e)); return INVALID_HANDLE; }
   x_seterr(existed && (disp == 2 || disp == 4) ? 183 : 0);
   XObj *o = obj_new(K_FILE);
   o->fd = fd; o->path = strdup(host);
@@ -839,7 +924,8 @@ API(KERNEL32, ReadFile) {
   if (A4) {
     *(u64u *)P(A4) = 0; *(u64u *)((char *)P(A4) + 8) = (uint64_t)n;
     set_event(*(u64u *)((char *)P(A4) + 24), 1);                /* the operation is already complete */
-    if (n == 0 && A2) { x_seterr(38); RET(0); }
+    if (n == 0 && A2) { *(u64u *)P(A4) = 0xC0000011u; x_seterr(38); RET(0); }
+    if (o->port) { port_post(o->port, (uint32_t)n, o->key, A4); x_seterr(997); RET(0); }   /* reported through the port, as pending I/O is */
   }
   RET(1);
 }
@@ -853,6 +939,11 @@ API(KERNEL32, WriteFile) {
   else n = write(o->fd, P(A1), (uint32_t)A2);
   if (n < 0) { x_seterr(errno_to_win(errno)); if (A3) *(u32u *)P(A3) = 0; RET(0); }
   if (A3) *(u32u *)P(A3) = (uint32_t)n;
+  if (A4) {
+    *(u64u *)P(A4) = 0; *(u64u *)((char *)P(A4) + 8) = (uint64_t)n;
+    set_event(*(u64u *)((char *)P(A4) + 24), 1);
+    if (o->port) { port_post(o->port, (uint32_t)n, o->key, A4); x_seterr(997); RET(0); }
+  }
   RET(1);
 }
 API(KERNEL32, FlushFileBuffers) { RET(1); }
@@ -1074,3 +1165,6 @@ API(KERNEL32, UnmapViewOfFile) {
   RET(1);
 }
 API(KERNEL32, FlushViewOfFile) { RET(1); }
+
+uint64_t x_new_event(int manual, int initial) { return new_event((uint64_t)manual, (uint64_t)initial); }
+void x_set_event(uint64_t h, int v) { set_event(h, v); }

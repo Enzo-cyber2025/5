@@ -133,6 +133,7 @@ static int g_trace = -1, g_tolerant = -1;
 static unsigned g_ring[API_RING];
 static unsigned long long g_api_calls;
 static unsigned char *g_missing_seen;
+uint64_t (*rt_missing_ret)(const char *dll, const char *name);   /* optional: what a missing function answers in tolerant mode */
 int (*rt_extra_call)(CPU *c, uint64_t target);   /* optional: addresses handed out by GetProcAddress */
 
 void rt_api_tail(void) {
@@ -163,7 +164,7 @@ void rt_import_call(CPU *c, unsigned idx) {
       g_missing_seen[idx] = 1;
       fprintf(stderr, "[missing] %s!%s (called from %#llx)\n", rt_imports[idx].dll, rt_imports[idx].name, (unsigned long long)LD64(c->r[RSP]));
     }
-    c->r[RAX] = 0;
+    c->r[RAX] = rt_missing_ret ? rt_missing_ret(rt_imports[idx].dll, rt_imports[idx].name) : 0;
     c->r[RSP] += 8;
     return;
   }

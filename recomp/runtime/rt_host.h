@@ -41,6 +41,7 @@ void rt_exit_process(uint32_t code) __attribute__((noreturn));
 void rt_fatal(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2)));
 const char *rt_cmdline(void);
 void rt_api_tail(void);                       /* diagnostic: prints the last Windows API calls */
+extern uint64_t (*rt_missing_ret)(const char *dll, const char *name);
 extern int (*rt_extra_call)(CPU *c, uint64_t target);
 uint64_t rt_import_address(const char *name);  /* guest-callable address of an implemented import, or 0 */
 /* set by the embedding application before rt_run */
