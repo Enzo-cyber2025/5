@@ -1,10 +1,7 @@
-session second: 514 of 3300; game running: yes; screenshots published: 9
+session second: 548 of 3300; game running: yes; screenshots published: 10
 screen file age: 0 s
-commands taken so far: 55
+commands taken so far: 58
 --- last input commands, as the runtime took them
-[w32] input: key 13   [second 437.5; program clock 363.3 s; pointer 640,360 (program's 700,467); frames 6794; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
-[w32] input: stat   [second 443.7; program clock 367.7 s; pointer 640,360 (program's 700,467); frames 6847; since the last command: messages taken 2, longest wait 108 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
-[w32] input: all 3 commands done, pointer 640,360
 [w32] input: click 640 683   [second 455.1; program clock 375.7 s; pointer 640,360 (program's 700,467); frames 6945; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] SetCursorPos 640,360 (pointer was at 580,576)
 [w32] input: stat   [second 464.2; program clock 382.2 s; pointer 640,360 (program's 640,683); frames 7024; since the last command: messages taken 7, longest wait 121 ms, waiting 0; SetCursorPos 1, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
@@ -16,16 +13,19 @@ commands taken so far: 55
 [w32] input: click   [second 490.6; program clock 399.4 s; pointer 640,360 (program's 640,683); frames 7190; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: stat   [second 501.3; program clock 408.4 s; pointer 640,360 (program's 640,683); frames 7300; since the last command: messages taken 2, longest wait 75 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: all 10 commands done, pointer 640,360
+[w32] input: click   [second 520.8; program clock 421.7 s; pointer 640,360 (program's 640,683); frames 7463; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: stat   [second 535.5; program clock 429.1 s; pointer 640,360 (program's 640,683); frames 7553; since the last command: messages taken 2, longest wait 109 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: all 3 commands done, pointer 640,360
 --- processor use per thread (percent of one core since the thread started)
-63.1 llvmpipe-0
-63.0 llvmpipe-3
-62.8 llvmpipe-1
-61.0 llvmpipe-2
-36.7 demo.bin
- 1.4 demo.bin
+62.6 llvmpipe-0
+62.5 llvmpipe-3
+62.3 llvmpipe-1
+60.5 llvmpipe-2
+36.9 demo.bin
+ 1.5 demo.bin
 --- OpenGL
-[gl] frames presented: 7200 (5.5 per second over the last 100; the program's clock runs at 0.88 of real time)
-[gl] frames presented: 7300 (10.3 per second over the last 100; the program's clock runs at 0.87 of real time)
+[gl] frames presented: 7400 (9.1 per second over the last 100; the program's clock runs at 0.63 of real time)
+[gl] frames presented: 7500 (6.9 per second over the last 100; the program's clock runs at 0.50 of real time)
 --- the game's log, last lines
 00:04:05.132 : <WARNING> Another save is under way!
 00:04:05.220 : Sector force started.
@@ -42,8 +42,6 @@ commands taken so far: 55
 00:06:45.537 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:06:45.537 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 6400 (8.7 per second over the last 100; the program's clock runs at 0.64 of real time)
-[gl] frames presented: 6500 (8.8 per second over the last 100; the program's clock runs at 0.72 of real time)
 [gl] frames presented: 6600 (8.5 per second over the last 100; the program's clock runs at 0.70 of real time)
 [gl] frames presented: 6700 (8.5 per second over the last 100; the program's clock runs at 0.73 of real time)
 [gl] frames presented: 6800 (8.8 per second over the last 100; the program's clock runs at 0.72 of real time)
@@ -52,5 +50,7 @@ commands taken so far: 55
 [gl] frames presented: 7100 (8.5 per second over the last 100; the program's clock runs at 0.72 of real time)
 [gl] frames presented: 7200 (5.5 per second over the last 100; the program's clock runs at 0.88 of real time)
 [gl] frames presented: 7300 (10.3 per second over the last 100; the program's clock runs at 0.87 of real time)
+[gl] frames presented: 7400 (9.1 per second over the last 100; the program's clock runs at 0.63 of real time)
+[gl] frames presented: 7500 (6.9 per second over the last 100; the program's clock runs at 0.50 of real time)
 --- missing Windows functions called so far
 [missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
