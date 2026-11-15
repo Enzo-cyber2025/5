@@ -293,6 +293,19 @@ void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit) {
   memcpy(teb + 0x58, &tlsarr, 8);
   memcpy(teb + 0x60, &peb, 8);
   memcpy(teb + 0x2000 + 0x10, &g_map_base, 8);
+  {                                              /* PEB fields that C runtimes and engines read directly */
+    unsigned char *pb = teb + 0x2000;
+    uint64_t params = (uint64_t)(teb + 0x2800), heap = 0x200;   /* ProcessParameters: zeroed (Flags = 0); the process heap handle */
+    uint32_t ncpu = (uint32_t)sysconf(_SC_NPROCESSORS_ONLN), major = 10, minor = 0, platform = 2;
+    uint16_t build = 19045;
+    memcpy(pb + 0x20, &params, 8);
+    memcpy(pb + 0x30, &heap, 8);
+    memcpy(pb + 0xB8, &ncpu, 4);
+    memcpy(pb + 0x118, &major, 4);
+    memcpy(pb + 0x11C, &minor, 4);
+    memcpy(pb + 0x120, &build, 2);
+    memcpy(pb + 0x124, &platform, 4);
+  }
   if (g_tls_end > g_tls_start) {
     size_t n = (size_t)(g_tls_end - g_tls_start);
     unsigned char *blk = calloc(1, n + 256);
