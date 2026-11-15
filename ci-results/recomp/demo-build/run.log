@@ -9,14 +9,161 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [message-box] Message: Warning: Failed to create cursor.
 [recomp] Windows API calls so far: 19352. Last 256:
 [recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
-[recomp] Windows API calls so far: 775222. Last 256:
+[recomp] Windows API calls so far: 771422. Last 256:
 [recomp] call stack, innermost first (addresses in the original executable):
 [stack] 0x1410e07a0
 [stack] 0x141151074
 [stack] 0x1410b1030
+[reg] rax=0xffa740002d30 rcx=0 rdx=0xffa7601bc690 rbx=0x1
+[reg] rsp=0xffa7525ffe00 rbp=0 rsi=0 rdi=0
+[reg] r8=0 r9=0xffa7525ffdc0 r10=0x82200555f590 r11=0
+[reg] r12=0 r13=0 r14=0 r15=0
+--- crash site in the original program
+function 0x1410e07a0, first 140 instructions:
+  1410e07a0: push rbx
+  1410e07a2: sub rsp, 0x20
+  1410e07a6: mov ebx, dword ptr [rip + 0x67ca38]
+  1410e07ac: test ebx, ebx
+  1410e07ae: jne 0x1410e07e9
+  1410e07b0: and dword ptr [rsp + 0x30], ebx
+  1410e07b4: mov ebx, 1
+  1410e07b9: mov rax, qword ptr gs:[0x60]
+  1410e07c2: mov rcx, qword ptr [rax + 0x20]
+  1410e07c6: cmp dword ptr [rcx + 8], 0
+  1410e07ca: jl 0x1410e07e1
+  1410e07cc: lea rcx, [rsp + 0x30]
+  1410e07d1: call 0x1410e2e60
+  1410e07d6: cmp dword ptr [rsp + 0x30], ebx
+  1410e07da: jne 0x1410e07e1
+  1410e07dc: mov ebx, 2
+  1410e07e1: mov ecx, ebx
+  1410e07e3: xchg dword ptr [rip + 0x67c9fb], ecx
+  1410e07e9: mov eax, ebx
+  1410e07eb: add rsp, 0x20
+  1410e07ef: pop rbx
+  1410e07f0: ret 
+  1410e07f1: int3 
+  1410e07f2: int3 
+  1410e07f3: int3 
+  1410e07f4: push rbx
+  1410e07f6: sub rsp, 0x20
+  1410e07fa: xor ebx, ebx
+  1410e07fc: mov dword ptr [rsp + 0x30], ebx
+  1410e0800: mov rax, qword ptr gs:[0x60]
+  1410e0809: mov rcx, qword ptr [rax + 0x20]
+  1410e080d: cmp dword ptr [rcx + 8], ebx
+  1410e0810: jl 0x1410e0823
+  1410e0812: lea rcx, [rsp + 0x30]
+  1410e0817: call 0x1410e2e10
+  1410e081c: cmp dword ptr [rsp + 0x30], 1
+  1410e0821: je 0x1410e0828
+  1410e0823: mov ebx, 1
+  1410e0828: mov eax, ebx
+  1410e082a: add rsp, 0x20
+  1410e082e: pop rbx
+  1410e082f: ret 
+  1410e0830: push rbx
+  1410e0832: sub rsp, 0x20
+  1410e0836: mov r8, rdx
+  1410e0839: mov rbx, rcx
+  1410e083c: test rcx, rcx
+  1410e083f: je 0x1410e084f
+  1410e0841: xor edx, edx
+  1410e0843: lea rax, [rdx - 0x20]
+  1410e0847: div rbx
+  1410e084a: cmp rax, r8
+  1410e084d: jb 0x1410e0892
+  1410e084f: imul rbx, r8
+  1410e0853: mov eax, 1
+  1410e0858: test rbx, rbx
+  1410e085b: cmove rbx, rax
+  1410e085f: jmp 0x1410e0876
+  1410e0861: call 0x1410d9d24
+  1410e0866: test eax, eax
+  1410e0868: je 0x1410e0892
+  1410e086a: mov rcx, rbx
+  1410e086d: call 0x1410e3ca4
+  1410e0872: test eax, eax
+  1410e0874: je 0x1410e0892
+  1410e0876: mov rcx, qword ptr [rip + 0x67cb4b]
+  1410e087d: mov r8, rbx
+  1410e0880: mov edx, 8
+  1410e0885: call qword ptr [rip + 0xdbf8d]
+  1410e088b: test rax, rax
+  1410e088e: je 0x1410e0861
+  1410e0890: jmp 0x1410e089f
+  1410e0892: call 0x1410e007c
+  1410e0897: mov dword ptr [rax], 0xc
+  1410e089d: xor eax, eax
+  1410e089f: add rsp, 0x20
+  1410e08a3: pop rbx
+  1410e08a4: ret 
+  1410e08a5: int3 
+  1410e08a6: int3 
+  1410e08a7: int3 
+  1410e08a8: test rcx, rcx
+  1410e08ab: je 0x1410e08e4
+  1410e08ad: push rbx
+  1410e08ae: sub rsp, 0x20
+  1410e08b2: mov r8, rcx
+  1410e08b5: xor edx, edx
+  1410e08b7: mov rcx, qword ptr [rip + 0x67cb0a]
+  1410e08be: call qword ptr [rip + 0xdbf5c]
+  1410e08c4: test eax, eax
+  1410e08c6: jne 0x1410e08df
+  1410e08c8: call 0x1410e007c
+  1410e08cd: mov rbx, rax
+  1410e08d0: call qword ptr [rip + 0xdbe72]
+  1410e08d6: mov ecx, eax
+  1410e08d8: call 0x1410dffc4
+  1410e08dd: mov dword ptr [rbx], eax
+  1410e08df: add rsp, 0x20
+  1410e08e3: pop rbx
+  1410e08e4: ret 
+  1410e08e5: int3 
+  1410e08e6: int3 
+  1410e08e7: int3 
+  1410e08e8: cmp rcx, rdx
+  1410e08eb: jae 0x1410e08f1
+  1410e08ed: or eax, 0xffffffff
+  1410e08f0: ret 
+  1410e08f1: xor eax, eax
+  1410e08f3: cmp rcx, rdx
+  1410e08f6: seta al
+  1410e08f9: ret 
+  1410e08fa: int3 
+  1410e08fb: int3 
+  1410e08fc: mov rax, rsp
+  1410e08ff: mov qword ptr [rax + 8], rbx
+  1410e0903: mov qword ptr [rax + 0x10], rbp
+  1410e0907: mov qword ptr [rax + 0x18], rsi
+  1410e090b: mov qword ptr [rax + 0x20], rdi
+  1410e090f: push r14
+  1410e0911: sub rsp, 0x30
+  1410e0915: xor ebx, ebx
+  1410e0917: mov ebp, r8d
+  1410e091a: mov rdi, rdx
+  1410e091d: mov rsi, rcx
+  1410e0920: test rcx, rcx
+  1410e0923: jne 0x1410e0947
+  1410e0925: cmp byte ptr [rdx + 0x28], bl
+  1410e0928: je 0x1410e0936
+  1410e092a: mov rcx, qword ptr [rdx + 0x10]
+  1410e092e: call 0x1410e08a8
+  1410e0933: mov byte ptr [rdi + 0x28], bl
+  1410e0936: mov qword ptr [rdi + 0x10], rbx
+  1410e093a: mov qword ptr [rdi + 0x18], rbx
+  1410e093e: mov qword ptr [rdi + 0x20], rbx
+  1410e0942: jmp 0x1410e0a55
+  1410e0947: cmp byte ptr [rcx], bl
+  1410e0949: jne 0x1410e09a0
+  1410e094b: cmp qword ptr [rdx + 0x18], rbx
+  1410e094f: jne 0x1410e0997
+  1410e0951: cmp byte ptr [rdx + 0x28], bl
+stack +0x28: returns to 0x1411510a2 after  14115109d: call 0x1410e07a0
 --- Windows API calls right before the last message or stop
-      1 [recomp] Windows API calls so far: 775222. Last 256:
-    144 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [recomp] Windows API calls so far: 771422. Last 256:
+    151 [tail] KERNEL32.dll!QueryPerformanceCounter
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
@@ -86,27 +233,6 @@ Windows API calls traced: 300; distinct missing functions called: 0
       1 [tail] KERNEL32.dll!HeapAlloc
       1 [tail] KERNEL32.dll!GetModuleHandleExW
       1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!SetThreadPriority
-      1 [tail] KERNEL32.dll!ResumeThread
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetModuleHandleExW
-      1 [tail] KERNEL32.dll!CreateThread
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
       1 [tail] KERNEL32.dll!EnterCriticalSection
@@ -118,9 +244,23 @@ Windows API calls traced: 300; distinct missing functions called: 0
       1 [tail] KERNEL32.dll!ResumeThread
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!HeapAlloc
       1 [tail] KERNEL32.dll!GetModuleHandleExW
       1 [tail] KERNEL32.dll!CreateThread
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!SetLastError
       1 [recomp] call stack, innermost first (addresses in the original executable):
 --- program output (stdout), last part
 
@@ -174,10 +314,15 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
 [recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
-[recomp] Windows API calls so far: 775222. Last 256:
+[recomp] Windows API calls so far: 771422. Last 256:
 [recomp] call stack, innermost first (addresses in the original executable):
 [w32] CreateIoCompletionPort (new port)
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[reg] rax=0xffa740002d30 rcx=0 rdx=0xffa7601bc690 rbx=0x1
+[reg] rsp=0xffa7525ffe00 rbp=0 rsi=0 rdi=0
+[reg] r8=0 r9=0xffa7525ffdc0 r10=0x82200555f590 r11=0
+[reg] r12=0 r13=0 r14=0 r15=0
+[gstack] +0x28 0x1411510a2
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
 [w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
