@@ -9,140 +9,119 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [message-box] Message: Warning: Failed to create cursor.
 [recomp] Windows API calls so far: 19352. Last 256:
 [recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
+[recomp] Windows API calls so far: 775222. Last 256:
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x1410e07a0
+[stack] 0x141151074
+[stack] 0x1410b1030
 --- Windows API calls right before the last message or stop
-      1 [recomp] Windows API calls so far: 19352. Last 256:
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      4 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [recomp] Windows API calls so far: 775222. Last 256:
+    144 [tail] KERNEL32.dll!QueryPerformanceCounter
       1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      5 [tail] KERNEL32.dll!HeapFree
-     11 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      6 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!WakeAllConditionVariable
-      3 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!OutputDebugStringW
-      2 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] USER32.dll!MessageBoxW
-      6 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      4 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      2 [tail] KERNEL32.dll!HeapFree
-      3 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      4 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      5 [tail] KERNEL32.dll!HeapFree
-     11 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!GetCurrentThread
+      1 [tail] KERNEL32.dll!SetThreadAffinityMask
+      1 [tail] KERNEL32.dll!SwitchToThread
+      1 [tail] KERNEL32.dll!GetCurrentThread
+      1 [tail] KERNEL32.dll!SetThreadAffinityMask
+      1 [tail] KERNEL32.dll!SwitchToThread
+      1 [tail] KERNEL32.dll!GetCurrentThread
+      1 [tail] KERNEL32.dll!SetThreadAffinityMask
+      1 [tail] KERNEL32.dll!SwitchToThread
+      1 [tail] KERNEL32.dll!GetCurrentThread
+      1 [tail] KERNEL32.dll!SetThreadAffinityMask
+      1 [tail] KERNEL32.dll!SwitchToThread
+      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      3 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!OutputDebugStringW
-      2 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] USER32.dll!MessageBoxW
-      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!GetModuleHandleW
+      3 [tail] KERNEL32.dll!VerSetConditionMask
+      1 [tail] KERNEL32.dll!VerifyVersionInfoW
       5 [tail] KERNEL32.dll!HeapAlloc
-      5 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      3 [tail] KERNEL32.dll!CreateSemaphoreW
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!WakeAllConditionVariable
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetSystemTimeAsFileTime
-      5 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
       1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!CreateThread
+      1 [tail] KERNEL32.dll!SetThreadPriority
+      1 [tail] KERNEL32.dll!SetThreadIdealProcessor
+      1 [tail] KERNEL32.dll!ResumeThread
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!CreateThread
+      1 [tail] KERNEL32.dll!SetThreadPriority
+      1 [tail] KERNEL32.dll!SetThreadIdealProcessor
+      1 [tail] KERNEL32.dll!ResumeThread
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!CreateThread
+      1 [tail] KERNEL32.dll!SetThreadPriority
+      1 [tail] KERNEL32.dll!SetThreadIdealProcessor
+      1 [tail] KERNEL32.dll!ResumeThread
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!CreateThread
+      1 [tail] KERNEL32.dll!SetThreadPriority
+      1 [tail] KERNEL32.dll!ResumeThread
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
       1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] USER32.dll!MessageBoxW
-      1 [recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!CreateThread
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!SetThreadPriority
+      1 [tail] KERNEL32.dll!ResumeThread
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!GetModuleHandleExW
+      1 [tail] KERNEL32.dll!CreateThread
+      1 [recomp] call stack, innermost first (addresses in the original executable):
 --- program output (stdout), last part
 
 --- OpenGL
@@ -159,6 +138,11 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [w32] module not provided: api-ms-win-core-sysinfo-l1-2-1
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
+[w32] CreateIoCompletionPort (new port)
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
 --- functions asked for by name that the runtime does not provide
 CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
 eadpoolTimerCallbacks 
@@ -190,6 +174,13 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
 [recomp] crash: signal 11 (invalid memory access), bad address 0x8, in translated function 0x1410e07a0 (+0x49c host bytes)
+[recomp] Windows API calls so far: 775222. Last 256:
+[recomp] call stack, innermost first (addresses in the original executable):
+[w32] CreateIoCompletionPort (new port)
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
 --- first API calls
       1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
       1 [api] KERNEL32.dll!GetCurrentThreadId
