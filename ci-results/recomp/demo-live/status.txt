@@ -1,42 +1,45 @@
-session second: 1203 of 3300; game running: yes; screenshots published: 32
+session second: 90 of 3300; game running: yes; screenshots published: 0
 screen file age: 1 s
-commands taken so far: 67
---- last input commands
-move 0 0
-wait 1
-click 722 361
-wait 3
-text XY
-click 834 428
+commands taken so far: 2
+--- last input commands, as the runtime took them
+[w32] input: click 787 533   [pointer 640,360; since the last command: GetCursorPos 0, SetCursorPos 9 (last 640,360), GetMessagePos 0, GetCursorInfo 7, SetCapture 5, key state 3, keyboard state 0]
+[w32] input: all 2 commands done, pointer 787,533
+--- processor use per thread (percent of one core since the thread started)
+85.7 llvmpipe-3
+85.7 llvmpipe-2
+85.7 llvmpipe-1
+85.5 llvmpipe-0
+12.8 demo.bin
+ 1.0 demo.bin
 --- OpenGL
-[gl] frames presented: 2600 (2.4 per second over the last 100)
-[gl] frames presented: 2700 (2.5 per second over the last 100)
+[gl] frames presented: 1
+[gl] frames presented: 100 (2.6 per second over the last 100)
 --- the game's log, last lines
-00:00:25.299 : <ERROR> [sound] Failed to create 'fmod studio system'.
-00:00:25.299 : <ERROR> [sound] Initialization of the sound system failed!
-00:00:25.299 : <ERROR> [sound] Failed to initialize internal sound system.
-00:00:25.445 : [Tobii] Tobii GameIntegration API unavailable
-00:00:26.316 : <ERROR> Unable to create readme.rtf link in the documents folder
-00:00:26.500 : dispatch
-00:00:26.632 : exit
-00:00:29.896 : [bullet] Starting physics server: Bullet
-00:01:44.473 : mm_flush_repeatedly
-00:01:44.498 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
-00:01:44.498 : Local profiles backup complete
-00:01:44.498 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
-00:01:44.499 : Steam profiles backup complete
-00:01:44.499 : Profiles backup complete
+00:00:08.284 : <ERROR> [sound] Failed to initialize internal sound system.
+00:00:08.311 : [Tobii] Tobii GameIntegration API unavailable
+00:00:08.533 : <ERROR> Unable to create readme.rtf link in the documents folder
+00:00:08.581 : dispatch
+00:00:08.589 : <WARNING> Running out of frame events, too many frames queued or something is wrong.
+00:00:08.590 : <WARNING> Running out of frame events, too many frames queued or something is wrong.
+00:00:08.590 : exit
+00:00:09.227 : [bullet] Starting physics server: Bullet
+00:01:22.173 : mm_flush_repeatedly
+00:01:22.189 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:22.190 : Local profiles backup complete
+00:01:22.190 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:22.190 : Steam profiles backup complete
+00:01:22.190 : Profiles backup complete
 --- runtime, last lines
-[w32] input: move 1279 719
-[w32] input: move 0 0
-[w32] input: click 722 361
-[w32] input: text XY
-[gl] frames presented: 2300 (2.4 per second over the last 100)
-[gl] frames presented: 2400 (2.4 per second over the last 100)
-[w32] input: click 834 428
-[gl] frames presented: 2500 (2.4 per second over the last 100)
-[gl] frames presented: 2600 (2.4 per second over the last 100)
-[gl] frames presented: 2700 (2.5 per second over the last 100)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 --- missing Windows functions called so far
 [missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
 [missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
