@@ -22,12 +22,25 @@ IMPORT int TranslateMessage(const void *msg);
 IMPORT intptr_t DispatchMessageA(const void *msg);
 IMPORT intptr_t DefWindowProcA(void *hwnd, uint32_t msg, uintptr_t wp, intptr_t lp);
 IMPORT int DestroyWindow(void *hwnd);
+IMPORT const char *GetCommandLineA(void);
+IMPORT void Sleep(uint32_t ms);
 typedef struct WndClassEx { uint32_t cbSize, style; intptr_t (*proc)(void *, uint32_t, uintptr_t, intptr_t); int32_t clsExtra, wndExtra;
                             void *hInstance, *hIcon, *hCursor, *hbrBackground; const char *menuName, *className; void *hIconSm; } WndClassEx;
 
 #define W 640
 #define H 360
 #define FRAMES 90
+#define SHOW_FRAME (FRAMES / 2)
+#define SHOW_MS 4000
+/* "show" on the command line keeps frame SHOW_FRAME on the screen for SHOW_MS, so that a
+ * screenshot of the window can be taken. Nothing the program prints or saves changes. */
+static int g_show;
+static NOINLINE void read_command_line(void) {
+  const char *c = GetCommandLineA();
+  if (!c) return;
+  for (; *c; c++)
+    if (c[0] == ' ' && c[1] == 's' && c[2] == 'h' && c[3] == 'o' && c[4] == 'w' && (c[5] == 0 || c[5] == ' ')) g_show = 1;
+}
 #define MAX_VERTS 60000
 typedef struct Vertex { float x, y; uint8_t r, g, b, a; } Vertex;
 static Vertex g_verts[MAX_VERTS];
@@ -185,7 +198,7 @@ static NOINLINE void try_surface(void) {
   memset(&wc, 0, sizeof wc);
   wc.cbSize = sizeof wc; wc.proc = wndproc; wc.hInstance = hinst; wc.className = "RecompScene";
   if (!RegisterClassExA(&wc)) return;
-  void *hwnd = CreateWindowExA(0, "RecompScene", "recomp test scene", 0x10CF0000u, 40, 40, W, H, 0, 0, hinst, 0);
+  void *hwnd = CreateWindowExA(0, "RecompScene", "recomp test scene", 0x90000000u /* WS_POPUP | WS_VISIBLE: client area is exactly W x H */, 40, 40, W, H, 0, 0, hinst, 0);
   if (!hwnd) return;
   ShowWindow(hwnd, 5);
   VkWin32SurfaceCreateInfoKHR si = {.sType = (VkStructureType)1000009000, .hinstance = hinst, .hwnd = hwnd};
@@ -382,6 +395,7 @@ int test_main(void) {
   VkCommandBuffer cmds[2];
   check(vkAllocateCommandBuffers(dev, &cai, cmds), "vkAllocateCommandBuffers");
 
+  read_command_line();
   pf("scene %dx%d, %d frames\n", W, H, FRAMES);
   uint64_t all = 1469598103934665603ull;
   for (int t = 0; t < FRAMES; t++) {
@@ -414,6 +428,7 @@ int test_main(void) {
     pf("frame %3d verts=%5u hash=%016llx\n", t, g_nverts, h);
     if (t == 0 || t == FRAMES / 2 || t == FRAMES - 1) save_bmp(t, px);
     if (presenting) present(cmds[1], image);
+    if (g_show && t == SHOW_FRAME) Sleep(SHOW_MS);
   }
   pf("all frames %016llx\n", all);
   vkDeviceWaitIdle(dev);

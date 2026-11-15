@@ -16,7 +16,9 @@ for i in $(seq 1 60); do
   sleep 2
   if adb logcat -d -s RECOMP:I | grep -q "RECOMP_RESULT run=1 "; then ok=1; break; fi
 done
-for n in 1 2 3; do adb exec-out screencap -p > "$OUT/android-screenshot-$n.png"; sleep 0.7; done
+# the program keeps one known frame on the screen for a few seconds in every run; a burst
+# longer than one run is certain to contain it. screens.py picks and checks the shots.
+for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do adb exec-out screencap -p > "$OUT/android-shot-$n.png"; sleep 0.3; done
 adb logcat -d -s RECOMP:I | sed 's/^.*RECOMP *: //' | head -40 > "$OUT/logcat-recomp.txt"
 adb logcat -d | grep -iE "vulkan|RECOMP|FATAL|dev.recomp|DEBUG   :" | tail -60 > "$OUT/logcat-context.txt"
 adb exec-out run-as "$PKG" cat files/result.json > "$OUT/result.json" 2>/dev/null

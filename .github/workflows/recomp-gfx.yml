@@ -34,7 +34,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq glslang-tools mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb wine wine64 >/dev/null
+          sudo apt-get install -y -qq glslang-tools mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb wine wine64 imagemagick >/dev/null
           pip install --quiet capstone==5.0.6 ziglang==0.13.0
           ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -1)"
           echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"; echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
@@ -44,6 +44,8 @@ jobs:
         run: bash recomp/tests/gfx/build_guest.sh "$RUNNER_TEMP/gfx"
       - name: Run the ORIGINAL (x86 machine code natively, and under Wine)
         run: python3 recomp/tests/gfx/gfx_test.py originals --work "$RUNNER_TEMP/gfx"
+      - name: Screenshots of the ORIGINAL's window (x86-64 .exe under Wine, Vulkan)
+        run: python3 recomp/tests/gfx/gfx_test.py screen --work "$RUNNER_TEMP/gfx" --report "$RUNNER_TEMP/report" || true
       - name: Recompile, run, compare (x86-64)
         run: python3 recomp/tests/gfx/gfx_test.py recomp --work "$RUNNER_TEMP/gfx" --tag linux-x86_64 --report "$RUNNER_TEMP/report"
       - name: Keep the originals' record
@@ -153,6 +155,8 @@ jobs:
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/reports/* "$R/" 2>/dev/null || true
           rm -f "$R"/host-vulkan.log
+          pip install --quiet pillow numpy
+          python3 recomp/tests/gfx/screens.py "$R" || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"${GITHUB_SHA}\"}" > "$R/run.json"
           ls -la "$R"
           bash recomp/ci/publish.sh "$R" "ci(recomp): Vulkan original-vs-recompiled report for run ${GITHUB_RUN_ID}"

@@ -40,7 +40,7 @@ static void *worker(void *arg) {
   int identical_runs = 0;
   for (int run = 0; !g_stop && run < 400; run++) {
     g_len = 0;
-    int code = rt_run(pe_blob, (size_t)(pe_blob_end - pe_blob), capture, 0, "g01_scene.exe");
+    int code = rt_run(pe_blob, (size_t)(pe_blob_end - pe_blob), capture, 0, "g01_scene.exe show");
     int same = g_len == want && memcmp(g_out, expected_blob, want) == 0;
     identical_runs += same;
     LOGI("RECOMP_RESULT run=%d exit=%d output_bytes=%zu expected_bytes=%zu identical=%d", run, code, g_len, want, same);

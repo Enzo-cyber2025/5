@@ -2,6 +2,7 @@
 """Frame-by-frame comparison of the Vulkan test program: original vs recompiled.
 
     gfx_test.py originals --work DIR             (x86-64 host: native machine code + Wine)
+    gfx_test.py screen    --work DIR --report R  (screenshots of the original's window under Wine)
     gfx_test.py recomp    --work DIR --tag TAG   (any host: recompile, build, run, compare)
 
 Compared byte for byte: the console output (one hash per rendered frame) and the frames
@@ -106,6 +107,48 @@ def stage_originals(a):
     return 0 if ok else 1
 
 
+def stage_screen(a):
+    """Screenshots of the screen while the ORIGINAL .exe runs under Wine (x86-64, Vulkan)."""
+    exe = os.path.join(a.work, "g01_scene.exe")
+    wine = shutil.which("wine64") or shutil.which("wine")
+    outdir = a.report or a.work
+    os.makedirs(outdir, exist_ok=True)
+    if not (wine and shutil.which("xvfb-run") and shutil.which("import")):
+        print("screen: needs wine, xvfb-run and ImageMagick's import")
+        return 1
+    d = os.path.join(a.work, "orig-wine-screen")
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    script = """
+"%s" "%s" show > wine-stdout.bin 2>/dev/null &
+pid=$!
+n=0
+while kill -0 $pid 2>/dev/null && [ $n -lt 90 ]; do
+  sleep 0.4; n=$((n+1))
+  import -window root "$(printf 'shot-%%02d.png' $n)" 2>/dev/null
+done
+wait $pid; rc=$?
+wineserver -k >/dev/null 2>&1
+exit $rc
+""" % (wine, exe)
+    code, _, err = run(["xvfb-run", "-a", "-s", "-screen 0 800x480x24", "sh", "-c", script], d, {"WINEDEBUG": "-all"})
+    out = open(os.path.join(d, "wine-stdout.bin"), "rb").read() if os.path.exists(os.path.join(d, "wine-stdout.bin")) else b""
+    ref = os.path.join(a.work, "orig-native", "stdout.txt")
+    shots = sorted(f for f in os.listdir(d) if f.startswith("shot-") and os.path.getsize(os.path.join(d, f)) > 0)
+    # the first and the last few shots show the screen before the window opens / after it closes;
+    # screens.py checks every kept shot against the saved frame, pixel by pixel
+    keep = shots[-24:]
+    for i, f in enumerate(keep):
+        shutil.copy(os.path.join(d, f), os.path.join(outdir, "wine-shot-%02d.png" % (i + 1)))
+    res = {"exit": code, "shots_taken": len(shots), "shots_kept": len(keep), "stdout_bytes": len(out),
+           "stdout_identical_to_native_original": os.path.exists(ref) and open(ref, "rb").read() == out}
+    if code != 0:
+        res["stderr"] = err
+    json.dump(res, open(os.path.join(outdir, "wine-screen.json"), "w"), indent=1)
+    print(json.dumps(res, indent=1))
+    return 0 if keep else 1
+
+
 def stage_recomp(a):
     exe = os.path.join(a.work, "g01_scene.exe")
     lift = os.path.join(a.work, "lift")
@@ -166,14 +209,14 @@ def stage_recomp(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["originals", "recomp"])
+    ap.add_argument("stage", choices=["originals", "screen", "recomp"])
     ap.add_argument("--work", required=True)
     ap.add_argument("--tag", default="host")
     ap.add_argument("--cc", default="cc")
     ap.add_argument("--report")
     a = ap.parse_args()
     a.work = os.path.abspath(a.work)
-    sys.exit(stage_originals(a) if a.stage == "originals" else stage_recomp(a))
+    sys.exit({"originals": stage_originals, "screen": stage_screen, "recomp": stage_recomp}[a.stage](a))
 
 
 if __name__ == "__main__":
