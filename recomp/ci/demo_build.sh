@@ -8,7 +8,7 @@ set -uo pipefail
 OUT="$RUNNER_TEMP/demo-build-report"; mkdir -p "$OUT"
 EXE="$PWD/demo-exe/eurotrucks2_x64.exe"; L="$RUNNER_TEMP/lift"; RT="$PWD/recomp/runtime"; HERE="$PWD"
 J="$(nproc)"; OPT="${OPT:-O0}"
-echo "machine: $(uname -m), $J cores, $(cc --version | head -1)" | tee "$OUT/build.log"
+echo "machine: $(uname -m), $J cores, $(cc --version | head -1)" | tee -a "$OUT/build.log"
 if [ -f "$L/objects.ok" ]; then
   echo "translated C already compiled (cache): $(ls "$L"/*.o | wc -l) objects" | tee -a "$OUT/build.log"
 else
@@ -42,6 +42,7 @@ else
   cd "$HERE"
 fi
 [ -f "$L/objects.ok" ] || exit 0
+[ "${ONLY_COMPILE:-0}" = 1 ] && exit 0                                   # the workflow stores the objects in the cache before the game starts
 W="$RUNNER_TEMP/demo-run"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
 
 t0=$(date +%s)
@@ -69,6 +70,25 @@ if [ -d "$HERE/demo-data" ]; then                                        # game 
   cp -al "$HERE"/demo-data/* "$ROOT/c/game/" 2>/dev/null || cp -a "$HERE"/demo-data/* "$ROOT/c/game/"
 fi
 echo "game directory: $(find "$ROOT/c/game" -type f | wc -l) files, $(du -sm "$ROOT/c/game" | cut -f1) MiB" | tee -a "$OUT/build.log"
+
+# Graphics settings for a machine without a graphics processor (software OpenGL): the game reads this
+# settings file at start. Without it the game picks its usual defaults (shadows, reflections, ambient occlusion...).
+if [ "${LOW_GFX:-1}" != 0 ]; then
+  CFGDIR="$ROOT/c/Users/player/Documents/Euro Truck Simulator 2"; mkdir -p "$CFGDIR"
+  {
+    echo '# prism3d variable config data'; echo
+    for kv in 'r_setup_done 1' 'r_device gl' 'r_fullscreen 1' 'r_mode_width 1280' 'r_mode_height 720' 'r_vsync 0' \
+              "r_scale_x ${GFX_SCALE:-0.5}" "r_scale_y ${GFX_SCALE:-0.5}" 'r_mirror_scale_x 0.25' 'r_mirror_scale_y 0.25' \
+              'r_ssao 0' 'r_dof 0' 'r_smaa 0' 'r_sunshafts 0' 'r_cloud_shadows 0' 'r_light_flares 0' 'r_color_correction 0' 'r_normal_maps 0' \
+              'r_fake_shadows 0' 'r_sun_shadow_quality 0' 'r_sun_shadow_texture_size 512' 'r_mirror_group 0' 'r_mirror_view_distance 20' 'r_deferred_mirrors 0' \
+              'r_anisotropy_factor 0' 'r_texture_detail 3' 'g_reflection 0' 'g_reflection_scale 0' 'g_rain_reflection 0' 'g_grass_density 0' 'g_veg_detail 0' \
+              'g_traffic 0.0' 'g_pedestrian 0' 'g_lod_factor_traffic 0.5' 'g_lod_factor_parked 0.5' 'g_lod_factor_pedestrian 0.5' 'g_light_distance_factor 0' 'g_light_span_factor 0' \
+              'g_vehicle_flare_lights 0' 'g_truck_light_specular 0' 'g_bloom 0.0' 'g_hq_3d_scale 0.0' 'g_trailer_cables_mode 0' 'g_fps 1' 'g_online_loading_screens 0' 'g_news 0'; do
+      printf 'uset %s "%s"\n' "${kv%% *}" "${kv#* }"
+    done
+  } | sed 's/$/\r/' > "$CFGDIR/config.cfg"
+  echo "graphics settings file written: $(wc -l < "$CFGDIR/config.cfg") lines, 3D scale ${GFX_SCALE:-0.5}" | tee -a "$OUT/build.log"
+fi
 
 FRAMES="$W/frames"; mkdir -p "$FRAMES"
 ARGS="${GAME_ARGS:--rdevice gl -nointro -unlimitedlog}"

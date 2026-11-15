@@ -187,12 +187,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/lift
           key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
-      - name: Recompile, compile for ARM64, link, start
+      - name: Recompile, compile for ARM64
         id: build
         env:
           OPT: ${{ steps.cfg.outputs.opt }}
-          LIVE_MINUTES: ${{ steps.cfg.outputs.minutes }}
-          RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
+          ONLY_COMPILE: 1
         run: bash recomp/ci/demo_build.sh
       - name: Keep the compiled objects
         if: steps.build.outputs.objects_new == 'true'
@@ -200,6 +199,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/lift
           key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Link with the runtime, start the game
+        env:
+          OPT: ${{ steps.cfg.outputs.opt }}
+          LIVE_MINUTES: ${{ steps.cfg.outputs.minutes }}
+          RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
+        run: bash recomp/ci/demo_build.sh
       - name: Publish the report
         if: always()
         run: |
