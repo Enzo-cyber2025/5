@@ -639,7 +639,7 @@ API(KERNEL32, FlsFree) { if (A0 < FLS_SLOTS) g_fls_used[A0] = 0; RET(1); }
 enum { K_EVENT = 1, K_MUTEX, K_SEM, K_THREAD, K_FILE, K_FIND, K_MAPPING, K_PORT };
 #define XMAGIC 0x584F424Au
 typedef struct XObj {
-  uint32_t magic; int kind, refs;
+  uint32_t magic; int kind, refs; uint64_t h;  /* h: the handle value programs see */
   int manual, signaled;                       /* event */
   pthread_t owner; int count;                 /* mutex */
   long sem, sem_max;                          /* semaphore */
@@ -653,12 +653,36 @@ typedef struct XObj {
 typedef struct Pkt { struct Pkt *next; uint32_t bytes; uint64_t key, ovl; } Pkt;
 static pthread_mutex_t g_ol = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_oc = PTHREAD_COND_INITIALIZER;
+/* Handles are small numbers, as on Windows (programs keep them in 32 bits and compare them). */
+#define H_BASE 0x200ull
+#define H_MAX 15000
+static XObj *g_handles[H_MAX];
+static pthread_mutex_t g_hl = PTHREAD_MUTEX_INITIALIZER;
 static XObj *obj(uint64_t h) {
-  if (h < 0x10000 || (h & 7) || h >= 0x0000800000000000ull) return 0;
-  XObj *o = P(h);
-  return o->magic == XMAGIC ? o : 0;
+  if (h < H_BASE || (h & 3) || (h - H_BASE) / 4 >= H_MAX) return 0;
+  XObj *o = g_handles[(h - H_BASE) / 4];
+  return o && o->magic == XMAGIC ? o : 0;
 }
-static XObj *obj_new(int kind) { XObj *o = calloc(1, sizeof *o); o->magic = XMAGIC; o->kind = kind; o->refs = 1; o->fd = -1; return o; }
+static XObj *obj_new(int kind) {
+  static unsigned next;
+  XObj *o = calloc(1, sizeof *o);
+  o->magic = XMAGIC; o->kind = kind; o->refs = 1; o->fd = -1;
+  pthread_mutex_lock(&g_hl);
+  for (unsigned n = 0; n < H_MAX; n++) {
+    unsigned i = (next + n) % H_MAX;
+    if (!g_handles[i]) { g_handles[i] = o; o->h = H_BASE + 4ull * i; next = i + 1; break; }
+  }
+  pthread_mutex_unlock(&g_hl);
+  if (!o->h) rt_fatal("out of handles");
+  return o;
+}
+static void obj_free(XObj *o) {
+  pthread_mutex_lock(&g_hl);
+  g_handles[(o->h - H_BASE) / 4] = 0;
+  pthread_mutex_unlock(&g_hl);
+  o->magic = 0;
+  free(o);
+}
 /* with g_ol held: is the object signaled? take=1 also consumes the signal as a successful wait does */
 static int obj_ready(XObj *o, int take) {
   switch (o->kind) {
@@ -698,7 +722,7 @@ static uint32_t wait_many(XObj **os, unsigned n, int all, uint32_t ms) {
 }
 API(KERNEL32, WaitForSingleObject) {
   XObj *o = obj(A0);
-  if (!o) { if (A0 >= 0x10000 && A0 < 0x0000800000000000ull && !(A0 & 7)) RET(w32_WaitForSingleObject(A0, A1)); usleep((useconds_t)(((uint32_t)A1 > 1000 ? 1000 : (uint32_t)A1) * 1000u)); RET(0x102); }
+  if (!o) { usleep((useconds_t)(((uint32_t)A1 > 1000 ? 1000 : (uint32_t)A1) * 1000u)); RET(0x102); }
   RET(wait_many(&o, 1, 0, (uint32_t)A1));
 }
 API(KERNEL32, WaitForSingleObjectEx) {
@@ -715,7 +739,7 @@ static uint32_t wait_multi(uint64_t n, uint64_t hs, uint64_t all, uint64_t ms) {
 API(KERNEL32, WaitForMultipleObjects) { RET(wait_multi(A0, A1, A2, A3)); }
 API(KERNEL32, WaitForMultipleObjectsEx) { RET(wait_multi(A0, A1, A2, A3)); }
 API(USER32, MsgWaitForMultipleObjects) { if (!A0) { usleep(1000); RET(0); } RET(wait_multi(A0, A1, A2, A3)); }
-static uint64_t new_event(uint64_t manual, uint64_t initial) { XObj *o = obj_new(K_EVENT); o->manual = manual != 0; o->signaled = initial != 0; return (uint64_t)o; }
+static uint64_t new_event(uint64_t manual, uint64_t initial) { XObj *o = obj_new(K_EVENT); o->manual = manual != 0; o->signaled = initial != 0; return o->h; }
 API(KERNEL32, CreateEventW) { RET(new_event(A1, A2)); }
 API(KERNEL32, CreateEventA) { RET(new_event(A1, A2)); }
 API(KERNEL32, CreateEventExW) { RET(new_event(A2 & 1, A2 & 2)); }
@@ -731,7 +755,7 @@ static void set_event(uint64_t h, int v) {
 API(KERNEL32, SetEvent) { set_event(A0, 1); RET(1); }
 API(KERNEL32, ResetEvent) { set_event(A0, 0); RET(1); }
 API(KERNEL32, PulseEvent) { set_event(A0, 1); set_event(A0, 0); RET(1); }
-static uint64_t new_mutex(uint64_t owned) { XObj *o = obj_new(K_MUTEX); if (owned) { o->owner = pthread_self(); o->count = 1; } return (uint64_t)o; }
+static uint64_t new_mutex(uint64_t owned) { XObj *o = obj_new(K_MUTEX); if (owned) { o->owner = pthread_self(); o->count = 1; } return o->h; }
 API(KERNEL32, CreateMutexW) { x_seterr(0); RET(new_mutex(A1)); }
 API(KERNEL32, CreateMutexA) { x_seterr(0); RET(new_mutex(A1)); }
 API(KERNEL32, OpenMutexW) { x_seterr(2); RET(0); }
@@ -744,7 +768,7 @@ API(KERNEL32, ReleaseMutex) {
   pthread_mutex_unlock(&g_ol);
   RET(1);
 }
-static uint64_t new_sem(uint64_t initial, uint64_t max) { XObj *o = obj_new(K_SEM); o->sem = (long)(int32_t)initial; o->sem_max = (long)(int32_t)max; return (uint64_t)o; }
+static uint64_t new_sem(uint64_t initial, uint64_t max) { XObj *o = obj_new(K_SEM); o->sem = (long)(int32_t)initial; o->sem_max = (long)(int32_t)max; return o->h; }
 API(KERNEL32, CreateSemaphoreW) { RET(new_sem(A1, A2)); }
 API(KERNEL32, CreateSemaphoreA) { RET(new_sem(A1, A2)); }
 API(KERNEL32, CreateSemaphoreExW) { RET(new_sem(A1, A2)); }
@@ -793,7 +817,7 @@ API(KERNEL32, CreateThread) {
   if (rc) { free(t); x_seterr(8); x_log("CreateThread failed: %d", rc); RET(0); }
   t->tid = (uint32_t)((uintptr_t)th & 0x7FFFFFF);
   if (tidp) *(u32u *)P(tidp) = t->tid;
-  RET(t);
+  RET(t->h);
 }
 API(KERNEL32, ResumeThread) {
   XObj *o = obj(A0);
@@ -831,17 +855,17 @@ API(KERNEL32, DuplicateHandle) {
 }
 API(KERNEL32, CloseHandle) {
   XObj *o = obj(A0);
-  if (!o) { if (A0 >= 0x10000 && A0 < 0x0000800000000000ull && !(A0 & 7)) RET(w32_CloseHandle(A0)); RET(1); }
+  if (!o) { RET(1); }
   pthread_mutex_lock(&g_ol);
   int left = --o->refs;
   pthread_mutex_unlock(&g_ol);
   if (left > 0 || o->kind == K_THREAD) RET(1);               /* thread records stay: they are small and still referenced by the thread */
   if (o->kind == K_PORT) { pthread_mutex_lock(&g_ol); o->closed = 1; pthread_cond_broadcast(&g_oc); pthread_mutex_unlock(&g_ol); RET(1); }   /* kept: threads may still wait on it */
+  if (o->kind == K_FILE) x_vlog("CloseHandle %s", o->path ? o->path : "(file)");
   if (o->fd >= 0) close(o->fd);
   if (o->dir) closedir(o->dir);
   free(o->path);
-  o->magic = 0;
-  free(o);
+  obj_free(o);
   RET(1);
 }
 
@@ -868,7 +892,7 @@ API(KERNEL32, CreateIoCompletionPort) {
   XObj *f = A0 != INVALID_HANDLE ? obj(A0) : 0;
   if (f) { f->port = p; f->key = A2; }
   x_vlog("CreateIoCompletionPort %s", f ? (f->path ? f->path : "(file)") : "(new port)");
-  RET(p);
+  RET(p->h);
 }
 API(KERNEL32, PostQueuedCompletionStatus) {
   XObj *p = obj(A0);
@@ -924,14 +948,14 @@ static uint64_t create_file(const char *name, uint64_t access, uint64_t disp) {
   XObj *o = obj_new(K_FILE);
   o->fd = fd; o->path = strdup(host);
   x_log("CreateFile %s -> ok (%s)", win, (fl & O_ACCMODE) == O_RDONLY ? "read" : "write");
-  return (uint64_t)o;
+  return o->h;
 }
 API(KERNEL32, CreateFileW) { RET(create_file(x_wtmp(A0), (uint32_t)A1, (uint32_t)A4)); }
 API(KERNEL32, CreateFileA) { RET(create_file(P(A0), (uint32_t)A1, (uint32_t)A4)); }
 API(KERNEL32, ReadFile) {
   XObj *o = obj(A0);
   if (A3) *(u32u *)P(A3) = 0;
-  if (!o || o->kind != K_FILE) { x_seterr(6); RET(0); }
+  if (!o || o->kind != K_FILE) { x_vlog("ReadFile: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
   ssize_t n;
   if (A4) { uint64_t off = *(u64u *)((char *)P(A4) + 16); n = pread(o->fd, P(A1), (uint32_t)A2, (off_t)off); }
   else n = read(o->fd, P(A1), (uint32_t)A2);
@@ -968,6 +992,7 @@ API(KERNEL32, SetFilePointerEx) {
   XObj *o = obj(A0);
   if (!o || o->kind != K_FILE) { x_seterr(6); RET(0); }
   off_t r = lseek(o->fd, (off_t)(int64_t)A1, (uint32_t)A3 == 0 ? SEEK_SET : (uint32_t)A3 == 1 ? SEEK_CUR : SEEK_END);
+  x_vlog("SetFilePointerEx %lld method %u -> %lld", (long long)A1, (uint32_t)A3, (long long)r);
   if (r < 0) { x_seterr(131); RET(0); }
   if (A2) *(u64u *)P(A2) = (uint64_t)r;
   RET(1);
@@ -984,14 +1009,15 @@ API(KERNEL32, SetFilePointer) {
 }
 API(KERNEL32, GetFileSizeEx) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_seterr(6); RET(0); }
+  if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_vlog("GetFileSizeEx: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
   *(u64u *)P(A1) = (uint64_t)st.st_size;
   x_vlog("GetFileSizeEx -> %lld", (long long)st.st_size);
   RET(1);
 }
 API(KERNEL32, GetFileSize) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_seterr(6); RET(0xFFFFFFFFu); }
+  if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_vlog("GetFileSize: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0xFFFFFFFFu); }
+  x_vlog("GetFileSize -> %lld", (long long)st.st_size);
   if (A1) *(u32u *)P(A1) = (uint32_t)((uint64_t)st.st_size >> 32);
   RET((uint32_t)st.st_size);
 }
@@ -1015,7 +1041,8 @@ API(KERNEL32, DeviceIoControl) { x_seterr(50); RET(0); }
 API(KERNEL32, SetHandleInformation) { RET(1); }
 API(KERNEL32, GetFileInformationByHandle) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || fstat(o->fd, &st)) { x_seterr(6); RET(0); }
+  if (!o || fstat(o->fd, &st)) { x_vlog("GetFileInformationByHandle: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
+  x_vlog("GetFileInformationByHandle -> size %lld", (long long)st.st_size);
   u32u *d = P(A1);
   uint64_t t = x_unix_to_filetime(st.st_mtime, 0);
   memset(d, 0, 52);
@@ -1145,22 +1172,22 @@ static uint64_t find_first(const char *pattern, uint64_t out) {
   x_hostpath(win, host, sizeof host);
   snprintf(o->dirpath, sizeof o->dirpath, "%s", host);
   o->dir = opendir(host);
-  if (!o->dir) { free(o); x_seterr(3); x_log("FindFirstFile %s -> no such directory", pattern); return INVALID_HANDLE; }
-  if (!find_next(o, out)) { closedir(o->dir); free(o); x_seterr(2); x_log("FindFirstFile %s -> nothing", pattern); return INVALID_HANDLE; }
+  if (!o->dir) { obj_free(o); x_seterr(3); x_log("FindFirstFile %s -> no such directory", pattern); return INVALID_HANDLE; }
+  if (!find_next(o, out)) { closedir(o->dir); obj_free(o); x_seterr(2); x_log("FindFirstFile %s -> nothing", pattern); return INVALID_HANDLE; }
   x_log("FindFirstFile %s -> found", pattern);
-  return (uint64_t)o;
+  return o->h;
 }
 API(KERNEL32, FindFirstFileW) { RET(find_first(x_wtmp(A0), A1)); }
 API(KERNEL32, FindFirstFileExW) { RET(find_first(x_wtmp(A0), A2)); }
 API(KERNEL32, FindNextFileW) { XObj *o = obj(A0); if (!o || o->kind != K_FIND || !find_next(o, A1)) { x_seterr(18); RET(0); } RET(1); }
-API(KERNEL32, FindClose) { XObj *o = obj(A0); if (o && o->kind == K_FIND) { closedir(o->dir); o->magic = 0; free(o); } RET(1); }
+API(KERNEL32, FindClose) { XObj *o = obj(A0); if (o && o->kind == K_FIND) { closedir(o->dir); obj_free(o); } RET(1); }
 /* file mappings */
 API(KERNEL32, CreateFileMappingW) {
   XObj *f = obj(A0);
   XObj *o = obj_new(K_MAPPING);
   o->map_size = ((uint64_t)(uint32_t)A3 << 32) | (uint32_t)A4;
   if (f && f->kind == K_FILE) { o->fd = dup(f->fd); if (!o->map_size) { struct stat st; fstat(f->fd, &st); o->map_size = (uint64_t)st.st_size; } }
-  RET(o);
+  RET(o->h);
 }
 API(KERNEL32, CreateFileMappingA) { imp_KERNEL32_CreateFileMappingW(c); }
 API(KERNEL32, MapViewOfFile) {

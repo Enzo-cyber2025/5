@@ -82,7 +82,9 @@ rc=$?
   echo "--- missing Windows functions the game called (it got 0 back)"
   grep '^\[missing\]' run.err | head -80
   echo "--- crash / fatal"
-  grep -E '^\[recomp\]|^\[stack\]|^\[tail\]|^\[message-box\]' run.err | uniq -c | head -400
+  grep -E '^\[recomp\]|^\[stack\]|^\[message-box\]' run.err | head -120
+  echo "--- Windows API calls right before the last message or stop"
+  awk '/^\[recomp\] Windows API calls so far/ {buf = ""} {buf = buf $0 "\n"} END {printf "%s", buf}' run.err | grep -E '^\[tail\]|^\[recomp\]' | uniq -c | tail -150
   echo "--- program output (stdout), last part"
   tail -c 1500 run.out; echo
   echo "--- OpenGL"
