@@ -300,12 +300,50 @@ API(USER32, MonitorFromWindow) { RET(0x30010001); }
 API(USER32, MonitorFromPoint) { RET(0x30010001); }
 API(USER32, MonitorFromRect) { RET(0x30010001); }
 API(USER32, GetMonitorInfoW) { u32u *m = P(A1); rect(A1 + 4, 0, 0, SCREEN_W, SCREEN_H); rect(A1 + 20, 0, 0, SCREEN_W, SCREEN_H); m[9] = 1; if (m[0] >= 104) x_u2w("\\\\.\\DISPLAY1", (wch *)(m + 10), 32); RET(1); }
-API(USER32, EnumDisplayMonitors) { RET(1); }
-API(USER32, EnumDisplayDevicesW) { RET(0); }
+/* One display adapter with one monitor, one video mode (the screen size). */
+API(USER32, EnumDisplayMonitors) {
+  static uint32_t r[4];
+  r[0] = r[1] = 0; r[2] = SCREEN_W; r[3] = SCREEN_H;
+  if (A2) w32_host_call(A2, 0x30010001, A0, (uint64_t)(uintptr_t)r, A3);
+  RET(1);
+}
+static int display_device(uint64_t dev_name_is_set, const char *dev, uint32_t index, const char **name, const char **desc, uint32_t *state, const char **id) {
+  if (index) return 0;
+  if (!dev_name_is_set) {                        /* the adapter */
+    *name = "\\\\.\\DISPLAY1"; *desc = "OpenGL display adapter"; *state = 1 | 4;   /* attached to the desktop, primary */
+    *id = "PCI\\VEN_0000&DEV_0000&SUBSYS_00000000&REV_00";
+    return 1;
+  }
+  if (strncasecmp(dev, "\\\\.\\DISPLAY1", 12)) return 0;
+  *name = "\\\\.\\DISPLAY1\\Monitor0"; *desc = "Generic PnP Monitor"; *state = 1 | 2;   /* active, attached */
+  *id = "MONITOR\\Default_Monitor\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0000";
+  return 1;
+}
+API(USER32, EnumDisplayDevicesW) {
+  const char *name, *desc, *id; uint32_t state;
+  if (!display_device(A0, A0 ? x_wtmp(A0) : "", (uint32_t)A1, &name, &desc, &state, &id)) RET(0);
+  unsigned char *d = P(A2);
+  x_u2w(name, (wch *)(d + 4), 32); x_u2w(desc, (wch *)(d + 68), 128);
+  *(u32u *)(d + 324) = state;
+  x_u2w(id, (wch *)(d + 328), 128); x_u2w("", (wch *)(d + 584), 128);
+  x_log("EnumDisplayDevices -> %s", name);
+  RET(1);
+}
+API(USER32, EnumDisplayDevicesA) {
+  const char *name, *desc, *id; uint32_t state;
+  if (!display_device(A0, A0 ? (const char *)P(A0) : "", (uint32_t)A1, &name, &desc, &state, &id)) RET(0);
+  char *d = P(A2);
+  snprintf(d + 4, 32, "%s", name); snprintf(d + 36, 128, "%s", desc);
+  *(u32u *)(d + 164) = state;
+  snprintf(d + 168, 128, "%s", id); d[296] = 0;
+  x_log("EnumDisplayDevices -> %s", name);
+  RET(1);
+}
 API(USER32, EnumDisplaySettingsW) {
   if ((int32_t)A1 > 0) RET(0);
   unsigned char *d = P(A2);
-  *(u32u *)(d + 168) = 32; *(u32u *)(d + 172) = SCREEN_W; *(u32u *)(d + 176) = SCREEN_H; *(u32u *)(d + 184) = 60;
+  *(u32u *)(d + 72) |= 0x40000 | 0x80000 | 0x100000 | 0x400000;    /* fields that are valid: depth, width, height, refresh rate */
+  *(u32u *)(d + 168) = 32; *(u32u *)(d + 172) = SCREEN_W; *(u32u *)(d + 176) = SCREEN_H; *(u32u *)(d + 180) = 0; *(u32u *)(d + 184) = 60;
   RET(1);
 }
 API(USER32, EnumDisplaySettingsExW) { imp_USER32_EnumDisplaySettingsW(c); }

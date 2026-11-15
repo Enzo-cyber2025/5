@@ -11,7 +11,7 @@ from pe import PE
 
 def main():
     exe, log = sys.argv[1], sys.argv[2]
-    limit = int(sys.argv[3]) if len(sys.argv) > 3 else 140
+    limit = int(sys.argv[3]) if len(sys.argv) > 3 else 60
     text = open(log, errors="replace").read()
     mark = None
     m = re.search(r"in translated function (0x[0-9a-f]+)", text)
@@ -46,6 +46,18 @@ def main():
         count += 1
         if count >= limit:
             break
+    funcs = sorted(set(int(x, 16) for x in re.findall(r"^\[stack\] (0x[0-9a-f]+)", text, re.M)))
+
+    def before(ret, n):
+        """the last n instructions before a return address, decoded from the start of its function"""
+        starts = [f for f in funcs if f <= ret < f + 0x4000]
+        if not starts:
+            return []
+        f = max(starts)
+        lines = [(i.address, "%x: %s %s" % (i.address, i.mnemonic, i.op_str)) for i in md.disasm(code(f, ret - f), f)]
+        return [t for a_, t in lines if a_ < ret][-n:]
+
+    shown = 0
     seen = set()
     for m in re.finditer(r"^\[gstack\] \+(0x[0-9a-f]+|0) (0x[0-9a-f]+)", text, re.M):
         ret = int(m.group(2), 16)
@@ -57,6 +69,10 @@ def main():
             if ins is not None and ins.mnemonic == "call" and ins.size == back:
                 seen.add(ret)
                 print("stack +%s: returns to %#x after  %x: call %s" % (m.group(1), ret, ins.address, ins.op_str))
+                if shown < 3:
+                    shown += 1
+                    for t in before(ret, 45):
+                        print("      " + t)
                 break
 
 main()
