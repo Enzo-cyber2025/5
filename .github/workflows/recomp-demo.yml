@@ -134,15 +134,28 @@ jobs:
           bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable translation report for run ${GITHUB_RUN_ID}"
 
   build:
-    name: demo executable -> C -> ARM64 binary
+    name: demo executable -> C -> ARM64 binary (${{ matrix.variant }})
     needs: extract
     if: needs.extract.outputs.have == 'true'
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 150
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [live, fast]        # live: session settings from demo_live.conf; fast: optimised build, timed start
     steps:
       - uses: actions/checkout@v4
         with:
           ref: arena/fbb31d25-5
+      - name: Settings
+        id: cfg
+        run: |
+          . recomp/ci/demo_live.conf
+          if [ "${{ matrix.variant }}" = live ]; then
+            echo "opt=${live_opt:-O0}" >> "$GITHUB_OUTPUT"; echo "minutes=${live_minutes:-0}" >> "$GITHUB_OUTPUT"; echo "report=demo-build" >> "$GITHUB_OUTPUT"
+          else
+            echo "opt=O1" >> "$GITHUB_OUTPUT"; echo "minutes=0" >> "$GITHUB_OUTPUT"; echo "report=demo-fast" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/cache/restore@v4
         with:
           path: demo-exe
@@ -173,9 +186,12 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/lift
-          key: ets2demo-objs-arm64-v1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
+          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
       - name: Recompile, compile for ARM64, link, start
         id: build
+        env:
+          OPT: ${{ steps.cfg.outputs.opt }}
+          LIVE_MINUTES: ${{ steps.cfg.outputs.minutes }}
         run: bash recomp/ci/demo_build.sh
       - name: Keep the compiled objects
         if: steps.build.outputs.objects_new == 'true'
@@ -186,7 +202,7 @@ jobs:
       - name: Publish the report
         if: always()
         run: |
-          R=ci-results/recomp/demo-build
+          R=ci-results/recomp/${{ steps.cfg.outputs.report }}
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"

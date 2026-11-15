@@ -189,65 +189,121 @@ static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_
   pthread_cond_broadcast(&g_qc);
   pthread_mutex_unlock(&g_ql);
 }
-/* ---- pointer and scripted input ----
- * RECOMP_INPUT="seconds:x:y:click;seconds:x:y:move;seconds:key:code;..." replays input for
- * unattended runs: times count from the first time the program asks for messages. */
+/* ---- pointer, keyboard and scripted input ----
+ * Unattended runs feed input as text commands, one per line (or separated by ';'):
+ *   click X Y | move X Y | key VK | down VK | up VK | text some words | wait SECONDS
+ * RECOMP_INPUT holds commands to run from the start; RECOMP_INPUT_FILE names a file that
+ * is followed while the program runs, so commands can be added live. */
 static int g_cur_x = -1, g_cur_y, g_lbutton;
 static unsigned char g_keys[256];
-static void *input_script(void *arg) {
-  char *s = strdup((const char *)arg), *save = 0;
-  struct timespec t0;
-  clock_gettime(CLOCK_MONOTONIC, &t0);
-  for (char *tok = strtok_r(s, ";", &save); tok; tok = strtok_r(0, ";", &save)) {
-    double at = 0; int x = 0, y = 0; char what[16] = "";
-    int key = 0;
-    if (sscanf(tok, "%lf:key:%i", &at, &key) != 2) { key = 0; if (sscanf(tok, "%lf:%d:%d:%15s", &at, &x, &y, what) < 3) continue; }
-    for (;;) {
-      struct timespec now;
-      clock_gettime(CLOCK_MONOTONIC, &now);
-      double el = (double)(now.tv_sec - t0.tv_sec) + (double)(now.tv_nsec - t0.tv_nsec) / 1e9;
-      if (el >= at) break;
-      usleep(50000);
-    }
-    uint64_t h = g_focus;
-    Wnd *w = wnd(h);
-    if (!w) { x_log("scripted input at %.0f s: no window has the focus", at); continue; }
-    if (key) {
-      x_log("scripted input at %.0f s: key %#x", at, key);
-      g_keys[key & 255] = 1;
-      post(h, w->tid, 0x100, (uint64_t)key, 1);
-      usleep(150000);
-      g_keys[key & 255] = 0;
-      post(h, w->tid, 0x101, (uint64_t)key, 0xC0000001u);
-      continue;
-    }
-    uint64_t lp = ((uint64_t)(uint16_t)y << 16) | (uint16_t)x;
-    x_log("scripted input at %.0f s: pointer %d,%d %s", at, x, y, what);
-    for (int i = 1; i <= 8; i++) {                     /* approach in steps, as a hand would */
-      int px = g_cur_x + (x - g_cur_x) * i / 8, py = g_cur_y + (y - g_cur_y) * i / 8;
-      post(h, w->tid, 0x200, 0, ((uint64_t)(uint16_t)py << 16) | (uint16_t)px);
-      usleep(60000);
-    }
-    g_cur_x = x; g_cur_y = y;
-    post(h, w->tid, 0x200, 0, lp);
-    if (!strcmp(what, "click")) {
-      usleep(700000);
-      g_lbutton = 1; post(h, w->tid, 0x201, 1, lp);
-      usleep(400000);
-      g_lbutton = 0; post(h, w->tid, 0x202, 0, lp);
-    }
+static const struct { unsigned char vk, scan, ext; } g_scan[] = {
+  {0x1B, 0x01, 0}, {0x08, 0x0E, 0}, {0x09, 0x0F, 0}, {0x0D, 0x1C, 0}, {0x20, 0x39, 0}, {0x10, 0x2A, 0}, {0x11, 0x1D, 0}, {0x12, 0x38, 0},
+  {0xA0, 0x2A, 0}, {0xA1, 0x36, 0}, {0xA2, 0x1D, 0}, {0xA3, 0x1D, 1}, {0x14, 0x3A, 0},
+  {'1', 0x02, 0}, {'2', 0x03, 0}, {'3', 0x04, 0}, {'4', 0x05, 0}, {'5', 0x06, 0}, {'6', 0x07, 0}, {'7', 0x08, 0}, {'8', 0x09, 0}, {'9', 0x0A, 0}, {'0', 0x0B, 0},
+  {'Q', 0x10, 0}, {'W', 0x11, 0}, {'E', 0x12, 0}, {'R', 0x13, 0}, {'T', 0x14, 0}, {'Y', 0x15, 0}, {'U', 0x16, 0}, {'I', 0x17, 0}, {'O', 0x18, 0}, {'P', 0x19, 0},
+  {'A', 0x1E, 0}, {'S', 0x1F, 0}, {'D', 0x20, 0}, {'F', 0x21, 0}, {'G', 0x22, 0}, {'H', 0x23, 0}, {'J', 0x24, 0}, {'K', 0x25, 0}, {'L', 0x26, 0},
+  {'Z', 0x2C, 0}, {'X', 0x2D, 0}, {'C', 0x2E, 0}, {'V', 0x2F, 0}, {'B', 0x30, 0}, {'N', 0x31, 0}, {'M', 0x32, 0},
+  {0x70, 0x3B, 0}, {0x71, 0x3C, 0}, {0x72, 0x3D, 0}, {0x73, 0x3E, 0}, {0x74, 0x3F, 0}, {0x75, 0x40, 0}, {0x76, 0x41, 0}, {0x77, 0x42, 0}, {0x78, 0x43, 0}, {0x79, 0x44, 0}, {0x7A, 0x57, 0}, {0x7B, 0x58, 0},
+  {0x26, 0x48, 1}, {0x25, 0x4B, 1}, {0x27, 0x4D, 1}, {0x28, 0x50, 1}, {0x21, 0x49, 1}, {0x22, 0x51, 1}, {0x24, 0x47, 1}, {0x23, 0x4F, 1}, {0x2D, 0x52, 1}, {0x2E, 0x53, 1},
+  {0xBD, 0x0C, 0}, {0xBB, 0x0D, 0}, {0xDB, 0x1A, 0}, {0xDD, 0x1B, 0}, {0xBA, 0x27, 0}, {0xDE, 0x28, 0}, {0xC0, 0x29, 0}, {0xDC, 0x2B, 0}, {0xBC, 0x33, 0}, {0xBE, 0x34, 0}, {0xBF, 0x35, 0},
+};
+static uint32_t key_lparam(unsigned vk, int up) {
+  uint32_t lp = 1;
+  for (unsigned i = 0; i < sizeof g_scan / sizeof g_scan[0]; i++)
+    if (g_scan[i].vk == vk) { lp |= (uint32_t)g_scan[i].scan << 16 | (uint32_t)g_scan[i].ext << 24; break; }
+  return up ? lp | 0xC0000000u : lp;
+}
+API(USER32, MapVirtualKeyW) {
+  uint32_t code = (uint32_t)A0, type = (uint32_t)A1;
+  for (unsigned i = 0; i < sizeof g_scan / sizeof g_scan[0]; i++) {
+    if ((type == 0 || type == 4) && g_scan[i].vk == code) RET(g_scan[i].scan);
+    if ((type == 1 || type == 3) && g_scan[i].scan == (code & 0xFF) && g_scan[i].vk < 0xA0 && !g_scan[i].ext) RET(g_scan[i].vk);
   }
-  free(s);
+  if (type == 2) RET((code >= 'A' && code <= 'Z') || (code >= '0' && code <= '9') || code == ' ' ? code : 0);
+  RET(0);
+}
+static void input_key(uint64_t h, Wnd *w, unsigned vk, int down, int up) {
+  if (down) { g_keys[vk & 255] = 1; post(h, w->tid, 0x100, vk, key_lparam(vk, 0)); }
+  if (down && up) usleep(150000);
+  if (up) { g_keys[vk & 255] = 0; post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
+}
+static void input_do(char *cmd) {
+  while (*cmd == ' ') cmd++;
+  char *end = cmd + strlen(cmd);
+  while (end > cmd && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' ')) *--end = 0;
+  if (!*cmd || *cmd == '#') return;
+  double secs = 0; int x = 0, y = 0, vk = 0;
+  if (sscanf(cmd, "wait %lf", &secs) == 1) { usleep((useconds_t)(secs * 1e6)); return; }
+  uint64_t h = g_focus;
+  Wnd *w = wnd(h);
+  if (!w) { x_log("input \"%s\": no window has the focus", cmd); return; }
+  x_log("input: %s", cmd);
+  if (sscanf(cmd, "key %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 1); return; }
+  if (sscanf(cmd, "down %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 0); return; }
+  if (sscanf(cmd, "up %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 0, 1); return; }
+  if (!strncmp(cmd, "text ", 5)) {
+    for (const unsigned char *t = (const unsigned char *)cmd + 5; *t; t++) {
+      unsigned ch = *t, k = ch >= 'a' && ch <= 'z' ? ch - 32 : ch;
+      post(h, w->tid, 0x100, k, key_lparam(k, 0));
+      post(h, w->tid, 0x102, ch, key_lparam(k, 0));
+      usleep(120000);
+      post(h, w->tid, 0x101, k, key_lparam(k, 1));
+      usleep(120000);
+    }
+    return;
+  }
+  int click = sscanf(cmd, "click %d %d", &x, &y) == 2;
+  if (!click && sscanf(cmd, "move %d %d", &x, &y) != 2) { x_log("input: command not understood"); return; }
+  for (int i = 1; i <= 8; i++) {                       /* approach in steps, as a hand would */
+    int px = g_cur_x + (x - g_cur_x) * i / 8, py = g_cur_y + (y - g_cur_y) * i / 8;
+    post(h, w->tid, 0x200, 0, ((uint64_t)(uint16_t)py << 16) | (uint16_t)px);
+    usleep(60000);
+  }
+  g_cur_x = x; g_cur_y = y;
+  uint64_t lp = ((uint64_t)(uint16_t)y << 16) | (uint16_t)x;
+  post(h, w->tid, 0x200, 0, lp);
+  if (click) {
+    usleep(700000);
+    g_lbutton = 1; post(h, w->tid, 0x201, 1, lp);
+    usleep(400000);
+    g_lbutton = 0; post(h, w->tid, 0x202, 0, lp);
+  }
+}
+static void *input_script(void *arg) {
+  (void)arg;
+  const char *e = getenv("RECOMP_INPUT");
+  if (e && *e) {
+    char *s = strdup(e), *save = 0;
+    for (char *tok = strtok_r(s, ";", &save); tok; tok = strtok_r(0, ";", &save)) input_do(tok);
+    free(s);
+  }
+  const char *path = getenv("RECOMP_INPUT_FILE");
+  if (!path || !*path) return 0;
+  long pos = 0;
+  char line[1024];
+  for (;;) {                                           /* follow the file: run each complete line once */
+    FILE *f = fopen(path, "r");
+    if (f) {
+      fseek(f, pos, SEEK_SET);
+      while (fgets(line, sizeof line, f)) {
+        if (!strchr(line, '\n')) break;                /* still being written */
+        pos = ftell(f);
+        input_do(line);
+      }
+      fclose(f);
+    }
+    usleep(300000);
+  }
   return 0;
 }
 static void input_start(void) {
   static int started;
   if (__sync_lock_test_and_set(&started, 1)) return;
   if (g_cur_x < 0) { g_cur_x = screen_w() / 2; g_cur_y = screen_h() / 2; }
-  const char *e = getenv("RECOMP_INPUT");
-  if (!e || !*e) return;
+  const char *e = getenv("RECOMP_INPUT"), *f = getenv("RECOMP_INPUT_FILE");
+  if (!(e && *e) && !(f && *f)) return;
   pthread_t th;
-  if (!pthread_create(&th, 0, input_script, (void *)e)) pthread_detach(th);
+  if (!pthread_create(&th, 0, input_script, 0)) pthread_detach(th);
 }
 API(USER32, GetCursorPos) { input_start(); u32u *p = P(A0); p[0] = (uint32_t)g_cur_x; p[1] = (uint32_t)g_cur_y; RET(1); }
 API(USER32, SetCursorPos) { RET(1); }                  /* the pointer stays where the input put it */

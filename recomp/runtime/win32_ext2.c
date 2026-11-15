@@ -289,7 +289,6 @@ API(USER32, SetCapture) { RET(0); }
 API(USER32, ReleaseCapture) { RET(1); }
 API(USER32, GetKeyboardState) { memset(P(A0), 0, 256); RET(1); }
 API(USER32, GetKeyboardLayout) { RET(0x04090409); }
-API(USER32, MapVirtualKeyW) { RET(0); }
 API(USER32, GetDC) { RET(0xDC000001); }
 API(USER32, ReleaseDC) { RET(1); }
 API(USER32, MonitorFromWindow) { RET(0x30010001); }

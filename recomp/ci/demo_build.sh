@@ -7,7 +7,7 @@
 set -uo pipefail
 OUT="$RUNNER_TEMP/demo-build-report"; mkdir -p "$OUT"
 EXE="$PWD/demo-exe/eurotrucks2_x64.exe"; L="$RUNNER_TEMP/lift"; RT="$PWD/recomp/runtime"; HERE="$PWD"
-J="$(nproc)"
+J="$(nproc)"; OPT="${OPT:-O0}"
 echo "machine: $(uname -m), $J cores, $(cc --version | head -1)" | tee "$OUT/build.log"
 if [ -f "$L/objects.ok" ]; then
   echo "translated C already compiled (cache): $(ls "$L"/*.o | wc -l) objects" | tee -a "$OUT/build.log"
@@ -23,9 +23,9 @@ else
   cd "$L"
   t0=$(date +%s)
   ls lift_*.c | xargs -P "$J" -I{} sh -c \
-    "timeout 2400 cc -O0 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt"
+    "timeout ${OPT_TIMEOUT:-1500} cc -$OPT -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || { echo {} >> slow.txt; timeout 2400 cc -O0 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt; }"
   {
-    echo "compile time: $(( $(date +%s) - t0 )) s"
+    echo "compile time: $(( $(date +%s) - t0 )) s at -$OPT; files that fell back to -O0: $( [ -f slow.txt ] && wc -l < slow.txt || echo 0 )"
     echo "objects: $(ls *.o 2>/dev/null | wc -l)"
     echo "files that failed to compile: $( [ -f fails.txt ] && wc -l < fails.txt || echo 0 )"
     if [ -f fails.txt ]; then
@@ -35,7 +35,7 @@ else
   } 2>&1 | tee -a "$OUT/build.log"
   if [ ! -f fails.txt ]; then
     grep -o '^{"[^}]*' table.c | grep -v '^{0x' > imports.lst || true     # {"dll","name",address,symbol
-    rm -f lift_*.c *.err table.c.o meta.json report.json                   # keep objects, table.c and funcs.h only
+    rm -f lift_*.c *.err slow.txt table.c.o meta.json report.json                   # keep objects, table.c and funcs.h only
     touch objects.ok
     [ -n "${GITHUB_OUTPUT:-}" ] && echo "objects_new=true" >> "$GITHUB_OUTPUT"
   fi
@@ -73,11 +73,22 @@ echo "game directory: $(find "$ROOT/c/game" -type f | wc -l) files, $(du -sm "$R
 FRAMES="$W/frames"; mkdir -p "$FRAMES"
 ARGS="${GAME_ARGS:--rdevice gl -nointro -unlimitedlog}"
 echo "game arguments: $ARGS" | tee -a "$OUT/build.log"
-INPUT="${GAME_INPUT:-75:787:533:click}"                                  # unattended: "Run in Demo mode" on the activation screen
-echo "scripted input: $INPUT" | tee -a "$OUT/build.log"
-RECOMP_INPUT="$INPUT" RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_FRAME_DIR="$FRAMES" RECOMP_TOLERANT=1 RECOMP_LOG=2 RECOMP_TAIL_ON_MESSAGE=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} \
-  timeout -s KILL ${RUN_SECONDS:-210} ./demo.bin > run.out 2> run.err
-rc=$?
+INPUT="${GAME_INPUT:-wait 75;click 787 533}"                             # unattended: "Run in Demo mode" on the activation screen
+export RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_TOLERANT=1 RECOMP_LOG=2 RECOMP_TAIL_ON_MESSAGE=1 RECOMP_TRACE_IMPORTS=${TRACE:-300}
+if [ "${LIVE_MINUTES:-0}" -gt 0 ]; then
+  # Live session: the game runs in the background and takes input commands published on the branch.
+  echo "live session: $LIVE_MINUTES minutes" | tee -a "$OUT/build.log"
+  : > "$W/input.txt"
+  RECOMP_INPUT_FILE="$W/input.txt" RECOMP_FRAME_LATEST="$W/latest.ppm" RECOMP_FRAME_PERIOD=2 ./demo.bin > run.out 2> run.err &
+  GAME=$!
+  ( cd "$HERE" && bash recomp/ci/demo_live.sh "$GAME" "$W" "$ROOT" "$LIVE_MINUTES" ) 2>&1 | tail -40 | tee -a "$OUT/build.log"
+  if kill -0 "$GAME" 2>/dev/null; then kill -9 "$GAME"; wait "$GAME" 2>/dev/null; rc=137; else wait "$GAME"; rc=$?; fi
+  [ -f "$W/latest.ppm" ] && cp "$W/latest.ppm" "$FRAMES/frame_99999.ppm"
+else
+  echo "scripted input: $INPUT" | tee -a "$OUT/build.log"
+  RECOMP_INPUT="$INPUT" RECOMP_FRAME_DIR="$FRAMES" timeout -s KILL ${RUN_SECONDS:-210} ./demo.bin > run.out 2> run.err
+  rc=$?
+fi
 {
   echo "run exit: $rc$( [ $rc = 137 ] && echo ' (still running when the time limit was reached)')"
   echo "Windows API calls traced: $(grep -c '^\[api\]' run.err); distinct missing functions called: $(grep -c '^\[missing\]' run.err)"

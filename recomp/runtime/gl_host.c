@@ -178,10 +178,13 @@ API(GDI32, GetPixelFormat) { RET(1); }
 static unsigned long g_frames;
 static void save_frame(void) {
   const char *dir = getenv("RECOMP_FRAME_DIR");
+  const char *latest = getenv("RECOMP_FRAME_LATEST");   /* one file, replaced each time (live sessions) */
   unsigned long n = g_frames;
-  static time_t last;                           /* the first frames, then one every 8 seconds */
+  static time_t last;                           /* the first frames, then one every few seconds */
+  static int period;
+  if (!period) { const char *e = getenv("RECOMP_FRAME_PERIOD"); period = e && atoi(e) > 0 ? atoi(e) : 8; }
   time_t now = time(0);
-  if (!dir || n > 200000 || !(n < 2 || now - last >= 8)) return;
+  if ((!dir && !latest) || !(n < 2 || now - last >= period)) return;
   last = now;
   void (*GetIntegerv)(unsigned, int *) = gl_sym("glGetIntegerv");
   void (*BindFramebuffer)(unsigned, unsigned) = gl_sym("glBindFramebuffer");
@@ -197,13 +200,20 @@ static void save_frame(void) {
   unsigned char *px = malloc((size_t)E.w * (size_t)E.h * 4);
   ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, px);
   BindFramebuffer(0x8CA8, (unsigned)rfb); BindBuffer(0x88EB, (unsigned)pbo); PixelStorei(0x0D05, align); PixelStorei(0x0D02, rowlen); PixelStorei(0x0D03, skipr); PixelStorei(0x0D04, skipp);
-  char path[700];
-  snprintf(path, sizeof path, "%s/frame_%05lu.ppm", dir, n);
-  FILE *f = fopen(path, "wb");
+  char path[700], tmp[720];
+  if (latest) snprintf(path, sizeof path, "%s", latest); else snprintf(path, sizeof path, "%s/frame_%05lu.ppm", dir, n);
+  snprintf(tmp, sizeof tmp, "%s.part", path);
+  FILE *f = fopen(tmp, "wb");
   if (f) {
+    unsigned char *row = malloc((size_t)E.w * 3);
     fprintf(f, "P6\n%d %d\n255\n", E.w, E.h);
-    for (int y = E.h - 1; y >= 0; y--) for (int x = 0; x < E.w; x++) fwrite(px + ((size_t)y * (size_t)E.w + (size_t)x) * 4, 1, 3, f);
+    for (int y = E.h - 1; y >= 0; y--) {
+      for (int x = 0; x < E.w; x++) memcpy(row + (size_t)x * 3, px + ((size_t)y * (size_t)E.w + (size_t)x) * 4, 3);
+      fwrite(row, 3, (size_t)E.w, f);
+    }
+    free(row);
     fclose(f);
+    rename(tmp, path);                           /* readers never see a half-written frame */
   }
   free(px);
 }
@@ -211,7 +221,15 @@ API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
   save_frame();
   g_frames++;
-  if (g_frames == 1 || g_frames % 100 == 0) glog("frames presented: %lu", g_frames);
+  if (g_frames == 1 || g_frames % 100 == 0) {
+    static struct timespec prev;
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    double dt = (double)(now.tv_sec - prev.tv_sec) + (double)(now.tv_nsec - prev.tv_nsec) / 1e9;
+    if (g_frames == 1 || dt <= 0) glog("frames presented: %lu", g_frames);
+    else glog("frames presented: %lu (%.1f per second over the last 100)", g_frames, 100.0 / dt);
+    prev = now;
+  }
   E.SwapBuffers(E.dpy, t_cur->surf);
   RET(1);
 }
