@@ -1,5 +1,5 @@
-session second: 43 of 3300; game running: yes; screenshots published: 0
-screen file age: 13 s
+session second: 164 of 3300; game running: yes; screenshots published: 1
+screen file age: 0 s
 commands taken so far: 7
 --- last input commands
 click 787 533
@@ -9,14 +9,9 @@ text Enzo
 wait 2
 click 625 499
 --- OpenGL
-[gl] frames presented: 1
+[gl] frames presented: 100 (2.0 per second over the last 100)
+[gl] frames presented: 200 (1.7 per second over the last 100)
 --- the game's log, last lines
-00:00:24.229 : <WARNING> Ignoring obsolete attribute 'hdr' of unit '_nameless.config.ati.hd.4550' (of type 'default_setup_config').
-00:00:24.229 : <WARNING> Ignoring obsolete attribute 'hdr' of unit '_nameless.config.nv.gs.8400' (of type 'default_setup_config').
-00:00:24.247 : [gfx] Considered entries:
-00:00:24.247 :   Generic >300MB
-00:00:25.298 : <ERROR> [gdi] error getting gamma ramp on 0Ô,A
-00:00:25.299 : <ERROR> [fmod] (28) An error occurred that wasn't supposed to.  Contact support.
 00:00:25.299 : <ERROR> [sound] Failed to create 'fmod studio system'.
 00:00:25.299 : <ERROR> [sound] Initialization of the sound system failed!
 00:00:25.299 : <ERROR> [sound] Failed to initialize internal sound system.
@@ -25,17 +20,23 @@ click 625 499
 00:00:26.500 : dispatch
 00:00:26.632 : exit
 00:00:29.896 : [bullet] Starting physics server: Bullet
+00:01:44.473 : mm_flush_repeatedly
+00:01:44.498 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:44.498 : Local profiles backup complete
+00:01:44.498 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:44.499 : Steam profiles backup complete
+00:01:44.499 : Profiles backup complete
 --- runtime, last lines
-[w32] CoCreateInstance: class 00021401 not provided
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[gl] frames presented: 1
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] input: click 625 165
+[w32] input: text Enzo
+[w32] input: click 625 499
+[gl] frames presented: 200 (1.7 per second over the last 100)
 --- missing Windows functions called so far
 [missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
 [missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
