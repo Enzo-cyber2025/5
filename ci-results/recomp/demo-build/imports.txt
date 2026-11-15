@@ -103,7 +103,7 @@ NO  fmod.dll!?setVolume@ChannelControl@FMOD@@QEAA?AW4FMOD_RESULT@@M@Z
 NO  fmod.dll!?stop@ChannelControl@FMOD@@QEAA?AW4FMOD_RESULT@@XZ
 NO  GDI32.dll!Arc
 NO  GDI32.dll!BitBlt
-NO  GDI32.dll!ChoosePixelFormat
+yes GDI32.dll!ChoosePixelFormat
 NO  GDI32.dll!CombineRgn
 NO  GDI32.dll!CreateBitmap
 NO  GDI32.dll!CreateBitmapIndirect
@@ -124,7 +124,7 @@ yes GDI32.dll!CreateSolidBrush
 yes GDI32.dll!DeleteDC
 NO  GDI32.dll!DeleteEnhMetaFile
 yes GDI32.dll!DeleteObject
-NO  GDI32.dll!DescribePixelFormat
+yes GDI32.dll!DescribePixelFormat
 NO  GDI32.dll!Ellipse
 NO  GDI32.dll!EnumFontFamiliesExW
 NO  GDI32.dll!EqualRgn
@@ -187,7 +187,7 @@ NO  GDI32.dll!SetGraphicsMode
 NO  GDI32.dll!SetLayout
 NO  GDI32.dll!SetMapMode
 NO  GDI32.dll!SetPixel
-NO  GDI32.dll!SetPixelFormat
+yes GDI32.dll!SetPixelFormat
 NO  GDI32.dll!SetPolyFillMode
 NO  GDI32.dll!SetROP2
 NO  GDI32.dll!SetStretchBltMode
@@ -199,7 +199,7 @@ NO  GDI32.dll!SetWindowOrgEx
 NO  GDI32.dll!SetWorldTransform
 NO  GDI32.dll!StretchBlt
 NO  GDI32.dll!StretchDIBits
-NO  GDI32.dll!SwapBuffers
+yes GDI32.dll!SwapBuffers
 yes IMM32.dll!ImmAssociateContext
 NO  IMM32.dll!ImmGetCandidateListW
 NO  IMM32.dll!ImmGetCompositionStringW
@@ -453,7 +453,7 @@ NO  USER32.dll!BeginDeferWindowPos
 NO  USER32.dll!BeginPaint
 yes USER32.dll!BringWindowToTop
 yes USER32.dll!CallNextHookEx
-NO  USER32.dll!CallWindowProcW
+yes USER32.dll!CallWindowProcW
 yes USER32.dll!ChangeDisplaySettingsExW
 NO  USER32.dll!CheckMenuItem
 NO  USER32.dll!CheckMenuRadioItem

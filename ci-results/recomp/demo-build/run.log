@@ -8,6 +8,7 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [message-box] Euro Truck Simulator 2: The game filesystem failed to initialize, aborting now.
 --- program output (stdout), last part
 
+--- OpenGL
 --- runtime log, first part
 [w32] module not provided: api-ms-win-core-synch-l1-2-0
 [w32] module not provided: api-ms-win-core-fibers-l1-1-1
@@ -15,20 +16,6 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [w32] module not provided: api-ms-win-core-fibers-l1-1-1
 [w32] module not provided: api-ms-win-core-localization-l1-2-1
 [w32] module not provided: api-ms-win-core-synch-l1-2-0.dll
-[w32] GetProcAddress: CreateThreadpoolTimer is not provided
-[w32] GetProcAddress: SetThreadpoolTimer is not provided
-[w32] GetProcAddress: WaitForThreadpoolTimerCallbacks is not provided
-[w32] GetProcAddress: CloseThreadpoolTimer is not provided
-[w32] GetProcAddress: CreateThreadpoolWait is not provided
-[w32] GetProcAddress: SetThreadpoolWait is not provided
-[w32] GetProcAddress: CloseThreadpoolWait is not provided
-[w32] GetProcAddress: FreeLibraryWhenCallbackReturns is not provided
-[w32] GetProcAddress: CreateSymbolicLinkW is not provided
-[w32] GetProcAddress: GetFileInformationByHandleEx is not provided
-[w32] GetProcAddress: SetFileInformationByHandle is not provided
-[w32] GetProcAddress: CreateThreadpoolWork is not provided
-[w32] GetProcAddress: SubmitThreadpoolWork is not provided
-[w32] GetProcAddress: CloseThreadpoolWork is not provided
 [w32] module not provided: api-ms-win-core-string-l1-1-0
 [w32] module not provided: api-ms-win-core-datetime-l1-1-1
 [w32] module not provided: api-ms-win-core-localization-obsolete-l1-2-0
@@ -37,7 +24,7 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt (access 0xc0000000, disposition 1) -> not opened (No such file or directory)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
 [w32] module not provided: Version.dll
 [w32] module not provided: dinput8.dll
 [w32] module not provided: xinput1_4.dll
@@ -46,6 +33,9 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] FindFirstFile ../../effect.scs -> found
 [w32] CreateFile C:\game\effect.scs -> ok (read)
+--- functions asked for by name that the runtime does not provide
+CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
+eadpoolTimerCallbacks 
 --- runtime log, last part
 [w32] module not provided: api-ms-win-core-synch-l1-2-0
 [w32] module not provided: api-ms-win-core-fibers-l1-1-1
@@ -53,20 +43,6 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [w32] module not provided: api-ms-win-core-fibers-l1-1-1
 [w32] module not provided: api-ms-win-core-localization-l1-2-1
 [w32] module not provided: api-ms-win-core-synch-l1-2-0.dll
-[w32] GetProcAddress: CreateThreadpoolTimer is not provided
-[w32] GetProcAddress: SetThreadpoolTimer is not provided
-[w32] GetProcAddress: WaitForThreadpoolTimerCallbacks is not provided
-[w32] GetProcAddress: CloseThreadpoolTimer is not provided
-[w32] GetProcAddress: CreateThreadpoolWait is not provided
-[w32] GetProcAddress: SetThreadpoolWait is not provided
-[w32] GetProcAddress: CloseThreadpoolWait is not provided
-[w32] GetProcAddress: FreeLibraryWhenCallbackReturns is not provided
-[w32] GetProcAddress: CreateSymbolicLinkW is not provided
-[w32] GetProcAddress: GetFileInformationByHandleEx is not provided
-[w32] GetProcAddress: SetFileInformationByHandle is not provided
-[w32] GetProcAddress: CreateThreadpoolWork is not provided
-[w32] GetProcAddress: SubmitThreadpoolWork is not provided
-[w32] GetProcAddress: CloseThreadpoolWork is not provided
 [w32] module not provided: api-ms-win-core-string-l1-1-0
 [w32] module not provided: api-ms-win-core-datetime-l1-1-1
 [w32] module not provided: api-ms-win-core-localization-obsolete-l1-2-0
@@ -86,7 +62,7 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt (access 0xc0000000, disposition 1) -> not opened (No such file or directory)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
 [w32] module not provided: Version.dll
 [w32] module not provided: dinput8.dll
 [w32] module not provided: xinput1_4.dll
