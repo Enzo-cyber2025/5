@@ -73,8 +73,10 @@ echo "game directory: $(find "$ROOT/c/game" -type f | wc -l) files, $(du -sm "$R
 FRAMES="$W/frames"; mkdir -p "$FRAMES"
 ARGS="${GAME_ARGS:--rdevice gl -nointro -unlimitedlog}"
 echo "game arguments: $ARGS" | tee -a "$OUT/build.log"
-RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_FRAME_DIR="$FRAMES" RECOMP_TOLERANT=1 RECOMP_LOG=2 RECOMP_TAIL_ON_MESSAGE=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} \
-  timeout -s KILL ${RUN_SECONDS:-150} ./demo.bin > run.out 2> run.err
+INPUT="${GAME_INPUT:-75:787:533:click}"                                  # unattended: "Run in Demo mode" on the activation screen
+echo "scripted input: $INPUT" | tee -a "$OUT/build.log"
+RECOMP_INPUT="$INPUT" RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_FRAME_DIR="$FRAMES" RECOMP_TOLERANT=1 RECOMP_LOG=2 RECOMP_TAIL_ON_MESSAGE=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} \
+  timeout -s KILL ${RUN_SECONDS:-210} ./demo.bin > run.out 2> run.err
 rc=$?
 {
   echo "run exit: $rc$( [ $rc = 137 ] && echo ' (still running when the time limit was reached)')"
@@ -122,7 +124,7 @@ import os, struct, sys, zlib
 src, out = sys.argv[1], sys.argv[2]
 names = sorted(n for n in os.listdir(src) if n.endswith(".ppm"))
 print("frames saved by the run:", len(names))
-pick = names[:2] + names[2::max(1, (len(names) - 2) // 4 or 1)][-4:] if len(names) > 6 else names
+pick = [names[round(i * (len(names) - 1) / 13)] for i in range(14)] if len(names) > 14 else names
 for n in dict.fromkeys(pick):
     with open(os.path.join(src, n), "rb") as f:
         assert f.readline().strip() == b"P6"

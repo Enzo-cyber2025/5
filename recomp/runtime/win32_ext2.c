@@ -282,15 +282,11 @@ API(USER32, AdjustWindowRect) { RET(1); }
 API(USER32, AdjustWindowRectEx) { RET(1); }
 API(USER32, ClientToScreen) { RET(1); }
 API(USER32, ScreenToClient) { RET(1); }
-API(USER32, GetCursorPos) { rect(A0, SCREEN_W / 2, SCREEN_H / 2, 0, 0); RET(1); }
-API(USER32, SetCursorPos) { RET(1); }
 API(USER32, SetCursor) { RET(0); }
 API(USER32, ShowCursor) { RET(0); }
 API(USER32, ClipCursor) { RET(1); }
 API(USER32, SetCapture) { RET(0); }
 API(USER32, ReleaseCapture) { RET(1); }
-API(USER32, GetKeyState) { RET(0); }
-API(USER32, GetAsyncKeyState) { RET(0); }
 API(USER32, GetKeyboardState) { memset(P(A0), 0, 256); RET(1); }
 API(USER32, GetKeyboardLayout) { RET(0x04090409); }
 API(USER32, MapVirtualKeyW) { RET(0); }

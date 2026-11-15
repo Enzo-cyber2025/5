@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 typedef void *EGLDisplay, *EGLConfig, *EGLSurface, *EGLContext;
 static struct {
@@ -178,7 +179,10 @@ static unsigned long g_frames;
 static void save_frame(void) {
   const char *dir = getenv("RECOMP_FRAME_DIR");
   unsigned long n = g_frames;
-  if (!dir || !(n < 3 || n % 30 == 0) || n > 3000) return;
+  static time_t last;                           /* the first frames, then one every 8 seconds */
+  time_t now = time(0);
+  if (!dir || n > 200000 || !(n < 2 || now - last >= 8)) return;
+  last = now;
   void (*GetIntegerv)(unsigned, int *) = gl_sym("glGetIntegerv");
   void (*BindFramebuffer)(unsigned, unsigned) = gl_sym("glBindFramebuffer");
   void (*BindBuffer)(unsigned, unsigned) = gl_sym("glBindBuffer");

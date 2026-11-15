@@ -189,6 +189,71 @@ static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_
   pthread_cond_broadcast(&g_qc);
   pthread_mutex_unlock(&g_ql);
 }
+/* ---- pointer and scripted input ----
+ * RECOMP_INPUT="seconds:x:y:click;seconds:x:y:move;seconds:key:code;..." replays input for
+ * unattended runs: times count from the first time the program asks for messages. */
+static int g_cur_x = -1, g_cur_y, g_lbutton;
+static unsigned char g_keys[256];
+static void *input_script(void *arg) {
+  char *s = strdup((const char *)arg), *save = 0;
+  struct timespec t0;
+  clock_gettime(CLOCK_MONOTONIC, &t0);
+  for (char *tok = strtok_r(s, ";", &save); tok; tok = strtok_r(0, ";", &save)) {
+    double at = 0; int x = 0, y = 0; char what[16] = "";
+    int key = 0;
+    if (sscanf(tok, "%lf:key:%i", &at, &key) != 2) { key = 0; if (sscanf(tok, "%lf:%d:%d:%15s", &at, &x, &y, what) < 3) continue; }
+    for (;;) {
+      struct timespec now;
+      clock_gettime(CLOCK_MONOTONIC, &now);
+      double el = (double)(now.tv_sec - t0.tv_sec) + (double)(now.tv_nsec - t0.tv_nsec) / 1e9;
+      if (el >= at) break;
+      usleep(50000);
+    }
+    uint64_t h = g_focus;
+    Wnd *w = wnd(h);
+    if (!w) { x_log("scripted input at %.0f s: no window has the focus", at); continue; }
+    if (key) {
+      x_log("scripted input at %.0f s: key %#x", at, key);
+      g_keys[key & 255] = 1;
+      post(h, w->tid, 0x100, (uint64_t)key, 1);
+      usleep(150000);
+      g_keys[key & 255] = 0;
+      post(h, w->tid, 0x101, (uint64_t)key, 0xC0000001u);
+      continue;
+    }
+    uint64_t lp = ((uint64_t)(uint16_t)y << 16) | (uint16_t)x;
+    x_log("scripted input at %.0f s: pointer %d,%d %s", at, x, y, what);
+    for (int i = 1; i <= 8; i++) {                     /* approach in steps, as a hand would */
+      int px = g_cur_x + (x - g_cur_x) * i / 8, py = g_cur_y + (y - g_cur_y) * i / 8;
+      post(h, w->tid, 0x200, 0, ((uint64_t)(uint16_t)py << 16) | (uint16_t)px);
+      usleep(60000);
+    }
+    g_cur_x = x; g_cur_y = y;
+    post(h, w->tid, 0x200, 0, lp);
+    if (!strcmp(what, "click")) {
+      usleep(700000);
+      g_lbutton = 1; post(h, w->tid, 0x201, 1, lp);
+      usleep(400000);
+      g_lbutton = 0; post(h, w->tid, 0x202, 0, lp);
+    }
+  }
+  free(s);
+  return 0;
+}
+static void input_start(void) {
+  static int started;
+  if (__sync_lock_test_and_set(&started, 1)) return;
+  if (g_cur_x < 0) { g_cur_x = screen_w() / 2; g_cur_y = screen_h() / 2; }
+  const char *e = getenv("RECOMP_INPUT");
+  if (!e || !*e) return;
+  pthread_t th;
+  if (!pthread_create(&th, 0, input_script, (void *)e)) pthread_detach(th);
+}
+API(USER32, GetCursorPos) { input_start(); u32u *p = P(A0); p[0] = (uint32_t)g_cur_x; p[1] = (uint32_t)g_cur_y; RET(1); }
+API(USER32, SetCursorPos) { RET(1); }                  /* the pointer stays where the input put it */
+API(USER32, GetKeyState) { uint32_t k = (uint32_t)A0 & 255; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
+API(USER32, GetAsyncKeyState) { uint32_t k = (uint32_t)A0 & 255; RET(k == 1 ? (g_lbutton ? 0x8000 : 0) : g_keys[k] ? 0x8000 : 0); }
+
 /* with g_ql held */
 static int take(uint64_t out, uint64_t filter, uint32_t lo, uint32_t hi, int remove) {
   uint32_t me = my_tid();
@@ -227,7 +292,7 @@ static uint64_t get(CPU *c) {
   pthread_mutex_unlock(&g_ql);
   return *(u32u *)((char *)P(A0) + 8) != 0x12;              /* WM_QUIT ends the loop */
 }
-API(USER32, PeekMessageW) { RET(peek(c)); }
+API(USER32, PeekMessageW) { input_start(); RET(peek(c)); }
 API(USER32, PeekMessageA) { RET(peek(c)); }
 API(USER32, GetMessageW) { RET(get(c)); }
 API(USER32, GetMessageA) { RET(get(c)); }
