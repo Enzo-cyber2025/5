@@ -1,59 +1,60 @@
-11-15 16:23:50.268   227   274 V BackupManagerService: [UserID:0] restoreAtInstall pkg=dev.recomp.scene token=1 restoreSet=0
-11-15 16:23:50.276   843   896 D SessionCommitReceiver: Removing PromiseIcon for package: dev.recomp.scene, install reason: 0, alreadyAddedPromiseIcon: false
-11-15 16:23:50.278   809   809 D CarrierSvcBindHelper: onPackageAdded: dev.recomp.scene
-11-15 16:23:50.281   227   564 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10087, mPackageName='dev.recomp.scene, mAppProcessToken='null'}
-11-15 16:23:50.292   599   599 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: dev.recomp.scene, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
-11-15 16:23:50.290   809   809 D CarrierSvcBindHelper: onPackageModified: dev.recomp.scene
-11-15 16:23:50.312   227  1561 V SplashScreenExceptionList: SplashScreen checking exception for package dev.recomp.scene (target sdk:34) -> false
-11-15 16:23:50.313   227  1561 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.recomp.scene/android.app.NativeActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-11-15 16:23:50.313   594   658 V WindowManagerShell: Transition requested: android.os.BinderProxy@2d16835 TransitionRequestInfo { type = 1, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.recomp.scene/android.app.NativeActivity } baseActivity=ComponentInfo{dev.recomp.scene/android.app.NativeActivity} topActivity=ComponentInfo{dev.recomp.scene/android.app.NativeActivity} origActivity=null realActivity=ComponentInfo{dev.recomp.scene/android.app.NativeActivity} numActivities=1 lastActiveTime=206854 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ee7b4ca} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ff9b63b android.app.NativeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isTopActivityTransparent=false locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null, flags = 0 }
-11-15 16:23:50.339   227   257 I ActivityManager: Start proc 1868:dev.recomp.scene/u0a87 for next-top-activity {dev.recomp.scene/android.app.NativeActivity}
-11-15 16:23:50.344  1868  1868 I ev.recomp.scene: Late-enabling -Xcheck:jni
-11-15 16:23:50.357  1868  1868 I ev.recomp.scene: Using CollectorTypeCC GC.
-11-15 16:23:50.367   227   645 D CoreBackPreview: Window{c849bb1 u0 Splash Screen dev.recomp.scene}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@882c1a5, mPriority=0, mIsAnimationCallback=false}
-11-15 16:23:50.376  1868  1868 D nativeloader: Configuring clns-4 for other apk . target_sdk_version=34, uses_libraries=, library_path=/data/app/~~sBIcbbhY8HM_w7hoR2RLQQ==/dev.recomp.scene-Y_irisR3pp2SZHTEJ9RZlg==/lib/arm64:/data/app/~~sBIcbbhY8HM_w7hoR2RLQQ==/dev.recomp.scene-Y_irisR3pp2SZHTEJ9RZlg==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/dev.recomp.scene
-11-15 16:23:50.379   227   245 V WindowManager: Sent Transition #6 createdAt=11-15 16:23:50.308 via request=TransitionRequestInfo { type = 1, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.recomp.scene/android.app.NativeActivity } baseActivity=ComponentInfo{dev.recomp.scene/android.app.NativeActivity} topActivity=ComponentInfo{dev.recomp.scene/android.app.NativeActivity} origActivity=null realActivity=ComponentInfo{dev.recomp.scene/android.app.NativeActivity} numActivities=1 lastActiveTime=206854 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c2caa34 Task{2737cc5 #8 type=standard A=10087:dev.recomp.scene}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{318805d android.app.NativeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isTopActivityTransparent=false locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null, flags = 0 }
-11-15 16:23:50.379   227   245 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c2caa34 Task{2737cc5 #8 type=standard A=10087:dev.recomp.scene}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xb0e2346 sb=Rect(0, 0 - 1280, 720) eb=Rect(0, 0 - 1280, 720) d=0},{WCT{RemoteToken{afaaea3 Task{cc8cf61 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x1d2b980 sb=Rect(0, 0 - 1280, 720) eb=Rect(0, 0 - 1280, 720) d=0}]}
-11-15 16:23:50.387  1868  1868 V GraphicsEnvironment: ANGLE GameManagerService for dev.recomp.scene: false
-11-15 16:23:50.387  1868  1868 V GraphicsEnvironment: dev.recomp.scene is not listed in per-application setting
-11-15 16:23:50.412    32    32 E vold    : Failed to set project id on /data/media/0/Android/obb/dev.recomp.scene/: Operation not supported on transport endpoint
-11-15 16:23:50.414    32    32 E vold    : Failed to set project id on /data/media/0/Android/data/dev.recomp.scene/: Operation not supported on transport endpoint
-11-15 16:23:50.414    32    32 E vold    : Failed to set project id on /data/media/0/Android/data/dev.recomp.scene/files/: Operation not supported on transport endpoint
-11-15 16:23:50.414  1868  1868 I RECOMP  : RECOMP_HOST cpu=arm64-v8a
-11-15 16:23:50.414  1868  1868 I RECOMP  : recompiled program: 36864 bytes of original image embedded as data, files in /data/user/0/dev.recomp.scene/files
-11-15 16:23:50.436   227   645 D CoreBackPreview: Window{a448693 u0 dev.recomp.scene/android.app.NativeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7d5f685, mPriority=0, mIsAnimationCallback=false}
-11-15 16:23:50.440  1868  1868 I RECOMP  : RECOMP_WINDOW 1280x720
-11-15 16:23:50.444   227   245 W ziparchive: Unable to open '/data/app/~~sBIcbbhY8HM_w7hoR2RLQQ==/dev.recomp.scene-Y_irisR3pp2SZHTEJ9RZlg==/base.dm': No such file or directory
-11-15 16:23:50.444   227   245 I ActivityTaskManager: Displayed dev.recomp.scene/android.app.NativeActivity for user 0: +137ms
-11-15 16:23:50.450  1868  1890 D vulkan  : searching for layers in '/data/app/~~sBIcbbhY8HM_w7hoR2RLQQ==/dev.recomp.scene-Y_irisR3pp2SZHTEJ9RZlg==/lib/arm64'
-11-15 16:23:50.450  1868  1890 D vulkan  : searching for layers in '/data/app/~~sBIcbbhY8HM_w7hoR2RLQQ==/dev.recomp.scene-Y_irisR3pp2SZHTEJ9RZlg==/base.apk!/lib/arm64-v8a'
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:23:50.451  1868  1890 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:23:50.505   227   645 I ImeTracker: dev.recomp.scene:9eaa4d53: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-11-15 16:23:50.505   227   645 I ImeTracker: dev.recomp.scene:9eaa4d53: onCancelled at PHASE_SERVER_SHOULD_HIDE
-11-15 16:23:50.905   227  1561 D CoreBackPreview: Window{c849bb1 u0 Splash Screen dev.recomp.scene EXITING}: Setting back callback null
-11-15 16:23:50.906   227   647 W InputManager-JNI: Input channel object 'c849bb1 Splash Screen dev.recomp.scene (client)' was disposed without first being removed with the input manager!
-11-15 16:24:00.373  1868  1889 I RECOMP  : RECOMP_RESULT run=0 exit=0 output_bytes=4013 expected_bytes=4013 identical=1
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:00.374  1868  1947 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:10.307  1868  1889 I RECOMP  : RECOMP_RESULT run=1 exit=0 output_bytes=4013 expected_bytes=4013 identical=1
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-11-15 16:24:10.308  1868  1970 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:02.883  1884  1884 V GraphicsEnvironment: dev.recomp.scene is not listed in per-application setting
+11-15 16:31:02.906    32    36 E vold    : Failed to set project id on /data/media/0/Android/obb/dev.recomp.scene/: Operation not supported on transport endpoint
+11-15 16:31:02.907    32    36 E vold    : Failed to set project id on /data/media/0/Android/data/dev.recomp.scene/: Operation not supported on transport endpoint
+11-15 16:31:02.907    32    36 E vold    : Failed to set project id on /data/media/0/Android/data/dev.recomp.scene/files/: Operation not supported on transport endpoint
+11-15 16:31:02.908  1884  1884 I RECOMP  : RECOMP_HOST cpu=arm64-v8a
+11-15 16:31:02.908  1884  1884 I RECOMP  : recompiled program: 36864 bytes of original image embedded as data, files in /data/user/0/dev.recomp.scene/files
+11-15 16:31:02.919   226   653 D CoreBackPreview: Window{127fc2 u0 dev.recomp.scene/android.app.NativeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e404e3c, mPriority=0, mIsAnimationCallback=false}
+11-15 16:31:02.921  1884  1884 I RECOMP  : RECOMP_WINDOW 1280x720
+11-15 16:31:02.924   226   245 W ziparchive: Unable to open '/data/app/~~X8jaHSx9D8akr1vAUsS0lg==/dev.recomp.scene-iuLNildMI45lVcecG1-I-g==/base.dm': No such file or directory
+11-15 16:31:02.925   226   245 I ActivityTaskManager: Displayed dev.recomp.scene/android.app.NativeActivity for user 0: +112ms
+11-15 16:31:02.930  1884  1906 D vulkan  : searching for layers in '/data/app/~~X8jaHSx9D8akr1vAUsS0lg==/dev.recomp.scene-iuLNildMI45lVcecG1-I-g==/lib/arm64'
+11-15 16:31:02.930  1884  1906 D vulkan  : searching for layers in '/data/app/~~X8jaHSx9D8akr1vAUsS0lg==/dev.recomp.scene-iuLNildMI45lVcecG1-I-g==/base.apk!/lib/arm64-v8a'
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:02.931  1884  1906 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.051   226   693 I ImeTracker: dev.recomp.scene:62d83a04: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+11-15 16:31:03.051   226   693 I ImeTracker: dev.recomp.scene:62d83a04: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-15 16:31:03.454   226   646 W InputManager-JNI: Input channel object '20e3df3 Splash Screen dev.recomp.scene (client)' was disposed without first being removed with the input manager!
+11-15 16:31:03.455   226   693 D CoreBackPreview: Window{20e3df3 u0 Splash Screen dev.recomp.scene EXITING}: Setting back callback null
+11-15 16:31:03.720   226  1930 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:03.720   226  1930 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:03.723   226  1930 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
+11-15 16:31:12.854  1884  1905 I RECOMP  : RECOMP_RESULT run=0 exit=0 output_bytes=4013 expected_bytes=4013 identical=1
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:12.855  1884  1989 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:22.788  1884  1905 I RECOMP  : RECOMP_RESULT run=1 exit=0 output_bytes=4013 expected_bytes=4013 identical=1
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+11-15 16:31:22.789  1884  2012 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
