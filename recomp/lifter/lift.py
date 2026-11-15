@@ -97,8 +97,19 @@ class Lifter:
         # function entries
         self.entries = set()
         self.queue = collections.deque()
-        self.pdata_begin = sorted(b for b, e, ch in pe.pdata)
-        self.pdata_end = {b: e for b, e, ch in pe.pdata}
+        # Function extents from the unwind table. A function whose prologue is split
+        # (registers saved late) has several records: the first plus "chained" ones that
+        # follow it directly. They are one function for jump tables and code discovery.
+        self.pdata_begin = []
+        self.pdata_end = {}
+        cur = None
+        for b, e, ch in pe.pdata:                 # sorted by address
+            if ch and cur is not None and 0 <= b - self.pdata_end[cur] <= 64:
+                self.pdata_end[cur] = max(self.pdata_end[cur], e)
+                continue
+            cur = b
+            self.pdata_begin.append(b)
+            self.pdata_end[b] = e
         for b, e, ch in pe.pdata:
             if not ch and pe.is_code(b):
                 self.add_entry(b)
