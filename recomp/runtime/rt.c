@@ -329,6 +329,7 @@ CPU *rt_thread_cpu(void) {
     t->cpu.gs_base = (uint64_t)t->teb;
     t->cpu.r[RSP] = top - 0x100;
     t->cpu.mxcsr = 0x1F80;
+    t->cpu.fcw = 0x027F;                       /* x87 as 64-bit Windows sets it: 53-bit precision, exceptions masked */
     t_state = t;
   }
   return &t_state->cpu;

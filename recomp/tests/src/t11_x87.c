@@ -1,0 +1,62 @@
+/* x87: the few forms 64-bit programs still use (loads, stores, 80-bit conversion, integer conversion, stack bookkeeping) */
+#include "mini.h"
+
+static NOINLINE void d2t(const double *in, unsigned char *out) { __asm__ volatile("fldl (%0)\n\tfstpt (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void t2d(const unsigned char *in, double *out) { __asm__ volatile("fldt (%0)\n\tfstpl (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void f2d(const float *in, double *out) { __asm__ volatile("flds (%0)\n\tfstpl (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void d2f(const double *in, float *out) { __asm__ volatile("fldl (%0)\n\tfstps (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void i2d(const int64_t *in, double *out) { __asm__ volatile("fildll (%0)\n\tfstpl (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void d2i(const double *in, int64_t *out) { __asm__ volatile("fldl (%0)\n\tfistpll (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void d2i32(const double *in, int32_t *out) { __asm__ volatile("fldl (%0)\n\tfistpl (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE void d2it(const double *in, int64_t *out) { __asm__ volatile("fldl (%0)\n\tfisttpll (%1)" : : "r"(in), "r"(out) : "memory", "st"); }
+static NOINLINE unsigned juggle(const double *a, const double *b, double *o) {
+  unsigned short sw = 0;
+  __asm__ volatile("fldl (%1)\n\tfldl (%2)\n\tfld %%st(1)\n\tfxch %%st(2)\n\tfstpl (%3)\n\tfstpl 8(%3)\n\tfchs\n\tfabs\n\tfchs\n\tfstl 16(%3)\n\tfstp %%st(0)\n\tfldz\n\tfld1\n\tfstpl 24(%3)\n\tfstpl 32(%3)\n\t"
+                   "ffree %%st(0)\n\tffree %%st(7)\n\tfnclex\n\tfnstsw %%ax"
+                   : "=a"(sw) : "r"(a), "r"(b), "r"(o) : "memory", "st", "st(1)", "st(2)");
+  return sw & 0x3F;
+}
+static uint64_t bits(double d) { uint64_t u; memcpy(&u, &d, 8); return u; }
+static double from(uint64_t u) { double d; memcpy(&d, &u, 8); return d; }
+
+int test_main(void) {
+  static const uint64_t ds[] = {0, 0x8000000000000000ull, 0x3FF0000000000000ull, 0xBFF8000000000000ull, 0x400921FB54442D18ull, 0x7FEFFFFFFFFFFFFFull,
+                                0x0010000000000000ull, 0x000FFFFFFFFFFFFFull, 0x0000000000000001ull, 0x7FF0000000000000ull, 0xFFF0000000000000ull,
+                                0x7FF8000000000000ull, 0x41DFFFFFFFC00000ull, 0xC1E0000000000000ull, 0x43E0000000000000ull, 0x3FE0000000000000ull,
+                                0x4004000000000000ull, 0x400C000000000000ull, 0xC004000000000000ull, 0x3FDFFFFFFFFFFFFFull, 0x47EFFFFFE0000000ull, 0x36A0000000000000ull};
+  for (unsigned i = 0; i < sizeof ds / sizeof ds[0]; i++) {
+    double v = from(ds[i]), back = 0; unsigned char t[10]; float f = 0; int64_t n = 0, nt = 0; int32_t n32 = 0;
+    d2t(&v, t); t2d(t, &back); d2f(&v, &f); d2i(&v, &n); d2it(&v, &nt); d2i32(&v, &n32);
+    uint32_t fu; memcpy(&fu, &f, 4);
+    uint64_t m; uint16_t se; memcpy(&m, t, 8); memcpy(&se, t + 8, 2);
+    pf("%016llx ext=%04x:%016llx back=%016llx f=%08x i=%016llx it=%016llx i32=%08x\n", ds[i], (unsigned)se, m, bits(back), fu, (uint64_t)n, (uint64_t)nt, (uint32_t)n32);
+  }
+  /* 80-bit values that do not fit a double: rounding to nearest even, overflow, underflow */
+  static const struct { uint16_t se; uint64_t m; } ts[] = {
+    {0x3FFF, 0x8000000000000400ull}, {0x3FFF, 0x8000000000000401ull}, {0x3FFF, 0x8000000000000C00ull}, {0x3FFF, 0x80000000000003FFull},
+    {0x3FFF, 0xFFFFFFFFFFFFFFFFull}, {0xBFFE, 0xAAAAAAAAAAAAAAABull}, {0x4000, 0xC90FDAA22168C235ull}, {0x43FF, 0x8000000000000000ull},
+    {0x7FFE, 0xFFFFFFFFFFFFFFFFull}, {0x7FFF, 0x8000000000000000ull}, {0xFFFF, 0x8000000000000000ull}, {0x7FFF, 0xC000000000000001ull},
+    {0x0000, 0x0000000000000000ull}, {0x8000, 0x0000000000000000ull}, {0x3C01, 0x8000000000000000ull}, {0x4033, 0x8000000000000800ull}};
+  for (unsigned i = 0; i < sizeof ts / sizeof ts[0]; i++) {
+    unsigned char t[10]; double d = 0;
+    memcpy(t, &ts[i].m, 8); memcpy(t + 8, &ts[i].se, 2);
+    t2d(t, &d);
+    pf("ext %04x:%016llx -> %016llx\n", (unsigned)ts[i].se, ts[i].m, bits(d));
+  }
+  static const uint32_t fs[] = {0, 0x80000000u, 0x3F800000u, 0x40490FDBu, 0x7F7FFFFFu, 0x00800000u, 0x00000001u, 0x7F800000u, 0xFF800000u, 0xC2F70000u};
+  for (unsigned i = 0; i < sizeof fs / sizeof fs[0]; i++) {
+    float f; double d = 0; memcpy(&f, &fs[i], 4);
+    f2d(&f, &d);
+    pf("f %08x -> %016llx\n", fs[i], bits(d));
+  }
+  static const int64_t is[] = {0, 1, -1, 1234567890123ll, -9007199254740993ll, 9007199254740993ll, 0x7FFFFFFFFFFFFFFFll, INT64_MIN, 4611686018427387905ll};
+  for (unsigned i = 0; i < sizeof is / sizeof is[0]; i++) {
+    double d = 0;
+    i2d(&is[i], &d);
+    pf("i %016llx -> %016llx\n", (uint64_t)is[i], bits(d));
+  }
+  double a = 1.5, b = -2.25, o[5] = {0, 0, 0, 0, 0};
+  unsigned sw = juggle(&a, &b, o);
+  pf("juggle %016llx %016llx %016llx %016llx %016llx flags=%x\n", bits(o[0]), bits(o[1]), bits(o[2]), bits(o[3]), bits(o[4]), sw);
+  return 0;
+}

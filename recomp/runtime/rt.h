@@ -34,6 +34,11 @@ typedef struct CPU {
   uint8_t df;            /* direction flag */
   uint8_t pad_[3];
   void *thread;          /* runtime-private per-thread data */
+  /* x87: a stack of doubles. 64-bit programs barely use it (a handful of instructions in the C runtime);
+   * 80-bit operands are converted to and from double. */
+  double st[8];
+  uint16_t fcw, fsw;
+  uint8_t ftop;
 } CPU;
 
 typedef void (*rt_fn)(CPU *);
@@ -129,6 +134,48 @@ RT_INLINE double u2d(uint64_t u) { double f; memcpy(&f, &u, 8); return f; }
 #define F64_QNAN_BIT 0x0008000000000000ull
 #define F32_DEFNAN 0xFFC00000u
 #define F64_DEFNAN 0xFFF8000000000000ull
+/* ---- x87 ---- */
+#define RT_ST(c, i) ((c)->st[((c)->ftop + (i)) & 7])
+RT_INLINE void rt_fpush(CPU *c, double v) { c->ftop = (uint8_t)((c->ftop - 1) & 7); c->st[c->ftop] = v; }
+RT_INLINE void rt_fpop(CPU *c) { c->ftop = (uint8_t)((c->ftop + 1) & 7); }
+RT_INLINE uint16_t rt_fsw(CPU *c) { return (uint16_t)((c->fsw & ~0x3800) | (c->ftop << 11)); }
+RT_INLINE double rt_f80_load(uint64_t a) {              /* 80-bit extended -> double, rounded to nearest */
+  uint64_t m = LD64(a); uint16_t se = LD16(a + 8);
+  uint64_t sign = (uint64_t)(se >> 15) << 63; int e = se & 0x7FFF;
+  if (e == 0x7FFF) return u2d(sign | 0x7FF0000000000000ull | ((m << 1) ? 0x0008000000000000ull | ((m << 1) >> 12) : 0));
+  if (!m) return u2d(sign);
+  while (!(m >> 63)) { m <<= 1; e--; }
+  e = e - 16383 + 1023;
+  uint64_t r = m >> 11, rem = m & 0x7FF;
+  if (rem > 0x400 || (rem == 0x400 && (r & 1))) r++;      /* ties to even */
+  if (r >> 53) { r >>= 1; e++; }
+  if (e >= 2047) return u2d(sign | 0x7FF0000000000000ull);
+  if (e <= 0) { int sh = 1 - e; return u2d(sign | (sh > 63 ? 0 : r >> sh)); }
+  return u2d(sign | ((uint64_t)e << 52) | (r & 0x000FFFFFFFFFFFFFull));
+}
+RT_INLINE void rt_f80_store(uint64_t a, double v) {     /* double -> 80-bit extended, exact */
+  uint64_t u = d2u(v), frac = u & 0x000FFFFFFFFFFFFFull, m; int e = (int)((u >> 52) & 0x7FF); uint16_t se = (uint16_t)((u >> 63) << 15);
+  if (e == 0x7FF) { m = 0x8000000000000000ull | (frac << 11); se |= 0x7FFF; }
+  else if (e == 0) {
+    if (!frac) m = 0;
+    else { int x = 1 - 1023 + 16383; m = frac << 11; while (!(m >> 63)) { m <<= 1; x--; } se |= (uint16_t)x; }
+  } else { m = 0x8000000000000000ull | (frac << 11); se |= (uint16_t)(e - 1023 + 16383); }
+  ST64(a, m); ST16(a + 8, se);
+}
+RT_INLINE double rt_fround(CPU *c, double v) {           /* to an integer value, by the rounding mode of the control word */
+  switch ((c->fcw >> 10) & 3) {
+    case 1: return __builtin_floor(v);
+    case 2: return __builtin_ceil(v);
+    case 3: return __builtin_trunc(v);
+  }
+  return __builtin_rint(v);
+}
+RT_INLINE int64_t rt_f2i(double v, int bits) {           /* out of range or NaN gives the "integer indefinite" value */
+  double lim = bits == 16 ? 32768.0 : bits == 32 ? 2147483648.0 : 9223372036854775808.0;
+  if (!(v >= -lim && v < lim)) return bits == 16 ? -32768 : bits == 32 ? (int64_t)INT32_MIN : INT64_MIN;
+  return (int64_t)v;
+}
+
 RT_INLINE int f32_isnan(float a) { return (f2u(a) & 0x7FFFFFFFu) > 0x7F800000u; }
 RT_INLINE int f64_isnan(double a) { return (d2u(a) & 0x7FFFFFFFFFFFFFFFull) > 0x7FF0000000000000ull; }
 /* x86 rule for binary ops: first NaN operand wins (quieted); invalid operation gives the default NaN */

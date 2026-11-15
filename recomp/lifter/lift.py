@@ -1040,6 +1040,103 @@ class Lifter:
     def i_pinsrb(self, mn, o):
         return ["c->x[%d].b[%d]=(uint8_t)%s;" % (self.xmm(o[0]), o[2].imm & 15, self.rd(o[1], 1))]
 
+    # ---- x87 (a stack of doubles; see rt.h)
+    def st_index(self, op):
+        if op.type != X86_OP_REG:
+            raise Unsupported("x87 register expected")
+        name = self.md.reg_name(op.reg)
+        if name == "st":
+            return 0
+        if name.startswith("st(") and name.endswith(")"):
+            return int(name[3:-1])
+        if name.startswith("st") and name[2:].isdigit():
+            return int(name[2:])
+        raise Unsupported("x87 register %s" % name)
+
+    def i_fld(self, mn, o):
+        if o[0].type == X86_OP_MEM:
+            ea = self.ea(o[0])
+            if o[0].size == 4:
+                return ["rt_fpush(c,(double)LDF32(%s));" % ea]
+            if o[0].size == 8:
+                return ["rt_fpush(c,LDF64(%s));" % ea]
+            if o[0].size == 10:
+                return ["rt_fpush(c,rt_f80_load(%s));" % ea]
+            raise Unsupported("fld size")
+        return ["{double t_=RT_ST(c,%d);rt_fpush(c,t_);}" % self.st_index(o[0])]
+
+    def i_fst(self, mn, o):
+        pop = ["rt_fpop(c);"] if mn == "fstp" else []
+        if o[0].type == X86_OP_MEM:
+            if o[0].mem.base == X86_REG_RIP:
+                self.flags.add("ripwrite")
+            ea = self.ea(o[0])
+            if o[0].size == 4:
+                return ["ST32(%s,f2u(f64_to_f32(RT_ST(c,0))));" % ea] + pop
+            if o[0].size == 8:
+                return ["ST64(%s,d2u(RT_ST(c,0)));" % ea] + pop
+            if o[0].size == 10 and pop:
+                return ["rt_f80_store(%s,RT_ST(c,0));" % ea] + pop
+            raise Unsupported("fst size")
+        return ["RT_ST(c,%d)=RT_ST(c,0);" % self.st_index(o[0])] + pop
+
+    i_fstp = i_fst
+
+    def i_fild(self, mn, o):
+        if o[0].type != X86_OP_MEM or o[0].size not in (2, 4, 8):
+            raise Unsupported("fild operand")
+        n = 8 * o[0].size
+        return ["rt_fpush(c,(double)(int%d_t)LD%d(%s));" % (n, n, self.ea(o[0]))]
+
+    def i_fist(self, mn, o):
+        if o[0].type != X86_OP_MEM or o[0].size not in (2, 4, 8):
+            raise Unsupported("fist operand")
+        if o[0].mem.base == X86_REG_RIP:
+            self.flags.add("ripwrite")
+        n = 8 * o[0].size
+        v = "__builtin_trunc(RT_ST(c,0))" if mn == "fisttp" else "rt_fround(c,RT_ST(c,0))"
+        return ["ST%d(%s,(uint%d_t)rt_f2i(%s,%d));" % (n, self.ea(o[0]), n, v, n)] + (["rt_fpop(c);"] if mn != "fist" else [])
+
+    i_fistp = i_fist
+    i_fisttp = i_fist
+
+    def i_ffree(self, mn, o):
+        self.st_index(o[0])
+        return []                                    # the register is only marked empty; nothing reads the tags
+
+    def i_fnclex(self, mn, o):
+        return ["c->fsw&=0x7F00;"]
+
+    def i_fninit(self, mn, o):
+        return ["c->fcw=0x037F;c->fsw=0;c->ftop=0;"]
+
+    def i_fnstcw(self, mn, o):
+        return ["ST16(%s,c->fcw);" % self.ea(o[0])]
+
+    def i_fldcw(self, mn, o):
+        return ["c->fcw=LD16(%s);" % self.ea(o[0])]
+
+    def i_fnstsw(self, mn, o):
+        if o[0].type == X86_OP_MEM:
+            return ["ST16(%s,rt_fsw(c));" % self.ea(o[0])]
+        return [self.wr(o[0], "rt_fsw(c)")]
+
+    def i_fldz(self, mn, o):
+        return ["rt_fpush(c,0.0);"]
+
+    def i_fld1(self, mn, o):
+        return ["rt_fpush(c,1.0);"]
+
+    def i_fxch(self, mn, o):
+        i = self.st_index(o[-1]) if o else 1
+        return ["{double t_=RT_ST(c,0);RT_ST(c,0)=RT_ST(c,%d);RT_ST(c,%d)=t_;}" % (i, i)]
+
+    def i_fchs(self, mn, o):
+        return ["RT_ST(c,0)=-RT_ST(c,0);"]
+
+    def i_fabs(self, mn, o):
+        return ["RT_ST(c,0)=__builtin_fabs(RT_ST(c,0));"]
+
     def i_ldmxcsr(self, mn, o):
         return ["c->mxcsr=LD32(%s);" % self.ea(o[0])]
 

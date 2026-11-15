@@ -30,6 +30,23 @@ def main():
                 func = near[0]
     pe = PE(open(exe, "rb").read())
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    # an instruction the translator does not know yet: show it with what surrounds it
+    for um in list(re.finditer(r"instruction not translated yet at (0x[0-9a-f]+): (\S+)", text))[:2]:
+        at = int(um.group(1), 16)
+        starts = [b_ for b_, e_, _c in pe.pdata if b_ <= at < e_]
+        lo = max(starts) if starts else at - 0x80
+        rva = lo - pe.image_base
+        sec = pe.rva_section(rva)
+        if sec is None:
+            continue
+        raw = pe.data[sec.raw_off + (rva - sec.va):][:at - lo + 0x80]
+        lines = [(i.address, "%x: %s %s" % (i.address, i.mnemonic, i.op_str)) for i in md.disasm(raw, lo)]
+        print("instruction not translated: %s at %#x, in the function at %#x (%d instructions before it, 12 after):" % (um.group(2), at, lo, 40))
+        idx = next((k for k, (a_, _t) in enumerate(lines) if a_ == at), None)
+        if idx is None:
+            idx = len(lines) - 1
+        for a_, t in lines[max(0, idx - 40):idx + 13]:
+            print("%s%s" % (">>" if a_ == at else "  ", t))
 
     def code(va, n):
         rva = va - pe.image_base
