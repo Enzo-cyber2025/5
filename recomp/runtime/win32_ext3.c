@@ -55,8 +55,8 @@ API(KERNEL32, GetCurrentPackageId) { RET(15700); }       /* APPMODEL_ERROR_NO_PA
 API(KERNEL32, AreFileApisANSI) { RET(1); }
 API(KERNEL32, FlushProcessWriteBuffers) { RET(0); }
 API(KERNEL32, GetCurrentProcessorNumber) { RET(0); }
-API(KERNEL32, GetDateFormatEx) { if (A5) *(wch *)P(A4) = 0; RET(1); }
-API(KERNEL32, GetTimeFormatEx) { if (A5) *(wch *)P(A4) = 0; RET(1); }
+API(KERNEL32, GetDateFormatEx) { if ((uint32_t)A5) *(wch *)P(A4) = 0; RET(1); }
+API(KERNEL32, GetTimeFormatEx) { if ((uint32_t)A5) *(wch *)P(A4) = 0; RET(1); }
 API(WINMM, timeGetDevCaps) { u32u *t = P(A0); t[0] = 1; t[1] = 1000000; RET(0); }
 
 /* ---------------------------------------------------------------- user32 leftovers */
@@ -70,15 +70,11 @@ API(USER32, MsgWaitForMultipleObjectsEx) { usleep(1000); RET(258); }
 API(USER32, GetMessagePos) { RET(0); }
 API(USER32, GetMessageTime) { RET(0); }
 API(USER32, GetCapture) { RET(0); }
-API(USER32, GetParent) { RET(0); }
-API(USER32, GetAncestor) { RET(A0); }
-API(USER32, GetWindow) { RET(0); }
 API(USER32, EnableWindow) { RET(0); }
 API(USER32, IsWindowEnabled) { RET(1); }
 API(USER32, InvalidateRect) { RET(1); }
 API(USER32, ValidateRect) { RET(1); }
 API(USER32, RedrawWindow) { RET(1); }
-API(USER32, BringWindowToTop) { RET(1); }
 API(USER32, DestroyCursor) { RET(1); }
 API(USER32, DestroyIcon) { RET(1); }
 API(USER32, CreateIconIndirect) { RET(0x1C0A0005); }
@@ -89,8 +85,6 @@ API(USER32, RegisterClipboardFormatW) { RET(0xC200); }
 API(USER32, RegisterDeviceNotificationW) { RET(0xDE710001); }
 API(USER32, UnregisterDeviceNotification) { RET(1); }
 API(USER32, GetCursorInfo) { u32u *p = P(A0); p[1] = 1; RET(1); }
-API(USER32, GetClassInfoW) { RET(0); }
-API(USER32, GetClassNameW) { if (A2) *(wch *)P(A1) = 0; RET(0); }
 API(USER32, GetWindowTextW) { if (A2) *(wch *)P(A1) = 0; RET(0); }
 API(USER32, GetWindowTextLengthW) { RET(0); }
 API(USER32, GetPropW) { RET(0); }

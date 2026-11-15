@@ -45,7 +45,7 @@ fi
 W="$RUNNER_TEMP/demo-run"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
 
 t0=$(date +%s)
-cc -O1 -w -I "$RT" -I "$L" -DPE_PATH="\"$EXE\"" -o demo.bin "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/vk_bridge.c \
+cc -O1 -w -I "$RT" -I "$L" -DPE_PATH="\"$EXE\"" -o demo.bin "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
   "$RT"/win32_recomp.c "$RT"/main_cli.c "$RT"/blob.S -lpthread -lm -ldl > link.err 2>&1
 {
   echo "link exit: $? in $(( $(date +%s) - t0 )) s"
@@ -70,7 +70,11 @@ if [ -d "$HERE/demo-data" ]; then                                        # game 
 fi
 echo "game directory: $(find "$ROOT/c/game" -type f | wc -l) files, $(du -sm "$ROOT/c/game" | cut -f1) MiB" | tee -a "$OUT/build.log"
 
-RECOMP_ROOT="$ROOT" RECOMP_TOLERANT=1 RECOMP_LOG=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} timeout -s KILL ${RUN_SECONDS:-90} ./demo.bin > run.out 2> run.err
+FRAMES="$W/frames"; mkdir -p "$FRAMES"
+ARGS="${GAME_ARGS:--rdevice gl -nointro -unlimitedlog}"
+echo "game arguments: $ARGS" | tee -a "$OUT/build.log"
+RECOMP_ROOT="$ROOT" RECOMP_ARGS="$ARGS" RECOMP_FRAME_DIR="$FRAMES" RECOMP_TOLERANT=1 RECOMP_LOG=1 RECOMP_TRACE_IMPORTS=${TRACE:-300} \
+  timeout -s KILL ${RUN_SECONDS:-150} ./demo.bin > run.out 2> run.err
 rc=$?
 {
   echo "run exit: $rc$( [ $rc = 137 ] && echo ' (still running when the time limit was reached)')"
@@ -81,10 +85,14 @@ rc=$?
   grep -E '^\[recomp\]|^\[stack\]|^\[tail\]|^\[message-box\]' run.err | head -120
   echo "--- program output (stdout), last part"
   tail -c 1500 run.out; echo
+  echo "--- OpenGL"
+  grep -E '^\[gl\]' run.err | head -40
   echo "--- runtime log, first part"
-  grep -E '^\[w32\]' run.err | head -150
+  grep -E '^\[w32\]' run.err | grep -v 'GetProcAddress: .* is not provided' | head -150
+  echo "--- functions asked for by name that the runtime does not provide"
+  grep -E 'GetProcAddress: .* is not provided' run.err | sed 's/.*GetProcAddress: //; s/ is not provided//' | sort -u | tr '\n' ' ' | fold -w 300; echo
   echo "--- runtime log, last part"
-  grep -vE '^\[api\]|^\[tail\]|^\[stack\]' run.err | tail -60
+  grep -vE '^\[api\]|^\[tail\]|^\[stack\]|GetProcAddress: .* is not provided' run.err | tail -80
   echo "--- first API calls"
   grep '^\[api\]' run.err | head -${TRACE:-300} | uniq -c | head -120
 } 2>&1 | cut -c1-400 > "$OUT/run.log"
@@ -99,5 +107,25 @@ GL="$(find "$ROOT/c" -iname 'game.log.txt' | head -1)"
 if [ -n "$GL" ]; then head -c 200000 "$GL" > "$OUT/game.log.txt"; fi
 CR="$(find "$ROOT/c" -iname 'game.crash.txt' | head -1)"
 if [ -n "$CR" ]; then head -c 100000 "$CR" > "$OUT/game.crash.txt"; fi
+# Frames the game presented, as PNG (screenshots are the only game output that is published).
+python3 - "$FRAMES" "$OUT" <<'PY'
+import os, struct, sys, zlib
+src, out = sys.argv[1], sys.argv[2]
+names = sorted(n for n in os.listdir(src) if n.endswith(".ppm"))
+print("frames saved by the run:", len(names))
+pick = names[:2] + names[2::max(1, (len(names) - 2) // 4 or 1)][-4:] if len(names) > 6 else names
+for n in dict.fromkeys(pick):
+    with open(os.path.join(src, n), "rb") as f:
+        assert f.readline().strip() == b"P6"
+        w, h = map(int, f.readline().split()); f.readline()
+        px = f.read()
+    colours = len(set(px[i:i + 3] for i in range(0, len(px), 3 * 97)))
+    raw = b"".join(b"\0" + px[y * w * 3:(y + 1) * w * 3] for y in range(h))
+    def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    if len(png) < 2000000:
+        open(os.path.join(out, n[:-4] + ".png"), "wb").write(png)
+    print(f"  {n}: {w}x{h}, about {colours} distinct colours sampled, png {len(png)} bytes")
+PY
 tail -30 "$OUT/run.log"
 exit 0

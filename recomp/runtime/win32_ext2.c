@@ -9,7 +9,7 @@
 #include <unistd.h>
 
 /* ---------------------------------------------------------------- code pages */
-static int is_utf8(uint64_t cp) { return cp == 65001; }
+static int is_utf8(uint64_t cp) { return (uint32_t)cp == 65001; }
 API(KERNEL32, GetACP) { RET(1252); }
 API(KERNEL32, GetOEMCP) { RET(437); }
 API(KERNEL32, IsValidCodePage) { RET(1); }
@@ -109,7 +109,7 @@ static uint64_t compare_w(uint64_t flags, uint64_t ap, uint64_t anp, uint64_t bp
 }
 API(KERNEL32, CompareStringW) { RET(compare_w(A1, A2, A3, A4, A5)); }
 API(KERNEL32, CompareStringEx) { RET(compare_w(A1, A2, A3, A4, A5)); }
-API(KERNEL32, CompareStringOrdinal) { RET(compare_w(A4 ? 1 : 0, A0, A1, A2, A3)); }
+API(KERNEL32, CompareStringOrdinal) { RET(compare_w((uint32_t)A4 ? 1 : 0, A0, A1, A2, A3)); }
 static uint64_t locale_info(uint64_t type, uint64_t buf, uint64_t n) {
   if (type & 0x20000000u) {                                    /* LOCALE_RETURN_NUMBER */
     if (!n) return 2;
@@ -151,10 +151,10 @@ API(KERNEL32, EnumSystemLocalesW) { RET(1); }
 API(KERNEL32, EnumSystemLocalesEx) { RET(1); }
 API(KERNEL32, EnumSystemLocalesA) { RET(1); }
 API(KERNEL32, GetUserGeoID) { RET(244); }
-API(KERNEL32, GetDateFormatW) { if (A5) *(wch *)P(A4) = 0; RET(1); }
-API(KERNEL32, GetTimeFormatW) { if (A5) *(wch *)P(A4) = 0; RET(1); }
-API(KERNEL32, FormatMessageW) { if (A5 && !(A0 & 0x100)) *(wch *)P(A4) = 0; RET(0); }
-API(KERNEL32, FormatMessageA) { if (A5 && !(A0 & 0x100)) *(char *)P(A4) = 0; RET(0); }
+API(KERNEL32, GetDateFormatW) { if ((uint32_t)A5) *(wch *)P(A4) = 0; RET(1); }
+API(KERNEL32, GetTimeFormatW) { if ((uint32_t)A5) *(wch *)P(A4) = 0; RET(1); }
+API(KERNEL32, FormatMessageW) { if ((uint32_t)A5 && !(A0 & 0x100)) *(wch *)P(A4) = 0; RET(0); }
+API(KERNEL32, FormatMessageA) { if ((uint32_t)A5 && !(A0 & 0x100)) *(char *)P(A4) = 0; RET(0); }
 API(KERNEL32, lstrlenA) { RET(A0 ? strlen(P(A0)) : 0); }
 API(KERNEL32, lstrlenW) { RET(A0 ? x_wlen(P(A0)) : 0); }
 API(KERNEL32, lstrcpyA) { strcpy(P(A0), P(A1)); RET(A0); }
@@ -263,7 +263,6 @@ API(OLE32, CoCreateGuid) { random_bytes(P(A0), 16); RET(0); }
 /* ---------------------------------------------------------------- user32: a single window, no real GUI */
 #define SCREEN_W 1280
 #define SCREEN_H 720
-static uint64_t g_wndproc;
 API(USER32, MessageBoxW) { fprintf(stderr, "[message-box] %s: %s\n", x_wtmp(A2), x_wtmp(A1)); RET(1); }
 API(USER32, MessageBoxA) { fprintf(stderr, "[message-box] %s: %s\n", A2 ? (const char *)P(A2) : "", A1 ? (const char *)P(A1) : ""); RET(1); }
 API(USER32, GetSystemMetrics) { int i = (int32_t)A0; RET(i == 0 || i == 78 ? SCREEN_W : i == 1 || i == 79 ? SCREEN_H : i == 80 ? 1 : i == 43 ? 3 : i == 19 ? 1 : 0); }
@@ -272,43 +271,13 @@ API(USER32, LoadCursorA) { RET(0xC0500001); }
 API(USER32, LoadIconW) { RET(0x1C0A0001); }
 API(USER32, LoadIconA) { RET(0x1C0A0001); }
 API(USER32, LoadImageW) { RET(0x1C0A0003); }
-API(USER32, RegisterClassExW) { g_wndproc = *(u64u *)((char *)P(A0) + 8); x_log("RegisterClassEx %s", x_wtmp(*(u64u *)((char *)P(A0) + 64))); RET(0xC001); }
-API(USER32, RegisterClassW) { g_wndproc = *(u64u *)((char *)P(A0) + 8); RET(0xC001); }
-API(USER32, UnregisterClassW) { RET(1); }
-API(USER32, CreateWindowExW) { x_log("CreateWindowEx \"%s\" %dx%d", x_wtmp(A2), (int)A6, (int)A7); RET(HWND_MAIN); }
-API(USER32, DefWindowProcW) { RET(0); }
-API(USER32, PeekMessageW) { RET(0); }
-API(USER32, GetMessageW) { usleep(1000000); RET(0); }
-API(USER32, DispatchMessageW) { RET(0); }
-API(USER32, PostMessageW) { RET(1); }
-API(USER32, PostMessageA) { RET(1); }
-API(USER32, SendMessageW) { RET(0); }
-API(USER32, SendMessageA) { RET(0); }
-API(USER32, PostQuitMessage) { RET(0); }
-API(USER32, PostThreadMessageW) { RET(1); }
 API(USER32, UpdateWindow) { RET(1); }
 API(USER32, SetWindowTextW) { RET(1); }
 API(USER32, SetWindowTextA) { RET(1); }
-API(USER32, SetWindowPos) { RET(1); }
-API(USER32, MoveWindow) { RET(1); }
-API(USER32, SetForegroundWindow) { RET(1); }
-API(USER32, SetFocus) { RET(HWND_MAIN); }
-API(USER32, SetActiveWindow) { RET(HWND_MAIN); }
-API(USER32, GetForegroundWindow) { RET(HWND_MAIN); }
-API(USER32, GetActiveWindow) { RET(HWND_MAIN); }
-API(USER32, GetFocus) { RET(HWND_MAIN); }
 API(USER32, GetDesktopWindow) { RET(0x10010); }
-API(USER32, IsWindow) { RET(A0 == HWND_MAIN); }
-API(USER32, IsWindowVisible) { RET(1); }
 API(USER32, IsIconic) { RET(0); }
 API(USER32, IsZoomed) { RET(0); }
-API(USER32, GetWindowLongPtrW) { RET(0); }
-API(USER32, SetWindowLongPtrW) { RET(0); }
-API(USER32, GetWindowLongW) { RET(0); }
-API(USER32, SetWindowLongW) { RET(0); }
 static void rect(uint64_t p, int l, int t, int r, int b) { u32u *q = P(p); q[0] = (uint32_t)l; q[1] = (uint32_t)t; q[2] = (uint32_t)r; q[3] = (uint32_t)b; }
-API(USER32, GetClientRect) { rect(A1, 0, 0, SCREEN_W, SCREEN_H); RET(1); }
-API(USER32, GetWindowRect) { rect(A1, 0, 0, SCREEN_W, SCREEN_H); RET(1); }
 API(USER32, AdjustWindowRect) { RET(1); }
 API(USER32, AdjustWindowRectEx) { RET(1); }
 API(USER32, ClientToScreen) { RET(1); }
@@ -351,7 +320,6 @@ API(USER32, RegisterRawInputDevices) { RET(1); }
 API(USER32, GetRawInputDeviceList) { if (A1) *(u32u *)P(A1) = 0; RET(0); }
 API(USER32, SetTimer) { RET(1); }
 API(USER32, KillTimer) { RET(1); }
-API(USER32, GetWindowThreadProcessId) { if (A1) *(u32u *)P(A1) = (uint32_t)getpid(); RET(w32_GetCurrentThreadId()); }
 API(USER32, CharUpperW) { if (A0 < 0x10000) RET(wupper((uint32_t)A0)); for (wch *p = P(A0); *p; p++) *p = (uint16_t)wupper(*p); RET(A0); }
 API(USER32, CharLowerW) { if (A0 < 0x10000) RET(wlower((uint32_t)A0)); for (wch *p = P(A0); *p; p++) *p = (uint16_t)wlower(*p); RET(A0); }
 API(USER32, CharNextW) { RET(*(wch *)P(A0) ? A0 + 2 : A0); }

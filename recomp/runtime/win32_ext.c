@@ -270,6 +270,7 @@ API(KERNEL32, FlushInstructionCache) { RET(1); }
 
 /* ---------------------------------------------------------------- modules */
 static const char *g_exe_path = "C:\\game\\bin\\win_x64\\eurotrucks2.exe";
+void *gl_sym(const char *name) __attribute__((weak));
 static const char *const g_sysdll[] = {"kernel32", "kernelbase", "ntdll", "user32", "advapi32", "gdi32", "shell32", "ole32", 0};
 uint64_t x_fake_module(const char *name) {
   const char *b = name;
@@ -278,6 +279,7 @@ uint64_t x_fake_module(const char *name) {
   for (; b[k] && b[k] != '.' && k + 1 < sizeof low; k++) low[k] = (char)tolower((unsigned char)b[k]);
   low[k] = 0;
   for (int i = 0; g_sysdll[i]; i++) if (!strcmp(low, g_sysdll[i])) return 0x6D0D0001ull + (uint64_t)i * 0x10;
+  if (!strcmp(low, "opengl32") && gl_sym) return 0x6D0D0F01ull;        /* only when the OpenGL bridge is linked in */
   return 0;
 }
 static uint64_t module_handle(const char *name) {
@@ -305,7 +307,7 @@ API(KERNEL32, FreeLibrary) { RET(1); }
 API(KERNEL32, DisableThreadLibraryCalls) { RET(1); }
 /* every function of this layer by name; addresses in a range of their own for GetProcAddress */
 #define X_PROC_BASE 0xF100000000ull
-#define X_PROC_MAX 4096
+#define X_PROC_MAX 8192
 static struct { const char *dll, *name; rt_fn fn; } g_procs[X_PROC_MAX];
 static unsigned g_nprocs;
 static int proc_call(CPU *c, uint64_t target) {
@@ -910,8 +912,8 @@ static uint64_t create_file(const char *name, uint64_t access, uint64_t disp) {
   x_log("CreateFile %s -> ok (%s)", win, (fl & O_ACCMODE) == O_RDONLY ? "read" : "write");
   return (uint64_t)o;
 }
-API(KERNEL32, CreateFileW) { RET(create_file(x_wtmp(A0), A1, A4)); }
-API(KERNEL32, CreateFileA) { RET(create_file(P(A0), A1, A4)); }
+API(KERNEL32, CreateFileW) { RET(create_file(x_wtmp(A0), (uint32_t)A1, (uint32_t)A4)); }
+API(KERNEL32, CreateFileA) { RET(create_file(P(A0), (uint32_t)A1, (uint32_t)A4)); }
 API(KERNEL32, ReadFile) {
   XObj *o = obj(A0);
   if (A3) *(u32u *)P(A3) = 0;
@@ -950,7 +952,7 @@ API(KERNEL32, FlushFileBuffers) { RET(1); }
 API(KERNEL32, SetFilePointerEx) {
   XObj *o = obj(A0);
   if (!o || o->kind != K_FILE) { x_seterr(6); RET(0); }
-  off_t r = lseek(o->fd, (off_t)(int64_t)A1, A3 == 0 ? SEEK_SET : A3 == 1 ? SEEK_CUR : SEEK_END);
+  off_t r = lseek(o->fd, (off_t)(int64_t)A1, (uint32_t)A3 == 0 ? SEEK_SET : (uint32_t)A3 == 1 ? SEEK_CUR : SEEK_END);
   if (r < 0) { x_seterr(131); RET(0); }
   if (A2) *(u64u *)P(A2) = (uint64_t)r;
   RET(1);
@@ -959,7 +961,7 @@ API(KERNEL32, SetFilePointer) {
   XObj *o = obj(A0);
   if (!o || o->kind != K_FILE) { x_seterr(6); RET(0xFFFFFFFFu); }
   int64_t d = A2 ? (int64_t)(((uint64_t)*(u32u *)P(A2) << 32) | (uint32_t)A1) : (int64_t)(int32_t)A1;
-  off_t r = lseek(o->fd, (off_t)d, A3 == 0 ? SEEK_SET : A3 == 1 ? SEEK_CUR : SEEK_END);
+  off_t r = lseek(o->fd, (off_t)d, (uint32_t)A3 == 0 ? SEEK_SET : (uint32_t)A3 == 1 ? SEEK_CUR : SEEK_END);
   if (r < 0) { x_seterr(131); RET(0xFFFFFFFFu); }
   if (A2) *(u32u *)P(A2) = (uint32_t)((uint64_t)r >> 32);
   x_seterr(0);
@@ -1088,7 +1090,7 @@ API(KERNEL32, GetDriveTypeA) { RET(3); }
 API(KERNEL32, GetLogicalDrives) { RET(4); }
 API(KERNEL32, GetDiskFreeSpaceExW) { for (int i = 1; i <= 3; i++) { uint64_t p = i == 1 ? A1 : i == 2 ? A2 : A3; if (p) *(u64u *)P(p) = 64ull << 30; } RET(1); }
 API(KERNEL32, GetDiskFreeSpaceExA) { for (int i = 1; i <= 3; i++) { uint64_t p = i == 1 ? A1 : i == 2 ? A2 : A3; if (p) *(u64u *)P(p) = 64ull << 30; } RET(1); }
-API(KERNEL32, GetVolumeInformationW) { if (A1 && A2) *(wch *)P(A1) = 0; if (A3) *(u32u *)P(A3) = 0x12345678; if (A4) *(u32u *)P(A4) = 255; if (A5) *(u32u *)P(A5) = 3; if (A6 && A7) x_u2w("NTFS", P(A6), A7); RET(1); }
+API(KERNEL32, GetVolumeInformationW) { if (A1 && A2) *(wch *)P(A1) = 0; if (A3) *(u32u *)P(A3) = 0x12345678; if (A4) *(u32u *)P(A4) = 255; if (A5) *(u32u *)P(A5) = 3; if (A6 && (uint32_t)A7) x_u2w("NTFS", P(A6), A7); RET(1); }
 /* directory listing */
 static int mask_match(const char *m, const char *s) {
   if (!*m) return !*s;
@@ -1140,7 +1142,7 @@ API(KERNEL32, FindClose) { XObj *o = obj(A0); if (o && o->kind == K_FIND) { clos
 API(KERNEL32, CreateFileMappingW) {
   XObj *f = obj(A0);
   XObj *o = obj_new(K_MAPPING);
-  o->map_size = (A3 << 32) | (uint32_t)A4;
+  o->map_size = ((uint64_t)(uint32_t)A3 << 32) | (uint32_t)A4;
   if (f && f->kind == K_FILE) { o->fd = dup(f->fd); if (!o->map_size) { struct stat st; fstat(f->fd, &st); o->map_size = (uint64_t)st.st_size; } }
   RET(o);
 }
@@ -1148,7 +1150,7 @@ API(KERNEL32, CreateFileMappingA) { imp_KERNEL32_CreateFileMappingW(c); }
 API(KERNEL32, MapViewOfFile) {
   XObj *o = obj(A0);
   if (!o || o->kind != K_MAPPING) { x_seterr(6); RET(0); }
-  uint64_t off = (A2 << 32) | (uint32_t)A3, n = A4 ? A4 : o->map_size - off;
+  uint64_t off = ((uint64_t)(uint32_t)A2 << 32) | (uint32_t)A3, n = A4 ? A4 : o->map_size - off;
   int wr = (A1 & 2) != 0;
   void *p = o->fd >= 0 ? mmap(0, n, PROT_READ | (wr ? PROT_WRITE : 0), wr ? MAP_SHARED : MAP_PRIVATE, o->fd, (off_t)off)
                        : mmap(0, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
