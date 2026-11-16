@@ -27,19 +27,38 @@ static int backtrace(void **pcs, int max) { struct bt_state s = {pcs, 0, max}; _
 #include "rt.h"
 #include "rt_host.h"
 
-/* host code address -> the translated function that contains it */
-static uintptr_t g_last_fn;
+/* host code address -> the translated function that contains it (the program's, or one of a recompiled library) */
 static uint64_t guest_of(void *pc, uint64_t *off) {
-  uintptr_t p = (uintptr_t)pc, best = 0; uint64_t addr = 0;
-  if (!g_last_fn) for (unsigned i = 0; i < rt_nfuncs; i++) if ((uintptr_t)rt_funcs[i].fn > g_last_fn) g_last_fn = (uintptr_t)rt_funcs[i].fn;
+  uintptr_t p = (uintptr_t)pc, best = 0, top = 0; uint64_t addr = 0;
   for (unsigned i = 0; i < rt_nfuncs; i++) {
     uintptr_t f = (uintptr_t)rt_funcs[i].fn;
+    if (f > top) top = f;
     if (f <= p && f > best) { best = f; addr = rt_funcs[i].addr; }
   }
+  if (rt_extra_modules) for (unsigned m = 0; rt_extra_modules[m]; m++) {
+    const RtModule *M = rt_extra_modules[m];
+    for (unsigned i = 0; i < M->nfuncs; i++) {
+      uintptr_t f = (uintptr_t)M->funcs[i].fn;
+      if (f > top) top = f;
+      if (f <= p && f > best) { best = f; addr = M->funcs[i].addr; }
+    }
+  }
   if (!best || p - best > (1u << 20)) return 0;
-  if (best == g_last_fn && p - best > 4096) return 0;   /* past the last translated function: runtime code */
+  if (best == top && p - best > 4096) return 0;         /* past the last translated function: runtime code */
   *off = p - best;
   return addr;
+}
+/* where a host address sits: library and nearest exported name */
+#include <dlfcn.h>
+static void host_where(const char *what, uintptr_t a) {
+  Dl_info di;
+  memset(&di, 0, sizeof di);
+  if (a && dladdr((void *)a, &di) && di.dli_fname) {
+    const char *b = strrchr(di.dli_fname, '/');
+    fprintf(stderr, "[host] %s %p: %s+%#lx", what, (void *)a, b ? b + 1 : di.dli_fname, (unsigned long)(a - (uintptr_t)di.dli_fbase));
+    if (di.dli_sname) fprintf(stderr, " (%s+%#lx)", di.dli_sname, (unsigned long)(a - (uintptr_t)di.dli_saddr));
+    fprintf(stderr, "\n");
+  } else fprintf(stderr, "[host] %s %p: not inside a loaded library\n", what, (void *)a);
 }
 
 void rt_guest_backtrace(void) {
@@ -115,6 +134,12 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
   fprintf(stderr, "[recomp] crash: signal %d (%s), bad address %p, in translated function %#llx (+%#llx host bytes)\n",
           sig, sig == SIGSEGV ? "invalid memory access" : sig == SIGBUS ? "bus error" : sig == SIGFPE ? "arithmetic" : sig == SIGILL ? "illegal instruction" : "abort",
           si ? si->si_addr : 0, (unsigned long long)g, (unsigned long long)off);
+  fprintf(stderr, "[host] fault code %d (%s)\n", si ? si->si_code : 0, si && si->si_code == SEGV_MAPERR ? "nothing is mapped at that address" : si && si->si_code == SEGV_ACCERR ? "the memory is there but may not be used this way" : "other");
+  host_where("pc", pc); host_where("return address", lr);
+#if defined(__aarch64__)
+  fprintf(stderr, "[host] x0=%#llx x1=%#llx x2=%#llx x3=%#llx x4=%#llx x5=%#llx\n", (unsigned long long)uc->uc_mcontext.regs[0], (unsigned long long)uc->uc_mcontext.regs[1],
+          (unsigned long long)uc->uc_mcontext.regs[2], (unsigned long long)uc->uc_mcontext.regs[3], (unsigned long long)uc->uc_mcontext.regs[4], (unsigned long long)uc->uc_mcontext.regs[5]);
+#endif
   rt_api_tail();
   fflush(stderr);
   frame_walk(pc, fp, lr);

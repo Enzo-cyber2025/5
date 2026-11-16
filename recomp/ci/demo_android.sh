@@ -4,7 +4,7 @@
 #   - new input lines from ci-results/recomp/demo-live/input.txt on the branch (after the last
 #     "# session" line) are carried out with Android's own input tool, as a finger would:
 #       tap X Y | hold X Y MS (in the background, so holds can overlap) | swipe X1 Y1 X2 Y2 MS |
-#       text words | key ANDROID_KEY | pad ANDROID_KEY | wait SECONDS | shot | quit
+#       text words | key ANDROID_KEY | pad ANDROID_KEY | wait SECONDS | shot | restart | wipe | quit
 #   - the device's screen (one JPEG) and a status text are published.
 # Only screenshots and text leave the runner.
 # usage: demo_android.sh <apk> <game data dir> <minutes> <report dir>
@@ -76,6 +76,10 @@ alive() { [ -n "$(A pidof "$PKG")" ]; }
       unenv) grep -v "^$2=" "$W/ets2-env.txt" > "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
       restart) : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1
+           adb shell am start -n "$PKG/android.app.NativeActivity" < /dev/null > /dev/null 2>&1; sleep 4; rm -f "$W/restarting" ;;
+      wipe) : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1      # forget the profile and settings, start again
+           adb shell "run-as $PKG rm -rf 'files/root/c/Users/player/Documents/Euro Truck Simulator 2'" < /dev/null > /dev/null 2>&1
+           adb shell "rm -rf '/data/data/$PKG/files/root/c/Users/player/Documents/Euro Truck Simulator 2'" < /dev/null > /dev/null 2>&1
            adb shell am start -n "$PKG/android.app.NativeActivity" < /dev/null > /dev/null 2>&1; sleep 4; rm -f "$W/restarting" ;;
       ''|'#'*) continue ;;
       *) echo "not understood: $line" >> "$W/input.log"; continue ;;
@@ -166,7 +170,12 @@ kill "$EXEC" 2>/dev/null
   adb logcat -d 2>/dev/null | grep -iE "mesa|zink|swiftshader|vulkan|SPIR" | grep -vE "RECOMP *:" | sed -E 's/^[0-9-]+ +[0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -80 | cut -c1-400
   echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
 } >> "$LOG" 2>&1
-applog | grep -vE '^\[api\]|^\[tail\]' | head -c 150000 | cut -c1-1000 > "$OUT/recomp.log.txt"
+applog > "$W/recomp.full.log" 2>/dev/null
+grep -vE '^\[api\]|^\[tail\]' "$W/recomp.full.log" | cut -c1-1000 > "$W/recomp.short.log"
+if [ "$(wc -c < "$W/recomp.short.log")" -gt 160000 ]; then      # long session: the start and the end
+  { head -c 90000 "$W/recomp.short.log"; printf '\n--- (middle left out) ---\n'; tail -c 70000 "$W/recomp.short.log"; } > "$OUT/recomp.log.txt"
+else cp "$W/recomp.short.log" "$OUT/recomp.log.txt"; fi
+{ echo "--- last Windows calls recorded at a stop (newest last)"; grep -E '^\[tail\]' "$W/recomp.full.log" | tail -n 40; } >> "$OUT/recomp.log.txt"
 gamefile game.log.txt | head -c 150000 > "$OUT/game.log.txt"
 gamefile config.cfg | head -c 60000 > "$OUT/config.cfg.txt"
 adb exec-out screencap -p > "$W/last.png" 2>/dev/null
