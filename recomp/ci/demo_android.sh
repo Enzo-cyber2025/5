@@ -111,6 +111,8 @@ PY
     gamefile game.log.txt | tail -n 12 | tr -d '\r' | cut -c1-200
     echo "--- runtime, last lines"
     grep -vE '^\[api\]|^\[tail\]|GetProcAddress: .* is not provided|module not provided: api-ms' "$W/recomp.log" | tail -n 14 | cut -c1-220
+    echo "--- Mesa, zink and Vulkan driver messages in Android's log (count, message)"
+    adb logcat -d 2>/dev/null | grep -iE "mesa|zink|swiftshader|vulkan|SPIR" | grep -vE "RECOMP *:" | sed -E 's/^[0-9-]+ +[0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -25 | cut -c1-330
     echo "--- crashes reported by Android"
     adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|$PKG.*(died|crash)|dlopen failed|linker" | tail -n 12 | cut -c1-220
   } > "$R/status.txt" 2>&1
@@ -154,6 +156,8 @@ kill "$EXEC" 2>/dev/null
 {
   echo "--- end of the session: second $(( $(date +%s) - start )), app running: $(alive && echo yes || echo no)"
   echo "--- app (logcat)"; adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 40 | cut -c1-220
+  echo "--- Mesa, zink and Vulkan driver messages in Android's log (count, message)"
+  adb logcat -d 2>/dev/null | grep -iE "mesa|zink|swiftshader|vulkan|SPIR" | grep -vE "RECOMP *:" | sed -E 's/^[0-9-]+ +[0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -80 | cut -c1-400
   echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
 } >> "$LOG" 2>&1
 applog | grep -vE '^\[api\]|^\[tail\]' | head -c 150000 | cut -c1-1000 > "$OUT/recomp.log.txt"
