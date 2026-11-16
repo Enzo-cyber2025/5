@@ -1,4 +1,4 @@
-ANDROID session second: 1 of 3300; app running: yes; screenshots published: 0
+ANDROID session second: 24 of 3300; app running: no; screenshots published: 1
 commands taken so far: 0
 --- last input commands
 --- app (logcat)
@@ -10,40 +10,39 @@ RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
 RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV RECOMP_MIN_FPS=12
 --- OpenGL
+[gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
+[gl] OpenGL on the host: 2.1 Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
+[gl] wglCreateContext -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- processor use per thread
- 0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
-32.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:00.002 : [mem] physical avail: 5120M
-00:00:00.002 : [mem] virtual total: 134217727M
-00:00:00.003 : [mem] virtual avail: 134213632M
-00:00:00.003 : [mem] Trying to allocate memory pool (1048576K)
-00:00:00.003 : [mem] Allocated 5 temporary loading buffer(s)
-00:00:00.004 : <ERROR> [xinput] Missing XInput interfaces.
-00:00:00.472 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
-00:00:00.472 : [fs] device effect.scs mounted.
-00:00:00.945 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
-00:00:00.945 : [fs] device base.scs mounted.
-00:00:00.949 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
-00:00:00.949 : [fs] device core.scs mounted.
+00:00:04.317 : Selected language: en_us
+00:00:04.317 : Euro Truck Simulator 2 init ver.1.40.4.8 (rev. a1bf31efc68d)
+00:00:04.317 : Render device override: gl
+00:00:04.317 : [gfx] Selected rendering device: gl
+00:00:04.317 : [gfx] NVAPI not detected. (-2)
+00:00:04.317 : [gfx] AGS not detected. (6)
+00:00:04.350 : <ERROR> [gl] Failed to resolve wglGetPixelFormatAttribfvARB
+00:00:04.350 : [gl] WGL extensions: WGL_ARB_extensions_string WGL_EXT_extensions_string WGL_ARB_create_context WGL_ARB_create_context_profile WGL_ARB_pixel_format WGL_EXT_swap_control
+00:00:04.353 : [net]  LOG INFO: Started
+00:00:04.354 : Setting UI reference mode to: 1440x900...
+00:00:04.355 : [gfx] Using the GDI display backend
+00:00:04.358 : [gl] SetPixelFormat: OK (#1, color 32 bits, depth 24 bits).
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
-[w32] module not provided: Version.dll
-[w32] window class "prism3d_device_notify_window" registered
-[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
-[w32] DirectInput8Create: version 0x800
-[w32] module not provided: xinput1_4.dll
-[w32] module not provided: xinput1_3.dll
-[w32] module not provided: xinput9_1_0.dll
-[w32] DirectInput8Create: version 0x800
-[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[w32] FindFirstFile ../../effect.scs -> found
-[w32] CreateFile C:\game\effect.scs -> ok (read)
-[w32] FindFirstFile ../../base.scs -> found
-[w32] CreateFile C:\game\base.scs -> ok (read)
+[gstack] +0x330 0x14115120b
+[gstack] +0x340 0x141147bd3
+[gstack] +0x350 0x1410e6480
+[gstack] +0x370 0x1401b0c04
+[gstack] +0x380 0x1410e6480
+[gstack] +0x3a0 0x1401b0809
+[gstack] +0x3b0 0x1410e6480
+[gstack] +0x3e0 0x1402067df
+[gstack] +0x440 0x1401b5b78
+[gstack] +0x480 0x140127586
+[gstack] +0x500 0x1410e08c4
+[gstack] +0x560 0x140ed271e
+[gstack] +0x580 0x140ed87ca
+[gstack] +0x590 0x1410e6480
 --- crashes reported by Android
+11-16 16:24:35.109   229   692 I ActivityManager: Process dev.recomp.ets2 (pid 1881) has died: fg  TOP 
+11-16 16:24:35.113   229   692 W ActivityTaskManager: Force removing ActivityRecord{4b0e418 u0 dev.recomp.ets2/android.app.NativeActivity t8}: app died, no saved state
