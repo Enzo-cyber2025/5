@@ -1,14 +1,14 @@
-ANDROID session second: 436 of 3300; app running: yes; screenshots published: 23
+ANDROID session second: 459 of 3300; app running: yes; screenshots published: 24
 commands taken so far: 41
 --- last input commands
-second 316: done: wait 4
-second 316: done: tap 526 382
 second 320: done: wait 4
 second 321: done: tap 626 499
 second 341: done: wait 20
 second 429: done: tap 421 211
 second 435: done: wait 6
 second 435: done: tap 421 211
+second 441: done: wait 6
+second 441: done: tap 892 660
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -92,46 +92,46 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 251 of 256 in the OSMesa buffer, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2700 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
 [gl] frames presented: 2800 (6.5 per second over the last 100; the program's clock runs at 0.54 of real time)
+[gl] frames presented: 2900 (5.3 per second over the last 100; the program's clock runs at 0.12 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+96.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:03:51.248 : [inp] Looking for new devices
-00:03:54.282 : [inp] Looking for new devices
-00:03:57.336 : [inp] Looking for new devices
-00:03:57.500 : [inp] Applying input.steer.default
-00:03:57.500 : [inp] Applying input.pedals.default
-00:03:57.500 : [inp] Applying input.clutch.default
-00:03:57.501 : [inp] Applying input.look.default
-00:03:57.501 : [inp] Applying input.gearbox.updown.default
-00:03:57.501 : [inp] Applying input.gearbox.drive.default
-00:03:57.501 : [inp] Applying input.gearbox.hshifter.default
-00:03:57.502 : [inp] Applying input.gearbox.hshifter.switch.default
-00:03:57.502 : Disabling h-shifter selection, no controller
+00:04:08.461 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
+00:04:08.749 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
+00:04:08.757 : Map base sectors successfully loaded.
+00:04:08.765 : Map loaded
+00:04:08.776 : <ERROR> Game state load failed. Game state will be restored from the initial save.
+00:04:08.777 : Route data generation started.
+00:04:08.803 : Route data generation finished.
+00:04:08.803 : Economy reset - company mismatch
+00:04:08.806 : Road network navigation caching started.
+00:04:09.724 : Garage update started.
+00:04:09.727 : Garage update finished.
+00:04:09.729 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 15, pipeline binds 59180, render passes begun 28786, draws issued 89573, failed calls 0
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1036 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (6.6 per second over the last 100; the program's clock runs at 0.53 of real time)
-[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1009 (1.0 is full scale), played through AAudio
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0866 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0202 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1061,571)
-[gl] frames presented: 2800 (6.5 per second over the last 100; the program's clock runs at 0.54 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1061,571)
-[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0156 (1.0 is full scale), played through AAudio
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/cache/456E7A6F.navcache -> nothing
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0720 (1.0 is full scale), played through AAudio
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\cache\456E7A6F.navcache -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
