@@ -71,6 +71,9 @@ static void os_DrawBuffers(int n, const unsigned *b) {
 }
 
 static void (*g_vk_report)(const char *);
+static int (*g_vk_device)(char *, int, unsigned *);
+/* The Vulkan device behind OpenGL: its name, and its type (1 integrated GPU, 2 discrete, 3 virtual, 4 CPU); -1 unknown. */
+int rt_gl_device(char *name, int cap, unsigned *vendor) { return g_vk_device ? g_vk_device(name, cap, vendor) : -1; }
 static int osmesa_init(void) {
   const char *lib = getenv("RECOMP_OSMESA");
   if (!lib || !*lib) return 0;
@@ -81,7 +84,7 @@ static int osmesa_init(void) {
   if (pass && *pass && strcmp(pass, "0")) {
     void *h = dlopen(pass, RTLD_NOW | RTLD_LOCAL);
     int (*init)(void *) = h ? (int (*)(void *))dlsym(h, "vkpass_init") : 0;
-    if (init && init(vk)) { vk = h; g_vk_report = (void (*)(const char *))dlsym(h, "vkpass_report"); }
+    if (init && init(vk)) { vk = h; g_vk_report = (void (*)(const char *))dlsym(h, "vkpass_report"); g_vk_device = (int (*)(char *, int, unsigned *))dlsym(h, "vkpass_device"); }
     else glog("the Vulkan pass-through %s is not in use: %s", pass, h ? "it lacks its entry" : dlerror());
   }
   char hex[32];

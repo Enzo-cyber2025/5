@@ -47,7 +47,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: demo-exe
-          key: ets2demo-exe-v2
+          key: ets2demo-exe-v3
           enableCrossOsArchive: true
       - name: Installer from the cache of arena/01a0f37d-5
         if: steps.exe.outputs.cache-hit != 'true'
@@ -70,7 +70,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: demo-exe
-          key: ets2demo-exe-v2
+          key: ets2demo-exe-v3
           enableCrossOsArchive: true
       - name: Game data already cached?
         id: data
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: demo-exe
-          key: ets2demo-exe-v2
+          key: ets2demo-exe-v3
           enableCrossOsArchive: true
           fail-on-cache-miss: true
       - name: Tools
@@ -167,7 +167,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: demo-exe
-          key: ets2demo-exe-v2
+          key: ets2demo-exe-v3
           enableCrossOsArchive: true
           fail-on-cache-miss: true
       - name: Game data
@@ -194,7 +194,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/lift
-          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
+          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
       - name: Recompile, compile for ARM64
         id: build
         env:
@@ -250,7 +250,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: demo-exe
-          key: ets2demo-exe-v2
+          key: ets2demo-exe-v3
           enableCrossOsArchive: true
           fail-on-cache-miss: true
       - name: Game data
@@ -277,7 +277,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/lift
-          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
+          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
       - name: Recompile, compile for ARM64
         id: build
         env:
@@ -308,6 +308,7 @@ jobs:
         if: env.MESA_OSMESA_LIB != ''
         env:
           OPT: O1
+          KEEP_CODE: 1          # this job embeds the executable as it is; the Android package embeds it without its instruction bytes
           LIVE_MINUTES: 0
           RECOMP_MIN_FPS: 12
           GL_DRIVER: osmesa
@@ -341,7 +342,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: demo-exe
-          key: ets2demo-exe-v2
+          key: ets2demo-exe-v3
           enableCrossOsArchive: true
           fail-on-cache-miss: true
       - name: Tools
@@ -351,7 +352,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/lift-android
-          key: ets2demo-objs-android-arm64-O1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
+          key: ets2demo-objs-android-arm64-O1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
       - name: Recompile, compile for Android ARM64
         id: build
         env:

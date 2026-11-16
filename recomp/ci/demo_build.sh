@@ -42,11 +42,22 @@ else
   cd "$HERE"
 fi
 [ -f "$L/objects.ok" ] || exit 0
+# the game's own libraries (sound engine), recompiled the same way
+DLLDIR="$(dirname "$EXE")"; LIFTER="$HERE/recomp/lifter"; CCMD="cc"; LCF="-g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w"; LOGF="$OUT/build.log"; LIBS_NEW=0
+. "$HERE/recomp/ci/demo_libs.sh"
+libs_compile
+[ "$LIBS_NEW" = 1 ] && [ -n "${GITHUB_OUTPUT:-}" ] && echo "objects_new=true" >> "$GITHUB_OUTPUT"
 [ "${ONLY_COMPILE:-0}" = 1 ] && exit 0                                   # the workflow stores the objects in the cache before the game starts
 W="$RUNNER_TEMP/demo-run"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
 
 t0=$(date +%s)
-cc -O1 -w -I "$RT" -I "$L" -DPE_PATH="\"$EXE\"" -o demo.bin "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
+BLOB="$EXE"                                                              # KEEP_CODE=1: embed the executable as it is; else without its instruction bytes
+if [ "${KEEP_CODE:-0}" != 1 ] && [ -f "$L/code_ranges.txt" ]; then
+  python3 "$HERE/recomp/lifter/pe_tool.py" strip "$EXE" "$L/code_ranges.txt" "$W/exe.nocode" 2>&1 | sed 's/^/eurotrucks2.exe: /' | tee -a "$OUT/build.log" && BLOB="$W/exe.nocode"
+fi
+LIBOBJS="$(libs_link_objects "$W" "-w")"
+echo "recompiled libraries linked in: $(echo "$LIBOBJS" | grep -c 'table_')" | tee -a "$OUT/build.log"
+cc -O1 -w -I "$RT" -I "$L" -DPE_PATH="\"$BLOB\"" -o demo.bin $LIBOBJS "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
   "$RT"/win32_recomp.c "$RT"/main_cli.c "$RT"/blob.S -lpthread -lm -ldl > link.err 2>&1
 {
   echo "link exit: $? in $(( $(date +%s) - t0 )) s"
@@ -62,6 +73,22 @@ awk 'NR==FNR {h[$1]=1; next} {print (h[$1] ? "yes" : "NO ") " " $2 "!" $3}' have
 {
   echo "Windows functions imported by the game: $(wc -l < want.lst); provided by the runtime: $(grep -c '^yes' "$OUT/imports.txt"); missing: $(grep -c '^NO' "$OUT/imports.txt")"
 } | tee -a "$OUT/build.log"
+# The same for each recompiled library: the Windows functions it imports, and whether the runtime has them.
+for m in fmod fmodstudio; do
+  [ -f "$L/mods/$m/imports.txt" ] || continue
+  python3 - "$L/mods/$m/imports.txt" have.lst > "$OUT/imports-$m.txt" <<'PYEOF'
+import sys
+have = set(open(sys.argv[2]).read().split())
+for line in open(sys.argv[1]):
+    dll, name = line.strip().split("!", 1)
+    d = dll.upper()
+    d = d[:-4] if d.endswith(".DLL") else d
+    sym = "imp_%s_%s" % ("".join(c if c.isalnum() else "_" for c in d), "".join(c if c.isalnum() else "_" for c in name))
+    mine = d.lower() in ("fmod", "fmodstudio")
+    print("%s %s!%s" % ("lib" if mine else "yes" if sym in have else "NO ", dll, name))
+PYEOF
+  echo "library $m.dll imports $(wc -l < "$OUT/imports-$m.txt") functions: $(grep -c '^lib' "$OUT/imports-$m.txt") from a recompiled library, $(grep -c '^yes' "$OUT/imports-$m.txt") provided by the runtime, $(grep -c '^NO' "$OUT/imports-$m.txt") missing" | tee -a "$OUT/build.log"
+done
 
 # A Windows-like directory tree for the game: drive C: lives in $ROOT/c.
 ROOT="$RUNNER_TEMP/root"; rm -rf "$ROOT"; mkdir -p "$ROOT/c/game/bin/win_x64" "$ROOT/c/Users/player/Documents"

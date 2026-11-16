@@ -42,11 +42,24 @@ else
   cd - > /dev/null
 fi
 [ -f "$L/objects.ok" ] || exit 1
+# the game's own libraries (sound engine), recompiled the same way
+DLLDIR="$(dirname "$EXE")"; LIFTER="$TOP/recomp/lifter"; CCMD="$CC"; LCF="$CF"; LOGF="$LOG"; LIBS_NEW=0
+. "$TOP/recomp/ci/demo_libs.sh"
+libs_compile
+[ "$LIBS_NEW" = 1 ] && [ -n "${GITHUB_OUTPUT:-}" ] && echo "objects_new=true" >> "$GITHUB_OUTPUT"
 [ "${ONLY_COMPILE:-0}" = 1 ] && exit 0
 
 W="$(mktemp -d)"; mkdir -p "$W/lib/arm64-v8a"
 t0=$(date +%s)
-$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$EXE\"" \
+# What the package embeds of the original executable is data only: the bytes of every instruction that was
+# translated are blanked first. KEEP_CODE=1 embeds the file as it is.
+BLOB="$EXE"
+if [ "${KEEP_CODE:-0}" != 1 ] && [ -f "$L/code_ranges.txt" ]; then
+  python3 "$TOP/recomp/lifter/pe_tool.py" strip "$EXE" "$L/code_ranges.txt" "$W/exe.nocode" 2>&1 | sed 's/^/eurotrucks2.exe: /' | tee -a "$LOG" && BLOB="$W/exe.nocode"
+fi
+LIBOBJS="$(libs_link_objects "$W" "$CF")"
+echo "recompiled libraries linked in: $(echo "$LIBOBJS" | grep -c 'table_')" | tee -a "$LOG"
+$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$BLOB\"" $LIBOBJS \
   "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
   "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c \
   -Wl,-u,ANativeActivity_onCreate -Wl,-z,max-page-size=16384 -landroid -llog -lm -ldl \

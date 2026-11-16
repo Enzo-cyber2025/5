@@ -40,25 +40,44 @@ static uint32_t vk_fmt_from, vk_fmt_to;
 /* Drivers known to get an extension wrong, found with the runtime's OpenGL self-test:
      SwiftShader (the software driver of Android emulators and containers): with VK_EXT_extended_dynamic_state in use,
      nothing that Mesa draws arrives in the picture (clears do). */
-static const char *vk_known_trouble(const char *device) {
-  if (strstr(device, "SwiftShader")) return "VK_EXT_extended_dynamic_state";
-  return 0;
-}
 #define VK_SAFE_LIST "VK_EXT_extended_dynamic_state,VK_EXT_extended_dynamic_state2,VK_EXT_extended_dynamic_state3,VK_EXT_vertex_input_dynamic_state," \
                      "VK_EXT_graphics_pipeline_library,VK_EXT_descriptor_buffer,VK_EXT_color_write_enable"
+/*   Samsung Xclipse (Exynos 2200/2400/1480/1580..., vendor 0x144D): the same Mesa 23 zink draws broken textures on the
+     2024 drivers according to PojavLauncher reports (issues 5180, 6667, 6676) and is said to be fine on the 2025
+     ones. Nobody here has an Xclipse device, so this rule is a precaution and not a tested fix: Mesa gets the short
+     list of optional features (Mesa itself already drops extended_dynamic_state2 on AMD's own driver). */
+static const char *vk_known_trouble(const char *device, uint32_t vendor) {
+  if (strstr(device, "SwiftShader")) return "VK_EXT_extended_dynamic_state";
+  if (vendor == 0x144D || strstr(device, "Xclipse")) return VK_SAFE_LIST;
+  return 0;
+}
 static int vk_hide_set;
+static char vk_dev_name[256]; static uint32_t vk_dev_vendor, vk_dev_type = 99, vk_dev_driver;
+/* For the app: the Vulkan device Mesa is drawing with. Returns its type (1 integrated GPU, 2 discrete GPU, 3 virtual,
+ * 4 CPU = software) or -1 when it is not known yet. */
+EXPORT int vkpass_device(char *name, int cap, unsigned *vendor) {
+  if (vk_dev_type == 99) return -1;
+  if (name && cap > 0) snprintf(name, (size_t)cap, "%s", vk_dev_name);
+  if (vendor) *vendor = vk_dev_vendor;
+  return (int)vk_dev_type;
+}
 static void vk_choose_hidden(void *pd) {
   if (vk_hide_set) return;
   vk_hide_set = 1;
   char device[256] = "";
   void (*props)(void *, void *) = vk_instance ? (void (*)(void *, void *))vk_real_gipa(vk_instance, "vkGetPhysicalDeviceProperties") : 0;
-  if (props) { uint32_t *buf = calloc(1, 4096); props(pd, buf); memcpy(device, (char *)(buf + 5), 255); free(buf); }   /* the name follows five numbers */
+  uint32_t vendor = 0, type = 0, drv = 0;
+  if (props) { uint32_t *buf = calloc(1, 4096); props(pd, buf); drv = buf[1]; vendor = buf[2]; type = buf[4]; memcpy(device, (char *)(buf + 5), 255); free(buf); }   /* version, driver version, vendor, device, type, then the name */
+  snprintf(vk_dev_name, sizeof vk_dev_name, "%s", device); vk_dev_vendor = vendor; vk_dev_type = type; vk_dev_driver = drv;
+  static const char *const kinds[] = {"other", "integrated GPU", "discrete GPU", "virtual GPU", "CPU (software)"};
+  glog("Vulkan device in use: %s; kind: %s; vendor 0x%04X; driver version 0x%X; this is the system's own driver (libvulkan.so of the device), the app ships none",
+       device[0] ? device : "?", type < 5 ? kinds[type] : "?", vendor, drv);
   const char *env = getenv("RECOMP_VK_HIDE"), *safe = getenv("RECOMP_VK_SAFE");
   if (env && *env) vk_hide = strcmp(env, "none") ? env : 0;
   else if (safe && *safe && strcmp(safe, "0")) vk_hide = VK_SAFE_LIST;
-  else vk_hide = vk_known_trouble(device);
+  else vk_hide = vk_known_trouble(device, vendor);
   glog("Vulkan device: %s; extensions kept from Mesa: %s%s", device[0] ? device : "?", vk_hide ? vk_hide : "none",
-       env && *env ? " (RECOMP_VK_HIDE)" : vk_hide == 0 ? "" : safe && *safe && strcmp(safe, "0") ? " (safe mode)" : " (known trouble of this driver)");
+       env && *env ? " (RECOMP_VK_HIDE)" : vk_hide == 0 ? "" : safe && *safe && strcmp(safe, "0") ? " (safe mode)" : vendor == 0x144D || strstr(device, "Xclipse") ? " (precaution for Xclipse, not tested on one)" : " (known trouble of this driver)");
   const char *fenv = getenv("RECOMP_VK_FORMAT");            /* "57=43": send format 57 as 43; "none" */
   if (fenv && *fenv) { if (strchr(fenv, '=')) { vk_fmt_from = (uint32_t)atoi(fenv); vk_fmt_to = (uint32_t)atoi(strchr(fenv, '=') + 1); } }
   else if (strstr(device, "SwiftShader")) { vk_fmt_from = 57; vk_fmt_to = 43; }   /* its blending does not know A8B8G8R8_SRGB_PACK32, it knows R8G8B8A8_SRGB */

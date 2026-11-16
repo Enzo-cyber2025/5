@@ -183,7 +183,15 @@ static void check_selftest(void) {
   snprintf(p, sizeof p, "%s/vulkan-safe-mode", g_int);
   int safe = access(p, F_OK) == 0;
   LOGI("RECOMP_SELFTEST wrong=%d safe=%d", rt_gl_selftest_wrong, safe);
-  if (rt_gl_selftest_wrong <= 0) return;
+  char dev[200] = ""; unsigned vendor = 0;
+  int kind = rt_gl_device(dev, sizeof dev, &vendor);
+  LOGI("RECOMP_VULKAN_DEVICE kind=%d vendor=0x%04X name=%s", kind, vendor, dev);
+  if (rt_gl_selftest_wrong <= 0) {                 /* say which driver draws: the player sees that it is the phone's own */
+    if (kind == 4) snprintf(g_banner, sizeof g_banner, "Vulkan: %s\nEste aparelho so tem Vulkan por software (CPU): vai ficar lento.", dev);
+    else if (kind >= 0) snprintf(g_banner, sizeof g_banner, "Vulkan: %s\nDriver do sistema (GPU do aparelho)%s.", dev, safe ? ", modo seguro" : "");
+    if (g_banner[0]) g_banner_until = g_presented + 150;
+    return;
+  }
   if (!safe) {
     FILE *f = fopen(p, "w"); if (f) { fputs("1\n", f); fclose(f); }
     snprintf(g_banner, sizeof g_banner, "O driver Vulkan deste aparelho nao desenhou o teste inicial.\nFeche o app (X) e abra de novo: ele vai usar o modo seguro.");

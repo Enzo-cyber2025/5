@@ -108,6 +108,82 @@ uint64_t rt_rdtsc(void) {
   return (uint64_t)ts.tv_sec * 3000000000ull + (uint64_t)ts.tv_nsec * 3;
 }
 
+/* ---- libraries recompiled next to the program ---- */
+static const RtModule *g_mod[RT_MAX_MODS];        /* by module number; 0 is the program itself and stays empty */
+static rt_fn *g_bound[RT_MAX_MODS];               /* per module: imports that a recompiled library provides */
+static struct { uint64_t map, map_size, tls_start, tls_end; } g_modmap[RT_MAX_MODS];
+static void mods_init(void) {
+  static int done;
+  if (done) return;
+  done = 1;
+  if (!rt_extra_modules) return;
+  const char *off = getenv("RECOMP_NO_LIBS");               /* 1: run without the recompiled libraries (their functions then answer "not there") */
+  if (off && *off && strcmp(off, "0")) { fprintf(stderr, "[recomp] recompiled libraries are linked in but switched off (RECOMP_NO_LIBS)\n"); return; }
+  for (unsigned i = 0; rt_extra_modules[i]; i++) {
+    const RtModule *M = rt_extra_modules[i];
+    if (M->index && M->index < RT_MAX_MODS) g_mod[M->index] = M;
+  }
+}
+static rt_fn mod_fn(const RtModule *M, uint64_t addr) {
+  unsigned lo = 0, hi = M->nfuncs;
+  while (lo < hi) {
+    unsigned mid = (lo + hi) / 2;
+    if (M->funcs[mid].addr < addr) lo = mid + 1; else hi = mid;
+  }
+  return lo < M->nfuncs && M->funcs[lo].addr == addr ? M->funcs[lo].fn : 0;
+}
+static rt_fn mod_find(uint64_t addr) {
+  for (unsigned m = 1; m < RT_MAX_MODS; m++)
+    if (g_mod[m] && addr - g_mod[m]->base < g_mod[m]->size) return mod_fn(g_mod[m], addr);
+  return 0;
+}
+static int same_dll(const char *a, const char *b) {         /* "FMOD.dll" and "fmod" name the same library */
+  for (;; a++, b++) {
+    int x = *a | 0x20, y = *b | 0x20;
+    int ea = !*a || !strcasecmp(a, ".dll"), eb = !*b || !strcasecmp(b, ".dll");
+    if (ea || eb) return ea && eb;
+    if (x != y) return 0;
+  }
+}
+static const RtModule *mod_named(const char *dll) {
+  mods_init();
+  for (unsigned m = 1; m < RT_MAX_MODS; m++) if (g_mod[m] && same_dll(g_mod[m]->name, dll)) return g_mod[m];
+  return 0;
+}
+uint64_t rt_module_export(const char *dll, const char *name) {
+  const RtModule *M = mod_named(dll);
+  if (!M) return 0;
+  for (unsigned i = 0; i < M->nexports; i++) if (!strcmp(M->exports[i].name, name)) return M->exports[i].addr;
+  return 0;
+}
+uint64_t rt_module_base(const char *dll) { const RtModule *M = mod_named(dll); return M ? M->base : 0; }
+static const RtImport *imp_at(unsigned idx) {
+  unsigned m = idx >> 16, i = idx & 0xFFFF;
+  if (!m) return i < rt_nimports ? &rt_imports[i] : 0;
+  return m < RT_MAX_MODS && g_mod[m] && i < g_mod[m]->nimports ? &g_mod[m]->imports[i] : 0;
+}
+/* Which imports, of the program and of each library, are functions of a recompiled library? Those calls go
+ * straight to the recompiled function. */
+static void mods_bind(void) {
+  unsigned bound = 0, unbound = 0;
+  for (unsigned m = 0; m < RT_MAX_MODS; m++) {
+    if (m && !g_mod[m]) continue;
+    const RtImport *imps = m ? g_mod[m]->imports : rt_imports;
+    unsigned n = m ? g_mod[m]->nimports : rt_nimports;
+    free(g_bound[m]);
+    g_bound[m] = calloc(n + 1, sizeof(rt_fn));
+    for (unsigned i = 0; i < n; i++) {
+      const RtModule *T = mod_named(imps[i].dll);
+      if (!T) continue;
+      uint64_t a = rt_module_export(imps[i].dll, imps[i].name);
+      rt_fn fn = a ? mod_fn(T, a) : 0;
+      if (fn) { g_bound[m][i] = fn; bound++; }
+      else { unbound++; fprintf(stderr, "[recomp] %s does not export %s (asked by %s)\n", T->name, imps[i].name, m ? g_mod[m]->name : "the program"); }
+    }
+  }
+  if (bound || unbound) fprintf(stderr, "[recomp] calls into recompiled libraries: %u functions bound, %u not found\n", bound, unbound);
+}
+
 /* ---- function lookup ---- */
 #define FCACHE 4096
 static struct { uint64_t addr; rt_fn fn; } g_fcache[FCACHE];
@@ -123,7 +199,9 @@ rt_fn rt_find(uint64_t addr) {
     g_fcache[h].addr = addr; g_fcache[h].fn = rt_funcs[lo].fn;
     return rt_funcs[lo].fn;
   }
-  return 0;
+  rt_fn fn = mod_find(addr);
+  if (fn) { g_fcache[h].addr = addr; g_fcache[h].fn = fn; }
+  return fn;
 }
 
 void *rt_host_window;
@@ -134,7 +212,7 @@ static int g_trace = -1, g_tolerant = -1;
 #define API_RING 256
 static unsigned g_ring[API_RING];
 static unsigned long long g_api_calls;
-static unsigned char *g_missing_seen;
+static unsigned char *g_missing_seen[RT_MAX_MODS];
 uint64_t (*rt_missing_ret)(const char *dll, const char *name);   /* optional: what a missing function answers in tolerant mode */
 int (*rt_extra_call)(CPU *c, uint64_t target);   /* optional: addresses handed out by GetProcAddress */
 
@@ -144,27 +222,32 @@ void rt_api_tail(void) {
   fprintf(stderr, "[recomp] Windows API calls so far: %llu. Last %llu:\n", n, k);
   for (unsigned long long i = n - k; i < n; i++) {
     unsigned idx = g_ring[i % API_RING];
-    fprintf(stderr, "[tail] %s!%s\n", rt_imports[idx].dll, rt_imports[idx].name);
+    const RtImport *im = imp_at(idx);
+    if (im) fprintf(stderr, "[tail] %s!%s\n", im->dll, im->name);
   }
 }
 
 void rt_import_call(CPU *c, unsigned idx) {
-  rt_fn fn = rt_imports[idx].fn;
+  unsigned m = idx >> 16, i = idx & 0xFFFF;
+  if (g_bound[m] && g_bound[m][i]) { g_bound[m][i](c); return; }      /* a function of a recompiled library */
+  const RtImport *im = imp_at(idx);
+  if (!im) rt_fatal("call to an import that does not exist: module %u, number %u", m, i);
+  rt_fn fn = im->fn;
   g_ring[g_api_calls++ % API_RING] = idx;       /* racy across threads, only a diagnostic */
   if (g_trace) {                                   /* RECOMP_TRACE_IMPORTS=N logs the first N API calls */
     if (g_trace < 0) { const char *e = getenv("RECOMP_TRACE_IMPORTS"); g_trace = e ? atoi(e) : 0; }
-    if (g_trace > 0) { g_trace--; fprintf(stderr, "[api] %s!%s%s\n", rt_imports[idx].dll, rt_imports[idx].name, fn ? "" : "  <- not implemented"); }
+    if (g_trace > 0) { g_trace--; fprintf(stderr, "[api] %s!%s%s\n", im->dll, im->name, fn ? "" : "  <- not implemented"); }
   }
   if (!fn) {
     if (g_tolerant < 0) g_tolerant = getenv("RECOMP_TOLERANT") != 0;
-    if (!g_tolerant) rt_fatal("Windows API not implemented yet: %s!%s", rt_imports[idx].dll, rt_imports[idx].name);
+    if (!g_tolerant) rt_fatal("Windows API not implemented yet: %s!%s", im->dll, im->name);
     /* discovery mode: report each missing function once, answer 0 and keep going */
-    if (!g_missing_seen) g_missing_seen = calloc(rt_nimports + 1, 1);
-    if (!g_missing_seen[idx]) {
-      g_missing_seen[idx] = 1;
-      fprintf(stderr, "[missing] %s!%s (called from %#llx)\n", rt_imports[idx].dll, rt_imports[idx].name, (unsigned long long)LD64(c->r[RSP]));
+    if (!g_missing_seen[m]) g_missing_seen[m] = calloc((m ? g_mod[m]->nimports : rt_nimports) + 1, 1);
+    if (!g_missing_seen[m][i]) {
+      g_missing_seen[m][i] = 1;
+      fprintf(stderr, "[missing] %s!%s (called from %#llx%s%s)\n", im->dll, im->name, (unsigned long long)LD64(c->r[RSP]), m ? ", in " : "", m ? g_mod[m]->name : "");
     }
-    c->r[RAX] = rt_missing_ret ? rt_missing_ret(rt_imports[idx].dll, rt_imports[idx].name) : 0;
+    c->r[RAX] = rt_missing_ret ? rt_missing_ret(im->dll, im->name) : 0;
     c->r[RSP] += 8;
     return;
   }
@@ -173,7 +256,7 @@ void rt_import_call(CPU *c, unsigned idx) {
 
 void rt_call(CPU *c, uint64_t target) {
   uint64_t k = target - RT_IMPORT_BASE;
-  if (k < (uint64_t)rt_nimports * RT_IMPORT_STEP) { rt_import_call(c, (unsigned)(k / RT_IMPORT_STEP)); return; }
+  if (k < ((uint64_t)RT_MAX_MODS << 16) * RT_IMPORT_STEP && imp_at((unsigned)(k / RT_IMPORT_STEP))) { rt_import_call(c, (unsigned)(k / RT_IMPORT_STEP)); return; }
   rt_fn fn = rt_find(target);
   if (!fn) {
     if (rt_extra_call && rt_extra_call(c, target)) return;
@@ -192,6 +275,56 @@ uint64_t rt_import_address(const char *name) {
 static uint64_t default_import_addr(unsigned idx, const char *dll, const char *name) {
   (void)dll; (void)name;
   return RT_IMPORT_BASE + (uint64_t)idx * RT_IMPORT_STEP;
+}
+
+/* The recompiled libraries: each image goes to its own address, like the program's. Their import slots get the
+ * same kind of routed address, with the module number in it. */
+static int mods_map(void) {
+  mods_init();
+  for (unsigned m = 1; m < RT_MAX_MODS; m++) {
+    const RtModule *M = g_mod[m];
+    if (!M) continue;
+    const unsigned char *pe = M->blob;
+    size_t size = (size_t)(M->blob_end - M->blob);
+    const unsigned char *nt = pe + rd32(pe + 0x3C);
+    unsigned nsec = rd16(nt + 6), optsz = rd16(nt + 20);
+    const unsigned char *opt = nt + 24;
+    uint64_t base = rd64(opt + 24);
+    uint32_t image_size = rd32(opt + 56), hdr_size = rd32(opt + 60);
+    uint64_t map_size = (image_size + 0xFFFFull) & ~0xFFFFull;
+    if (base != M->base) { fprintf(stderr, "[recomp] %s: the embedded image is not the one that was recompiled\n", M->name); return -1; }
+    void *mm = mmap((void *)base, map_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    if (mm == MAP_FAILED || (uint64_t)mm != base) {
+      if (mm != MAP_FAILED) munmap(mm, map_size);
+      fprintf(stderr, "[recomp] cannot map %s at %#llx (%s)\n", M->name, (unsigned long long)base, strerror(errno));
+      return -1;
+    }
+    g_modmap[m].map = base; g_modmap[m].map_size = map_size;
+    memcpy((void *)base, pe, hdr_size);
+    const unsigned char *sec = opt + optsz;
+    for (unsigned i = 0; i < nsec; i++, sec += 40) {
+      uint32_t vsize = rd32(sec + 8), va = rd32(sec + 12), rawsz = rd32(sec + 16), raw = rd32(sec + 20);
+      uint32_t n = rawsz;
+      if (vsize && vsize < n) n = vsize;
+      if (raw + (size_t)n > size) n = raw < size ? (uint32_t)(size - raw) : 0;
+      if (n) memcpy((void *)(base + va), pe + raw, n);
+    }
+    for (unsigned i = 0; i < M->nimports; i++) {
+      uint64_t v = RT_IMPORT_BASE + (uint64_t)((m << 16) | i) * RT_IMPORT_STEP;
+      memcpy((void *)M->imports[i].iat, &v, 8);
+    }
+    uint32_t tls = rd32(opt + 112 + 8 * 9);
+    g_modmap[m].tls_start = g_modmap[m].tls_end = 0;
+    if (tls) {
+      const unsigned char *t = (const unsigned char *)(base + tls);
+      g_modmap[m].tls_start = rd64(t); g_modmap[m].tls_end = rd64(t + 8);
+      uint64_t index_va = rd64(t + 16);
+      if (index_va) { uint32_t z = m; memcpy((void *)index_va, &z, 4); }      /* its slot in every thread's TLS array */
+    }
+    fprintf(stderr, "[recomp] library %s: recompiled, %u functions, image at %#llx\n", M->name, M->nfuncs, (unsigned long long)base);
+  }
+  mods_bind();
+  return 0;
 }
 
 int rt_map_image(const unsigned char *pe, size_t size, int exec, uint64_t (*import_addr)(unsigned, const char *, const char *)) {
@@ -250,6 +383,7 @@ int rt_map_image(const unsigned char *pe, size_t size, int exec, uint64_t (*impo
     if (g_tls_index_va) { uint32_t z = 0; memcpy((void *)g_tls_index_va, &z, 4); }
   }
   if (exec) rt_protect_image_readonly(-1);
+  else if (mods_map()) return -3;
   return 0;
 }
 
@@ -274,6 +408,7 @@ void rt_protect_image_readonly(int exec) {
 
 void rt_unmap_image(void) {
   if (g_map_size) munmap((void *)g_map_base, g_map_size);
+  for (unsigned m = 1; m < RT_MAX_MODS; m++) if (g_modmap[m].map_size) { munmap((void *)g_modmap[m].map, g_modmap[m].map_size); g_modmap[m].map_size = 0; }
   g_map_base = g_map_size = 0;
   memset(g_fcache, 0, sizeof g_fcache);
 }
@@ -315,6 +450,13 @@ void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit) {
     uint64_t b = (uint64_t)blk;
     memcpy(teb + 0x3000, &b, 8);
   }
+  for (unsigned m = 1; m < RT_MAX_MODS; m++) if (g_modmap[m].tls_end > g_modmap[m].tls_start) {   /* thread-local data of the libraries */
+    size_t n = (size_t)(g_modmap[m].tls_end - g_modmap[m].tls_start);
+    unsigned char *blk = calloc(1, n + 256);
+    memcpy(blk, (void *)g_modmap[m].tls_start, n);
+    uint64_t b = (uint64_t)blk;
+    memcpy(teb + 0x3000 + 8 * m, &b, 8);
+  }
   return teb;
 }
 
@@ -339,9 +481,11 @@ void rt_thread_release(void) {
   if (!t_state) return;
   munmap(t_state->stack, GUEST_STACK);
   unsigned char *teb = t_state->teb;
-  uint64_t blk;
-  memcpy(&blk, teb + 0x3000, 8);
-  free((void *)blk);
+  for (unsigned m = 0; m < RT_MAX_MODS; m++) {
+    uint64_t blk;
+    memcpy(&blk, teb + 0x3000 + 8 * m, 8);
+    free((void *)blk);
+  }
   free(teb);
   free(t_state);
   t_state = 0;
@@ -366,6 +510,13 @@ static void *main_thread(void *arg) {
   g_main_thread = pthread_self();
   if (rt_diag_thread) rt_diag_thread();
   if (setjmp(g_exit_jmp) == 0) {
+    for (unsigned m = 1; m < RT_MAX_MODS; m++) if (g_mod[m]) {       /* the libraries start first: DllMain(base, DLL_PROCESS_ATTACH) */
+      for (unsigned i = 0; g_mod[m]->tls_callbacks[i]; i++) rt_guest_call(g_mod[m]->tls_callbacks[i], g_mod[m]->base, 1, 0, 0);
+      if (g_mod[m]->entry) {
+        uint64_t ok = rt_guest_call(g_mod[m]->entry, g_mod[m]->base, 1, 0, 0);
+        fprintf(stderr, "[recomp] library %s: start routine answered %u\n", g_mod[m]->name, (unsigned)ok);
+      }
+    }
     for (unsigned i = 0; rt_tls_callbacks[i]; i++) rt_guest_call(rt_tls_callbacks[i], rt_image_base, 1, 0, 0);
     uint64_t r = rt_guest_call(rt_entry, 0, 0, 0, 0);
     g_exit_code = (uint32_t)r;                       /* entry returned instead of calling ExitProcess */

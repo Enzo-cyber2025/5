@@ -122,6 +122,7 @@ class Lifter:
             self.add_entry(va)
         # global stats
         nbytes = pe.size_of_image
+        self.imp_off = 0                     # module number << 16, for libraries recompiled next to the program
         self.seen = bytearray(nbytes)        # 1 = instruction start lifted, 2 = start but unsupported
         self.covered = bytearray(nbytes)     # code bytes covered by lifted instructions
         self.unsupported = collections.Counter()
@@ -768,7 +769,7 @@ class Lifter:
             if idx is not None:
                 self.flags.add("import")
                 self.imports_used.add(idx)
-                return [push + "rt_import_call(c,%d);" % idx]
+                return [push + "rt_import_call(c,%d);" % (idx + self.imp_off)]
         self.flags.add("icall")
         return ["uint64_t t=%s;" % self.rd(o[0], 8), push + "rt_call(c,t);"]
 
@@ -800,7 +801,7 @@ class Lifter:
             if idx is not None:
                 self.flags.add("import")
                 self.imports_used.add(idx)
-                return ["rt_import_call(c,%d);return;" % idx]
+                return ["rt_import_call(c,%d);return;" % (idx + self.imp_off)]
         table = self.jump_table(I, o[0])
         val = self.rd(o[0], 8)
         if table:
@@ -1554,11 +1555,16 @@ def main():
     ap.add_argument("--chunk", type=int, default=400, help="functions per generated C file")
     ap.add_argument("--no-reloc-entries", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--module", default="", help="name of a library (DLL) recompiled next to the program: its tables get this name")
+    ap.add_argument("--module-index", type=int, default=0, help="1, 2, ... for libraries; 0 is the program")
     a = ap.parse_args()
+    if bool(a.module) != bool(a.module_index):
+        ap.error("--module and --module-index go together")
 
     data = open(a.exe, "rb").read()
     pe = PE(data)
     L = Lifter(pe)
+    L.imp_off = a.module_index << 16
     os.makedirs(a.out, exist_ok=True)
     chunks = []
     cur = {"f": None, "n": 0}
@@ -1602,17 +1608,50 @@ def main():
                 if s not in syms:
                     f.write("void %s(CPU*c) __attribute__((weak));\n" % s)
                 syms.append(s)
-            f.write("const RtFunc rt_funcs[]={\n")
-            for e in entries:
-                f.write("{%#xull,f_%x},\n" % (e, e))
-            f.write("};\nconst unsigned rt_nfuncs=%d;\n" % len(entries))
-            f.write("const RtImport rt_imports[]={\n")
-            for (dll, name, va), s in zip(pe.imports, syms):
-                f.write('{"%s","%s",%#xull,%s},\n' % (dll, name, va, s))
-            f.write("{0,0,0,0}};\nconst unsigned rt_nimports=%d;\n" % len(pe.imports))
-            f.write("const uint64_t rt_entry=%#xull;\nconst uint64_t rt_image_base=%#xull;\nconst uint64_t rt_image_size=%#xull;\n" % (
-                pe.entry, pe.image_base, pe.size_of_image))
-            f.write("const uint64_t rt_tls_callbacks[]={%s0};\n" % "".join("%#xull," % v for v in pe.tls_callbacks))
+            if not a.module:
+                f.write("const RtFunc rt_funcs[]={\n")
+                for e in entries:
+                    f.write("{%#xull,f_%x},\n" % (e, e))
+                f.write("};\nconst unsigned rt_nfuncs=%d;\n" % len(entries))
+                f.write("const RtImport rt_imports[]={\n")
+                for (dll, name, va), s in zip(pe.imports, syms):
+                    f.write('{"%s","%s",%#xull,%s},\n' % (dll, name, va, s))
+                f.write("{0,0,0,0}};\nconst unsigned rt_nimports=%d;\n" % len(pe.imports))
+                f.write("const uint64_t rt_entry=%#xull;\nconst uint64_t rt_image_base=%#xull;\nconst uint64_t rt_image_size=%#xull;\n" % (
+                    pe.entry, pe.image_base, pe.size_of_image))
+                f.write("const uint64_t rt_tls_callbacks[]={%s0};\n" % "".join("%#xull," % v for v in pe.tls_callbacks))
+            else:
+                m = sanitize(a.module)
+                f.write("static const RtFunc m_funcs[]={\n")
+                for e in entries:
+                    f.write("{%#xull,f_%x},\n" % (e, e))
+                f.write("};\nstatic const RtImport m_imports[]={\n")
+                for (dll, name, va), s in zip(pe.imports, syms):
+                    f.write('{"%s","%s",%#xull,%s},\n' % (dll, name, va, s))
+                f.write("{0,0,0,0}};\nstatic const RtExport m_exports[]={\n")
+                for name in sorted(pe.exports):
+                    f.write('{"%s",%#xull},\n' % (name, pe.exports[name]))
+                f.write("{0,0}};\nstatic const uint64_t m_tls_callbacks[]={%s0};\n" % "".join("%#xull," % v for v in pe.tls_callbacks))
+                f.write("extern const unsigned char pe_blob_%s[],pe_blob_%s_end[];\n" % (m, m))
+                f.write('const RtModule rt_mod_%s={"%s",%d,m_funcs,%d,m_imports,%d,m_exports,%d,%#xull,%#xull,%#xull,m_tls_callbacks,pe_blob_%s,pe_blob_%s_end};\n' % (
+                    m, a.module, a.module_index, len(entries), len(pe.imports), len(pe.exports), pe.entry, pe.image_base, pe.size_of_image, m, m))
+        # Bytes of the original file that hold translated instructions: file offset and length of each run. The build
+        # blanks them (strip_code.py), so the packaged program carries none of the original machine code.
+        with open(os.path.join(a.out, "code_ranges.txt"), "w") as f:
+            for sec in pe.sections:
+                if not sec.executable:
+                    continue
+                n = min(sec.raw_size, sec.vsize) if sec.vsize else sec.raw_size
+                k = 0
+                cov = L.covered
+                while k < n:
+                    if cov[sec.va + k]:
+                        b = k
+                        while k < n and cov[sec.va + k]:
+                            k += 1
+                        f.write("%d %d\n" % (sec.raw_off + b, k - b))
+                    else:
+                        k += 1
 
     # coverage report
     code_bytes = sum(min(s.vsize or s.raw_size, s.raw_size or s.vsize) for s in pe.sections if s.executable)
@@ -1645,6 +1684,9 @@ def main():
         "function_flags": dict(flagc.most_common()),
         "imports": len(pe.imports),
         "import_dlls": dict(collections.Counter(d.lower() for d, n, v in pe.imports)),
+        "imports_by_dll": {d: sorted(n for d2, n, v in pe.imports if d2.lower() == d) for d in sorted(set(d.lower() for d, n, v in pe.imports))},
+        "exports": len(pe.exports),
+        "tls_directory": bool(pe.dirs[9][0]),
         "chunks": chunks,
     }
     json.dump(report, open(os.path.join(a.out, "report.json"), "w"), indent=1)

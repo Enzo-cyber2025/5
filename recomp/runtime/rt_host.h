@@ -15,6 +15,23 @@ extern const unsigned rt_nimports;
 extern const uint64_t rt_entry, rt_image_base, rt_image_size;
 extern const uint64_t rt_tls_callbacks[];
 
+/* A library (DLL) of the program, recompiled the same way and linked in (lift.py --module NAME --module-index K).
+ * The build lists them in rt_extra_modules[], ending with 0; without that list there are none. */
+typedef struct { const char *name; uint64_t addr; } RtExport;
+typedef struct RtModule {
+  const char *name; unsigned index;
+  const RtFunc *funcs; unsigned nfuncs;
+  const RtImport *imports; unsigned nimports;
+  const RtExport *exports; unsigned nexports;
+  uint64_t entry, base, size;
+  const uint64_t *tls_callbacks;
+  const unsigned char *blob, *blob_end;
+} RtModule;
+extern const RtModule *const rt_extra_modules[] __attribute__((weak));
+#define RT_MAX_MODS 8                  /* import numbers carry the module in bits 16 and up */
+uint64_t rt_module_export(const char *dll, const char *name);   /* address of a function a recompiled library exports, or 0 */
+uint64_t rt_module_base(const char *dll);                       /* where a recompiled library sits, or 0 */
+
 typedef void (*rt_out_fn)(void *ctx, const void *data, size_t n);
 
 /* IAT slots hold these fake addresses so that indirect calls can be routed to host shims */
@@ -49,6 +66,7 @@ uint64_t rt_import_address(const char *name);  /* guest-callable address of an i
 extern void *rt_host_window;           /* ANativeWindow* on Android, else NULL */
 extern const char *rt_host_file_dir;   /* where files created by the guest go */
 void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit);
+int rt_gl_device(char *name, int cap, unsigned *vendor);   /* Vulkan device behind OpenGL: type 1 integrated GPU, 2 discrete, 3 virtual, 4 CPU; -1 unknown */
 extern int rt_gl_selftest_wrong;       /* OpenGL self-test at the first modern context: -1 not run, else the number of failed checks */
 
 /* optional hook: when set on a thread, traps longjmp here instead of aborting */
