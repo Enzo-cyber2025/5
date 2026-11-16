@@ -23,7 +23,7 @@ libs_compile() {
       python3 "$LIFTER/pe_tool.py" rebase "$src" "$d/moved.dll" "$base"
       t0=$(date +%s)
       python3 "$LIFTER/lift.py" "$d/moved.dll" --out "$d" --module "$name" --module-index "$idx" --chunk 300 --quiet
-      echo "library $name.dll: lift exit $? in $(( $(date +%s) - t0 )) s; $(python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('%d functions, %d instructions, %d without translation %s, %d exports, thread-local data: %s' % (r['functions'], r['instructions'], r['instructions_unsupported'], dict(list(r['unsupported_by_mnemonic'].items())[:12]), r['exports'], r['tls_directory']))" "$d/report.json")"
+      echo "library $name.dll: lift exit $? in $(( $(date +%s) - t0 )) s; $(python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('%d functions, %d instructions, %d without translation %s, %d exports, thread-local data: %s; without translation and not AVX: %s' % (r['functions'], r['instructions'], r['instructions_unsupported'], dict(list(r['unsupported_by_mnemonic'].items())[:12]), r['exports'], r['tls_directory'], {k: v for k, v in r['unsupported_by_mnemonic'].items() if k[0] != 'v'}))" "$d/report.json")"
     } 2>&1 | tee -a "$LOGF"
     t0=$(date +%s)
     ( cd "$d" && ls lift_*.c | xargs -P "$J" -I{} sh -c \

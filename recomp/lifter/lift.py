@@ -1251,6 +1251,23 @@ class Lifter:
 
     i_blendvpd = i_blendvps = i_pblendvb = blendv
 
+    def i_fxsave(self, mn, o):
+        return ["rt_fxsave(c,%s);" % self.ea(o[0])]
+
+    def i_fxrstor(self, mn, o):
+        return ["rt_fxrstor(c,%s);" % self.ea(o[0])]
+
+    i_fxsave64 = i_fxsave
+    i_fxrstor64 = i_fxrstor
+
+    def i_movsldup(self, mn, o):
+        d = self.xmm(o[0])
+        return ["XMM v=%s;c->x[%d].d[0]=v.d[0];c->x[%d].d[1]=v.d[0];c->x[%d].d[2]=v.d[2];c->x[%d].d[3]=v.d[2];" % (self.x128(o[1]), d, d, d, d)]
+
+    def i_movshdup(self, mn, o):
+        d = self.xmm(o[0])
+        return ["XMM v=%s;c->x[%d].d[0]=v.d[1];c->x[%d].d[1]=v.d[1];c->x[%d].d[2]=v.d[3];c->x[%d].d[3]=v.d[3];" % (self.x128(o[1]), d, d, d, d)]
+
     def i_ldmxcsr(self, mn, o):
         return ["c->mxcsr=LD32(%s);" % self.ea(o[0])]
 

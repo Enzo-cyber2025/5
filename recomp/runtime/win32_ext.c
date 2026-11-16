@@ -290,6 +290,7 @@ uint64_t x_fake_module(const char *name) {
   char low[64]; size_t k = 0;
   for (; b[k] && b[k] != '.' && k + 1 < sizeof low; k++) low[k] = (char)tolower((unsigned char)b[k]);
   low[k] = 0;
+  { uint64_t lib = rt_module_base(low); if (lib) return lib; }           /* one of the program's own libraries, recompiled */
   for (int i = 0; g_sysdll[i]; i++) if (!strcmp(low, g_sysdll[i])) return 0x6D0D0001ull + (uint64_t)i * 0x10;
   if (!strcmp(low, "opengl32") && gl_sym) return 0x6D0D0F01ull;        /* only when the OpenGL bridge is linked in */
   if (!strcmp(low, "dinput8")) return 0x6D0D0E01ull;                    /* DirectInput: win32_ext5.c */
@@ -342,7 +343,8 @@ uint64_t x_proc_address(const char *name) {
 API(KERNEL32, GetProcAddress) {
   uint64_t r = 0;
   if (A1 >= 0x10000) {
-    r = x_proc_address(P(A1));
+    if (A0 >= 0x100000000ull) r = rt_module_export_at(A0, P(A1));
+    if (!r) r = x_proc_address(P(A1));
     if (!r) x_log("GetProcAddress: %s is not provided", (const char *)P(A1));
   }
   if (!r) x_seterr(127);

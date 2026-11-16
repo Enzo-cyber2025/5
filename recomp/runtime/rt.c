@@ -157,6 +157,14 @@ uint64_t rt_module_export(const char *dll, const char *name) {
   return 0;
 }
 uint64_t rt_module_base(const char *dll) { const RtModule *M = mod_named(dll); return M ? M->base : 0; }
+uint64_t rt_module_export_at(uint64_t base, const char *name) {   /* GetProcAddress on the handle of a recompiled library */
+  mods_init();
+  for (unsigned m = 1; m < RT_MAX_MODS; m++) {
+    if (!g_mod[m] || g_mod[m]->base != base) continue;
+    for (unsigned i = 0; i < g_mod[m]->nexports; i++) if (!strcmp(g_mod[m]->exports[i].name, name)) return g_mod[m]->exports[i].addr;
+  }
+  return 0;
+}
 static const RtImport *imp_at(unsigned idx) {
   unsigned m = idx >> 16, i = idx & 0xFFFF;
   if (!m) return i < rt_nimports ? &rt_imports[i] : 0;

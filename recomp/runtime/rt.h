@@ -175,6 +175,21 @@ RT_INLINE void rt_f80_store(uint64_t a, double v) {     /* double -> 80-bit exte
   } else { m = 0x8000000000000000ull | (frac << 11); se |= (uint16_t)(e - 1023 + 16383); }
   ST64(a, m); ST16(a + 8, se);
 }
+/* fxsave / fxrstor: the 512-byte record of the floating point state (a sound mixer saves it, changes
+ * MXCSR and puts it back). x87 registers are doubles here; the instruction and data pointers read as zero. */
+RT_INLINE void rt_fxsave(CPU *c, uint64_t a) {
+  memset((void *)a, 0, 512);
+  ST16(a, c->fcw); ST16(a + 2, rt_fsw(c));
+  ST32(a + 24, c->mxcsr); ST32(a + 28, 0xFFFF);
+  for (int i = 0; i < 8; i++) rt_f80_store(a + 32 + 16 * i, RT_ST(c, i));
+  memcpy((void *)(a + 160), c->x, 16 * 16);
+}
+RT_INLINE void rt_fxrstor(CPU *c, uint64_t a) {
+  c->fcw = LD16(a); c->fsw = LD16(a + 2); c->ftop = (uint8_t)((c->fsw >> 11) & 7);
+  c->mxcsr = LD32(a + 24);
+  for (int i = 0; i < 8; i++) RT_ST(c, i) = rt_f80_load(a + 32 + 16 * i);
+  memcpy(c->x, (const void *)(a + 160), 16 * 16);
+}
 RT_INLINE double rt_fround(CPU *c, double v) {           /* to an integer value, by the rounding mode of the control word */
   switch ((c->fcw >> 10) & 3) {
     case 1: return __builtin_floor(v);

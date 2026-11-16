@@ -31,6 +31,7 @@ extern const RtModule *const rt_extra_modules[] __attribute__((weak));
 #define RT_MAX_MODS 8                  /* import numbers carry the module in bits 16 and up */
 uint64_t rt_module_export(const char *dll, const char *name);   /* address of a function a recompiled library exports, or 0 */
 uint64_t rt_module_base(const char *dll);                       /* where a recompiled library sits, or 0 */
+uint64_t rt_module_export_at(uint64_t base, const char *name);  /* the same by the address the library sits at */
 
 typedef void (*rt_out_fn)(void *ctx, const void *data, size_t n);
 

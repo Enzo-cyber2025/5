@@ -34,6 +34,15 @@ static NOINLINE void widen(const void *in, uint64_t *o) {
                    "pmovzxdq 4(%0), %%xmm0\n\tmovdqu %%xmm0, 80(%1)\n\tmovdqu 8(%0), %%xmm0\n\tmovdqu (%0), %%xmm2\n\tmovdqu 16(%0), %%xmm3\n\tblendvpd %%xmm0, %%xmm3, %%xmm2\n\tmovdqu %%xmm2, 96(%1)"
                    : : "r"(in), "r"(o) : "memory", "xmm0", "xmm1", "xmm2", "xmm3");
 }
+/* fxsave / fxrstor the way a sound mixer uses them: save the state, change MXCSR and registers, put it all back.
+ * Plus the two SSE3 moves that duplicate every other float. */
+static unsigned char fx_area[512] __attribute__((aligned(16)));
+static NOINLINE void fxs(const void *in, uint32_t *o) {
+  __asm__ volatile("movdqu (%0), %%xmm5\n\tmovdqu 16(%0), %%xmm14\n\tfxsave (%2)\n\tpxor %%xmm5, %%xmm5\n\tpxor %%xmm14, %%xmm14\n\t"
+                   "ldmxcsr 32(%0)\n\tstmxcsr (%1)\n\tfxrstor (%2)\n\tstmxcsr 4(%1)\n\tmovdqu %%xmm5, 8(%1)\n\tmovdqu %%xmm14, 24(%1)\n\t"
+                   "movsldup (%0), %%xmm5\n\tmovdqu %%xmm5, 40(%1)\n\tmovdqu 16(%0), %%xmm14\n\tmovshdup %%xmm14, %%xmm5\n\tmovdqu %%xmm5, 56(%1)"
+                   : : "r"(in), "r"(o), "r"(fx_area) : "memory", "xmm5", "xmm14");
+}
 static uint64_t bits(double d) { uint64_t u; memcpy(&u, &d, 8); return u; }
 static double from(uint64_t u) { double d; memcpy(&d, &u, 8); return d; }
 
@@ -91,5 +100,15 @@ int test_main(void) {
   uint64_t wo[14]; memset(wo, 0, sizeof wo);
   widen(wi, wo);
   for (unsigned i = 0; i < 14; i += 2) pf("widen %u: %016llx %016llx\n", i / 2, wo[i + 1], wo[i]);
+  {
+    static const uint32_t in[9] = {0x11111111, 0x22222222, 0x33333333, 0x44444444, 0x55555555, 0x66666666, 0x77777777, 0x88888888, 0x9FC0};
+    uint32_t o[18]; uint32_t mx, m5[4], m14[4];
+    memset(o, 0, sizeof o);
+    fxs(in, o);
+    memcpy(&mx, fx_area + 24, 4); memcpy(m5, fx_area + 160 + 16 * 5, 16); memcpy(m14, fx_area + 160 + 16 * 14, 16);
+    pf("fxsave: mxcsr inside %04x, after restore %04x, record %04x, xmm5 %08x %08x %08x %08x, xmm14 %08x %08x %08x %08x\n", o[0], o[1], mx, m5[0], m5[1], m5[2], m5[3], m14[0], m14[1], m14[2], m14[3]);
+    pf("fxrstor: xmm5 %08x %08x %08x %08x, xmm14 %08x %08x %08x %08x\n", o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9]);
+    pf("movsldup %08x %08x %08x %08x movshdup %08x %08x %08x %08x\n", o[10], o[11], o[12], o[13], o[14], o[15], o[16], o[17]);
+  }
   return 0;
 }
