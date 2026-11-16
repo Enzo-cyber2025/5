@@ -1,14 +1,14 @@
-ANDROID session second: 889 of 3300; app running: yes; screenshots published: 43
+ANDROID session second: 909 of 3300; app running: yes; screenshots published: 44
 commands taken so far: 58
 --- last input commands
-second 618: done: wait 12
-second 619: done: tap 700 467
 second 769: done: wait 150
 second 818: done: tap 240 34
 second 848: done: wait 30
 second 848: done: tap 240 34
 second 878: done: wait 30
 second 878: done: tap 240 34
+second 908: done: wait 30
+second 908: done: tap 240 34
 --- app (logcat)
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
@@ -98,14 +98,13 @@ RECOMP_FRAMES 4500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-20.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:05:29.637 : <WARNING> Another save is under way!
 00:05:29.688 : Sector force started.
 00:05:29.727 : Sector force finished.
 00:05:29.804 : [actor] Initialized at [2772.5;43.2;-1292.4]
@@ -117,6 +116,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:55.229 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
 00:05:55.229 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:58.995 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
+00:06:43.714 : Nothing to activate
 --- runtime, last lines
 [gl] frames presented: 4100 (4.4 per second over the last 100; the program's clock runs at 0.35 of real time)
 Mesa: 39 similar GL_INVALID_ENUM errors
@@ -133,9 +133,9 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [gl] frames presented: 4600 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
 [gl] frames presented: 4700 (2.8 per second over the last 100; the program's clock runs at 0.22 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     13 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-     10 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
       3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
