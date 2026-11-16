@@ -1,15 +1,15 @@
-ANDROID session second: 266 of 3300; app running: yes; screenshots published: 4
+ANDROID session second: 386 of 3300; app running: yes; screenshots published: 5
 commands taken so far: 0
 --- last input commands
 --- app (logcat)
-RECOMP_FRAMES 1
-RECOMP_FRAMES 500
-RECOMP_FRAMES 1000
-RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
 RECOMP_FRAMES 3000
 RECOMP_FRAMES 3500
+RECOMP_FRAMES 4000
+RECOMP_FRAMES 4500
+RECOMP_FRAMES 5000
+RECOMP_FRAMES 5500
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -19,15 +19,15 @@ RECOMP_FRAMES 3500
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 [gl] extensions: 188
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays WRONG (51,102,153 wanted 255,128,0); glDrawElementsBaseVertex WRONG (51,102,153 wanted 0,255,128); texture WRONG (51,102,153 wanted 200,100,50); DXT1 texture WRONG (51,102,153 wanted 255,0,0); DXT5 texture WRONG (51,102,153 wanted 0,0,255); blended draw into a texture WRONG (0,0,0 wanted 50,50,25); copied to the window WRONG (0,0,0 wanted 50,50,25); OpenGL errors 0 0
-[gl] frame 3000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 0 of 256
-[gl] frame 3500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 3700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 5000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 0 of 256
+[gl] frame 5500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 0 of 256
+[gl] frames presented: 5500 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 5600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -47,20 +47,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_MIN_FPS=12
 00:00:06.295 : exit
 00:00:06.927 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[gl] frames presented: 2700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 3000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL 
-[gl] frames presented: 3100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3200 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3300 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3400 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3500 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 3500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL 
-[gl] frames presented: 3600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 4500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL 
+[gl] frames presented: 4600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 4900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 5000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 5000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL 
+[gl] frames presented: 5100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 5200 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 5300 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 5400 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 5500 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 5500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL 
+[gl] frames presented: 5600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
