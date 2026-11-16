@@ -10,6 +10,7 @@ on:
     paths:
       - 'recomp/lifter/**'
       - 'recomp/ci/demo_*'
+      - 'recomp/android/game/**'
       - 'recomp/runtime/**'
       - '.github/workflows/recomp-demo.yml'
 
@@ -30,10 +31,17 @@ jobs:
     timeout-minutes: 90
     outputs:
       have: ${{ steps.check.outputs.have }}
+      target: ${{ steps.plan.outputs.target }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: arena/fbb31d25-5
+      - name: Which machine does this run use (demo_live.conf)
+        id: plan
+        shell: bash
+        run: |
+          . recomp/ci/demo_live.conf
+          echo "target=${target:-linux}" >> "$GITHUB_OUTPUT"
       - name: Executables already cached?
         id: exe
         uses: actions/cache/restore@v4
@@ -136,7 +144,7 @@ jobs:
   build:
     name: demo executable -> C -> ARM64 binary (${{ matrix.variant }})
     needs: extract
-    if: needs.extract.outputs.have == 'true'
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target != 'android'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 300
     strategy:
@@ -214,3 +222,144 @@ jobs:
           cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable ARM64 build report for run ${GITHUB_RUN_ID}"
+
+  # ---- the game as an Android app -------------------------------------------------------
+  # The package holds code derived from the game, so it is not published openly: it goes from
+  # the build job to the test job through the Actions cache, and it is offered for download
+  # only as an archive encrypted with the repository secret RECOMP_APK_PASSWORD (when set).
+  apk:
+    name: Android package of the recompiled game (ARM64)
+    needs: extract
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      APK_PW: ${{ secrets.RECOMP_APK_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v2
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Tools
+        run: pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift-android
+          key: ets2demo-objs-android-arm64-O1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
+      - name: Recompile, compile for Android ARM64
+        id: build
+        env:
+          ONLY_COMPILE: 1
+          REPORT: ${{ runner.temp }}/apk-report
+        run: bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
+      - name: Keep the compiled objects
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift-android
+          key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Signing key kept from earlier builds
+        id: ks
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/keys
+          key: recomp-apk-key-v1
+      - name: Link with the runtime, package
+        env:
+          REPORT: ${{ runner.temp }}/apk-report
+          KEYSTORE: ${{ runner.temp }}/keys/recomp.keystore
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"
+          bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
+      - name: Keep the signing key
+        if: steps.ks.outputs.cache-hit != 'true' && hashFiles(format('{0}/keys/recomp.keystore', runner.temp)) != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/keys
+          key: recomp-apk-key-v1
+      - name: Hand the package to the test job (Actions cache, not public)
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/apk
+          key: ets2demo-apk-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Encrypted copy for the repository owner
+        if: env.APK_PW != ''
+        run: |
+          sudo apt-get install -y -qq p7zip-full > /dev/null
+          cd "$RUNNER_TEMP/apk" && 7z a -bd -mhe=on -mx=1 -p"$APK_PW" "$RUNNER_TEMP/ets2-recomp-apk.7z" ets2-recomp.apk > /dev/null
+          echo "encrypted archive: $(stat -c %s "$RUNNER_TEMP/ets2-recomp-apk.7z") bytes" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
+      - name: Upload the encrypted copy
+        if: env.APK_PW != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ets2-recomp-apk-encrypted
+          path: ${{ runner.temp }}/ets2-recomp-apk.7z
+          retention-days: 5
+          compression-level: 0
+      - name: Publish the build log
+        if: always()
+        run: |
+          R=ci-results/recomp/demo-apk
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/apk-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"encrypted_copy\": \"$([ -n "$APK_PW" ] && echo yes || echo 'no (secret RECOMP_APK_PASSWORD not set)')\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): Android package build log for run ${GITHUB_RUN_ID}"
+
+  android:
+    name: the game on ARM64 Android (container), live session
+    needs: [extract, apk]
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Settings
+        id: cfg
+        run: |
+          . recomp/ci/demo_live.conf
+          echo "minutes=${live_minutes:-30}" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"
+      - name: The package from the build job
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/apk
+          key: ets2demo-apk-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq innoextract p7zip-full zstd > /dev/null
+      - name: Access to the cache service for the next step
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
+            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
+      - name: Big game archive from the cached installer
+        run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
+      - name: Install on Android, start the game, live session
+        env:
+          RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
+        run: bash recomp/ci/demo_android.sh "$RUNNER_TEMP/apk/ets2-recomp.apk" "$PWD/demo-data" "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/demo-android
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/android-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): the game on ARM64 Android, report for run ${GITHUB_RUN_ID}"

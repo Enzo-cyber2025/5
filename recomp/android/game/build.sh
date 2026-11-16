@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Builds the Android package of the recompiled game (ARM64 only), without Gradle:
+# recompiler -> C -> NDK clang -> one shared library -> aapt2 -> zipalign -> apksigner.
+#   build.sh <eurotrucks2.exe> <lift dir> <out.apk>
+# The lift dir is kept between runs (compiled objects). The package holds code derived from
+# the game: it is never committed and never published openly.
+set -uo pipefail
+EXE="$(realpath "$1")"; L="$2"; APK="$3"
+HERE="$(cd "$(dirname "$0")" && pwd)"; RT="$(realpath "$HERE/../../runtime")"; TOP="$(realpath "$HERE/../../..")"
+OUT="${REPORT:-$PWD/apk-report}"; mkdir -p "$OUT"; LOG="$OUT/apk-build.log"
+NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+[ -d "$NDK" ] || { echo "no NDK" | tee -a "$LOG"; exit 1; }
+CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=aarch64-linux-android29"
+J="$(nproc)"; OPT="${OPT:-O1}"
+CF="-g0 -fPIC -fvisibility=hidden -fno-strict-aliasing -fwrapv -ffp-contract=off -w"
+echo "machine: $(uname -m), $J cores, NDK $(basename "$NDK"), $($CC --version | head -1)" | tee -a "$LOG"
+if [ -f "$L/objects.ok" ]; then
+  echo "translated C already compiled for Android (cache): $(ls "$L"/*.o | wc -l) objects" | tee -a "$LOG"
+else
+  rm -rf "$L"
+  {
+    t0=$(date +%s)
+    python3 "$TOP/recomp/lifter/lift.py" "$EXE" --out "$L" --chunk 300 --quiet
+    echo "lift exit: $? in $(( $(date +%s) - t0 )) s; generated C files: $(ls "$L"/lift_*.c | wc -l)"
+  } 2>&1 | tee -a "$LOG"
+  cd "$L"
+  t0=$(date +%s)
+  ls lift_*.c | xargs -P "$J" -I{} sh -c \
+    "timeout 1500 $CC -$OPT $CF -I '$RT' -I . -c {} -o {}.o 2> {}.err || { echo {} >> slow.txt; timeout 2400 $CC -O0 $CF -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt; }"
+  {
+    echo "compile time: $(( $(date +%s) - t0 )) s at -$OPT; files that fell back to -O0: $( [ -f slow.txt ] && wc -l < slow.txt || echo 0 )"
+    echo "objects: $(ls *.o 2>/dev/null | wc -l); files that failed to compile: $( [ -f fails.txt ] && wc -l < fails.txt || echo 0 )"
+    if [ -f fails.txt ]; then
+      for f in $(head -3 fails.txt); do echo "--- $f"; grep -m 6 "error" "$f.err" | cut -c1-300; done
+    fi
+  } 2>&1 | tee -a "$LOG"
+  if [ ! -f fails.txt ]; then
+    rm -f lift_*.c *.err slow.txt meta.json report.json
+    touch objects.ok
+    [ -n "${GITHUB_OUTPUT:-}" ] && echo "objects_new=true" >> "$GITHUB_OUTPUT"
+  fi
+  cd - > /dev/null
+fi
+[ -f "$L/objects.ok" ] || exit 1
+[ "${ONLY_COMPILE:-0}" = 1 ] && exit 0
+
+W="$(mktemp -d)"; mkdir -p "$W/lib/arm64-v8a"
+t0=$(date +%s)
+$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$EXE\"" \
+  "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
+  "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c \
+  -Wl,-u,ANativeActivity_onCreate -Wl,-z,max-page-size=16384 -landroid -llog -lm -ldl \
+  -o "$W/lib/arm64-v8a/libets2.so" > "$W/link.err" 2>&1
+rc=$?
+{
+  echo "link exit: $rc in $(( $(date +%s) - t0 )) s"
+  head -c 4000 "$W/link.err"
+  [ -f "$W/lib/arm64-v8a/libets2.so" ] && echo "libets2.so: $(stat -c %s "$W/lib/arm64-v8a/libets2.so") bytes"
+} 2>&1 | tee -a "$LOG"
+[ -f "$W/lib/arm64-v8a/libets2.so" ] || exit 1
+
+# OpenGL on Vulkan: Mesa (zink) built for Android as libOSMesa.so, taken from the PojavLauncher project
+# (Mesa 23.0.4, MIT licence) at a fixed commit and checked against a known checksum.
+MESA_URL="https://raw.githubusercontent.com/PojavLauncherTeam/PojavLauncher/b12ad048157b3aa255d078c235dd4571e1900309/app_pojavlauncher/src/main/jniLibs/arm64-v8a/libOSMesa.so"
+MESA_SHA=d6e96eb4bbbfbdcdf79a77ba72e018d8a93ccf4643d5c1591265f2b162ad3160
+curl -sSL --fail --retry 3 -o "$W/lib/arm64-v8a/libOSMesa.so" "$MESA_URL"
+got="$(sha256sum "$W/lib/arm64-v8a/libOSMesa.so" | cut -d' ' -f1)"
+if [ "$got" != "$MESA_SHA" ]; then echo "libOSMesa.so: unexpected checksum $got" | tee -a "$LOG"; exit 1; fi
+echo "libOSMesa.so: $(stat -c %s "$W/lib/arm64-v8a/libOSMesa.so") bytes, checksum as expected" | tee -a "$LOG"
+
+BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+PLATFORM="$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)"
+"$BT/aapt2" link -o "$W/base.apk" --manifest "$HERE/AndroidManifest.xml" -I "$PLATFORM/android.jar" 2>&1 | tee -a "$LOG"
+(cd "$W" && zip -q -r -1 base.apk lib)
+"$BT/zipalign" -f -p 4 "$W/base.apk" "$W/aligned.apk"
+KS="${KEYSTORE:-$W/debug.keystore}"
+if [ ! -f "$KS" ]; then
+  mkdir -p "$(dirname "$KS")"
+  keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias recomp -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=recomp" > /dev/null 2>&1
+  echo "signing key: new" | tee -a "$LOG"
+else
+  echo "signing key: the one kept from earlier builds" | tee -a "$LOG"
+fi
+"$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$APK" "$W/aligned.apk" 2>&1 | tee -a "$LOG"
+"$BT/apksigner" verify "$APK" 2>&1 | head -3 | tee -a "$LOG"
+echo "package: $(stat -c %s "$APK") bytes" | tee -a "$LOG"
+rm -rf "$W"

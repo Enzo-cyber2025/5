@@ -3,7 +3,22 @@
  * executable) and the last Windows API calls. Optional: builds that leave this file out
  * still link, the runtime refers to it weakly. */
 #define _GNU_SOURCE
+#ifdef __ANDROID__
+#include <sys/syscall.h>
+#include <unwind.h>
+/* bionic has no backtrace() before API 33: the unwinder does the same job */
+struct bt_state { void **pcs; int n, max; };
+static _Unwind_Reason_Code bt_step(struct _Unwind_Context *ctx, void *arg) {
+  struct bt_state *s = arg;
+  if (s->n >= s->max) return _URC_END_OF_STACK;
+  s->pcs[s->n++] = (void *)_Unwind_GetIP(ctx);
+  return _URC_NO_REASON;
+}
+static int backtrace(void **pcs, int max) { struct bt_state s = {pcs, 0, max}; _Unwind_Backtrace(bt_step, &s); return s.n; }
+#define process_vm_readv(pid, l, ln, r, rn, fl) syscall(SYS_process_vm_readv, (long)(pid), (l), (long)(ln), (r), (long)(rn), (long)(fl))
+#else
 #include <execinfo.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>

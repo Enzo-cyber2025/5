@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# The recompiled game as an Android app, on real ARM64 Android running in a container
+# (redroid) on the ARM64 CI runner. Live session, as demo_live.sh:
+#   - new input lines from ci-results/recomp/demo-live/input.txt on the branch (after the last
+#     "# session" line) are carried out with Android's own input tool, as a finger would:
+#       tap X Y | hold X Y MS (in the background, so holds can overlap) | swipe X1 Y1 X2 Y2 MS |
+#       text words | key ANDROID_KEY | wait SECONDS | shot | quit
+#   - the device's screen (one JPEG) and a status text are published.
+# Only screenshots and text leave the runner.
+# usage: demo_android.sh <apk> <game data dir> <minutes> <report dir>
+set -uo pipefail
+APK="$1"; DATA="$(realpath "$2")"; MINUTES="$3"; OUT="$4"; PKG=dev.recomp.ets2
+R="ci-results/recomp/demo-live"; BRANCH="${BRANCH:?}"; W="$RUNNER_TEMP/android-run"
+mkdir -p "$OUT" "$R" "$W"; LOG="$OUT/android.log"
+git config user.name 'recomp CI'
+git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow 2>/dev/null || true
+{
+  echo "host: $(uname -m), $(nproc) cores, $(free -g | awk 'NR==2 {print $2}') GiB"
+  echo "package: $(stat -c %s "$APK") bytes"
+  echo "game data: $(find "$DATA" -maxdepth 1 -type f | wc -l) files, $(du -sm "$DATA" | cut -f1) MiB"
+  ls "$DATA" | head -30 | tr '\n' ' '; echo
+} > "$LOG" 2>&1
+chmod -R a+rX "$DATA"
+sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null 2>&1 || true
+sudo apt-get install -y -qq adb > /dev/null 2>&1 || sudo apt-get install -y -qq android-tools-adb > /dev/null 2>&1
+sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" >> "$LOG" 2>&1 || sudo modprobe binder_linux >> "$LOG" 2>&1
+booted=0
+for IMAGE in redroid/redroid:14.0.0_64only-latest redroid/redroid:13.0.0_64only-latest; do
+  docker rm -f redroid > /dev/null 2>&1
+  docker run -d --name redroid --privileged -p 5555:5555 -v "$DATA:/data/local/tmp/ets2demo:ro" "$IMAGE" \
+    androidboot.redroid_gpu_mode=guest androidboot.redroid_width=1280 androidboot.redroid_height=720 androidboot.redroid_dpi=160 > "$W/docker.out" 2>&1 || { tail -2 "$W/docker.out" >> "$LOG"; continue; }
+  for i in $(seq 1 90); do
+    sleep 2
+    adb connect localhost:5555 > /dev/null 2>&1
+    [ "$(adb -s localhost:5555 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { booted=1; break; }
+    [ -z "$(docker ps -q -f name=redroid)" ] && break
+  done
+  [ "$booted" = 1 ] && { echo "Android image $IMAGE booted after $((i * 2)) s" >> "$LOG"; break; }
+  docker logs redroid 2>&1 | tail -15 >> "$LOG"
+done
+if [ "$booted" != 1 ]; then echo "RESULT: Android did not boot" | tee -a "$LOG"; exit 0; fi
+export ANDROID_SERIAL=localhost:5555
+A() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
+{
+  echo "android $(A getprop ro.build.version.release), abi $(A getprop ro.product.cpu.abilist), display $(A wm size)"
+  echo "vulkan driver on this Android: $(A cmd gpu vkjson | grep -m1 -o '"driverName" : "[^"]*"') $(A cmd gpu vkjson | grep -m1 -o '"deviceName" : "[^"]*"')"
+  echo "data as the device sees it: $(A ls /data/local/tmp/ets2demo | head -20 | tr '\n' ' ')"
+} >> "$LOG" 2>&1
+A settings put global hide_error_dialogs 1; A settings put secure immersive_mode_confirmations confirmed
+sleep 6
+printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "RECOMP_MIN_FPS=${RECOMP_MIN_FPS:-12}" ${ANDROID_ENV:-} > "$W/ets2-env.txt"   # the Vulkan driver of this test device is a software one
+adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1; A chmod 644 /data/local/tmp/ets2-env.txt
+adb logcat -c
+t0=$(date +%s)
+adb install -r "$APK" 2>&1 | tail -1 | sed 's/^/install: /' >> "$LOG"
+echo "install took $(( $(date +%s) - t0 )) s" >> "$LOG"
+A am start -n "$PKG/android.app.NativeActivity" | tail -1 >> "$LOG"
+
+start=$(date +%s); consumed=0; shots=0; last_pub=0; last_sum=""; due=$((start + 25)); : > "$W/input.txt"; : > "$W/input.log"
+alive() { [ -n "$(A pidof "$PKG")" ]; }
+# input executor: one command after the other, in the background
+( tail -n +1 -f "$W/input.txt" 2>/dev/null | while IFS= read -r line; do
+    set -- $line
+    case "${1:-}" in
+      tap) adb shell input tap "$2" "$3" < /dev/null ;;
+      hold) adb shell input swipe "$2" "$3" "$2" "$3" "$4" < /dev/null & ;;
+      swipe) adb shell input swipe "$2" "$3" "$4" "$5" "${6:-300}" < /dev/null ;;
+      text) shift; adb shell input text "$(printf '%s' "$*" | sed 's/ /%s/g')" < /dev/null ;;
+      key) adb shell input keyevent "$2" < /dev/null ;;
+      wait) sleep "$2" ;;
+      ''|'#'*) continue ;;
+      *) echo "not understood: $line" >> "$W/input.log"; continue ;;
+    esac
+    echo "second $(( $(date +%s) - start )): done: $line" >> "$W/input.log"
+  done ) &
+EXEC=$!
+gamefile() { adb exec-out run-as "$PKG" cat "files/root/c/Users/player/Documents/Euro Truck Simulator 2/$1" 2>/dev/null; }
+applog() { adb exec-out cat "/sdcard/Android/data/$PKG/files/recomp.log" 2>/dev/null || adb exec-out run-as "$PKG" cat files/recomp.log 2>/dev/null; }
+publish() {
+  local now; now=$(date +%s)
+  adb exec-out screencap -p > "$W/screen.png" 2>/dev/null
+  python3 - "$W/screen.png" "$R/frame.jpg" <<'PY' 2>/dev/null || true
+import sys
+from PIL import Image
+Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], "JPEG", quality=72)
+PY
+  applog > "$W/recomp.log" 2>/dev/null
+  {
+    echo "ANDROID session second: $((now - start)) of $((MINUTES * 60)); app running: $(alive && echo yes || echo no); screenshots published: $shots"
+    echo "commands taken so far: $consumed"
+    echo "--- last input commands"
+    tail -n 8 "$W/input.log"
+    echo "--- app (logcat)"
+    adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 8 | cut -c1-200
+    echo "--- OpenGL"
+    grep -E '^\[gl\] (OpenGL on the host|OSMesa|EGL|context|no |cannot|wgl)' "$W/recomp.log" | sort -u | head -6 | cut -c1-220
+    grep -E '^\[gl\] frames' "$W/recomp.log" | tail -2
+    echo "--- processor use per thread"
+    A top -H -b -n 1 -p "$(A pidof "$PKG")" -o %CPU,CMD 2>/dev/null | sed -n '6,12p'
+    echo "--- the game's log, last lines"
+    gamefile game.log.txt | tail -n 12 | tr -d '\r' | cut -c1-200
+    echo "--- runtime, last lines"
+    grep -vE '^\[api\]|^\[tail\]|GetProcAddress: .* is not provided|module not provided: api-ms' "$W/recomp.log" | tail -n 14 | cut -c1-220
+    echo "--- crashes reported by Android"
+    adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|$PKG.*(died|crash)|dlopen failed|linker" | tail -n 12 | cut -c1-220
+  } > "$R/status.txt" 2>&1
+  git add -f "$R/frame.jpg" "$R/status.txt" 2>/dev/null
+  if ! git diff --cached --quiet; then
+    git commit -q -m "ci(recomp): Android live session screen at second $((now - start)) [skip ci]"
+    for attempt in 1 2 3; do
+      if git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH"; then break; fi
+      sleep 3
+    done
+    shots=$((shots + 1))
+  fi
+  last_pub=$now
+}
+while :; do
+  now=$(date +%s)
+  [ $((now - start)) -ge $((MINUTES * 60)) ] && { echo "live session: time is up" >> "$LOG"; break; }
+  if git fetch -q origin "$BRANCH" 2>/dev/null; then
+    git show "FETCH_HEAD:$R/input.txt" > "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"
+    mark=$(grep -n '^# session' "$W/remote-input.txt" | tail -1 | cut -d: -f1); mark=${mark:-0}
+    total=$(wc -l < "$W/remote-input.txt"); avail=$((total - mark))
+    if [ "$avail" -gt "$consumed" ]; then
+      tail -n +"$((mark + consumed + 1))" "$W/remote-input.txt" > "$W/new-input.txt"
+      if grep -qx 'quit' "$W/new-input.txt"; then echo "live session: quit requested" >> "$LOG"; break; fi
+      grep -vx 'shot' "$W/new-input.txt" >> "$W/input.txt"
+      consumed=$avail; due=$((now + 6))
+    fi
+  fi
+  now=$(date +%s)
+  if [ "$due" -gt 0 ] && [ "$now" -ge "$due" ]; then due=0; publish
+  elif [ $((now - last_pub)) -ge 20 ]; then
+    sum=$(adb exec-out screencap -p 2>/dev/null | md5sum | cut -c1-32)
+    if [ "$sum" != "$last_sum" ] || [ $((now - last_pub)) -ge 120 ]; then last_sum=$sum; publish; fi
+  fi
+  sleep 3
+done
+publish
+kill "$EXEC" 2>/dev/null
+{
+  echo "--- end of the session: second $(( $(date +%s) - start )), app running: $(alive && echo yes || echo no)"
+  echo "--- app (logcat)"; adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 40 | cut -c1-220
+  echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
+} >> "$LOG" 2>&1
+applog | grep -vE '^\[api\]|^\[tail\]' | head -c 150000 | cut -c1-300 > "$OUT/recomp.log.txt"
+gamefile game.log.txt | head -c 150000 > "$OUT/game.log.txt"
+gamefile config.cfg | head -c 60000 > "$OUT/config.cfg.txt"
+adb exec-out screencap -p > "$W/last.png" 2>/dev/null
+python3 -c "
+import sys
+from PIL import Image
+Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2], 'JPEG', quality=80)" "$W/last.png" "$OUT/last-screen.jpg" 2>/dev/null || true
+docker rm -f redroid > /dev/null 2>&1
+exit 0

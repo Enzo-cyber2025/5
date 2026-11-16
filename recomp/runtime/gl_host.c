@@ -11,9 +11,15 @@
 #include <string.h>
 #include <time.h>
 
+/* Two ways to get an OpenGL context from the host:
+ *  - EGL with an off-screen surface (Linux: Mesa; which driver is underneath is the machine's choice,
+ *    for example llvmpipe or zink = OpenGL on Vulkan);
+ *  - OSMesa (Android): Mesa's zink driver built as libOSMesa.so turns the program's OpenGL into Vulkan
+ *    calls for the device's Vulkan driver, and hands each finished frame back as pixels, which the
+ *    application shows in its window (rt_present_hook). */
 typedef void *EGLDisplay, *EGLConfig, *EGLSurface, *EGLContext;
 static struct {
-  int tried, ok, w, h;
+  int tried, ok, w, h, osmesa;
   void *lib_egl, *lib_gl;
   EGLDisplay (*GetDisplay)(void *);
   EGLDisplay (*GetPlatformDisplay)(unsigned, void *, const intptr_t *);
@@ -28,10 +34,19 @@ static struct {
   void *(*GetProcAddress)(const char *);
   int (*GetError)(void);
   EGLDisplay dpy; EGLConfig cfg;
+  /* OSMesa */
+  void *(*OsCreate)(const int *, void *);
+  unsigned char (*OsMakeCurrent)(void *, void *, unsigned, int, int);
+  void (*OsDestroy)(void *);
+  void (*OsPixelStore)(int, int);
+  void *(*OsGetProcAddress)(const char *);
+  void (*Finish)(void);
+  void (*DrawBuffer)(unsigned); void (*ReadBuffer)(unsigned); void (*DrawBuffers)(int, const unsigned *);
 } E;
+void (*rt_present_hook)(const unsigned char *rgba, int w, int h);   /* set by the application: shows a finished frame (rows top to bottom) */
 
 #define GMAGIC 0x474C4358u
-typedef struct GCtx { uint32_t magic; EGLContext ctx; EGLSurface surf; int announced; } GCtx;
+typedef struct GCtx { uint32_t magic; EGLContext ctx; EGLSurface surf; int announced; unsigned char *px; } GCtx;
 static __thread GCtx *t_cur;
 static __thread uint64_t t_dc;
 
@@ -42,11 +57,48 @@ static void glog(const char *fmt, ...) {
   va_end(ap);
 }
 
+/* OSMesa's window has one colour buffer, the program asks for the back buffer of a double-buffered one. */
+static unsigned os_buf(unsigned b) { return b == 0x0405 || b == 0x0402 ? 0x0404 : b; }       /* BACK, BACK_LEFT -> FRONT */
+static void os_DrawBuffer(unsigned b) { E.DrawBuffer(os_buf(b)); }
+static void os_ReadBuffer(unsigned b) { E.ReadBuffer(os_buf(b)); }
+static void os_DrawBuffers(int n, const unsigned *b) {
+  unsigned t[16];
+  if (n < 0 || n > 16 || !b) { E.DrawBuffers(n, b); return; }
+  for (int i = 0; i < n; i++) t[i] = os_buf(b[i]);
+  E.DrawBuffers(n, t);
+}
+
+static int osmesa_init(void) {
+  const char *lib = getenv("RECOMP_OSMESA");
+  if (!lib || !*lib) return 0;
+  void *vk = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
+  if (!vk) vk = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+  if (!vk) { glog("no Vulkan library on this device: %s", dlerror()); return 0; }
+  char hex[32];
+  snprintf(hex, sizeof hex, "%lx", (unsigned long)(uintptr_t)vk);
+  setenv("VULKAN_PTR", hex, 1);                         /* this build of Mesa takes the Vulkan library handle from here */
+  setenv("GALLIUM_DRIVER", "zink", 1);
+  E.lib_gl = dlopen(lib, RTLD_NOW | RTLD_GLOBAL);
+  if (!E.lib_gl) { glog("cannot load %s: %s", lib, dlerror()); return 0; }
+  E.OsCreate = dlsym(E.lib_gl, "OSMesaCreateContextAttribs");
+  E.OsMakeCurrent = dlsym(E.lib_gl, "OSMesaMakeCurrent");
+  E.OsDestroy = dlsym(E.lib_gl, "OSMesaDestroyContext");
+  E.OsPixelStore = dlsym(E.lib_gl, "OSMesaPixelStore");
+  E.OsGetProcAddress = dlsym(E.lib_gl, "OSMesaGetProcAddress");
+  E.Finish = dlsym(E.lib_gl, "glFinish");
+  E.DrawBuffer = dlsym(E.lib_gl, "glDrawBuffer"); E.ReadBuffer = dlsym(E.lib_gl, "glReadBuffer"); E.DrawBuffers = dlsym(E.lib_gl, "glDrawBuffers");
+  if (!E.OsCreate || !E.OsMakeCurrent || !E.OsDestroy || !E.OsPixelStore || !E.Finish) { glog("%s lacks the OSMesa functions", lib); return 0; }
+  E.osmesa = 1;
+  glog("OSMesa ready (OpenGL on Vulkan, zink), frame %dx%d", E.w, E.h);
+  return 1;
+}
+
 static int egl_init(void) {
   if (E.tried) return E.ok;
   E.tried = 1;
   E.w = getenv("RECOMP_WIDTH") ? atoi(getenv("RECOMP_WIDTH")) : 1280;
   E.h = getenv("RECOMP_HEIGHT") ? atoi(getenv("RECOMP_HEIGHT")) : 720;
+  if (getenv("RECOMP_OSMESA")) { E.ok = osmesa_init(); return E.ok; }
   const char *names[] = {"libEGL.so.1", "libEGL.so", 0};
   for (int i = 0; names[i] && !E.lib_egl; i++) E.lib_egl = dlopen(names[i], RTLD_NOW | RTLD_GLOBAL);
   if (!E.lib_egl) { glog("no EGL library on this machine: %s", dlerror()); return 0; }
@@ -72,15 +124,43 @@ static int egl_init(void) {
 void *gl_sym(const char *name) {
   void *p = 0;
   if (!egl_init()) return 0;
+  if (E.osmesa) {
+    if (!strcmp(name, "glDrawBuffer")) return (void *)os_DrawBuffer;
+    if (!strcmp(name, "glReadBuffer")) return (void *)os_ReadBuffer;
+    if (!strcmp(name, "glDrawBuffers") || !strcmp(name, "glDrawBuffersARB")) return (void *)os_DrawBuffers;
+  }
   if (E.lib_gl) p = dlsym(E.lib_gl, name);
   if (!p && E.GetProcAddress) p = E.GetProcAddress(name);
+  if (!p && E.OsGetProcAddress) p = E.OsGetProcAddress(name);
   return p;
 }
 
-static GCtx *ctx_new(GCtx *share, const int *attrs) {
+/* version 0.0: whatever the host gives by default */
+static GCtx *ctx_new(GCtx *share, int major, int minor, int core, int debug) {
   if (!egl_init()) return 0;
   GCtx *g = calloc(1, sizeof *g);
   g->magic = GMAGIC;
+  if (E.osmesa) {
+    int at[20], n = 0;
+    at[n++] = 0x22; at[n++] = 0x1908;                    /* OSMESA_FORMAT = RGBA */
+    at[n++] = 0x30; at[n++] = 24; at[n++] = 0x31; at[n++] = 8; at[n++] = 0x32; at[n++] = 0;   /* depth, stencil, accumulation bits */
+    if (major) {
+      at[n++] = 0x33; at[n++] = core ? 0x34 : 0x35;      /* OSMESA_PROFILE: core / compatibility */
+      at[n++] = 0x36; at[n++] = major; at[n++] = 0x37; at[n++] = minor;
+    }
+    at[n] = 0;
+    g->ctx = E.OsCreate(at, share ? share->ctx : 0);
+    if (!g->ctx) { glog("context creation failed (OSMesa, OpenGL %d.%d)", major, minor); free(g); return 0; }
+    g->px = calloc((size_t)E.w * (size_t)E.h, 4);
+    return g;
+  }
+  int attrs[12], n = 0;
+  if (major) {
+    attrs[n++] = 0x3098; attrs[n++] = major; attrs[n++] = 0x30FB; attrs[n++] = minor;
+    if (major > 3 || (major == 3 && minor >= 2)) { attrs[n++] = 0x30FD; attrs[n++] = core ? 1 : 2; }
+    if (debug) { attrs[n++] = 0x31B1; attrs[n++] = 1; }
+  }
+  attrs[n] = 0x3038;
   g->ctx = E.CreateContext(E.dpy, E.cfg, share ? share->ctx : 0, attrs);
   if (!g->ctx) { glog("context creation failed (EGL error %#x)", E.GetError()); free(g); return 0; }
   const int sa[] = {0x3057, E.w, 0x3056, E.h, 0x3038};
@@ -88,11 +168,25 @@ static GCtx *ctx_new(GCtx *share, const int *attrs) {
   if (!g->surf) { glog("off-screen surface creation failed (EGL error %#x)", E.GetError()); free(g); return 0; }
   return g;
 }
+static int ctx_bind(GCtx *g) {
+  if (E.osmesa) {
+    if (!g) return 1;                                    /* OSMesa cannot unbind; the next bind replaces it */
+    if (!E.OsMakeCurrent(g->ctx, g->px, 0x1401, E.w, E.h)) return 0;
+    E.OsPixelStore(0x11, 0);                             /* OSMESA_Y_UP off: rows top to bottom, as a window buffer wants them */
+    return 1;
+  }
+  return g ? (int)E.MakeCurrent(E.dpy, g->surf, g->surf, g->ctx) : (int)E.MakeCurrent(E.dpy, 0, 0, 0);
+}
+static void ctx_free(GCtx *g) {
+  if (E.osmesa) { E.OsDestroy(g->ctx); free(g->px); g->px = 0; }
+  else E.DestroyContext(E.dpy, g->ctx);
+}
+static int host_err(void) { return E.osmesa || !E.GetError ? 0 : E.GetError(); }
 static GCtx *ctx_of(uint64_t h) { GCtx *g = P(h); return h > 0x10000 && !(h & 7) && g->magic == GMAGIC ? g : 0; }
 
 API(OPENGL32, wglCreateContext) {
-  GCtx *g = ctx_new(0, 0);
-  if (!g) { const int core[] = {0x3098, 3, 0x30FB, 3, 0x30FD, 1, 0x3038}; g = ctx_new(0, core); }
+  GCtx *g = ctx_new(0, 0, 0, 0, 0);
+  if (!g) g = ctx_new(0, 3, 3, 1, 0);
   glog("wglCreateContext -> %s", g ? "ok" : "failed");
   RET(g);
 }
@@ -102,20 +196,15 @@ API(OPENGL32, wglCreateContextAttribsARB) {
     if (a[0] == 0x2091) major = a[1]; else if (a[0] == 0x2092) minor = a[1];
     else if (a[0] == 0x9126) profile = a[1]; else if (a[0] == 0x2094) flags = a[1];
   }
-  int attrs[12], n = 0;
-  attrs[n++] = 0x3098; attrs[n++] = major; attrs[n++] = 0x30FB; attrs[n++] = minor;
-  if (major > 3 || (major == 3 && minor >= 2)) { attrs[n++] = 0x30FD; attrs[n++] = (profile & 2) ? 2 : 1; }
-  if (flags & 2) { attrs[n++] = 0x31B1; attrs[n++] = 1; }
-  attrs[n] = 0x3038;
-  GCtx *g = ctx_new(ctx_of(A1), attrs);
+  GCtx *g = ctx_new(ctx_of(A1), major, minor, !(profile & 2), flags & 2);
   glog("wglCreateContextAttribsARB %d.%d profile %#x flags %#x -> %s", major, minor, profile, flags, g ? "ok" : "failed");
   RET(g);
 }
 API(OPENGL32, wglMakeCurrent) {
   GCtx *g = ctx_of(A1);
   if (!E.ok) RET(g == 0);
-  if (!g) { E.MakeCurrent(E.dpy, 0, 0, 0); t_cur = 0; t_dc = 0; RET(1); }
-  if (!E.MakeCurrent(E.dpy, g->surf, g->surf, g->ctx)) { glog("wglMakeCurrent failed (EGL error %#x)", E.GetError()); RET(0); }
+  if (!g) { ctx_bind(0); t_cur = 0; t_dc = 0; RET(1); }
+  if (!ctx_bind(g)) { glog("wglMakeCurrent failed (host error %#x)", host_err()); RET(0); }
   t_cur = g; t_dc = A0;
   if (!g->announced) {
     g->announced = 1;
@@ -127,8 +216,8 @@ API(OPENGL32, wglMakeCurrent) {
 API(OPENGL32, wglDeleteContext) {
   GCtx *g = ctx_of(A0);
   if (!g) RET(0);
-  if (t_cur == g) { E.MakeCurrent(E.dpy, 0, 0, 0); t_cur = 0; }
-  E.DestroyContext(E.dpy, g->ctx);
+  if (t_cur == g) { ctx_bind(0); t_cur = 0; }
+  ctx_free(g);
   g->magic = 0;
   RET(1);
 }
@@ -187,6 +276,9 @@ static void save_frame(void) {
   time_t now = time(0);
   if ((!dir && !latest) || !(n < 2 || now - last >= period)) return;
   last = now;
+  unsigned char *px = 0;
+  int flip = 1;
+  if (E.osmesa) { px = t_cur->px; flip = 0; goto write; }
   void (*GetIntegerv)(unsigned, int *) = gl_sym("glGetIntegerv");
   void (*BindFramebuffer)(unsigned, unsigned) = gl_sym("glBindFramebuffer");
   void (*BindBuffer)(unsigned, unsigned) = gl_sym("glBindBuffer");
@@ -198,9 +290,10 @@ static void save_frame(void) {
   GetIntegerv(0x8CAA, &rfb); GetIntegerv(0x88ED, &pbo); GetIntegerv(0x0D05, &align); GetIntegerv(0x0D02, &rowlen); GetIntegerv(0x0D03, &skipr); GetIntegerv(0x0D04, &skipp);
   BindFramebuffer(0x8CA8, 0); BindBuffer(0x88EB, 0); PixelStorei(0x0D05, 1); PixelStorei(0x0D02, 0); PixelStorei(0x0D03, 0); PixelStorei(0x0D04, 0);
   ReadBuffer(0x0405);
-  unsigned char *px = malloc((size_t)E.w * (size_t)E.h * 4);
+  px = malloc((size_t)E.w * (size_t)E.h * 4);
   ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, px);
   BindFramebuffer(0x8CA8, (unsigned)rfb); BindBuffer(0x88EB, (unsigned)pbo); PixelStorei(0x0D05, align); PixelStorei(0x0D02, rowlen); PixelStorei(0x0D03, skipr); PixelStorei(0x0D04, skipp);
+write:;
   char path[700], tmp[720];
   if (latest) snprintf(path, sizeof path, "%s", latest); else snprintf(path, sizeof path, "%s/frame_%05lu.ppm", dir, n);
   snprintf(tmp, sizeof tmp, "%s.part", path);
@@ -208,7 +301,8 @@ static void save_frame(void) {
   if (f) {
     unsigned char *row = malloc((size_t)E.w * 3);
     fprintf(f, "P6\n%d %d\n255\n", E.w, E.h);
-    for (int y = E.h - 1; y >= 0; y--) {
+    for (int i = 0; i < E.h; i++) {
+      int y = flip ? E.h - 1 - i : i;
       for (int x = 0; x < E.w; x++) memcpy(row + (size_t)x * 3, px + ((size_t)y * (size_t)E.w + (size_t)x) * 4, 3);
       fwrite(row, 3, (size_t)E.w, f);
     }
@@ -216,10 +310,11 @@ static void save_frame(void) {
     fclose(f);
     rename(tmp, path);                           /* readers never see a half-written frame */
   }
-  free(px);
+  if (!E.osmesa) free(px);
 }
 API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
+  if (E.osmesa) E.Finish();                             /* OSMesa copies the finished image into the context's pixel buffer here */
   save_frame();
   g_frames++;
   rt_frames_presented = g_frames; rt_present_tid = (unsigned)w32_GetCurrentThreadId();
@@ -233,7 +328,8 @@ API(GDI32, SwapBuffers) {
     else glog("frames presented: %lu (%.1f per second over the last 100; the program's clock runs at %.2f of real time)", g_frames, 100.0 / dt, rate);
     prev = now;
   }
-  E.SwapBuffers(E.dpy, t_cur->surf);
+  if (E.osmesa) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }
+  else E.SwapBuffers(E.dpy, t_cur->surf);
   RET(1);
 }
 API(OPENGL32, wglSwapBuffers) { imp_GDI32_SwapBuffers(c); }

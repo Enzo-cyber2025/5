@@ -210,7 +210,7 @@ static void post(uint64_t hwnd, uint32_t tid, uint32_t msg, uint64_t wp, uint64_
 }
 /* ---- pointer, keyboard and scripted input ----
  * Unattended runs feed input as text commands, one per line (or separated by ';'):
- *   click X Y | click | move X Y | rel DX DY | sync X Y | press | release | rpress | rrelease | wheel N |
+ *   click X Y | click | move X Y | rel DX DY | sync X Y | press | release | rpress | rrelease | wheel N | tap X Y | hkey VK |
  *   key VK | down VK | up VK | text some words | wait SECONDS | stat | clock RATE | minfps N | pace N
  * RECOMP_INPUT holds commands to run from the start; RECOMP_INPUT_FILE names a file that
  * is followed while the program runs, so commands can be added live. */
@@ -261,6 +261,8 @@ API(USER32, keybd_event) {                             /* a program presses a ke
 }
 static uint32_t g_t0, g_t0v;
 static int g_game_x, g_game_y, g_game_known;           /* where the program draws its own pointer, as far as the script can tell */
+void x_host_key(unsigned vk, int down);
+void x_host_touch(int action, int x, int y);
 static void input_do(char *cmd) {
   while (*cmd == ' ') cmd++;
   char *end = cmd + strlen(cmd);
@@ -286,6 +288,8 @@ static void input_do(char *cmd) {
   if (sscanf(cmd, "clock %lf", &secs) == 1) { rt_guest_clock_rate(secs, 0); return; }      /* fixed rate of the program's clock */
   if (sscanf(cmd, "minfps %lf", &secs) == 1) { rt_guest_clock_rate(0, secs); return; }     /* slow the clock so the program sees at least this many frames per second */
   if (!strcmp(cmd, "stat")) return;
+  if (sscanf(cmd, "tap %d %d", &x, &y) == 2) { x_host_touch(0, x, y); usleep(120000); x_host_touch(2, x, y); return; }   /* as a finger on a touch screen */
+  if (sscanf(cmd, "hkey %i", &vk) == 1) { x_host_key((unsigned)vk, 1); usleep(60000); x_host_key((unsigned)vk, 0); return; }  /* as a short press of an on-screen key */
   if (sscanf(cmd, "key %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 1); return; }
   if (sscanf(cmd, "down %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 1, 0); return; }
   if (sscanf(cmd, "up %i", &vk) == 1) { input_key(h, w, (unsigned)vk, 0, 1); return; }
@@ -338,6 +342,114 @@ static void input_do(char *cmd) {
   }
   #undef LP_AT
 }
+/* ---- input from the host application (touch screen, keyboard, controller) ----
+ * The application calls x_host_* from its own event thread; the events are carried out in order
+ * by one worker thread, which may wait (the program has to see a press for a frame or two).
+ *   pointer: the program draws its own pointer from pointer MOVEMENT and warps the system pointer
+ *   back to the middle. A touch names an absolute place, so on touch-down the program's pointer is
+ *   first pushed into the top-left corner (a move far larger than the screen) and then moved by X,Y. */
+enum { HK_KEY, HK_CHAR, HK_DOWN, HK_MOVE, HK_UP, HK_REL, HK_BUTTON, HK_WHEEL };
+typedef struct { int kind, a, b, c; } HostEv;
+static HostEv g_hq[512];
+static unsigned g_hq_r, g_hq_w;
+static pthread_mutex_t g_hl = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_hc = PTHREAD_COND_INITIALIZER;
+static volatile unsigned g_warps;                      /* SetCursorPos calls by the program */
+static int g_touch_x, g_touch_y;
+static void host_wait_warp(unsigned before, int ms) {  /* until the program has taken the move and warped the pointer back */
+  for (int i = 0; i < ms / 5 && g_warps == before; i++) usleep(5000);
+}
+static void host_hold(uint32_t since, unsigned long frame) {   /* a press lasts 180 ms and two frames at least (2 s at most) */
+  for (int i = 0; i < 400; i++) {
+    if (host_ms() - since >= 180 && rt_frames_presented >= frame + 2) break;
+    usleep(5000);
+  }
+}
+static void host_move_by(uint64_t h, Wnd *w, int dx, int dy) {
+  unsigned before = g_warps;
+  g_cur_x += dx; g_cur_y += dy;
+  post(h, w->tid, 0x200, (g_lbutton ? 1 : 0) | (g_rbutton ? 2 : 0), ((uint64_t)(uint16_t)g_cur_y << 16) | (uint16_t)g_cur_x);
+  host_wait_warp(before, 400);
+}
+static void *host_worker(void *arg) {
+  (void)arg;
+  static uint32_t key_t[256], btn_t[3]; static unsigned long key_f[256], btn_f[3];
+  for (;;) {
+    pthread_mutex_lock(&g_hl);
+    while (g_hq_r == g_hq_w) pthread_cond_wait(&g_hc, &g_hl);
+    HostEv e = g_hq[g_hq_r++ % 512];
+    pthread_mutex_unlock(&g_hl);
+    uint64_t h = g_focus;
+    Wnd *w = wnd(h);
+    if (!w) continue;
+    #define LP_NOW (((uint64_t)(uint16_t)g_cur_y << 16) | (uint16_t)g_cur_x)
+    switch (e.kind) {
+      case HK_KEY: {
+        unsigned vk = (unsigned)e.a & 255;
+        if (e.b) { if (g_keys[vk]) break; key_t[vk] = host_ms(); key_f[vk] = rt_frames_presented; input_key(h, w, vk, 1, 0); }
+        else { if (!g_keys[vk]) break; host_hold(key_t[vk], key_f[vk]); input_key(h, w, vk, 0, 1); }
+        break;
+      }
+      case HK_CHAR:                                    /* the character a key typed (the key itself comes as HK_KEY) */
+        post(h, w->tid, 0x102, (unsigned)e.a, key_lparam((unsigned)e.a & 255, 0));
+        break;
+      case HK_DOWN:
+        host_move_by(h, w, -4 * screen_w(), -4 * screen_h());
+        host_move_by(h, w, e.a, e.b);
+        g_game_known = 1; g_game_x = e.a; g_game_y = e.b; g_touch_x = e.a; g_touch_y = e.b;
+        usleep(30000);
+        btn_t[0] = host_ms(); btn_f[0] = rt_frames_presented;
+        g_lbutton = 1; post(h, w->tid, 0x201, 1, LP_NOW);
+        break;
+      case HK_MOVE: {
+        int dx = e.a - g_touch_x, dy = e.b - g_touch_y;
+        g_touch_x = e.a; g_touch_y = e.b; g_game_x += dx; g_game_y += dy;
+        g_cur_x += dx; g_cur_y += dy;
+        post(h, w->tid, 0x200, (g_lbutton ? 1 : 0) | (g_rbutton ? 2 : 0), LP_NOW);
+        break;
+      }
+      case HK_UP:
+        if (!g_lbutton) break;
+        host_hold(btn_t[0], btn_f[0]);
+        g_lbutton = 0; post(h, w->tid, 0x202, 0, LP_NOW);
+        break;
+      case HK_REL:
+        g_cur_x += e.a; g_cur_y += e.b;
+        post(h, w->tid, 0x200, (g_lbutton ? 1 : 0) | (g_rbutton ? 2 : 0), LP_NOW);
+        break;
+      case HK_BUTTON: {                                /* a: 0 left, 1 right; b: down */
+        int r = e.a == 1;
+        if (e.b) { btn_t[r] = host_ms(); btn_f[r] = rt_frames_presented; if (r) g_rbutton = 1; else g_lbutton = 1; post(h, w->tid, r ? 0x204 : 0x201, r ? 2 : 1, LP_NOW); }
+        else { host_hold(btn_t[r], btn_f[r]); if (r) g_rbutton = 0; else g_lbutton = 0; post(h, w->tid, r ? 0x205 : 0x202, 0, LP_NOW); }
+        break;
+      }
+      case HK_WHEEL: post(h, w->tid, 0x20A, (uint64_t)(uint32_t)((e.a * 120) << 16), LP_NOW); break;
+    }
+    #undef LP_NOW
+  }
+  return 0;
+}
+static void host_push(int kind, int a, int b) {
+  static int started;
+  pthread_mutex_lock(&g_hl);
+  if (!started) { started = 1; pthread_t th; if (!pthread_create(&th, 0, host_worker, 0)) pthread_detach(th); }
+  if (g_hq_w - g_hq_r < 512) {
+    HostEv *last = g_hq_w != g_hq_r ? &g_hq[(g_hq_w - 1) % 512] : 0;
+    if (kind == HK_MOVE && last && last->kind == HK_MOVE) { last->a = a; last->b = b; }                 /* waiting moves merge */
+    else if (kind == HK_REL && last && last->kind == HK_REL) { last->a += a; last->b += b; }
+    else { HostEv *e = &g_hq[g_hq_w++ % 512]; e->kind = kind; e->a = a; e->b = b; e->c = 0; }
+  }
+  pthread_cond_signal(&g_hc);
+  pthread_mutex_unlock(&g_hl);
+}
+void x_host_key(unsigned vk, int down) { host_push(HK_KEY, (int)vk, down); }
+void x_host_char(unsigned ch) { host_push(HK_CHAR, (int)ch, 0); }
+void x_host_touch(int action, int x, int y) { host_push(action == 0 ? HK_DOWN : action == 1 ? HK_MOVE : HK_UP, x, y); }   /* 0 down, 1 move, 2 up */
+void x_host_rel(int dx, int dy) { host_push(HK_REL, dx, dy); }
+void x_host_button(int button, int down) { host_push(HK_BUTTON, button, down); }
+void x_host_wheel(int notches) { host_push(HK_WHEEL, notches, 0); }
+int x_host_ready(void) { return wnd(g_focus) != 0; }
+
 static void *input_script(void *arg) {
   (void)arg;
   g_scripted = 1;                                      /* only this thread posts while the flag matters: it marks its own messages */
@@ -392,7 +504,7 @@ API(USER32, SetCursorPos) {                            /* programs warp the poin
   input_start();
   static int shown;
   if ((int32_t)A0 != g_cur_x || (int32_t)A1 != g_cur_y) if (shown++ < 60) x_log("SetCursorPos %d,%d (pointer was at %d,%d)", (int32_t)A0, (int32_t)A1, g_cur_x, g_cur_y);
-  g_n_setpos++; g_set_x = (int32_t)A0; g_set_y = (int32_t)A1;
+  g_n_setpos++; g_warps++; g_set_x = (int32_t)A0; g_set_y = (int32_t)A1;
   int moved = (int32_t)A0 != g_cur_x || (int32_t)A1 != g_cur_y;
   g_cur_x = (int32_t)A0; g_cur_y = (int32_t)A1;
   Wnd *w = wnd(g_focus);
