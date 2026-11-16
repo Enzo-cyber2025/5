@@ -1,7 +1,6 @@
-ANDROID session second: 929 of 5100; app running: yes; screenshots published: 43
+ANDROID session second: 952 of 5100; app running: yes; screenshots published: 44
 commands taken so far: 73
 --- last input commands
-second 829: done: wait 12
 second 829: done: pad 96
 second 832: done: wait 3
 second 832: done: pad 100
@@ -9,6 +8,7 @@ second 835: done: wait 3
 second 835: done: hold 1197 637 14000
 second 851: done: wait 16
 second 900: done: hold 1197 637 60000
+second 950: done: wait 50
 --- app (logcat)
 RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
@@ -98,10 +98,10 @@ RECOMP_FRAMES 4000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-57.6 dev.recomp.ets2
-38.4 dev.recomp.ets2
- 7.6 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+60.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -118,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:28.594 : Nothing to activate
 00:05:28.669 : Nothing to activate
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
-[audio] 840 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.153, average level 0.0366 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3900 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
 [audio] 850 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.193, average level 0.0540 (1.0 is full scale), played through AAudio
 [audio] 860 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.086, average level 0.0126 (1.0 is full scale), played through AAudio
@@ -132,6 +130,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [vk] so far: pipelines created 587, pipeline binds 282080, render passes begun 60458, draws issued 972445, failed calls 0
 [audio] 910 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.197, average level 0.0640 (1.0 is full scale), played through AAudio
 [audio] 920 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.199, average level 0.0717 (1.0 is full scale), played through AAudio
+[audio] 930 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.197, average level 0.0717 (1.0 is full scale), played through AAudio
+[audio] 940 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.206, average level 0.0712 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
