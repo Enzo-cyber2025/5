@@ -1,12 +1,7 @@
-session second: 388 of 3300; game running: yes; screenshots published: 4
+session second: 510 of 3300; game running: yes; screenshots published: 5
 screen file age: 1 s
 commands taken so far: 52
 --- last input commands, as the runtime took them
-[w32] SetCursorPos 640,360 (pointer was at 758,473)
-[w32] input: click 640 467   [second 222.3; program clock 208.7 s; pointer 640,360 (program's 892,660); frames 4847; since the last command: messages taken 8, longest wait 396 ms, waiting 0; SetCursorPos 3, GetCursorInfo 2, message pos/time 0, SetCapture 1, key state 0]
-[w32] SetCursorPos 640,360 (pointer was at 388,167)
-[w32] input: click 817 365   [second 230.4; program clock 216.6 s; pointer 640,360 (program's 640,467); frames 4977; since the last command: messages taken 6, longest wait 212 ms, waiting 0; SetCursorPos 1, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
-[w32] input: click 640 682   [second 237.4; program clock 223.6 s; pointer 817,258 (program's 817,365); frames 5095; since the last command: messages taken 4, longest wait 163 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] SetCursorPos 640,360 (pointer was at 640,575)
 [w32] input: click 700 467   [second 246.6; program clock 232.8 s; pointer 640,360 (program's 640,682); frames 5239; since the last command: messages taken 6, longest wait 185 ms, waiting 0; SetCursorPos 1, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] SetCursorPos 640,360 (pointer was at 700,145)
@@ -16,19 +11,24 @@ commands taken so far: 52
 [w32] input: click 640 683   [second 339.4; program clock 310.6 s; pointer 646,362 (program's 646,685); frames 6178; since the last command: messages taken 3, longest wait 279 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: click 646 685   [second 354.2; program clock 323.0 s; pointer 640,360 (program's 640,683); frames 6308; since the last command: messages taken 3, longest wait 452 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: click 640 683   [second 369.0; program clock 332.4 s; pointer 646,362 (program's 646,685); frames 6408; since the last command: messages taken 3, longest wait 533 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: key 0x45   [second 426.7; program clock 373.6 s; pointer 640,360 (program's 640,683); frames 6832; since the last command: messages taken 3, longest wait 71 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: down 0x57   [second 433.1; program clock 377.1 s; pointer 640,360 (program's 640,683); frames 6865; since the last command: messages taken 2, longest wait 492 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: up 0x57   [second 437.1; program clock 379.3 s; pointer 640,360 (program's 640,683); frames 6893; since the last command: messages taken 1, longest wait 3 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: stat   [second 439.1; program clock 380.2 s; pointer 640,360 (program's 640,683); frames 6903; since the last command: messages taken 1, longest wait 243 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: all 52 commands done, pointer 640,360
 --- processor use per thread (percent of one core since the thread started)
-69.3 llvmpipe-0
-69.0 llvmpipe-1
-68.7 llvmpipe-3
-68.5 llvmpipe-2
-15.7 demo.bin
-14.3 demo.bin
+66.1 llvmpipe-0
+65.7 llvmpipe-1
+65.5 llvmpipe-3
+65.1 llvmpipe-2
+19.8 demo.bin
+15.5 demo.bin
 --- OpenGL
 [gl] EGL 1.5 ready, off-screen surface 1280x720
 [gl] OpenGL on the host: 4.6 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | zink Vulkan 1.4(llvmpipe (LLVM 20.1.2, 128 bits) (MESA_LLVMPIPE)) | Mesa
 [gl] OpenGL on the host: 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | zink Vulkan 1.4(llvmpipe (LLVM 20.1.2, 128 bits) (MESA_LLVMPIPE)) | Mesa
-[gl] frames presented: 6400 (6.7 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 6500 (11.3 per second over the last 100; the program's clock runs at 0.70 of real time)
+[gl] frames presented: 7200 (6.3 per second over the last 100; the program's clock runs at 0.78 of real time)
+[gl] frames presented: 7300 (6.2 per second over the last 100; the program's clock runs at 0.33 of real time)
 --- the game's log, last lines
 00:04:36.788 : <WARNING> Running out of frame events, too many frames queued or something is wrong.
 00:04:38.252 : <WARNING> Running out of frame events, too many frames queued or something is wrong.
@@ -45,16 +45,16 @@ commands taken so far: 52
 00:05:31.137 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:31.138 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 5800 (7.0 per second over the last 100; the program's clock runs at 0.66 of real time)
-[gl] frames presented: 5900 (9.9 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 6000 (9.3 per second over the last 100; the program's clock runs at 0.77 of real time)
-[gl] frames presented: 6100 (10.0 per second over the last 100; the program's clock runs at 0.57 of real time)
-[gl] frames presented: 6200 (10.0 per second over the last 100; the program's clock runs at 0.78 of real time)
-[gl] frames presented: 6300 (8.9 per second over the last 100; the program's clock runs at 0.99 of real time)
-MESA: warning: zink: PERF WARNING! > 100 copy boxes detected for 0xff5deda25b80
-MESA: warning: zink: PERF WARNING! > 100 copy boxes detected for 0xff5e1094a100
-[gl] frames presented: 6400 (6.7 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 6500 (11.3 per second over the last 100; the program's clock runs at 0.70 of real time)
+[gl] frames presented: 6600 (7.8 per second over the last 100; the program's clock runs at 0.79 of real time)
+[gl] frames presented: 6700 (6.2 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 6800 (6.2 per second over the last 100; the program's clock runs at 0.45 of real time)
+[gl] frames presented: 6900 (5.9 per second over the last 100; the program's clock runs at 0.18 of real time)
+MESA: warning: zink: PERF WARNING! > 100 copy boxes detected for 0xff5e0ad9d280
+[gl] frames presented: 7000 (6.1 per second over the last 100; the program's clock runs at 0.59 of real time)
+[gl] frames presented: 7100 (5.9 per second over the last 100; the program's clock runs at 0.36 of real time)
+[gl] frames presented: 7200 (6.3 per second over the last 100; the program's clock runs at 0.78 of real time)
+[gl] frames presented: 7300 (6.2 per second over the last 100; the program's clock runs at 0.33 of real time)
 --- DirectInput
 [w32] DirectInput8Create: version 0x800
 [w32] DirectInput8Create: version 0x800
