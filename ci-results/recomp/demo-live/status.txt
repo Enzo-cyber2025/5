@@ -1,4 +1,4 @@
-ANDROID session second: 1 of 3300; app running: yes; screenshots published: 0
+ANDROID session second: 0 of 3300; app running: yes; screenshots published: 0
 commands taken so far: 0
 --- last input commands
 --- app (logcat)
@@ -17,29 +17,26 @@ RECOMP_ENV RECOMP_MIN_FPS=12
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-96.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+48.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:00.000 : [sys] and 3 worker threads for IO.
-00:00:00.000 : [sys] plus 3 real-time worker threads.
-00:00:00.000 : [sys] using QPC / HPET timer, frequency 10000000Hz
-00:00:00.000 : [mem] physical total: 8192M
 00:00:00.000 : [mem] physical avail: 5120M
-00:00:00.000 : [mem] virtual total: 134217727M
-00:00:00.000 : [mem] virtual avail: 134213632M
+00:00:00.001 : [mem] virtual total: 134217727M
+00:00:00.001 : [mem] virtual avail: 134213632M
 00:00:00.001 : [mem] Trying to allocate memory pool (1048576K)
 00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
-00:00:00.002 : <ERROR> [xinput] Missing XInput interfaces.
-00:00:00.501 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
-00:00:00.501 : [fs] device effect.scs mounted.
+00:00:00.002 : [xinput] Using XInput version 1.4.0
+00:00:00.433 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
+00:00:00.433 : [fs] device effect.scs mounted.
+00:00:00.865 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
+00:00:00.865 : [fs] device base.scs mounted.
+00:00:00.868 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
+00:00:00.869 : [fs] device core.scs mounted.
 --- runtime, last lines
-You can also choose [Cancel] to suppress further warnings.
-[message-box] Message: Warning: Failed to create cursor.
-[w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
 [w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
@@ -47,9 +44,12 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] window class "prism3d_device_notify_window" registered
 [w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
 [w32] DirectInput8Create: version 0x800
-[w32] module not provided: xinput1_4.dll
-[w32] module not provided: xinput1_3.dll
-[w32] module not provided: xinput9_1_0.dll
 [w32] DirectInput8Create: version 0x800
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] xinput: the program uses XInput (first call: XInputGetState); controller connected: no
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
