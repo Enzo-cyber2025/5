@@ -1,4 +1,4 @@
-ANDROID session second: 1462 of 5100; app running: yes; screenshots published: 68
+ANDROID session second: 1484 of 5100; app running: yes; screenshots published: 69
 commands taken so far: 124
 --- last input commands
 second 1433: done: wait 20
@@ -92,46 +92,46 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2100 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
 [gl] frames presented: 2200 (6.4 per second over the last 100; the program's clock runs at 0.55 of real time)
+[gl] frames presented: 2300 (3.6 per second over the last 100; the program's clock runs at 0.09 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
- 100 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:03:15.332 : Loading prefab data ....
-00:03:15.488 : Loading sign data ....
-00:03:15.526 : Loading sign template data ....
-00:03:15.548 : Loading city data ....
-00:03:15.558 : Loading country data ....
-00:03:15.581 : Linking cities with countries ....
-00:03:15.592 : Loading stamp data ....
-00:03:15.614 : Loading sound item reverbs ....
-00:03:15.615 : Loading sound item data ....
-00:03:15.617 : Loading sound ambient ....
-00:03:15.618 : Loading live stream data ....
-00:03:15.636 : Loading movers data ....
+00:03:18.518 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
+00:03:18.801 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
+00:03:18.808 : Map base sectors successfully loaded.
+00:03:18.816 : Map loaded
+00:03:18.827 : <ERROR> Game state load failed. Game state will be restored from the initial save.
+00:03:18.827 : Route data generation started.
+00:03:18.853 : Route data generation finished.
+00:03:18.853 : Economy reset - company mismatch
+00:03:18.857 : Road network navigation caching started.
+00:03:19.759 : Garage update started.
+00:03:19.762 : Garage update finished.
+00:03:19.764 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1061,571)
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1026 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1532,1020)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[gl] frames presented: 2300 (3.6 per second over the last 100; the program's clock runs at 0.09 of real time)
+[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0684 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
