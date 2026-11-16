@@ -1,4 +1,4 @@
-ANDROID session second: 1039 of 3300; app running: yes; screenshots published: 50
+ANDROID session second: 1060 of 3300; app running: yes; screenshots published: 51
 commands taken so far: 64
 --- last input commands
 second 908: done: wait 30
@@ -10,7 +10,6 @@ second 1033: done: tap 56 34
 second 1036: done: wait 3
 second 1036: done: tap 1236 518
 --- app (logcat)
-RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
@@ -18,6 +17,7 @@ RECOMP_FRAMES 3000
 RECOMP_FRAMES 3500
 RECOMP_FRAMES 4000
 RECOMP_FRAMES 4500
+RECOMP_FRAMES 5000
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -88,17 +88,17 @@ RECOMP_FRAMES 4500
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] so far: pipelines created 310, pipeline binds 189733, render passes begun 58290, draws issued 570257, failed calls 0
+[vk] so far: pipelines created 544, pipeline binds 300968, render passes begun 71437, draws issued 1038541, failed calls 0
 --- OpenGL frames
-[gl] frame 4000: sampled pixels that are not black: 126 of 256 in the OSMesa buffer, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 4500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 4800 (2.4 per second over the last 100; the program's clock runs at 0.18 of real time)
+[gl] frame 5000: sampled pixels that are not black: 215 of 256 in the OSMesa buffer, 215 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
 [gl] frames presented: 4900 (2.9 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 5000 (1.1 per second over the last 100; the program's clock runs at 0.11 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,9 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:06:45.123 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:06:45.123 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-[gl] frames presented: 4200 (2.5 per second over the last 100; the program's clock runs at 0.25 of real time)
-[gl] frames presented: 4300 (3.1 per second over the last 100; the program's clock runs at 0.27 of real time)
 [gl] frames presented: 4400 (3.2 per second over the last 100; the program's clock runs at 0.27 of real time)
 [gl] frames presented: 4500 (3.1 per second over the last 100; the program's clock runs at 0.26 of real time)
 [gl] frame 4500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
@@ -132,6 +129,9 @@ Mesa: 10 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [gl] frames presented: 4800 (2.4 per second over the last 100; the program's clock runs at 0.18 of real time)
 [gl] frames presented: 4900 (2.9 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 5000 (1.1 per second over the last 100; the program's clock runs at 0.11 of real time)
+[gl] frame 5000: sampled pixels that are not black: 215 of 256 in the OSMesa buffer, 215 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
+[vk] so far: pipelines created 544, pipeline binds 300968, render passes begun 71437, draws issued 1038541, failed calls 0
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      26 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
