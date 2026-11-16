@@ -1,9 +1,7 @@
-session second: 879 of 3300; game running: yes; screenshots published: 22
+session second: 891 of 3300; game running: yes; screenshots published: 23
 screen file age: 0 s
-commands taken so far: 88
+commands taken so far: 98
 --- last input commands, as the runtime took them
-[w32] input: down 0x57   [second 713.2; program clock 513.3 s; pointer 644,361 (program's 644,684); frames 8540; since the last command: messages taken 2, longest wait 30 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
-[w32] input: stat   [second 723.2; program clock 518.2 s; pointer 644,361 (program's 644,684); frames 8600; since the last command: messages taken 1, longest wait 110 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: all 7 commands done, pointer 644,361
 [w32] input: stat   [second 759.5; program clock 536.0 s; pointer 644,361 (program's 644,684); frames 8816; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: all 2 commands done, pointer 644,361
@@ -16,16 +14,18 @@ commands taken so far: 88
 [w32] input: up 0x44   [second 850.9; program clock 579.2 s; pointer 644,361 (program's 644,684); frames 9341; since the last command: messages taken 1, longest wait 112 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: stat   [second 853.9; program clock 580.6 s; pointer 644,361 (program's 644,684); frames 9358; since the last command: messages taken 1, longest wait 81 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: all 5 commands done, pointer 644,361
+[w32] input: up 0x57   [second 880.4; program clock 592.8 s; pointer 644,361 (program's 644,684); frames 9507; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: down 0x53   [second 880.4; program clock 592.8 s; pointer 644,361 (program's 644,684); frames 9507; since the last command: messages taken 0, longest wait 0 ms, waiting 1; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 --- processor use per thread (percent of one core since the thread started)
 60.5 llvmpipe-0
 60.3 llvmpipe-3
 60.2 llvmpipe-1
 58.6 llvmpipe-2
-40.5 demo.bin
+40.6 demo.bin
  1.1 demo.bin
 --- OpenGL
-[gl] frames presented: 9300 (5.7 per second over the last 100; the program's clock runs at 0.44 of real time)
 [gl] frames presented: 9400 (5.7 per second over the last 100; the program's clock runs at 0.48 of real time)
+[gl] frames presented: 9500 (5.6 per second over the last 100; the program's clock runs at 0.48 of real time)
 --- the game's log, last lines
 00:04:04.571 : Sector force started.
 00:04:04.619 : Sector force finished.
@@ -42,7 +42,6 @@ commands taken so far: 88
 00:06:32.740 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 00:09:56.936 : Creating save-game file (/home/profiles/456E7A6F/save/autosave_drive/game.sii) ...
 --- runtime, last lines
-[gl] frames presented: 8800 (6.0 per second over the last 100; the program's clock runs at 0.50 of real time)
 [gl] frames presented: 8900 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
 [gl] frames presented: 9000 (5.9 per second over the last 100; the program's clock runs at 0.47 of real time)
 [gl] frames presented: 9100 (5.6 per second over the last 100; the program's clock runs at 0.43 of real time)
@@ -52,5 +51,6 @@ commands taken so far: 88
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave_drive
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave_drive\info.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave_drive\game.sii.atomic -> ok (write)
+[gl] frames presented: 9500 (5.6 per second over the last 100; the program's clock runs at 0.48 of real time)
 --- missing Windows functions called so far
 [missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
