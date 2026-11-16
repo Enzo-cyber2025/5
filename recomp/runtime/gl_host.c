@@ -314,7 +314,24 @@ write:;
 }
 API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
-  if (E.osmesa) E.Finish();                             /* OSMesa copies the finished image into the context's pixel buffer here */
+  if (E.osmesa) {
+    /* OSMesa copies the finished image into the context's pixel buffer on glFinish, and only while the
+     * window's own framebuffer is the one bound for drawing (programs often leave another one bound). */
+    static void (*GetIntegerv)(unsigned, int *); static void (*BindFramebuffer)(unsigned, unsigned);
+    if (!GetIntegerv) { GetIntegerv = gl_sym("glGetIntegerv"); BindFramebuffer = gl_sym("glBindFramebuffer"); }
+    int dfb = 0;
+    if (GetIntegerv && BindFramebuffer) { GetIntegerv(0x8CA6, &dfb); if (dfb) BindFramebuffer(0x8CA9, 0); }
+    E.Finish();
+    if (dfb) BindFramebuffer(0x8CA9, (unsigned)dfb);
+    if (g_frames < 3 || g_frames % 500 == 0) {           /* is there a picture? */
+      int lit = 0;
+      for (int i = 0; i < 256; i++) {
+        const unsigned char *q = t_cur->px + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4;
+        lit += q[0] > 8 || q[1] > 8 || q[2] > 8;
+      }
+      glog("frame %lu: %d of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: %d)", g_frames, lit, dfb);
+    }
+  }
   save_frame();
   g_frames++;
   rt_frames_presented = g_frames; rt_present_tid = (unsigned)w32_GetCurrentThreadId();

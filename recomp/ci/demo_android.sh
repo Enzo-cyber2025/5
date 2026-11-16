@@ -95,6 +95,7 @@ PY
     adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 8 | cut -c1-200
     echo "--- OpenGL"
     grep -E '^\[gl\] (OpenGL on the host|OSMesa|EGL|context|no |cannot|wgl)' "$W/recomp.log" | sort -u | head -6 | cut -c1-220
+    grep -E '^\[gl\] frame [0-9]' "$W/recomp.log" | tail -2
     grep -E '^\[gl\] frames' "$W/recomp.log" | tail -2
     echo "--- processor use per thread"
     A top -H -b -n 1 -p "$(A pidof "$PKG")" -o %CPU,CMD 2>/dev/null | sed -n '6,12p'
