@@ -119,6 +119,7 @@ PY
 while :; do
   now=$(date +%s)
   [ $((now - start)) -ge $((MINUTES * 60)) ] && { echo "live session: time is up" >> "$LOG"; break; }
+  if ! alive; then dead=$((${dead:-0} + 1)); [ "$dead" -ge 4 ] && { echo "live session: the app is not running any more" >> "$LOG"; break; }; else dead=0; fi
   if git fetch -q origin "$BRANCH" 2>/dev/null; then
     git show "FETCH_HEAD:$R/input.txt" > "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"
     mark=$(grep -n '^# session' "$W/remote-input.txt" | tail -1 | cut -d: -f1); mark=${mark:-0}

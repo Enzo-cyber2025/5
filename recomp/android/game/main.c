@@ -252,6 +252,11 @@ static void *worker(void *arg) {
   setenv("RECOMP_LOG", "1", 1);
   setenv("RECOMP_MIN_FPS", "10", 1);
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
+  /* the game asks for OpenGL 3.3; where the Vulkan driver lacks something Mesa wants for that version,
+   * Mesa would offer less: ask it to offer 3.3 anyway (what the game does not use is not missed) */
+  setenv("MESA_GL_VERSION_OVERRIDE", "3.3", 1);
+  setenv("MESA_GLSL_VERSION_OVERRIDE", "330", 1);
+  { char cache[700]; snprintf(cache, sizeof cache, "%s/shader-cache", g_int); mkdirs(cache); setenv("MESA_SHADER_CACHE_DIR", cache, 1); setenv("MESA_GLSL_CACHE_DIR", cache, 1); }
   snprintf(num, sizeof num, "%d", g_fw); setenv("RECOMP_WIDTH", num, 1);
   snprintf(num, sizeof num, "%d", g_fh); setenv("RECOMP_HEIGHT", num, 1);
   /* optional settings files: lines NAME=VALUE become environment variables of the runtime
