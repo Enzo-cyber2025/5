@@ -1,4 +1,4 @@
-ANDROID session second: 538 of 3300; app running: yes; screenshots published: 26
+ANDROID session second: 554 of 3300; app running: no; screenshots published: 27
 commands taken so far: 44
 --- last input commands
 second 523: done: wait 60
@@ -97,44 +97,39 @@ RECOMP_FRAMES 3000
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
- 0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:04:19.555 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:04:19.840 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:04:19.848 : Map base sectors successfully loaded.
-00:04:19.855 : Map loaded
-00:04:19.867 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:04:19.867 : Route data generation started.
-00:04:19.893 : Route data generation finished.
 00:04:19.893 : Economy reset - company mismatch
 00:04:19.896 : Road network navigation caching started.
 00:04:20.810 : Garage update started.
 00:04:20.813 : Garage update finished.
 00:04:20.815 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:04:46.410 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:04:46.497 : First job selected from: sanbuilders.erfurt to tradeaux.hannover
+00:04:46.522 : <WARNING> Another save is under way!
+00:04:46.573 : Sector force started.
+00:04:46.611 : Sector force finished.
+00:04:46.663 : [actor] Initialized at [2648.9;44.0;-1737.8]
+00:04:46.674 : Sector force started.
 --- runtime, last lines
-[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0886 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3200 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
-[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0854 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.1108 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[gl] frames presented: 3300 (5.4 per second over the last 100; the program's clock runs at 0.48 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.1105 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[gstack] +0x198 0x141144590
+[gstack] +0x1b8 0x1401b6369
+[gstack] +0x1c8 0x1410e08c4
+[gstack] +0x1e8 0x1401b654a
+[gstack] +0x1f8 0x1401f2ae4
+[gstack] +0x228 0x1403246a6
+[gstack] +0x2e8 0x14032dfa2
+[gstack] +0x498 0x140306c6c
+[gstack] +0x4a8 0x1401b1cba
+[gstack] +0x4d8 0x140621f4c
+[gstack] +0x508 0x1401b1d7b
+[gstack] +0x538 0x1401b1ede
+[gstack] +0x568 0x1401bf412
+[gstack] +0x598 0x1411510c4
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       1 D vulkan  : searching for layers in '/data/app/~~3jDLqxlz0pW6SzKXDCDmfA==/dev.recomp.ets2-M8UNWkac10vpvZyehgYfsw==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~3jDLqxlz0pW6SzKXDCDmfA==/dev.recomp.ets2-M8UNWkac10vpvZyehgYfsw==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
+11-16 22:47:27.185   226  1014 I ActivityManager: Process dev.recomp.ets2 (pid 1876) has died: fg  TOP 
+11-16 22:47:27.188   226  1014 W ActivityTaskManager: Force removing ActivityRecord{9442033 u0 dev.recomp.ets2/android.app.NativeActivity t8}: app died, no saved state
