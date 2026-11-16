@@ -223,6 +223,106 @@ jobs:
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable ARM64 build report for run ${GITHUB_RUN_ID}"
 
+
+  osmesa:
+    name: the game on Linux ARM64 through Mesa 23 OSMesa + zink (the Android package's OpenGL route)
+    needs: extract
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [fast]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Settings
+        id: cfg
+        run: |
+          . recomp/ci/demo_live.conf
+          if [ "${{ matrix.variant }}" = live ]; then
+            echo "opt=${live_opt:-O0}" >> "$GITHUB_OUTPUT"; echo "minutes=${live_minutes:-0}" >> "$GITHUB_OUTPUT"; echo "report=demo-build" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"; echo "gldriver=${gl_driver:-llvmpipe}" >> "$GITHUB_OUTPUT"
+          else
+            echo "opt=O1" >> "$GITHUB_OUTPUT"; echo "minutes=0" >> "$GITHUB_OUTPUT"; echo "report=demo-fast" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v2
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+      - name: Tools
+        run: |
+          pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 vulkan-tools innoextract p7zip-full zstd > /dev/null
+      - name: Access to the cache service for the next step
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
+            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
+      - name: Big game archive from the cached installer
+        run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe') }}
+      - name: Recompile, compile for ARM64
+        id: build
+        env:
+          OPT: ${{ steps.cfg.outputs.opt }}
+          ONLY_COMPILE: 1
+        run: bash recomp/ci/demo_build.sh
+      - name: Keep the compiled objects
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Mesa 23.0.4 built earlier
+        id: mesa
+        uses: actions/cache/restore@v4
+        with:
+          path: mesa23
+          key: mesa23-osmesa-zink-linux-arm64-v1
+      - name: Mesa 23.0.4 as libOSMesa with the zink driver
+        run: bash recomp/ci/demo_mesa23.sh "$PWD/mesa23" 2>&1 | tail -40
+      - name: Keep the Mesa build
+        if: steps.mesa.outputs.cache-hit != 'true' && hashFiles('mesa23/lib/libOSMesa.so.8') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: mesa23
+          key: mesa23-osmesa-zink-linux-arm64-v1
+      - name: Link with the runtime, start the game
+        env:
+          OPT: O1
+          LIVE_MINUTES: 0
+          RECOMP_MIN_FPS: 12
+          GL_DRIVER: osmesa
+          MESA_OSMESA_LIB: ${{ github.workspace }}/mesa23/lib/libOSMesa.so.8
+          MESA_GL_OVERRIDE: '3.3'
+          RUN_SECONDS: 150
+        run: bash recomp/ci/demo_build.sh
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/demo-osmesa
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable ARM64 build report for run ${GITHUB_RUN_ID}"
+
   # ---- the game as an Android app -------------------------------------------------------
   # The package holds code derived from the game, so it is not published openly: it goes from
   # the build job to the test job through the Actions cache, and it is offered for download

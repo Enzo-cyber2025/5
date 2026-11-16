@@ -330,6 +330,18 @@ API(GDI32, SwapBuffers) {
     if (diag) for (unsigned e; nerr < 4 && (e = GetError()) != 0;) errs[nerr++] = e;     /* errors the program's own calls left behind */
     int dfb = 0, rfb = 0, pbo = 0, align = 4, rowlen = 0, skipr = 0, skipp = 0, rbuf = 0, dbuf = 0, dbl = -1;
     GetIntegerv(0x8CA6, &dfb); GetIntegerv(0x8CAA, &rfb); GetIntegerv(0x88ED, &pbo); GetIntegerv(0x0D05, &align); GetIntegerv(0x0D02, &rowlen); GetIntegerv(0x0D03, &skipr); GetIntegerv(0x0D04, &skipp);
+    int lit_src = -1, src_buf = 0;
+    if (diag && rfb) {                                   /* the framebuffer the program copied to the window from: does IT hold a picture? */
+      GetIntegerv(0x0C02, &src_buf);
+      if (pbo) BindBuffer(0x88EB, 0);
+      PixelStorei(0x0D05, 1); PixelStorei(0x0D02, 0); PixelStorei(0x0D03, 0); PixelStorei(0x0D04, 0);
+      memset(tmp, 0, (size_t)E.w * (size_t)E.h * 4);
+      ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, tmp);
+      lit_src = 0;
+      for (int i = 0; i < 256; i++) { const unsigned char *q = tmp + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4; lit_src += q[0] > 8 || q[1] > 8 || q[2] > 8; }
+      while (GetError()) {}
+      if (pbo) BindBuffer(0x88EB, (unsigned)pbo);
+    }
     if (dfb) BindFramebuffer(0x8CA9, 0);
     if (rfb) BindFramebuffer(0x8CA8, 0);
     GetIntegerv(0x0C02, &rbuf);
@@ -353,8 +365,9 @@ API(GDI32, SwapBuffers) {
     for (int y = 0; y < E.h; y++) memcpy(t_cur->px + (size_t)y * (size_t)E.w * 4, tmp + (size_t)(E.h - 1 - y) * (size_t)E.w * 4, (size_t)E.w * 4);
     if (diag)
       glog("frame %lu: sampled pixels that are not black: %d of 256 in the OSMesa buffer, %d of 256 read back; bound at the swap: draw framebuffer %d, read %d; "
-           "window draw buffer %#x read buffer %#x double-buffered %d; OpenGL errors before the swap %#x %#x %#x, reading back %#x",
-           g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr);
+           "window draw buffer %#x read buffer %#x double-buffered %d; OpenGL errors before the swap %#x %#x %#x, reading back %#x; "
+           "framebuffer %d (read buffer %#x) holds %d of 256",
+           g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr, rfb, src_buf, lit_src);
   }
   save_frame();
   g_frames++;

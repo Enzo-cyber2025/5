@@ -49,7 +49,7 @@ A() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
 } >> "$LOG" 2>&1
 A settings put global hide_error_dialogs 1; A settings put secure immersive_mode_confirmations confirmed
 sleep 6
-printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "RECOMP_MIN_FPS=${RECOMP_MIN_FPS:-12}" ${ANDROID_ENV:-} > "$W/ets2-env.txt"   # the Vulkan driver of this test device is a software one
+printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "MESA_DEBUG=1" "RECOMP_MIN_FPS=${RECOMP_MIN_FPS:-12}" ${ANDROID_ENV:-} > "$W/ets2-env.txt"   # the Vulkan driver of this test device is a software one
 adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1; A chmod 644 /data/local/tmp/ets2-env.txt
 adb logcat -c
 t0=$(date +%s)

@@ -94,6 +94,11 @@ fi
 if [ "${GL_DRIVER:-llvmpipe}" = zink ]; then
   export MESA_LOADER_DRIVER_OVERRIDE=zink LIBGL_ALWAYS_SOFTWARE=1      # OpenGL on Vulkan; the software switch lets it accept lavapipe
   { echo "OpenGL driver: zink (OpenGL on Vulkan)"; vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|deviceType|apiVersion|driverName|driverInfo' | sed 's/^ */  Vulkan /'; } | tee -a "$OUT/build.log"
+elif [ "${GL_DRIVER:-llvmpipe}" = osmesa ]; then
+  # the same route as the Android package: Mesa 23.0 built as libOSMesa with only the zink driver (OpenGL on Vulkan)
+  export RECOMP_OSMESA="${MESA_OSMESA_LIB:?}" LIBGL_ALWAYS_SOFTWARE=1
+  [ -n "${MESA_GL_OVERRIDE:-}" ] && export MESA_GL_VERSION_OVERRIDE="$MESA_GL_OVERRIDE" MESA_GLSL_VERSION_OVERRIDE="${MESA_GL_OVERRIDE/./}0"
+  { echo "OpenGL driver: OSMesa + zink from $RECOMP_OSMESA (version override: ${MESA_GL_OVERRIDE:-none})"; vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|driverInfo' | sed 's/^ */  Vulkan /'; } | tee -a "$OUT/build.log"
 else
   echo "OpenGL driver: llvmpipe (software OpenGL)" | tee -a "$OUT/build.log"
 fi
