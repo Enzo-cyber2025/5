@@ -182,7 +182,7 @@ Windows API calls traced: 300; distinct missing functions called: 1
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
 [gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
 [gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frames presented: 3100 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3100 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 3200 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 3300 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- runtime log, first part
@@ -267,7 +267,7 @@ Windows API calls traced: 300; distinct missing functions called: 1
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[w32] input: click 787 533   [second 75.0; program clock 73.1 s; pointer 640,360 (program's 0,0); frames 1878; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
+[w32] input: click 787 533   [second 75.0; program clock 73.2 s; pointer 640,360 (program's 0,0); frames 1876; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
@@ -289,37 +289,37 @@ Windows API calls traced: 300; distinct missing functions called: 1
 CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
 eadpoolTimerCallbacks 
 --- runtime log, last part
-[vk] vkCmdSetFrontFace(0, 0xc00f1ed0, 0, 0x8800450c, 0x7)
-[vk] vkCmdSetCullMode(0, 0xc00f1f30, 0x61, 0x8816892c, 0x40)
-[vk] vkCmdSetPrimitiveTopology(0x3, 0xc00f1e70, 0x10e326d4, 0x883dca00, 0xbe1c9758)
-[vk] vkCmdSetPrimitiveRestartEnable(0, 0xc00f1c00, 0x88000090, 0x88170dcc, 0x40)
-[vk] vkCmdSetRasterizerDiscardEnable(0, 0xc00f1f90, 0xbe2638a0, 0x883e3aec, 0x40)
-[vk] vkCmdBeginRendering(0xbe0ed5d8, 0xbe0eaf30, 0xc00f2080, 0, 0x880a5c90)
-[vk] vkCmdBindPipeline(0, 0x881744f0, 0xc00f20b0, 0, 0xbe0eccb4)
+[vk] vkCmdSetFrontFace(0, 0xc417227c, 0, 0xa400446c, 0x7)
+[vk] vkCmdSetCullMode(0, 0xc41722dc, 0, 0xa41ac2bc, 0x7)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0xc417221c, 0x86f526d4, 0xa4322440, 0xd6235fd8)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0xc4171fac, 0, 0xa40a396c, 0xd6235fd8)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0xc417233c, 0xd6263b90, 0xa40a3c6c, 0xd6235fd8)
+[vk] vkCmdBeginRendering(0xd60ed9c8, 0xd60eb320, 0xc417242c, 0, 0xa40a4ab0)
+[vk] vkCmdBindPipeline(0, 0xa41743a0, 0xc417245c, 0, 0xd60ed0a4)
 [vk] vkCmdSetViewportWithCount: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
-[vk] vkCmdSetDepthBoundsTestEnable(0, 0xc00f1d20, 0, 0x883ab950, 0xfe48835d)
-[vk] vkCmdSetDepthTestEnable(0, 0xc00f1e10, 0, 0x8816cf7c, 0xfe48835d)
-[vk] vkCmdSetDepthCompareOp(0, 0xc00f1cc0, 0, 0x880a3bfc, 0xfe48835d)
-[vk] vkCmdSetStencilTestEnable(0, 0xc00f1db0, 0, 0x8816892c, 0xfe48835d)
-[vk] vkCmdSetFrontFace(0, 0xc00f1ed0, 0, 0x883609dc, 0x7)
-[vk] vkCmdSetCullMode(0, 0xc00f1f30, 0, 0x8816e71c, 0x7)
-[vk] vkCmdSetPrimitiveTopology(0x3, 0xc00f1e70, 0x10e326d4, 0x880b3c40, 0xbe1c9758)
-[vk] vkCmdSetPrimitiveRestartEnable(0, 0xc00f1c00, 0x88000090, 0x8816ee5c, 0x40)
-[vk] vkCmdSetRasterizerDiscardEnable(0, 0xc00f1f90, 0xbe2638a0, 0x8816eb4c, 0x40)
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0xc41720cc, 0, 0xa4004090, 0xcefebf77)
+[vk] vkCmdSetDepthTestEnable(0, 0xc41721bc, 0, 0xa40040cc, 0xcefebf77)
+[vk] vkCmdSetDepthCompareOp(0, 0xc417206c, 0, 0xa40a396c, 0xcefebf77)
+[vk] vkCmdSetStencilTestEnable(0, 0xc417215c, 0, 0xa416ec3c, 0xfd7a416e)
+[vk] vkCmdSetFrontFace(0, 0xc417227c, 0, 0xa432965c, 0x7)
+[vk] vkCmdSetCullMode(0, 0xc41722dc, 0, 0xa43d546c, 0x7)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0xc417221c, 0x86f526d4, 0xa40b2c30, 0xd6235fd8)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0xc4171fac, 0, 0xa4003fbc, 0xd6235fd8)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0xc417233c, 0xd6263b90, 0xa43ba5ec, 0xd6235fd8)
 [vk] pipeline 3 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x88410040, 0xc00f20b0, 0, 0xbc4e4770)
+[vk] vkCmdBindPipeline(0, 0xa43dbff0, 0xc417245c, 0, 0xd44e4770)
 [vk] vkCmdSetViewportWithCount: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
-[vk] vkCmdSetDepthBoundsTestEnable(0, 0xc00f1d20, 0, 0x8816f530, 0xa7ffbf77)
-[vk] vkCmdSetDepthTestEnable(0, 0xc00f1e10, 0, 0x88342d1c, 0xa7ffbf77)
-[vk] vkCmdSetDepthCompareOp(0, 0xc00f1cc0, 0, 0x8800411c, 0xa7ffbf77)
-[vk] vkCmdSetStencilTestEnable(0, 0xc00f1db0, 0, 0x8800431c, 0x880008e0)
-[vk] vkCmdSetFrontFace(0x1, 0xc00f1ed0, 0x61, 0x8832190c, 0x50)
-[vk] vkCmdSetCullMode(0, 0xc00f1f30, 0, 0x883eb78c, 0x50)
-[vk] vkCmdSetPrimitiveTopology(0x3, 0xc00f1e70, 0x10e326d4, 0x880b3730, 0x50)
-[vk] vkCmdSetPrimitiveRestartEnable(0, 0xc00f1c00, 0x7, 0x883dca4c, 0x880008e0)
-[vk] vkCmdSetRasterizerDiscardEnable(0, 0xc00f1f90, 0xbe2638a0, 0x883502bc, 0x40)
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0xc41720cc, 0, 0xa4329730, 0xcefebf77)
+[vk] vkCmdSetDepthTestEnable(0, 0xc41721bc, 0, 0xa416f3fc, 0xcefebf77)
+[vk] vkCmdSetDepthCompareOp(0, 0xc417206c, 0, 0xa41809fc, 0xcefebf77)
+[vk] vkCmdSetStencilTestEnable(0, 0xc417215c, 0, 0xa405867c, 0xa40008e0)
+[vk] vkCmdSetFrontFace(0x1, 0xc417227c, 0x81, 0xa417092c, 0x50)
+[vk] vkCmdSetCullMode(0, 0xc41722dc, 0, 0xa407295c, 0x50)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0xc417221c, 0x86f526d4, 0xa40014d0, 0x50)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0xc4171fac, 0, 0xa436babc, 0x45)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0xc417233c, 0xd6263b90, 0xa436bafc, 0x45)
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 [vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 8, draws issued 0, failed calls 0
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
@@ -352,32 +352,32 @@ eadpoolTimerCallbacks
 [vk] pipeline 5 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 57 depth 129 stencil 129] 
 [vk] pipeline 6 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 97 depth 129 stencil 129] 
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[gl] frames presented: 100 (13.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 200 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 300 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 100 (14.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 200 (25.2 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 300 (25.8 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 400 (26.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 500 (26.3 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 500 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 8173, render passes begun 5621, draws issued 0, failed calls 0
+[vk] so far: pipelines created 9, pipeline binds 8173, render passes begun 5623, draws issued 0, failed calls 0
 [gl] frames presented: 600 (25.9 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 700 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 800 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 900 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 900 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 1000 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 16673, render passes begun 11370, draws issued 0, failed calls 0
+[vk] so far: pipelines created 9, pipeline binds 16673, render passes begun 11371, draws issued 0, failed calls 0
 [gl] frames presented: 1100 (26.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1200 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1300 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1400 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1500 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1200 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1300 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1400 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1500 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 25173, render passes begun 17121, draws issued 0, failed calls 0
-[gl] frames presented: 1600 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1700 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1800 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[w32] input: click 787 533   [second 75.0; program clock 73.1 s; pointer 640,360 (program's 0,0); frames 1878; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
-[gl] frames presented: 1900 (26.1 per second over the last 100; the program's clock runs at 1.00 of real time)
+[vk] so far: pipelines created 9, pipeline binds 25173, render passes begun 17118, draws issued 0, failed calls 0
+[gl] frames presented: 1600 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1700 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 1800 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] input: click 787 533   [second 75.0; program clock 73.2 s; pointer 640,360 (program's 0,0); frames 1876; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
+[gl] frames presented: 1900 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
@@ -391,22 +391,22 @@ eadpoolTimerCallbacks
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [gl] frames presented: 2000 (13.3 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 34496, render passes begun 23232, draws issued 0, failed calls 0
-[gl] frames presented: 2100 (25.8 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2200 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2300 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[vk] so far: pipelines created 9, pipeline binds 34536, render passes begun 23229, draws issued 0, failed calls 0
+[gl] frames presented: 2100 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2200 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2300 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 2400 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2500 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2500 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 52996, render passes begun 28986, draws issued 0, failed calls 0
-[gl] frames presented: 2600 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2700 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2800 (25.4 per second over the last 100; the program's clock runs at 1.00 of real time)
+[vk] so far: pipelines created 9, pipeline binds 53036, render passes begun 28982, draws issued 0, failed calls 0
+[gl] frames presented: 2600 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2700 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2800 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 2900 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3000 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3000 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 71496, render passes begun 34734, draws issued 0, failed calls 0
-[gl] frames presented: 3100 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[vk] so far: pipelines created 9, pipeline binds 71536, render passes begun 34733, draws issued 0, failed calls 0
+[gl] frames presented: 3100 (25.7 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 3200 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
 [gl] frames presented: 3300 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- first API calls
