@@ -1,4 +1,4 @@
-ANDROID session second: 1662 of 5100; app running: yes; screenshots published: 77
+ANDROID session second: 1684 of 5100; app running: yes; screenshots published: 78
 commands taken so far: 124
 --- last input commands
 second 1516: done: tap 640 467
@@ -10,7 +10,6 @@ second 1531: done: wait 6
 second 1531: done: tap 700 467
 second 1606: done: wait 75
 --- app (logcat)
-RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -18,6 +17,7 @@ RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -88,21 +88,21 @@ RECOMP_FRAMES 2500
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] so far: pipelines created 18, pipeline binds 49306, render passes begun 28552, draws issued 79723, failed calls 0
+[vk] so far: pipelines created 398, pipeline binds 101291, render passes begun 38412, draws issued 282781, failed calls 0
 --- OpenGL frames
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2800 (4.1 per second over the last 100; the program's clock runs at 0.33 of real time)
+[gl] frame 3000: sampled pixels that are not black: 253 of 256 in the OSMesa buffer, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 253 of 256
 [gl] frames presented: 2900 (2.5 per second over the last 100; the program's clock runs at 0.18 of real time)
+[gl] frames presented: 3000 (2.4 per second over the last 100; the program's clock runs at 0.19 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
 36.0 dev.recomp.ets2
-32.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:45.273 : <WARNING> Another save is under way!
@@ -118,12 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:04:09.926 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:13.680 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[gl] frames presented: 2800 (4.1 per second over the last 100; the program's clock runs at 0.33 of real time)
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0819 (1.0 is full scale), played through AAudio
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0805 (1.0 is full scale), played through AAudio
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0871 (1.0 is full scale), played through AAudio
-Mesa: 39 similar GL_INVALID_ENUM errors
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0888 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
@@ -132,6 +126,12 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0298 (1.0 is full scale), played through AAudio
 [audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0315 (1.0 is full scale), played through AAudio
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.144, average level 0.0226 (1.0 is full scale), played through AAudio
+[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.153, average level 0.0418 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3000 (2.4 per second over the last 100; the program's clock runs at 0.19 of real time)
+[gl] frame 3000: sampled pixels that are not black: 253 of 256 in the OSMesa buffer, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
+[vk] so far: pipelines created 398, pipeline binds 101291, render passes begun 38412, draws issued 282781, failed calls 0
+[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0453 (1.0 is full scale), played through AAudio
+[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0413 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      37 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
