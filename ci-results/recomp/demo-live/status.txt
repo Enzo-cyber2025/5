@@ -1,15 +1,15 @@
-ANDROID session second: 151 of 3300; app running: yes; screenshots published: 3
+ANDROID session second: 272 of 3300; app running: yes; screenshots published: 4
 commands taken so far: 0
 --- last input commands
 --- app (logcat)
-RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
-RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
+RECOMP_FRAMES 3500
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -17,14 +17,14 @@ RECOMP_FRAMES 2000
 [gl] wglCreateContext -> ok
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
-[gl] frame 1500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0
-[gl] frame 2000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0
-[gl] frames presented: 2000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 3000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0
+[gl] frame 3500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0
+[gl] frames presented: 3800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- processor use per thread
  0.0 perfetto_hprof_
-28.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -43,18 +43,18 @@ RECOMP_FRAMES 2000
 00:00:06.108 : exit
 00:00:06.744 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[gl] frame 1000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL e
-[gl] frames presented: 1100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1200 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1300 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1400 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1500 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 1500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL e
-[gl] frames presented: 1600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 2000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL e
-[gl] frames presented: 2100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 2900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 3000: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL e
+[gl] frames presented: 3100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3200 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3300 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3400 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3500 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frame 3500: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL e
+[gl] frames presented: 3600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[gl] frames presented: 3900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- crashes reported by Android
