@@ -269,20 +269,20 @@ jobs:
         id: ks
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/keys
+          path: apk-keys
           key: recomp-apk-key-v1
       - name: Link with the runtime, package
         env:
           REPORT: ${{ runner.temp }}/apk-report
-          KEYSTORE: ${{ runner.temp }}/keys/recomp.keystore
+          KEYSTORE: ${{ github.workspace }}/apk-keys/recomp.keystore
         run: |
           mkdir -p "$RUNNER_TEMP/apk"
           bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
       - name: Keep the signing key
-        if: steps.ks.outputs.cache-hit != 'true' && hashFiles(format('{0}/keys/recomp.keystore', runner.temp)) != ''
+        if: steps.ks.outputs.cache-hit != 'true' && hashFiles('apk-keys/recomp.keystore') != ''
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/keys
+          path: apk-keys
           key: recomp-apk-key-v1
       - name: Hand the package to the test job (Actions cache, not public)
         uses: actions/cache/save@v4
