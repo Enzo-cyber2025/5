@@ -1,6 +1,7 @@
-ANDROID session second: 165 of 3300; app running: yes; screenshots published: 8
-commands taken so far: 0
+ANDROID session second: 181 of 3300; app running: yes; screenshots published: 9
+commands taken so far: 1
 --- last input commands
+second 175: done: tap 787 533
 --- app (logcat)
 RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV MESA_DEBUG=1
@@ -84,46 +85,46 @@ RECOMP_FRAMES 1000
 --- OpenGL frames
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 900 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
 [gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 1100 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:04.355 : [disp] Mode 0 - SDR
-00:00:04.355 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
-00:00:04.355 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
-00:00:04.893 : <ERROR> [fmod] (28) An error occurred that wasn't supposed to.  Contact support.
-00:00:04.894 : <ERROR> [sound] Failed to create 'fmod studio system'.
-00:00:04.894 : <ERROR> [sound] Initialization of the sound system failed!
 00:00:04.894 : <ERROR> [sound] Failed to initialize internal sound system.
 00:00:04.922 : [Tobii] Tobii GameIntegration API unavailable
 00:00:05.103 : <ERROR> Unable to create readme.rtf link in the documents folder
 00:00:05.164 : dispatch
 00:00:06.307 : exit
 00:00:06.945 : [bullet] Starting physics server: Bullet
+00:01:41.349 : mm_flush_repeatedly
+00:01:41.360 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:41.360 : Local profiles backup complete
+00:01:41.360 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:41.361 : Steam profiles backup complete
+00:01:41.361 : Profiles backup complete
 --- runtime, last lines
-[gl] frames presented: 100 (5.9 per second over the last 100; the program's clock runs at 0.53 of real time)
-[gl] frames presented: 200 (6.9 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frames presented: 300 (6.9 per second over the last 100; the program's clock runs at 0.55 of real time)
-[gl] frames presented: 400 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 500 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
-[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5612, draws issued 12289, failed calls 0
-[gl] frames presented: 600 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 700 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 800 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 900 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
-[gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11362, draws issued 25039, failed calls 0
+[gl] frames presented: 1100 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1427,893)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
