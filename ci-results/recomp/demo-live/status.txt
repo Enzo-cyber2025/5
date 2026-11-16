@@ -1,9 +1,7 @@
-session second: 698 of 3300; game running: yes; screenshots published: 9
+session second: 716 of 3300; game running: yes; screenshots published: 10
 screen file age: 0 s
 commands taken so far: 67
 --- last input commands, as the runtime took them
-[w32] input: down 0x57   [second 433.1; program clock 349.5 s; pointer 640,360 (program's 640,683); frames 6557; since the last command: messages taken 2, longest wait 269 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
-[w32] input: up 0x57   [second 437.1; program clock 351.3 s; pointer 640,360 (program's 640,683); frames 6578; since the last command: messages taken 1, longest wait 77 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: stat   [second 439.1; program clock 352.2 s; pointer 640,360 (program's 640,683); frames 6589; since the last command: messages taken 1, longest wait 132 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: all 52 commands done, pointer 640,360
 [w32] input: key 0x32   [second 597.7; program clock 425.5 s; pointer 640,360 (program's 640,683); frames 7481; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
@@ -16,16 +14,18 @@ commands taken so far: 67
 [w32] input: down 0x44   [second 686.4; program clock 464.4 s; pointer 640,360 (program's 640,683); frames 7944; since the last command: messages taken 1, longest wait 3 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: up 0x44   [second 689.4; program clock 466.1 s; pointer 640,360 (program's 640,683); frames 7965; since the last command: messages taken 1, longest wait 122 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
 [w32] input: up 0x57   [second 690.4; program clock 466.7 s; pointer 640,360 (program's 640,683); frames 7972; since the last command: messages taken 1, longest wait 126 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: stat   [second 693.4; program clock 468.4 s; pointer 640,360 (program's 640,683); frames 7992; since the last command: messages taken 1, longest wait 134 ms, waiting 0; SetCursorPos 0, GetCursorInfo 0, message pos/time 0, SetCapture 0, key state 0]
+[w32] input: all 9 commands done, pointer 640,360
 --- processor use per thread (percent of one core since the thread started)
-61.8 llvmpipe-0
-61.6 llvmpipe-3
-61.6 llvmpipe-1
-60.3 llvmpipe-2
-37.5 demo.bin
+62.0 llvmpipe-0
+61.8 llvmpipe-3
+61.8 llvmpipe-1
+60.4 llvmpipe-2
+37.4 demo.bin
  1.2 demo.bin
 --- OpenGL
-[gl] frames presented: 7800 (3.3 per second over the last 100; the program's clock runs at 0.11 of real time)
 [gl] frames presented: 7900 (7.0 per second over the last 100; the program's clock runs at 0.59 of real time)
+[gl] frames presented: 8000 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- the game's log, last lines
 00:04:05.241 : <WARNING> Another save is under way!
 00:04:05.321 : Sector force started.
@@ -42,7 +42,6 @@ commands taken so far: 67
 00:05:22.194 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:22.194 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 7500 (5.2 per second over the last 100; the program's clock runs at 0.48 of real time)
 [gl] frames presented: 7600 (6.0 per second over the last 100; the program's clock runs at 0.49 of real time)
 [gl] frames presented: 7700 (6.0 per second over the last 100; the program's clock runs at 0.51 of real time)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
@@ -52,6 +51,7 @@ commands taken so far: 67
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
 [gl] frames presented: 7800 (3.3 per second over the last 100; the program's clock runs at 0.11 of real time)
 [gl] frames presented: 7900 (7.0 per second over the last 100; the program's clock runs at 0.59 of real time)
+[gl] frames presented: 8000 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- DirectInput
 [w32] DirectInput8Create: version 0x800
 [w32] DirectInput8Create: version 0x800
