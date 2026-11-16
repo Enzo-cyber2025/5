@@ -34,6 +34,7 @@ PY
     echo "--- processor use per thread (percent of one core since the thread started)"
     ps -L -o pcpu=,comm= -p "$GAME" 2>/dev/null | sort -rn | head -6
     echo "--- OpenGL"
+    grep -E '^\[gl\] (OpenGL on the host|EGL|context|wgl.*failed)' "$W/run.err" | sort -u | head -4 | cut -c1-200
     grep -E '^\[gl\] frames' "$W/run.err" | tail -2
     echo "--- the game's log, last lines"
     GL="$(find "$ROOT/c" -iname 'game.log.txt' | head -1)"

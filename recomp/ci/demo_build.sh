@@ -90,6 +90,14 @@ if [ "${LOW_GFX:-1}" != 0 ]; then
   echo "graphics settings file written: $(wc -l < "$CFGDIR/config.cfg") lines, 3D scale ${GFX_SCALE:-0.5}" | tee -a "$OUT/build.log"
 fi
 
+# The game draws with OpenGL 3.3. On this machine the OpenGL library is Mesa; GL_DRIVER picks what is underneath it.
+if [ "${GL_DRIVER:-llvmpipe}" = zink ]; then
+  export MESA_LOADER_DRIVER_OVERRIDE=zink LIBGL_ALWAYS_SOFTWARE=1      # OpenGL on Vulkan; the software switch lets it accept lavapipe
+  { echo "OpenGL driver: zink (OpenGL on Vulkan)"; vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|deviceType|apiVersion|driverName|driverInfo' | sed 's/^ */  Vulkan /'; } | tee -a "$OUT/build.log"
+else
+  echo "OpenGL driver: llvmpipe (software OpenGL)" | tee -a "$OUT/build.log"
+fi
+
 FRAMES="$W/frames"; mkdir -p "$FRAMES"
 ARGS="${GAME_ARGS:--rdevice gl -nointro -unlimitedlog}"
 echo "game arguments: $ARGS" | tee -a "$OUT/build.log"

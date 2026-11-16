@@ -10,6 +10,18 @@ for arch in x64; do
     echo "bytes: $(stat -c %s "$exe")"
     echo "sha256: $(sha256sum "$exe" | cut -d' ' -f1)"
   } > "$OUT/exe-${arch}.txt"
+  # Which graphics interfaces does this executable know? (names of libraries and of entry points only)
+  {
+    echo "graphics interfaces named inside the executable (count of text matches):"
+    for w in opengl32.dll d3d11.dll d3d9.dll d3d12.dll dxgi.dll vulkan-1.dll vkCreateInstance vkCreateDevice wglCreateContext D3D11CreateDevice Direct3DCreate9 D3D12CreateDevice; do
+      n=$( { strings -a -n 6 "$exe"; strings -a -n 6 -e l "$exe"; } | grep -c -i -F "$w")
+      echo "  $w: $n"
+    done
+    echo "renderer names the -rdevice option accepts, as far as the text shows:"
+    { strings -a -n 2 "$exe"; strings -a -n 2 -e l "$exe"; } | grep -x -i -E 'gl|dx9|dx11|dx12|vulkan|vk|opengl|directx|null' | sort | uniq -c | sed 's/^/  /'
+    echo "text mentioning vulkan (first 10):"
+    { strings -a -n 6 "$exe"; strings -a -n 6 -e l "$exe"; } | grep -i vulkan | head -10 | cut -c1-120 | sed 's/^/  /'
+  } >> "$OUT/exe-${arch}.txt" 2>&1
   cat "$OUT/exe-${arch}.txt"
   /usr/bin/time -v python3 recomp/lifter/lift.py "$exe" --out "$RUNNER_TEMP/lift-${arch}" --stats-only \
     > "$OUT/lift-${arch}.log" 2> "$OUT/lift-${arch}.err"
