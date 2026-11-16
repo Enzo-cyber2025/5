@@ -129,6 +129,8 @@ fi
   grep -E '^\[gl\]' run.err | head -40
   echo "--- runtime log, first part"
   grep -E '^\[w32\]' run.err | grep -vE 'GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' | head -150
+  echo "--- DirectInput"
+  grep -E '^\[w32\] DirectInput' run.err | head -150
   echo "--- file reads (count per file)"
   grep -E '^\[w32\] ReadFile ' run.err | sed 's/^\[w32\] ReadFile //; s/:.*//' | sort | uniq -c | head -30
   echo "--- functions asked for by name that the runtime does not provide"

@@ -40,6 +40,8 @@ PY
     [ -n "$GL" ] && tail -n 14 "$GL" | tr -d '\r' | cut -c1-220
     echo "--- runtime, last lines"
     grep -vE '^\[api\]|^\[tail\]|^\[w32\] (input|SetCursorPos)|GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' "$W/run.err" | tail -n 10 | cut -c1-220
+    echo "--- DirectInput"
+    grep '^\[w32\] DirectInput' "$W/run.err" | tail -n 30 | cut -c1-160
     echo "--- missing Windows functions called so far"
     grep '^\[missing\]' "$W/run.err" | tail -n 12 | cut -c1-160
   } > "$R/status.txt" 2>&1

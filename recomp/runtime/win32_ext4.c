@@ -249,7 +249,7 @@ unsigned x_vk_to_dik(unsigned vk) {                     /* DirectInput key code:
 void x_di_key(unsigned vk, int down);                  /* part 5: DirectInput keyboard */
 static void input_key(uint64_t h, Wnd *w, unsigned vk, int down, int up) {
   if (down) { g_keys[vk & 255] = 1; x_di_key(vk, 1); post(h, w->tid, 0x100, vk, key_lparam(vk, 0)); }
-  if (down && up) usleep(150000);
+  if (down && up) usleep(350000);
   if (up) { g_keys[vk & 255] = 0; x_di_key(vk, 0); post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
 }
 API(USER32, keybd_event) {                             /* a program presses a key itself */

@@ -20,11 +20,11 @@ static const unsigned char GUID_KEYBOARD[16] = {0x61, 0x2B, 0x1D, 0x6F, 0xA0, 0x
 static const unsigned char GUID_MOUSE[16] = {0x60, 0x2B, 0x1D, 0x6F, 0xA0, 0xD5, 0xCF, 0x11, 0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00};
 static const unsigned char GUID_KEY[16] = {0x20, 0x82, 0x72, 0x55, 0x3C, 0xD3, 0xCF, 0x11, 0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00};
 
-typedef struct { uint64_t vtbl; int kind; int refs; uint32_t bufsize; int acquired; } DiObj;   /* kind 0: DirectInput, 1: keyboard, 2: mouse */
+typedef struct { uint64_t vtbl; int kind; int refs; uint32_t bufsize; int acquired; unsigned next, id; } DiObj;   /* kind 0: DirectInput, 1: keyboard, 2: mouse; next: first event not read yet */
 static pthread_mutex_t g_dl = PTHREAD_MUTEX_INITIALIZER;
 static unsigned char g_dik[256];                                    /* keys held, by scan code */
-static struct { uint8_t code, down; uint32_t time, seq; } g_ev[256];  /* buffered key events */
-static unsigned g_ev_head, g_ev_n, g_seq, g_kbd_devices;
+static struct { uint8_t code, down; uint32_t time; } g_ev[256];     /* the last 256 key events; event number n is in slot n & 255 */
+static unsigned g_seq, g_kbd_devices, g_delivered;                  /* every keyboard device reads the events at its own pace */
 static unsigned g_calls[40];
 
 static const char *const g_dev_methods[32] = {
@@ -53,10 +53,9 @@ void x_di_key(unsigned vk, int down) {
   if (!code) return;
   pthread_mutex_lock(&g_dl);
   g_dik[code] = down ? 0x80 : 0;
-  if (g_ev_n == 256) { g_ev_head = (g_ev_head + 1) & 255; g_ev_n--; }
-  unsigned k = (g_ev_head + g_ev_n) & 255;
-  g_ev[k].code = (uint8_t)code; g_ev[k].down = down ? 0x80 : 0; g_ev[k].time = (uint32_t)(rt_guest_ns() / 1000000ull); g_ev[k].seq = g_seq++;
-  g_ev_n++;
+  unsigned k = g_seq & 255;
+  g_ev[k].code = (uint8_t)code; g_ev[k].down = down ? 0x80 : 0; g_ev[k].time = (uint32_t)(rt_guest_ns() / 1000000ull);
+  g_seq++;
   pthread_mutex_unlock(&g_dl);
 }
 
@@ -101,7 +100,7 @@ API(DINPUT8, di8_CreateDevice) {
   int kind = !memcmp(g, GUID_KEYBOARD, 16) ? 1 : !memcmp(g, GUID_MOUSE, 16) ? 2 : 0;
   if (!kind) { x_log("DirectInput CreateDevice: unknown device %02x%02x%02x%02x...", g[3], g[2], g[1], g[0]); ST64(A2, 0); RET(DI_E_NOTREG); }
   DiObj *o = new_obj(kind);
-  if (kind == 1) g_kbd_devices++;
+  if (kind == 1) { o->id = ++g_kbd_devices; o->next = g_seq; }
   ST64(A2, (uint64_t)(uintptr_t)o);
   x_log("DirectInput CreateDevice: %s", kind == 1 ? "keyboard" : "mouse");
   RET(DI_OK);
@@ -174,6 +173,10 @@ API(DINPUT8, di8dev_GetDeviceState) {
     pthread_mutex_unlock(&g_dl);
   }
   if (g_calls[6 + o->kind]++ == 0) x_log("DirectInput GetDeviceState: %s, %u bytes", o->kind == 1 ? "keyboard" : "mouse", n);
+  if (o->kind == 1 && n >= 256) {                                         /* report the first changes this reader sees */
+    static unsigned char seen[256]; static unsigned said;
+    for (unsigned i = 0; i < 256 && said < 60; i++) if (seen[i] != p[i]) { seen[i] = p[i]; said++; x_log("DirectInput state read: key code %#x %s", i, p[i] ? "down" : "up"); }
+  }
   RET(DI_OK);
 }
 API(DINPUT8, di8dev_GetDeviceData) {
@@ -182,20 +185,24 @@ API(DINPUT8, di8dev_GetDeviceData) {
   if (g_calls[9 + o->kind]++ == 0) x_log("DirectInput GetDeviceData: %s, %u bytes per event, room for %u, flags %#x", o->kind == 1 ? "keyboard" : "mouse", each, (unsigned)*count, flags);
   uint32_t room = *count, n = 0;
   if (o->kind != 1 || each < 16) { *count = 0; RET(DI_OK); }
+  int lost = 0;
   pthread_mutex_lock(&g_dl);
-  while (n < room && n < g_ev_n) {
-    unsigned k = (g_ev_head + n) & 255;
+  if (g_seq - o->next > 256) { o->next = g_seq - 256; lost = 1; }
+  if (o->bufsize && g_seq - o->next > o->bufsize) { o->next = g_seq - o->bufsize; lost = 1; }
+  while (n < room && o->next + n != g_seq) {
+    unsigned q = o->next + n, k = q & 255;
     if (out) {
       unsigned char *e = out + (size_t)n * each;
-      uint32_t v[4] = {g_ev[k].code, g_ev[k].down, g_ev[k].time, g_ev[k].seq};
+      uint32_t v[4] = {g_ev[k].code, g_ev[k].down, g_ev[k].time, q};
       memset(e, 0, each); memcpy(e, v, 16);
+      if (g_delivered++ < 80) x_log("DirectInput event to keyboard %u: key code %#x %s%s", o->id, g_ev[k].code, g_ev[k].down ? "down" : "up", (flags & 1) ? " (peek)" : "");
     }
     n++;
   }
-  if (!(flags & 1)) { g_ev_head = (g_ev_head + n) & 255; g_ev_n -= n; }      /* 1: DIGDD_PEEK */
+  if (!(flags & 1)) o->next += n;                                         /* 1: DIGDD_PEEK */
   pthread_mutex_unlock(&g_dl);
   *count = n;
-  RET(DI_OK);
+  RET(lost ? 1u : DI_OK);                                                  /* 1: DI_BUFFEROVERFLOW */
 }
 API(DINPUT8, di8dev_SetDataFormat) {
   DiObj *o = P(A0); u32u *f = P(A1);
