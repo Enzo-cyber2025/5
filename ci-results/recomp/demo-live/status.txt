@@ -1,4 +1,4 @@
-ANDROID session second: 824 of 3300; app running: yes; screenshots published: 40
+ANDROID session second: 844 of 3300; app running: yes; screenshots published: 41
 commands taken so far: 58
 --- last input commands
 second 598: done: wait 10
@@ -92,14 +92,14 @@ RECOMP_FRAMES 4500
 --- OpenGL frames
 [gl] frame 4000: sampled pixels that are not black: 126 of 256 in the OSMesa buffer, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 4500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 4400 (3.2 per second over the last 100; the program's clock runs at 0.27 of real time)
 [gl] frames presented: 4500 (3.1 per second over the last 100; the program's clock runs at 0.26 of real time)
+[gl] frames presented: 4600 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-28.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:55.229 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:58.995 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[gl] frame 4000: sampled pixels that are not black: 126 of 256 in the OSMesa buffer, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 40, pipeline binds 107258, render passes begun 46743, draws issued 185794, failed calls 0
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [gl] frames presented: 4100 (4.4 per second over the last 100; the program's clock runs at 0.35 of real time)
 Mesa: 39 similar GL_INVALID_ENUM errors
@@ -132,13 +130,15 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [gl] frames presented: 4500 (3.1 per second over the last 100; the program's clock runs at 0.26 of real time)
 [gl] frame 4500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 310, pipeline binds 189733, render passes begun 58290, draws issued 570257, failed calls 0
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[gl] frames presented: 4600 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       8 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
       1 D vulkan  : searching for layers in '/data/app/~~H9EXI43jwozuNmi6Sa9Lmg==/dev.recomp.ets2-KxLO48ig8BNqwhiK9wehMQ==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~H9EXI43jwozuNmi6Sa9Lmg==/dev.recomp.ets2-KxLO48ig8BNqwhiK9wehMQ==/base.apk!/lib/arm64-v8a'
