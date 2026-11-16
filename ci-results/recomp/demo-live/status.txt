@@ -1,7 +1,6 @@
-ANDROID session second: 2104 of 5100; app running: yes; screenshots published: 97
+ANDROID session second: 2126 of 5100; app running: yes; screenshots published: 98
 commands taken so far: 145
 --- last input commands
-second 1780: done: tap 646 685
 second 1792: done: wait 12
 second 1792: done: tap 640 683
 second 1804: done: wait 12
@@ -9,6 +8,7 @@ second 1804: done: tap 646 685
 second 1859: done: wait 55
 second 1918: done: env RECOMP_PAD=xinput
 second 1923: done: restart
+second 2123: done: wait 200
 --- app (logcat)
 RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
@@ -92,15 +92,15 @@ RECOMP_FRAMES 1000
 --- OpenGL frames
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
-[gl] frames presented: 1100 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 1200 (6.7 per second over the last 100; the program's clock runs at 0.54 of real time)
+[gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD=xinput 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,11 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:06.901 : exit
 00:00:07.565 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[gl] frames presented: 700 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0599 (1.0 is full scale), played through AAudio
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0790 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0765 (1.0 is full scale), played through AAudio
 [gl] frames presented: 900 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
 [audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0644 (1.0 is full scale), played through AAudio
 [audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0622 (1.0 is full scale), played through AAudio
@@ -132,6 +127,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0783 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1100 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
 [audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0829 (1.0 is full scale), played through AAudio
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0487 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1200 (6.7 per second over the last 100; the program's clock runs at 0.54 of real time)
+[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0376 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0525 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      52 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      44 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
