@@ -1,7 +1,14 @@
-ANDROID session second: 194 of 3300; app running: yes; screenshots published: 10
+ANDROID session second: 217 of 3300; app running: yes; screenshots published: 11
 commands taken so far: 14
 --- last input commands
-second 175: done: tap 787 533
+second 212: done: tap 332 34
+second 214: done: wait 2
+second 214: done: tap 67 684
+second 215: done: wait 1
+second 215: done: tap 322 492
+second 216: done: wait 1
+second 216: done: tap 893 620
+second 217: done: wait 1
 --- app (logcat)
 RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV MESA_DEBUG=1
@@ -85,13 +92,13 @@ RECOMP_FRAMES 1000
 --- OpenGL frames
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 1100 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 1200 (5.5 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 1300 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 1400 (6.9 per second over the last 100; the program's clock runs at 0.57 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -111,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:01:41.361 : Steam profiles backup complete
 00:01:41.361 : Profiles backup complete
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1427,893)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
@@ -125,6 +130,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [gl] frames presented: 1200 (5.5 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 1300 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 1400 (6.9 per second over the last 100; the program's clock runs at 0.57 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
