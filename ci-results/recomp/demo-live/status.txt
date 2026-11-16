@@ -1,60 +1,49 @@
-ANDROID session second: 150 of 3300; app running: yes; screenshots published: 3
+ANDROID session second: 1 of 3300; app running: yes; screenshots published: 0
 commands taken so far: 0
 --- last input commands
 --- app (logcat)
+--------- beginning of main
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/local/tmp/ets2demo, 9 data entries linked
 RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
 RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV RECOMP_MIN_FPS=12
-RECOMP_FRAMES 1
-RECOMP_FRAMES 500
-RECOMP_FRAMES 1000
-RECOMP_FRAMES 1500
-RECOMP_FRAMES 2000
 --- OpenGL
-[gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
-[gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
-[gl] OpenGL on the host: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
-[gl] wglCreateContext -> ok
-[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
-[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
-[gl] frame 1500: 0 of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: 0)
-[gl] frame 2000: 0 of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: 0)
-[gl] frames presented: 2000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- processor use per thread
  0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+48.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:04.204 : [disp] Mode 0 - SDR
-00:00:04.204 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
-00:00:04.204 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
-00:00:04.740 : <ERROR> [fmod] (28) An error occurred that wasn't supposed to.  Contact support.
-00:00:04.740 : <ERROR> [sound] Failed to create 'fmod studio system'.
-00:00:04.740 : <ERROR> [sound] Initialization of the sound system failed!
-00:00:04.740 : <ERROR> [sound] Failed to initialize internal sound system.
-00:00:04.768 : [Tobii] Tobii GameIntegration API unavailable
-00:00:04.947 : <ERROR> Unable to create readme.rtf link in the documents folder
-00:00:05.006 : dispatch
-00:00:06.167 : exit
-00:00:06.804 : [bullet] Starting physics server: Bullet
+00:00:00.001 : [mem] physical avail: 5120M
+00:00:00.001 : [mem] virtual total: 134217727M
+00:00:00.001 : [mem] virtual avail: 134213632M
+00:00:00.001 : [mem] Trying to allocate memory pool (1048576K)
+00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
+00:00:00.002 : <ERROR> [xinput] Missing XInput interfaces.
+00:00:00.489 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
+00:00:00.489 : [fs] device effect.scs mounted.
+00:00:00.955 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
+00:00:00.955 : [fs] device base.scs mounted.
+00:00:00.958 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
+00:00:00.958 : [fs] device core.scs mounted.
 --- runtime, last lines
-[gl] frame 1000: 0 of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: 0)
-[gl] frames presented: 1100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1200 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1300 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1400 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1500 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 1500: 0 of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: 0)
-[gl] frames presented: 1600 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1700 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1800 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1900 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2000 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 2000: 0 of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: 0)
-[gl] frames presented: 2100 (15.0 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] module not provided: Version.dll
+[w32] window class "prism3d_device_notify_window" registered
+[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
+[w32] DirectInput8Create: version 0x800
+[w32] module not provided: xinput1_4.dll
+[w32] module not provided: xinput1_3.dll
+[w32] module not provided: xinput9_1_0.dll
+[w32] DirectInput8Create: version 0x800
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
 --- crashes reported by Android
