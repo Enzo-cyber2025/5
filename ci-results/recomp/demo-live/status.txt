@@ -1,4 +1,4 @@
-ANDROID session second: 2259 of 5100; app running: yes; screenshots published: 105
+ANDROID session second: 2282 of 5100; app running: yes; screenshots published: 106
 commands taken so far: 151
 --- last input commands
 second 1859: done: wait 55
@@ -92,13 +92,13 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 2000: sampled pixels that are not black: 252 of 256 in the OSMesa buffer, 252 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2100 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
 [gl] frames presented: 2200 (6.6 per second over the last 100; the program's clock runs at 0.51 of real time)
+[gl] frames presented: 2300 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD=xinput 
 --- processor use per thread
  0.0 perfetto_hprof_
-11.1 dev.recomp.ets2
+14.8 dev.recomp.ets2
  3.7 dev.recomp.ets2
  3.7 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,9 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:08.442 : <WARNING> Unable to find alternative for device 'xinput.xinput_gamepad_1', unable to fix its binding
 00:02:08.467 : New profile selected: ':no_cloud/Enzo'
 --- runtime, last lines
-[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.54 of real time)
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0945 (1.0 is full scale), played through AAudio
-[w32] xinput: a controller is connected (number 0)
 [gl] frames presented: 1900 (6.4 per second over the last 100; the program's clock runs at 0.55 of real time)
 [audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0991 (1.0 is full scale), played through AAudio
 [audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0535 (1.0 is full scale), played through AAudio
@@ -132,6 +129,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1060 (1.0 is full scale), played through AAudio
 [audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1023 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2200 (6.6 per second over the last 100; the program's clock runs at 0.51 of real time)
+[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1029 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2300 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
+[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0358 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      52 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      44 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
