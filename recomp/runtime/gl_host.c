@@ -315,22 +315,46 @@ write:;
 API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
   if (E.osmesa) {
-    /* OSMesa copies the finished image into the context's pixel buffer on glFinish, and only while the
-     * window's own framebuffer is the one bound for drawing (programs often leave another one bound). */
-    static void (*GetIntegerv)(unsigned, int *); static void (*BindFramebuffer)(unsigned, unsigned);
-    if (!GetIntegerv) { GetIntegerv = gl_sym("glGetIntegerv"); BindFramebuffer = gl_sym("glBindFramebuffer"); }
-    int dfb = 0;
-    if (GetIntegerv && BindFramebuffer) { GetIntegerv(0x8CA6, &dfb); if (dfb) BindFramebuffer(0x8CA9, 0); }
-    E.Finish();
-    if (dfb) BindFramebuffer(0x8CA9, (unsigned)dfb);
-    if (g_frames < 3 || g_frames % 500 == 0) {           /* is there a picture? */
-      int lit = 0;
-      for (int i = 0; i < 256; i++) {
-        const unsigned char *q = t_cur->px + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4;
-        lit += q[0] > 8 || q[1] > 8 || q[2] > 8;
-      }
-      glog("frame %lu: %d of 256 sampled pixels are not black (framebuffer bound for drawing at the swap: %d)", g_frames, lit, dfb);
+    /* The finished image is read back from the window's framebuffer into the context's pixel buffer
+     * (rows top to bottom). The program's own bindings are put back afterwards. */
+    static void (*GetIntegerv)(unsigned, int *); static void (*BindFramebuffer)(unsigned, unsigned); static void (*BindBuffer)(unsigned, unsigned);
+    static void (*PixelStorei)(unsigned, int); static void (*ReadPixels)(int, int, int, int, unsigned, unsigned, void *); static unsigned (*GetError)(void);
+    static unsigned char *tmp;
+    if (!GetIntegerv) {
+      GetIntegerv = gl_sym("glGetIntegerv"); BindFramebuffer = gl_sym("glBindFramebuffer"); BindBuffer = gl_sym("glBindBuffer");
+      PixelStorei = gl_sym("glPixelStorei"); ReadPixels = gl_sym("glReadPixels"); GetError = gl_sym("glGetError");
+      tmp = malloc((size_t)E.w * (size_t)E.h * 4);
     }
+    int diag = g_frames < 3 || g_frames % 500 == 0;
+    unsigned errs[4] = {0, 0, 0, 0}; int nerr = 0;
+    if (diag) for (unsigned e; nerr < 4 && (e = GetError()) != 0;) errs[nerr++] = e;     /* errors the program's own calls left behind */
+    int dfb = 0, rfb = 0, pbo = 0, align = 4, rowlen = 0, skipr = 0, skipp = 0, rbuf = 0, dbuf = 0, dbl = -1;
+    GetIntegerv(0x8CA6, &dfb); GetIntegerv(0x8CAA, &rfb); GetIntegerv(0x88ED, &pbo); GetIntegerv(0x0D05, &align); GetIntegerv(0x0D02, &rowlen); GetIntegerv(0x0D03, &skipr); GetIntegerv(0x0D04, &skipp);
+    if (dfb) BindFramebuffer(0x8CA9, 0);
+    if (rfb) BindFramebuffer(0x8CA8, 0);
+    GetIntegerv(0x0C02, &rbuf);
+    if (diag) { GetIntegerv(0x0C01, &dbuf); GetIntegerv(0x0C32, &dbl); }
+    E.Finish();
+    int lit_os = 0, lit_rb = 0;
+    #define SAMPLE(buf, lit) for (int i = 0; i < 256; i++) { const unsigned char *q = (buf) + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4; lit += q[0] > 8 || q[1] > 8 || q[2] > 8; }
+    if (diag) SAMPLE(t_cur->px, lit_os)
+    if (pbo) BindBuffer(0x88EB, 0);
+    PixelStorei(0x0D05, 1); PixelStorei(0x0D02, 0); PixelStorei(0x0D03, 0); PixelStorei(0x0D04, 0);
+    if (rbuf != 0x0404) E.ReadBuffer(0x0404);
+    ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, tmp);
+    unsigned rerr = diag ? GetError() : 0;
+    if (rbuf != 0x0404 && rbuf) E.ReadBuffer((unsigned)rbuf);
+    PixelStorei(0x0D05, align); PixelStorei(0x0D02, rowlen); PixelStorei(0x0D03, skipr); PixelStorei(0x0D04, skipp);
+    if (pbo) BindBuffer(0x88EB, (unsigned)pbo);
+    if (rfb) BindFramebuffer(0x8CA8, (unsigned)rfb);
+    if (dfb) BindFramebuffer(0x8CA9, (unsigned)dfb);
+    if (diag) SAMPLE(tmp, lit_rb)
+    #undef SAMPLE
+    for (int y = 0; y < E.h; y++) memcpy(t_cur->px + (size_t)y * (size_t)E.w * 4, tmp + (size_t)(E.h - 1 - y) * (size_t)E.w * 4, (size_t)E.w * 4);
+    if (diag)
+      glog("frame %lu: sampled pixels that are not black: %d of 256 in the OSMesa buffer, %d of 256 read back; bound at the swap: draw framebuffer %d, read %d; "
+           "window draw buffer %#x read buffer %#x double-buffered %d; OpenGL errors before the swap %#x %#x %#x, reading back %#x",
+           g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr);
   }
   save_frame();
   g_frames++;
