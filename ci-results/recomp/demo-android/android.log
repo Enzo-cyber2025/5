@@ -11,8 +11,8 @@ data as the device sees it: base.scs base_cfg.scs core.scs def.scs effect.scs li
 install: Success
 install took 1 s
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
-live session: quit requested
---- end of the session: second 4, app running: yes
+live session: the app is not running any more
+--- end of the session: second 556, app running: no
 --- app (logcat)
 --------- beginning of main
 RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
@@ -23,5 +23,18 @@ RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV MESA_DEBUG=1
 RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_FRAMES 1
+RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
+RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 D vulkan  : searching for layers in '/data/app/~~3jDLqxlz0pW6SzKXDCDmfA==/dev.recomp.ets2-M8UNWkac10vpvZyehgYfsw==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~3jDLqxlz0pW6SzKXDCDmfA==/dev.recomp.ets2-M8UNWkac10vpvZyehgYfsw==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
