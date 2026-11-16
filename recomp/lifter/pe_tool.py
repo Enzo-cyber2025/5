@@ -12,6 +12,7 @@ strip: code_ranges.txt comes from lift.py (file offset and length of every run o
 translated). Those bytes become zero. What the runtime embeds afterwards is data only: headers,
 data sections, and the parts of the code section that are not instructions (tables, padding).
 """
+import os
 import struct
 import sys
 
@@ -78,6 +79,9 @@ def strip(src, ranges, dst):
             code += m
             left += m - d[raw_off:raw_off + m].count(0)
         so += 40
+    notes = os.path.join(os.path.dirname(os.path.abspath(ranges)), "tables.txt")
+    if os.path.exists(notes):
+        print("strip: " + open(notes).read().strip())
     open(dst, "wb").write(d)
     print("strip: %d instruction bytes blanked out of %d bytes of code sections; %d non-zero bytes stay there (tables, padding, bytes never reached as instructions)" % (n, code, left))
 

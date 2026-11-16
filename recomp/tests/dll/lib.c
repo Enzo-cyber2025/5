@@ -29,6 +29,30 @@ EXPORT uint64_t lib_sum(int n) {
   HeapFree(GetProcessHeap(), 0, p);
   return s;
 }
+/* A switch the way the Microsoft compiler writes it: the table of case addresses and the table of
+ * indices sit in the code section right behind the function and are read relative to the image
+ * base. These bytes are data: the step that blanks the instruction bytes must leave them alone. */
+__asm__(
+  ".text\n.p2align 4\n"
+  "lib_pick_asm:\n"
+  "  leaq __ImageBase(%rip), %rdx\n"
+  "  cmpl $7, %ecx\n"
+  "  ja lp_none\n"
+  "  movslq %ecx, %rax\n"
+  "  movzbl lp_idx@IMGREL(%rdx,%rax), %eax\n"
+  "  movl lp_tab@IMGREL(%rdx,%rax,4), %ecx\n"
+  "  leaq (%rdx,%rcx), %rcx\n"
+  "  jmpq *%rcx\n"
+  "lp_a: movl $11, %eax\n  ret\n"
+  "lp_b: movl $22, %eax\n  ret\n"
+  "lp_c: movl $33, %eax\n  ret\n"
+  "lp_none: movl $-1, %eax\n  ret\n"
+  "  .p2align 2\n"
+  "lp_tab: .long lp_a@IMGREL, lp_b@IMGREL, lp_c@IMGREL\n"
+  "lp_idx: .byte 0,1,2,2,1,0,0,2\n"
+  "  .p2align 4, 0xCC\n");
+int lib_pick_asm(int i);
+EXPORT int lib_pick(int i) { return lib_pick_asm(i) + 100; }
 int DllMain(void *h, uint32_t reason, void *reserved) {
   (void)h; (void)reserved;
   if (reason == 1) counter = 100;

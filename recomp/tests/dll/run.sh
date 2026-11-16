@@ -35,5 +35,6 @@ add 42 count 101
 apply 13
 fn 42 63
 sum 2147382253932
+pick 99 111 122 133 133 122 111 111 133 99
 TXT
 cmp "$W/a.txt" "$W/expected.txt" && cmp "$W/b.txt" "$W/expected.txt" && echo "library test: ok (same output with and without the original instruction bytes)"

@@ -132,6 +132,10 @@ class Lifter:
         self.fn_meta = {}
         self.addr_taken = set()
         self.n_addr_entries = 0
+        self.data_refs = []                  # data that instructions read from inside the code sections (jump tables)
+        self.fn_cands = []
+        self.keep = bytearray(nbytes)        # bytes of code sections that the program reads as data: never blanked
+        self.n_keep_tables = 0
         self.data_scanned = False
 
     # ---------------------------------------------------------------- entries
@@ -150,6 +154,90 @@ class Lifter:
                     self.addr_taken.add(v)
                 if not op.mem.index and I.operands[0].type == X86_OP_REG:
                     self.fn_leas.setdefault(self.reg(I.operands[0].reg)[0], set()).add(v)
+
+    def note_data_refs(self, I):
+        """Remember data that an instruction reads from inside a code section. The compiler
+        places switch tables right after the function that uses them, so they sit between
+        instructions; the translated program still reads them from the image when it runs."""
+        pe = self.pe
+        try:
+            ops = I.operands
+        except Exception:
+            return
+        for op in ops:
+            if op.type != X86_OP_MEM:
+                continue
+            m = op.mem
+            if m.base == X86_REG_RIP:
+                if I.mnemonic == "lea":
+                    continue
+                t = (I.address + I.size + m.disp) & M64
+                if pe.is_code(t):
+                    self.fn_cands.append(("read", t, max(op.size, 1), I.address, self.fn_entry))
+            elif (m.base or m.index) and 0x1000 <= m.disp < pe.size_of_image and pe.is_code(pe.image_base + m.disp) and I.mnemonic != "lea":
+                size = op.size if op.size in (1, 2, 4, 8) else 4
+                if I.mnemonic in ("movzx", "movsx", "movsxd"):
+                    size = op.size
+                self.fn_cands.append(("rva%d" % size, pe.image_base + m.disp, size, I.address, self.fn_entry))
+
+    def close_data_refs(self):
+        base = self.pe.image_base
+        has_base = any(base in s for s in self.fn_leas.values())     # the function loads the image base into a register
+        for kind, t, size, ia, fn in self.fn_cands:
+            self.data_refs.append((kind, t, size, ia, has_base, fn))
+        self.fn_cands = []
+
+    def finish_keep(self):
+        """Decide which bytes of the code sections are data. Called once, after every function is translated."""
+        pe = self.pe
+        base = pe.image_base
+        img = pe.image
+        starts = set(self.pdata_begin)
+        fn_ok = set()                         # functions that read a table of addresses
+        fn_n = {}                             # function -> entries of its longest table of addresses
+
+        def mark(t, n):
+            for k in range(t - base, min(t - base + n, pe.size_of_image)):
+                self.keep[k] = 1
+
+        small = []
+        for kind, t, size, ia, has_base, fn in self.data_refs:
+            if kind == "read":
+                mark(t, size)
+            elif kind in ("rva4", "rva8"):
+                n = 0
+                while n < 4096:
+                    off = t - base + size * n
+                    if off + size > pe.size_of_image:
+                        break
+                    v = (base + pe.u32(off)) if size == 4 else pe.u64(off)
+                    if not pe.is_code(v) or (not has_base and abs(v - ia) > 0x10000):
+                        break
+                    n += 1
+                if n >= (1 if has_base else 2):
+                    mark(t, size * n)
+                    self.n_keep_tables += 1
+                    fn_ok.add(fn)
+                    if size == 4:
+                        fn_n[fn] = max(fn_n.get(fn, 0), n)
+            else:
+                small.append((kind, t, size, ia, has_base, fn))
+        for kind, t, size, ia, has_base, fn in small:  # index tables (bytes or words) that go with a table of addresses
+            if not has_base and fn not in fn_ok:
+                continue
+            n = 0
+            top = fn_n.get(fn)                # an index table holds only numbers below the length of the address table
+            while n < 512:
+                off = t - base + n
+                if off + size > pe.size_of_image or not pe.is_code(t + n) or (n and (t + n) in starts):
+                    break
+                v = int.from_bytes(img[off:off + size], "little")
+                if (top is not None and v >= top) or (top is None and img[off] == 0xCC):
+                    break
+                n += size
+            if n:
+                mark(t, n)
+                self.n_keep_tables += 1
 
     def add_entry(self, va):
         if va not in self.entries:
@@ -1387,6 +1475,7 @@ class Lifter:
                         short = I.mnemonic.rpartition(" ")[2]
                         if short in ("lea", "mov", "push", "movabs"):
                             self.note_code_refs(I)
+                        self.note_data_refs(I)
                         try:
                             lines, falls, targets = self.emit(I)
                             if self.seen[o_] == 0:
@@ -1479,6 +1568,7 @@ class Lifter:
             cases = "".join("case %#xull:goto L_%x;" % (a, a) for a in order if insns[a][0])
             out.append("L_ij:;switch(ijt){%sdefault:rt_call(c,ijt);return;}" % cases)
         out.append("}")
+        self.close_data_refs()
         self.fn_meta[entry] = {"n": len(order), "unsupported": n_uns[0], "flags": sorted(self.flags),
                                "imports": sorted(self.imports_used)}
         return "\n".join(out)
@@ -1589,6 +1679,7 @@ def main():
             print("  lifted %d functions (%d queued)" % (done, queued), file=sys.stderr, flush=True)
 
     nfun = L.lift_all(sink, extra_entries=not a.no_reloc_entries, progress=progress)
+    L.finish_keep()
     if cur["f"]:
         cur["f"].close()
 
@@ -1644,14 +1735,17 @@ def main():
                 n = min(sec.raw_size, sec.vsize) if sec.vsize else sec.raw_size
                 k = 0
                 cov = L.covered
+                keep = L.keep
                 while k < n:
-                    if cov[sec.va + k]:
+                    if cov[sec.va + k] and not keep[sec.va + k]:
                         b = k
-                        while k < n and cov[sec.va + k]:
+                        while k < n and cov[sec.va + k] and not keep[sec.va + k]:
                             k += 1
                         f.write("%d %d\n" % (sec.raw_off + b, k - b))
                     else:
                         k += 1
+        with open(os.path.join(a.out, "tables.txt"), "w") as f:
+            f.write("%d tables that the program reads from inside its code sections are kept (%d bytes)\n" % (L.n_keep_tables, sum(L.keep)))
 
     # coverage report
     code_bytes = sum(min(s.vsize or s.raw_size, s.raw_size or s.vsize) for s in pe.sections if s.executable)
@@ -1680,6 +1774,8 @@ def main():
         "distinct_mnemonics_translated": len(L.mnemonics),
         "top_mnemonics": dict(L.mnemonics.most_common(40)),
         "jump_tables_recovered": L.n_tables,
+        "tables_inside_code_kept": L.n_keep_tables,
+        "table_bytes_inside_code_kept": sum(L.keep),
         "indirect_jumps_unresolved": L.n_ijmp_unresolved,
         "function_flags": dict(flagc.most_common()),
         "imports": len(pe.imports),

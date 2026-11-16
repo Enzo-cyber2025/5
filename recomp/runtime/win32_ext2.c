@@ -254,7 +254,13 @@ API(OLE32, OleInitialize) { RET(0); }
 API(OLE32, CoUninitialize) { RET(0); }
 API(OLE32, OleUninitialize) { RET(0); }
 API(OLE32, CoInitializeSecurity) { RET(0); }
-API(OLE32, CoCreateInstance) { if (A4) *(u64u *)P(A4) = 0; x_log("CoCreateInstance: class %08X not provided", *(u32u *)P(A0)); RET(0x80040154u); }
+uint32_t x_audio_create(const void *clsid, const void *iid, uint64_t *out) __attribute__((weak));   /* part 6: the sound devices */
+API(OLE32, CoCreateInstance) {
+  if (A4) *(u64u *)P(A4) = 0;
+  if (x_audio_create && A0 && A4) { uint64_t o = 0; uint32_t hr = x_audio_create(P(A0), P(A3), &o); if (hr != 1) { *(u64u *)P(A4) = o; RET(hr); } }
+  x_log("CoCreateInstance: class %08X not provided", *(u32u *)P(A0));
+  RET(0x80040154u);
+}
 API(OLE32, CoTaskMemAlloc) { RET(x_alloc(A0, 0)); }
 API(OLE32, CoTaskMemRealloc) { RET(x_realloc(P(A0), A1, 0, 0)); }
 API(OLE32, CoTaskMemFree) { x_free(P(A0)); RET(0); }
