@@ -1,14 +1,14 @@
-ANDROID session second: 427 of 3300; app running: yes; screenshots published: 17
+ANDROID session second: 450 of 3300; app running: yes; screenshots published: 18
 commands taken so far: 21
 --- last input commands
-second 409: done: wait 3
-second 409: done: tap 472 310
-second 415: done: wait 6
-second 415: done: tap 366 382
-second 421: done: wait 6
 second 421: done: tap 664 310
 second 427: done: wait 6
 second 427: done: tap 737 382
+second 433: done: wait 6
+second 433: done: tap 858 310
+second 439: done: wait 6
+second 439: done: tap 526 382
+second 445: done: wait 6
 --- app (logcat)
 RECOMP_ENV MESA_DEBUG=1
 RECOMP_ENV RECOMP_VK_LOG=8
@@ -92,8 +92,8 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 252 of 256 in the OSMesa buffer, 252 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 229 of 256 in the OSMesa buffer, 229 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 1500 (6.9 per second over the last 100; the program's clock runs at 0.49 of real time)
-[gl] frames presented: 1600 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 1700 (6.8 per second over the last 100; the program's clock runs at 0.52 of real time)
+[gl] frames presented: 1800 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_VK_HIDE=VK_EXT_extended_dynamic_state 
 --- processor use per thread
@@ -118,12 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_VK
 00:01:29.965 : Steam profiles backup complete
 00:01:29.965 : Profiles backup complete
 --- runtime, last lines
-[gl] frames presented: 1500 (6.9 per second over the last 100; the program's clock runs at 0.49 of real time)
-[gl] frame 1500: sampled pixels that are not black: 229 of 256 in the OSMesa buffer, 229 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 15, pipeline binds 34779, render passes begun 17380, draws issued 52281, failed calls 0
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1112,670)
 [gl] frames presented: 1600 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
@@ -132,6 +126,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_VK
 [w32] SetCursorPos 640,360 (pointer was at 1304,670)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1377,742)
+[gl] frames presented: 1700 (6.8 per second over the last 100; the program's clock runs at 0.52 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1498,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1166,742)
+[gl] frames presented: 1800 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
