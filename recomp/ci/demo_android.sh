@@ -4,7 +4,7 @@
 #   - new input lines from ci-results/recomp/demo-live/input.txt on the branch (after the last
 #     "# session" line) are carried out with Android's own input tool, as a finger would:
 #       tap X Y | hold X Y MS (in the background, so holds can overlap) | swipe X1 Y1 X2 Y2 MS |
-#       text words | key ANDROID_KEY | pad ANDROID_KEY | wait SECONDS | shot | restart | wipe | quit
+#       text words | key ANDROID_KEY | pad ANDROID_KEY | padstate B LX LY RX RY LT RT | wait SECONDS | shot | restart | wipe | quit
 #   - the device's screen (one JPEG) and a status text are published.
 # Only screenshots and text leave the runner.
 # usage: demo_android.sh <apk> <game data dir> <minutes> <report dir>
@@ -50,8 +50,11 @@ A() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
 A cmd gpu vkjson | head -c 400000 > "$OUT/vulkan-device.json.txt" 2>/dev/null   # the device's Vulkan features, limits and extensions
 A settings put global hide_error_dialogs 1; A settings put secure immersive_mode_confirmations confirmed
 sleep 6
+CONF_ENV="$(sed -n 's/^android_env=//p' "$(dirname "$0")/demo_live.conf" 2>/dev/null | tail -n 1 | tr -d '"')"   # extra NAME=VALUE settings for this session, space separated
+ANDROID_ENV="${ANDROID_ENV:-} $CONF_ENV"
 printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "MESA_DEBUG=1" "RECOMP_VK_LOG=${RECOMP_VK_LOG:-8}" "RECOMP_MIN_FPS=${RECOMP_MIN_FPS:-12}" ${ANDROID_ENV:-} > "$W/ets2-env.txt"   # the Vulkan driver of this test device is a software one
 adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1; A chmod 644 /data/local/tmp/ets2-env.txt
+adb shell "echo '0 0 0 0 0 0 0' > /data/local/tmp/ets2-pad.txt; chmod 644 /data/local/tmp/ets2-pad.txt" < /dev/null > /dev/null 2>&1
 adb logcat -c
 t0=$(date +%s)
 adb install -r "$APK" 2>&1 | tail -1 | sed 's/^/install: /' >> "$LOG"
@@ -69,7 +72,8 @@ alive() { [ -n "$(A pidof "$PKG")" ]; }
       swipe) adb shell input swipe "$2" "$3" "$4" "$5" "${6:-300}" < /dev/null ;;
       text) shift; adb shell input text "$(printf '%s' "$*" | sed 's/ /%s/g')" < /dev/null ;;
       key) adb shell input keyevent "$2" < /dev/null ;;
-      pad) adb shell input gamepad keyevent "$2" < /dev/null ;;      # a controller button (Android key code: 96 A, 97 B, 99 X, 100 Y, 108 Start)
+      pad) adb shell input gamepad keyevent "$2" < /dev/null ;;
+      padstate) shift; adb shell "echo '$*' > /data/local/tmp/ets2-pad.txt; chmod 644 /data/local/tmp/ets2-pad.txt" < /dev/null ;;   # with env RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt: BUTTONS(hex) LX LY RX RY LT RT      # a controller button (Android key code: 96 A, 97 B, 99 X, 100 Y, 108 Start)
       wait) sleep "$2" ;;
       env) shift; n="${1%%=*}"; grep -v "^$n=" "$W/ets2-env.txt" > "$W/ets2-env.new"; echo "$*" >> "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;

@@ -12,6 +12,8 @@ cc -O1 -w -fno-strict-aliasing -fwrapv -ffp-contract=off -I "$RT" -I "$W/lift" -
   "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c "$RT"/win32_recomp.c "$RT"/main_cli.c "$RT"/blob.S -lpthread -lm -ldl
 RECOMP_PAD=test "$W/pad-test" > "$W/with.txt" 2> "$W/with.err" || true
 "$W/pad-test" > "$W/without.txt" 2> "$W/without.err" || true
+echo "8010 -100 200 -300 400 5 250" > "$W/pad.txt"                      # the state file used by live test sessions
+RECOMP_PAD_FILE="$W/pad.txt" "$W/pad-test" > "$W/file.txt" 2> "$W/file.err" || true
 cat > "$W/head.txt" <<'TXT'
 xinput1_4.dll: loaded
 xinput1_3.dll: loaded
@@ -35,4 +37,13 @@ controller 3: capabilities 1167, state 1167
 controller 4: capabilities 160, state 160
 TXT
 } > "$W/expected-without.txt"
+{ cat "$W/head.txt"; cat <<'TXT'
+controller 0: capabilities 0, state 0, type 1, buttons 8010, triggers 5 250, left stick -100 200, right stick -300 400, packet 1
+controller 1: capabilities 1167, state 1167
+controller 2: capabilities 1167, state 1167
+controller 3: capabilities 1167, state 1167
+controller 4: capabilities 160, state 160
+TXT
+} > "$W/expected-file.txt"
+cmp "$W/file.txt" "$W/expected-file.txt" &&
 cmp "$W/with.txt" "$W/expected-with.txt" && cmp "$W/without.txt" "$W/expected-without.txt" && echo "controller test: ok (XInput answers with a controller and without one)"

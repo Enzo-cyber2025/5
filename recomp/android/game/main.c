@@ -377,6 +377,39 @@ static void hide_system_bars(ANativeActivity *a) {
   }
   if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
 }
+/* Is a controller attached? (android.view.InputDevice: any device whose sources include gamepad or joystick.)
+ * The game looks for its controller when it starts, before the controller has sent anything. */
+void x_host_pad_present(void);
+static void find_controller(ANativeActivity *a) {
+  JNIEnv *env = a->env;
+  int found = 0;
+  jclass dc = (*env)->FindClass(env, "android/view/InputDevice");
+  if (dc && !(*env)->ExceptionCheck(env)) {
+    jmethodID ids = (*env)->GetStaticMethodID(env, dc, "getDeviceIds", "()[I");
+    jmethodID get = (*env)->GetStaticMethodID(env, dc, "getDevice", "(I)Landroid/view/InputDevice;");
+    jmethodID src = (*env)->GetMethodID(env, dc, "getSources", "()I");
+    jmethodID virt = (*env)->GetMethodID(env, dc, "isVirtual", "()Z");
+    jintArray arr = ids && get && src && virt && !(*env)->ExceptionCheck(env) ? (jintArray)(*env)->CallStaticObjectMethod(env, dc, ids) : 0;
+    if (arr && !(*env)->ExceptionCheck(env)) {
+      jsize n = (*env)->GetArrayLength(env, arr);
+      jint *v = (*env)->GetIntArrayElements(env, arr, 0);
+      for (jsize i = 0; v && i < n && !found; i++) {
+        jobject d = (*env)->CallStaticObjectMethod(env, dc, get, v[i]);
+        if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); continue; }
+        if (!d) continue;
+        jint s = (*env)->CallIntMethod(env, d, src);
+        jboolean vr = (*env)->CallBooleanMethod(env, d, virt);
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        else if (!vr && ((s & 0x401) == 0x401 || (s & 0x1000010) == 0x1000010)) found = 1;
+        (*env)->DeleteLocalRef(env, d);
+      }
+      if (v) (*env)->ReleaseIntArrayElements(env, arr, v, JNI_ABORT);
+      LOGI("RECOMP_PAD input devices: %d, controller attached: %s", (int)n, found ? "yes" : "no");
+    }
+  }
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  if (found) x_host_pad_present();
+}
 static void show_keyboard(ANativeActivity *a) {
   JNIEnv *env = a->env;
   jclass ac = (*env)->GetObjectClass(env, a->clazz);
@@ -615,7 +648,7 @@ static void on_window_destroyed(ANativeActivity *a, ANativeWindow *w) {
   g_win = 0;
   pthread_mutex_unlock(&g_wl);
 }
-static void on_focus(ANativeActivity *a, int focused) { if (focused) hide_system_bars(a); }
+static void on_focus(ANativeActivity *a, int focused) { if (focused) { hide_system_bars(a); find_controller(a); } }
 static void on_destroy(ANativeActivity *a) {
   (void)a;
   LOGI("RECOMP_DESTROY");
@@ -638,6 +671,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
   a->callbacks->onDestroy = on_destroy;
   ANativeActivity_setWindowFlags(a, AWINDOW_FLAG_FULLSCREEN | AWINDOW_FLAG_KEEP_SCREEN_ON, 0);
   hide_system_bars(a);
+  find_controller(a);
   layout();
   LOGI("RECOMP_HOST arm64, %zu bytes of the original image embedded as data, files in %s and %s", (size_t)(pe_blob_end - pe_blob), g_int, g_ext);
 }

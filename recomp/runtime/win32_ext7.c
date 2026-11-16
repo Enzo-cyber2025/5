@@ -39,9 +39,36 @@ void x_host_pad_axes(float lx, float ly, float rx, float ry, float lt, float rt)
   g_pad.lx = v[0]; g_pad.ly = v[1]; g_pad.rx = v[2]; g_pad.ry = v[3]; g_pad.lt = v[4]; g_pad.rt = v[5];
   pad_seen();
 }
+/* the host found a controller attached (Android: an input device that is a gamepad or joystick) before any of its events came */
+void x_host_pad_present(void) { if (pad_mode() < 2 && !g_pad.connected) { g_pad.connected = 1; x_log("xinput: a controller is attached (number 0)"); } }
+/* Test hook: RECOMP_PAD_FILE=<path>. The controller is there from the start and its state is whatever the file's one line
+ * says: BUTTONS(hex) LX LY RX RY LT RT (sticks -32768..32767 with up positive, triggers 0..255). Read at most 10 times a second. */
+#include <time.h>
+static void pad_file(void) {
+  static const char *path; static int asked; static long long last; static char prev[120];
+  if (!asked) { asked = 1; path = getenv("RECOMP_PAD_FILE"); if (path && !*path) path = 0; if (path && pad_mode() < 2) { g_pad.connected = 1; x_log("xinput: controller state comes from the file %s", path); } }
+  if (!path || pad_mode() >= 2) return;
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+  long long now = ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
+  if (now - last < 100) return;
+  last = now;
+  FILE *f = fopen(path, "r");
+  if (!f) return;
+  char line[120] = "";
+  if (fgets(line, sizeof line, f) && strcmp(line, prev)) {
+    unsigned b = 0; int v[6] = {0, 0, 0, 0, 0, 0};
+    if (sscanf(line, "%x %d %d %d %d %d %d", &b, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) >= 1) {
+      g_pad.buttons = b & 0xFFFF; g_pad.lx = v[0]; g_pad.ly = v[1]; g_pad.rx = v[2]; g_pad.ry = v[3]; g_pad.lt = v[4] & 255; g_pad.rt = v[5] & 255; g_pad.packet++;
+      snprintf(prev, sizeof prev, "%s", line);
+      char *nl = strpbrk(line, "\r\n"); if (nl) *nl = 0;
+      x_log("xinput: state from the file: %s", line);
+    }
+  }
+  fclose(f);
+}
 void x_host_pad_gone(void) { if (g_pad.connected && pad_mode() < 2) { memset(&g_pad, 0, sizeof g_pad); x_log("xinput: the controller is gone"); } }
 
-static int pad_there(uint64_t index) { int m = pad_mode(); return index == 0 && m != 2 && g_pad.connected; }
+static int pad_there(uint64_t index) { pad_file(); int m = pad_mode(); return index == 0 && m != 2 && g_pad.connected; }
 static void pad_asked(const char *what) {
   static int told;
   if (!told) { told = 1; x_log("xinput: the program uses XInput (first call: %s); controller connected: %s", what, g_pad.connected && pad_mode() != 2 ? "yes" : "no"); }
@@ -51,6 +78,7 @@ static void put_gamepad(unsigned char *p, unsigned buttons, int lt, int rt, int 
   memcpy(p, &b, 2); p[2] = (unsigned char)lt; p[3] = (unsigned char)rt; memcpy(p + 4, s, 8);
 }
 static uint32_t get_state(uint64_t index, uint64_t out) {
+  pad_file();
   pad_asked("XInputGetState");
   if (index > 3) return 160;                                     /* ERROR_BAD_ARGUMENTS */
   if (!pad_there(index)) return ERROR_DEVICE_NOT_CONNECTED;
