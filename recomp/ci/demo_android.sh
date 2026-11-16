@@ -69,6 +69,12 @@ alive() { [ -n "$(A pidof "$PKG")" ]; }
       text) shift; adb shell input text "$(printf '%s' "$*" | sed 's/ /%s/g')" < /dev/null ;;
       key) adb shell input keyevent "$2" < /dev/null ;;
       wait) sleep "$2" ;;
+      env) shift; n="${1%%=*}"; grep -v "^$n=" "$W/ets2-env.txt" > "$W/ets2-env.new"; echo "$*" >> "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
+           adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
+      unenv) grep -v "^$2=" "$W/ets2-env.txt" > "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
+           adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
+      restart) : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1
+           adb shell am start -n "$PKG/android.app.NativeActivity" < /dev/null > /dev/null 2>&1; sleep 4; rm -f "$W/restarting" ;;
       ''|'#'*) continue ;;
       *) echo "not understood: $line" >> "$W/input.log"; continue ;;
     esac
@@ -95,8 +101,10 @@ PY
     adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 8 | cut -c1-200
     echo "--- OpenGL"
     grep -E '^\[gl\] (OpenGL on the host|OSMesa|EGL|context|no |cannot|wgl)' "$W/recomp.log" | sort -u | head -6 | cut -c1-220
+    grep -E '^\[gl\] (self-test|extensions)' "$W/recomp.log" | tail -3 | cut -c1-900
     grep -E '^\[gl\] frame [0-9]' "$W/recomp.log" | tail -2
     grep -E '^\[gl\] frames' "$W/recomp.log" | tail -2
+    echo "--- settings given to the app"; tr '\n' ' ' < "$W/ets2-env.txt"; echo
     echo "--- processor use per thread"
     A top -H -b -n 1 -p "$(A pidof "$PKG")" -o %CPU,CMD 2>/dev/null | sed -n '6,12p'
     echo "--- the game's log, last lines"
@@ -120,7 +128,8 @@ PY
 while :; do
   now=$(date +%s)
   [ $((now - start)) -ge $((MINUTES * 60)) ] && { echo "live session: time is up" >> "$LOG"; break; }
-  if ! alive; then dead=$((${dead:-0} + 1)); [ "$dead" -ge 4 ] && { echo "live session: the app is not running any more" >> "$LOG"; break; }; else dead=0; fi
+  if [ -e "$W/restarting" ]; then dead=0
+  elif ! alive; then dead=$((${dead:-0} + 1)); [ "$dead" -ge 4 ] && { echo "live session: the app is not running any more" >> "$LOG"; break; }; else dead=0; fi
   if git fetch -q origin "$BRANCH" 2>/dev/null; then
     git show "FETCH_HEAD:$R/input.txt" > "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"
     mark=$(grep -n '^# session' "$W/remote-input.txt" | tail -1 | cut -d: -f1); mark=${mark:-0}
@@ -147,7 +156,7 @@ kill "$EXEC" 2>/dev/null
   echo "--- app (logcat)"; adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 40 | cut -c1-220
   echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
 } >> "$LOG" 2>&1
-applog | grep -vE '^\[api\]|^\[tail\]' | head -c 150000 | cut -c1-300 > "$OUT/recomp.log.txt"
+applog | grep -vE '^\[api\]|^\[tail\]' | head -c 150000 | cut -c1-1000 > "$OUT/recomp.log.txt"
 gamefile game.log.txt | head -c 150000 > "$OUT/game.log.txt"
 gamefile config.cfg | head -c 60000 > "$OUT/config.cfg.txt"
 adb exec-out screencap -p > "$W/last.png" 2>/dev/null

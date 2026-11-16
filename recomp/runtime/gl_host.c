@@ -46,7 +46,8 @@ static struct {
 void (*rt_present_hook)(const unsigned char *rgba, int w, int h);   /* set by the application: shows a finished frame (rows top to bottom) */
 
 #define GMAGIC 0x474C4358u
-typedef struct GCtx { uint32_t magic; EGLContext ctx; EGLSurface surf; int announced; unsigned char *px; } GCtx;
+typedef struct GCtx { uint32_t magic; EGLContext ctx; EGLSurface surf; int announced, modern; unsigned char *px; } GCtx;
+static int g_selftested;
 static __thread GCtx *t_cur;
 static __thread uint64_t t_dc;
 
@@ -77,7 +78,8 @@ static int osmesa_init(void) {
   char hex[32];
   snprintf(hex, sizeof hex, "%lx", (unsigned long)(uintptr_t)vk);
   setenv("VULKAN_PTR", hex, 1);                         /* this build of Mesa takes the Vulkan library handle from here */
-  setenv("GALLIUM_DRIVER", "zink", 1);
+  const char *drv = getenv("RECOMP_GALLIUM");             /* "softpipe": Mesa's own slow drawing, no Vulkan; for checks */
+  setenv("GALLIUM_DRIVER", drv && *drv ? drv : "zink", 1);
   E.lib_gl = dlopen(lib, RTLD_NOW | RTLD_GLOBAL);
   if (!E.lib_gl) { glog("cannot load %s: %s", lib, dlerror()); return 0; }
   E.OsCreate = dlsym(E.lib_gl, "OSMesaCreateContextAttribs");
@@ -133,6 +135,120 @@ void *gl_sym(const char *name) {
   if (!p && E.GetProcAddress) p = E.GetProcAddress(name);
   if (!p && E.OsGetProcAddress) p = E.OsGetProcAddress(name);
   return p;
+}
+
+/* A small scene of the runtime's own, drawn once in the program's first modern context before the program draws
+   anything: it tells whether the OpenGL library under the program can draw at all on this device. */
+static void gl_selftest(void) {
+  #define F(ret, name, args) ret (*name) args = (ret (*) args)gl_sym("gl" #name); if (!name) { glog("self-test: gl" #name " is missing"); return; }
+  F(void, ClearColor, (float, float, float, float)) F(void, Clear, (unsigned)) F(void, ReadPixels, (int, int, int, int, unsigned, unsigned, void *))
+  F(unsigned, CreateShader, (unsigned)) F(void, ShaderSource, (unsigned, int, const char **, const int *)) F(void, CompileShader, (unsigned))
+  F(void, GetShaderiv, (unsigned, unsigned, int *)) F(void, GetShaderInfoLog, (unsigned, int, int *, char *)) F(unsigned, CreateProgram, (void))
+  F(void, AttachShader, (unsigned, unsigned)) F(void, LinkProgram, (unsigned)) F(void, GetProgramiv, (unsigned, unsigned, int *))
+  F(void, UseProgram, (unsigned)) F(int, GetUniformLocation, (unsigned, const char *)) F(void, Uniform1i, (int, int)) F(void, Uniform4f, (int, float, float, float, float))
+  F(void, GenVertexArrays, (int, unsigned *)) F(void, BindVertexArray, (unsigned)) F(void, DeleteVertexArrays, (int, const unsigned *))
+  F(void, GenBuffers, (int, unsigned *)) F(void, BindBuffer, (unsigned, unsigned)) F(void, BufferData, (unsigned, intptr_t, const void *, unsigned)) F(void, DeleteBuffers, (int, const unsigned *))
+  F(void, VertexAttribPointer, (unsigned, int, unsigned, unsigned char, int, const void *)) F(void, EnableVertexAttribArray, (unsigned)) F(void, BindAttribLocation, (unsigned, unsigned, const char *))
+  F(void, DrawArrays, (unsigned, int, int)) F(void, DrawElements, (unsigned, int, unsigned, const void *)) F(void, DrawElementsBaseVertex, (unsigned, int, unsigned, const void *, int))
+  F(void, GenTextures, (int, unsigned *)) F(void, BindTexture, (unsigned, unsigned)) F(void, TexImage2D, (unsigned, int, int, int, int, int, unsigned, unsigned, const void *))
+  F(void, CompressedTexImage2D, (unsigned, int, unsigned, int, int, int, int, const void *)) F(void, TexParameteri, (unsigned, unsigned, int)) F(void, DeleteTextures, (int, const unsigned *))
+  F(void, GenFramebuffers, (int, unsigned *)) F(void, BindFramebuffer, (unsigned, unsigned)) F(void, FramebufferTexture2D, (unsigned, unsigned, unsigned, unsigned, int))
+  F(unsigned, CheckFramebufferStatus, (unsigned)) F(void, DeleteFramebuffers, (int, const unsigned *)) F(void, BlitFramebuffer, (int, int, int, int, int, int, int, int, unsigned, unsigned))
+  F(void, Viewport, (int, int, int, int)) F(unsigned, GetError, (void)) F(void, DeleteProgram, (unsigned)) F(void, DeleteShader, (unsigned))
+  F(void, Enable, (unsigned)) F(void, Disable, (unsigned)) F(void, BlendFunc, (unsigned, unsigned)) F(void, GetIntegerv, (unsigned, int *)) F(const char *, GetStringi, (unsigned, unsigned))
+  #undef F
+  int W = E.w, H = E.h;
+  unsigned char px[4];
+  char line[900]; int ln = 0;
+  #define SHOW(what, er, eg, eb) do { memset(px, 0, 4); E.Finish(); ReadPixels(W / 2, H / 2, 1, 1, 0x1908, 0x1401, px); \
+    ln += snprintf(line + ln, sizeof line - (size_t)ln, "%s %s (%d,%d,%d wanted %d,%d,%d); ", what, \
+                   abs(px[0] - (er)) < 6 && abs(px[1] - (eg)) < 6 && abs(px[2] - (eb)) < 6 ? "ok" : "WRONG", px[0], px[1], px[2], er, eg, eb); } while (0)
+  while (GetError()) {}
+  int next = 0; GetIntegerv(0x821D, &next);
+  { char row[300]; int rn = 0;                              /* the extension list, to compare devices */
+    glog("extensions: %d", next);
+    for (int i = 0; i < next; i++) {
+      const char *e = GetStringi(0x1F03, (unsigned)i); if (!e) continue;
+      if (!strncmp(e, "GL_", 3)) e += 3;
+      if (rn + (int)strlen(e) + 2 > 270) { glog("ext: %s", row); rn = 0; }
+      rn += snprintf(row + rn, sizeof row - (size_t)rn, "%s ", e);
+    }
+    if (rn) glog("ext: %s", row);
+  }
+  Viewport(0, 0, W, H);
+  ClearColor(0.2f, 0.4f, 0.6f, 1.0f); Clear(0x4000);
+  SHOW("window cleared", 51, 102, 153);
+  static const char *vs = "#version 330 core\nin vec2 pos; out vec2 uv;\nvoid main() { uv = pos * 0.5 + 0.5; gl_Position = vec4(pos, 0.0, 1.0); }\n";
+  static const char *fs = "#version 330 core\nuniform int mode; uniform vec4 col; uniform sampler2D tex; in vec2 uv; out vec4 o;\n"
+                          "void main() { o = mode == 0 ? col : texture(tex, uv) * col; }\n";
+  unsigned v = CreateShader(0x8B31), f = CreateShader(0x8B30), p = CreateProgram();
+  int okv = 0, okf = 0, okp = 0;
+  ShaderSource(v, 1, &vs, 0); CompileShader(v); GetShaderiv(v, 0x8B81, &okv);
+  ShaderSource(f, 1, &fs, 0); CompileShader(f); GetShaderiv(f, 0x8B81, &okf);
+  AttachShader(p, v); AttachShader(p, f); BindAttribLocation(p, 0, "pos"); LinkProgram(p); GetProgramiv(p, 0x8B82, &okp);
+  if (!okv || !okf || !okp) {
+    char info[300] = ""; GetShaderInfoLog(okv ? f : v, sizeof info, 0, info);
+    glog("self-test: shaders: vertex %d fragment %d link %d: %.200s", okv, okf, okp, info);
+  }
+  static const float verts[] = {9, 9, -1, -1, 3, -1, -1, 3};            /* the first vertex is skipped by the draws below */
+  static const unsigned short idx[] = {0, 1, 2};
+  unsigned vao = 0, vbo = 0, ibo = 0, tex[4] = {0, 0, 0, 0}, fbo = 0;
+  GenVertexArrays(1, &vao); BindVertexArray(vao);
+  GenBuffers(1, &vbo); BindBuffer(0x8892, vbo); BufferData(0x8892, sizeof verts, verts, 0x88E4);
+  GenBuffers(1, &ibo); BindBuffer(0x8893, ibo); BufferData(0x8893, sizeof idx, idx, 0x88E4);
+  VertexAttribPointer(0, 2, 0x1406, 0, 8, (void *)0); EnableVertexAttribArray(0);
+  UseProgram(p);
+  int umode = GetUniformLocation(p, "mode"), ucol = GetUniformLocation(p, "col");
+  Uniform1i(GetUniformLocation(p, "tex"), 0);
+  Uniform1i(umode, 0); Uniform4f(ucol, 1.0f, 0.5f, 0.0f, 1.0f);
+  DrawArrays(4, 1, 3);
+  SHOW("plain colour, glDrawArrays", 255, 128, 0);
+  Uniform4f(ucol, 0.0f, 1.0f, 0.5f, 1.0f);
+  DrawElementsBaseVertex(4, 3, 0x1403, (void *)0, 1);
+  SHOW("glDrawElementsBaseVertex", 0, 255, 128);
+  GenTextures(4, tex);
+  static const unsigned char rgba[16] = {200, 100, 50, 255, 200, 100, 50, 255, 200, 100, 50, 255, 200, 100, 50, 255};
+  BindTexture(0x0DE1, tex[0]); TexParameteri(0x0DE1, 0x2801, 0x2600); TexParameteri(0x0DE1, 0x2800, 0x2600);
+  TexImage2D(0x0DE1, 0, 0x8058, 2, 2, 0, 0x1908, 0x1401, rgba);
+  Uniform1i(umode, 1); Uniform4f(ucol, 1.0f, 1.0f, 1.0f, 1.0f);
+  DrawArrays(4, 1, 3);
+  SHOW("texture", 200, 100, 50);
+  static const unsigned char dxt1[8] = {0x00, 0xF8, 0x00, 0xF8, 0, 0, 0, 0};                          /* one red block */
+  static const unsigned char dxt5[16] = {255, 255, 0, 0, 0, 0, 0, 0, 0x1F, 0x00, 0x1F, 0x00, 0, 0, 0, 0};   /* one blue block */
+  BindTexture(0x0DE1, tex[1]); TexParameteri(0x0DE1, 0x2801, 0x2600); TexParameteri(0x0DE1, 0x2800, 0x2600);
+  CompressedTexImage2D(0x0DE1, 0, 0x83F1, 4, 4, 0, 8, dxt1);
+  DrawArrays(4, 1, 3);
+  SHOW("DXT1 texture", 255, 0, 0);
+  BindTexture(0x0DE1, tex[2]); TexParameteri(0x0DE1, 0x2801, 0x2600); TexParameteri(0x0DE1, 0x2800, 0x2600);
+  CompressedTexImage2D(0x0DE1, 0, 0x83F3, 4, 4, 0, 16, dxt5);
+  DrawArrays(4, 1, 3);
+  SHOW("DXT5 texture", 0, 0, 255);
+  unsigned e1 = GetError();
+  /* a framebuffer of the program's kind: draw into a texture, then copy it to the window */
+  BindTexture(0x0DE1, tex[3]); TexParameteri(0x0DE1, 0x2801, 0x2600); TexParameteri(0x0DE1, 0x2800, 0x2600);
+  TexImage2D(0x0DE1, 0, 0x8058, W, H, 0, 0x1908, 0x1401, 0);
+  GenFramebuffers(1, &fbo); BindFramebuffer(0x8D40, fbo); FramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, tex[3], 0);
+  unsigned st = CheckFramebufferStatus(0x8D40);
+  ClearColor(0, 0, 0, 0); Clear(0x4000);
+  BindTexture(0x0DE1, tex[0]);
+  Enable(0x0BE2); BlendFunc(0x0302, 0x0303);
+  Uniform4f(ucol, 0.5f, 1.0f, 1.0f, 0.5f);
+  DrawArrays(4, 1, 3);                                                   /* (100,100,50) at half strength over black */
+  Disable(0x0BE2); BlendFunc(1, 0);
+  SHOW(st == 0x8CD5 ? "blended draw into a texture" : "blended draw into a texture (framebuffer INCOMPLETE)", 50, 50, 25);
+  BindFramebuffer(0x8CA9, 0); ClearColor(0, 0, 0, 1); Clear(0x4000);
+  BlitFramebuffer(0, 0, W, H, 0, 0, W, H, 0x4000, 0x2600);
+  BindFramebuffer(0x8D40, 0);
+  SHOW("copied to the window", 50, 50, 25);
+  unsigned e2 = GetError();
+  UseProgram(0); BindVertexArray(0); BindBuffer(0x8892, 0); BindTexture(0x0DE1, 0);
+  DeleteVertexArrays(1, &vao); DeleteBuffers(1, &vbo); DeleteBuffers(1, &ibo); DeleteTextures(4, tex); DeleteFramebuffers(1, &fbo);
+  DeleteProgram(p); DeleteShader(v); DeleteShader(f);
+  ClearColor(0, 0, 0, 0); Clear(0x4000);
+  E.Finish();
+  while (GetError()) {}
+  glog("self-test: %sOpenGL errors %#x %#x", line, e1, e2);
+  #undef SHOW
 }
 
 /* version 0.0: whatever the host gives by default */
@@ -197,6 +313,7 @@ API(OPENGL32, wglCreateContextAttribsARB) {
     else if (a[0] == 0x9126) profile = a[1]; else if (a[0] == 0x2094) flags = a[1];
   }
   GCtx *g = ctx_new(ctx_of(A1), major, minor, !(profile & 2), flags & 2);
+  if (g && major >= 3) g->modern = 1;
   glog("wglCreateContextAttribsARB %d.%d profile %#x flags %#x -> %s", major, minor, profile, flags, g ? "ok" : "failed");
   RET(g);
 }
@@ -210,6 +327,7 @@ API(OPENGL32, wglMakeCurrent) {
     g->announced = 1;
     const char *(*gs)(unsigned) = gl_sym("glGetString");
     if (gs) glog("OpenGL on the host: %s | %s | %s", gs(0x1F02), gs(0x1F01), gs(0x1F00));   /* version, renderer, vendor */
+    if (g->modern && !g_selftested && !getenv("RECOMP_NO_SELFTEST")) { g_selftested = 1; gl_selftest(); }
   }
   RET(1);
 }

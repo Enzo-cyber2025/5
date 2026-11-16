@@ -295,24 +295,25 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: mesa23
-          key: mesa23-osmesa-zink-linux-arm64-v1
-      - name: Mesa 23.0.4 as libOSMesa with the zink driver
-        run: bash recomp/ci/demo_mesa23.sh "$PWD/mesa23" 2>&1 | tail -40
+          key: mesa23-osmesa-zink-linux-arm64-v2
+      - name: Mesa 23.0.4 as libOSMesa with the zink driver (the source of the Android library)
+        run: bash recomp/ci/demo_mesa23.sh "$PWD/mesa23" "$RUNNER_TEMP/mesa23.log" 2>&1 | tail -40
       - name: Keep the Mesa build
-        if: steps.mesa.outputs.cache-hit != 'true' && hashFiles('mesa23/lib/libOSMesa.so.8') != ''
+        if: steps.mesa.outputs.cache-hit != 'true' && env.MESA_OSMESA_LIB != ''
         uses: actions/cache/save@v4
         with:
           path: mesa23
-          key: mesa23-osmesa-zink-linux-arm64-v1
+          key: mesa23-osmesa-zink-linux-arm64-v2
       - name: Link with the runtime, start the game
+        if: env.MESA_OSMESA_LIB != ''
         env:
           OPT: O1
           LIVE_MINUTES: 0
           RECOMP_MIN_FPS: 12
           GL_DRIVER: osmesa
-          MESA_OSMESA_LIB: ${{ github.workspace }}/mesa23/lib/libOSMesa.so.8
           MESA_GL_OVERRIDE: '3.3'
-          RUN_SECONDS: 150
+          MESA_DEBUG: '1'
+          RUN_SECONDS: 140
         run: bash recomp/ci/demo_build.sh
       - name: Publish the report
         if: always()
@@ -320,13 +321,32 @@ jobs:
           R=ci-results/recomp/demo-osmesa
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/mesa23.log" "$R/mesa-build.log" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
-          bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable ARM64 build report for run ${GITHUB_RUN_ID}"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): the game through Mesa 23 OSMesa + zink on Linux, run ${GITHUB_RUN_ID}"
+      - name: The same with the OpenGL features the Android test device lacks switched off
+        if: env.MESA_OSMESA_LIB != ''
+        env:
+          OPT: O1
+          LIVE_MINUTES: 0
+          RECOMP_MIN_FPS: 12
+          GL_DRIVER: osmesa
+          MESA_GL_OVERRIDE: '3.3'
+          MESA_EXT_OVERRIDE: '-GL_ARB_base_instance'
+          MESA_DEBUG: '1'
+          RUN_SECONDS: 140
+        run: |
+          rm -rf "$RUNNER_TEMP/demo-build-report"
+          bash recomp/ci/demo_build.sh
+      - name: Publish the second report
+        if: always() && env.MESA_OSMESA_LIB != ''
+        run: |
+          R=ci-results/recomp/demo-osmesa-b
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): the game through Mesa 23 OSMesa + zink on Linux without base instance, run ${GITHUB_RUN_ID}"
 
-  # ---- the game as an Android app -------------------------------------------------------
-  # The package holds code derived from the game, so it is not published openly: it goes from
-  # the build job to the test job through the Actions cache, and it is offered for download
-  # only as an archive encrypted with the repository secret RECOMP_APK_PASSWORD (when set).
   apk:
     name: Android package of the recompiled game (ARM64)
     needs: extract

@@ -98,6 +98,7 @@ elif [ "${GL_DRIVER:-llvmpipe}" = osmesa ]; then
   # the same route as the Android package: Mesa 23.0 built as libOSMesa with only the zink driver (OpenGL on Vulkan)
   export RECOMP_OSMESA="${MESA_OSMESA_LIB:?}" LIBGL_ALWAYS_SOFTWARE=1
   [ -n "${MESA_GL_OVERRIDE:-}" ] && export MESA_GL_VERSION_OVERRIDE="$MESA_GL_OVERRIDE" MESA_GLSL_VERSION_OVERRIDE="${MESA_GL_OVERRIDE/./}0"
+  [ -n "${MESA_EXT_OVERRIDE:-}" ] && { export MESA_EXTENSION_OVERRIDE="$MESA_EXT_OVERRIDE"; echo "OpenGL extensions switched: $MESA_EXT_OVERRIDE" | tee -a "$OUT/build.log"; }
   { echo "OpenGL driver: OSMesa + zink from $RECOMP_OSMESA (version override: ${MESA_GL_OVERRIDE:-none})"; vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|driverInfo' | sed 's/^ */  Vulkan /'; } | tee -a "$OUT/build.log"
 else
   echo "OpenGL driver: llvmpipe (software OpenGL)" | tee -a "$OUT/build.log"
@@ -139,7 +140,9 @@ fi
   echo "--- program output (stdout), last part"
   tail -c 1500 run.out; echo
   echo "--- OpenGL"
-  grep -E '^\[gl\]' run.err | head -40
+  grep -E '^\[gl\]' run.err | grep -v '^\[gl\] frames presented' | head -70 | cut -c1-1000
+  grep -E '^\[gl\] frames presented' run.err | tail -3
+  grep -E '^(WARNING|MESA|Mesa|ZINK|zink)' run.err | sort | uniq -c | sort -rn | head -12
   echo "--- runtime log, first part"
   grep -E '^\[w32\]' run.err | grep -vE 'GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' | head -150
   echo "--- DirectInput"
@@ -152,7 +155,7 @@ fi
   grep -vE '^\[api\]|^\[tail\]|^\[stack\]|^\[reg\]|^\[gstack\]|GetProcAddress: .* is not provided|GetQueuedCompletionStatus|ReadFile |module not provided: api-ms' run.err | tail -120
   echo "--- first API calls"
   grep '^\[api\]' run.err | head -${TRACE:-300} | uniq -c | head -120
-} 2>&1 | cut -c1-400 > "$OUT/run.log"
+} 2>&1 | cut -c1-1000 > "$OUT/run.log"
 head -c 400000 "$OUT/run.log" > "$OUT/run.log.t" && mv "$OUT/run.log.t" "$OUT/run.log"
 
 # Files the game wrote (its own log first of all).
