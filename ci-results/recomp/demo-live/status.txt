@@ -1,4 +1,4 @@
-ANDROID session second: 771 of 5100; app running: yes; screenshots published: 35
+ANDROID session second: 793 of 5100; app running: yes; screenshots published: 36
 commands taken so far: 56
 --- last input commands
 second 677: done: tap 640 683
@@ -92,15 +92,15 @@ RECOMP_FRAMES 3500
 --- OpenGL frames
 [gl] frame 3000: sampled pixels that are not black: 122 of 256 in the OSMesa buffer, 122 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 3500: sampled pixels that are not black: 250 of 256 in the OSMesa buffer, 250 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 252 of 256
-[gl] frames presented: 3600 (2.6 per second over the last 100; the program's clock runs at 0.30 of real time)
 [gl] frames presented: 3700 (3.5 per second over the last 100; the program's clock runs at 0.22 of real time)
+[gl] frames presented: 3800 (2.1 per second over the last 100; the program's clock runs at 0.13 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
+56.0 dev.recomp.ets2
+44.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,9 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:01.933 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:01.933 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 [audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.020, average level 0.0016 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
@@ -132,11 +129,14 @@ Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [gl] frames presented: 3700 (3.5 per second over the last 100; the program's clock runs at 0.22 of real time)
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3800 (2.1 per second over the last 100; the program's clock runs at 0.13 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
