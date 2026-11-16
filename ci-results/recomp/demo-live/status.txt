@@ -1,4 +1,4 @@
-ANDROID session second: 475 of 5100; app running: yes; screenshots published: 22
+ANDROID session second: 502 of 5100; app running: yes; screenshots published: 23
 commands taken so far: 43
 --- last input commands
 second 450: done: wait 60
@@ -10,7 +10,6 @@ second 459: done: tap 640 682
 second 465: done: wait 6
 second 465: done: tap 700 467
 --- app (logcat)
-RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -18,6 +17,7 @@ RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -88,22 +88,22 @@ RECOMP_FRAMES 2500
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] so far: pipelines created 15, pipeline binds 48769, render passes begun 28901, draws issued 74253, failed calls 0
+[vk] so far: pipelines created 40, pipeline binds 61107, render passes begun 35379, draws issued 101795, failed calls 0
 --- OpenGL frames
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2800 (5.5 per second over the last 100; the program's clock runs at 0.45 of real time)
+[gl] frame 3000: sampled pixels that are not black: 122 of 256 in the OSMesa buffer, 122 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frames presented: 2900 (4.2 per second over the last 100; the program's clock runs at 0.07 of real time)
+[gl] frames presented: 3000 (4.7 per second over the last 100; the program's clock runs at 0.40 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
 16.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:41.944 : Road network navigation caching started.
 00:03:42.881 : Garage update started.
@@ -118,11 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:04:08.589 : Sector force started.
 00:04:08.857 : Sector force finished.
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1340,827)
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0776 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
@@ -132,6 +127,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
 [gl] frames presented: 2900 (4.2 per second over the last 100; the program's clock runs at 0.07 of real time)
 [audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0820 (1.0 is full scale), played through AAudio
+[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0805 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3000 (4.7 per second over the last 100; the program's clock runs at 0.40 of real time)
+[gl] frame 3000: sampled pixels that are not black: 122 of 256 in the OSMesa buffer, 122 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
+[vk] so far: pipelines created 40, pipeline binds 61107, render passes begun 35379, draws issued 101795, failed calls 0
+[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0871 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
