@@ -4,8 +4,31 @@ Pesquisa. Traduz o código de máquina de um `.exe` de Windows (x86-64) para C, 
 compilado para qualquer CPU (ARM64 Linux, ARM64 Android, x86-64). Nada é emulado em tempo
 de execução: cada função x86 vira uma função C.
 
-**Não é um jogo jogável.** O que existe hoje está descrito abaixo, com os números medidos
-no GitHub Actions. Os relatórios ficam em `ci-results/recomp/`.
+**Estado (15/11/2026): a demo oficial do Euro Truck Simulator 2 (1.40.4.8) recompilada roda em
+Linux ARM64** no GitHub Actions: menus, criação de perfil, carregamento do mapa, cabine e direção do
+caminhão por teclado. Ainda **não** é um jogo jogável em celular: não há som, o desenho é feito por
+software (sem placa de vídeo) e não existe build Android do jogo. Detalhes em "ETS2 demo" abaixo.
+Os relatórios ficam em `ci-results/recomp/`.
+
+## ETS2 demo (Linux ARM64, runner `ubuntu-24.04-arm`, 4 núcleos, sem GPU)
+
+| Item | Medido |
+|---|---|
+| Executável | `eurotrucks2.exe` 26,2 MB, 91.794 funções, 4.245.096 instruções |
+| Instruções sem tradução | cerca de 940, quase todas AVX/FMA em caminhos que o jogo não usa (o `cpuid` informado não anuncia AVX) |
+| Tradução + compilação | 103 s + 440 s (`-O1`), binário ARM64 de 149 MB |
+| Funções do Windows | 718 importadas, 407 fornecidas; a única chamada que falta de fato é a criação do FMOD (som) |
+| Vídeo | OpenGL 3.3 do jogo sobre Mesa llvmpipe (software), 1280x720, cena 3D a 50% |
+| Quadros por segundo | menus 15 a 25; mundo 3D 5,5 a 8,5 |
+| Entrada | ponteiro e teclado por roteiro (`ci-results/recomp/demo-live/input.txt`) |
+
+Capturas reais do jogo recompilado em `ci-results/recomp/demo-shots/` (cabine, câmera externa,
+menu principal, caminhão a 11 km/h e de ré a 16 km/h).
+
+O que falta para ser jogável: som (FMOD Studio não é fornecido), controle/toque, empacotar para
+Android (o jogo pede OpenGL 3.3 de desktop; Android oferece OpenGL ES/Vulkan, então precisa de uma
+camada de tradução) e desempenho com GPU de verdade. Os dados do jogo nunca são publicados: quem
+usa precisa ter a própria cópia.
 
 ## Partes
 
@@ -51,10 +74,12 @@ python3 recomp/lifter/lift.py programa.exe --out saida --stats-only           # 
 
 ## Limites conhecidos
 
-- Sem x87 e sem AVX/FMA (as instruções aparecem no relatório como não traduzidas).
+- x87: só cargas, armazenamentos, pilha e `fprem` (sem aritmética). Sem AVX/FMA (as instruções
+  aparecem no relatório como não traduzidas).
 - Código gerado em tempo de execução ou auto-modificável não é suportado.
 - Saltos indiretos que não são tabela de `switch` viram chamada por tabela de funções.
-- A camada Win32 cobre só o que os programas de teste usam (44 funções + 63 do Vulkan).
-  Um jogo comercial importa centenas de funções de dezenas de DLLs.
+- A camada Win32 pequena cobre o que os programas de teste usam (44 funções + 63 do Vulkan); a
+  camada grande (`win32_ext*.c`) cobre 407 das 718 funções que a demo do ETS2 importa. O resto
+  devolve zero e é registrado como `[missing]` quando chamado.
 - Nenhum arquivo de jogo é commitado. O executável da demo oficial fica só no runner e no
   cache privado do Actions; daqui saem apenas relatórios em texto.
