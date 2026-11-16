@@ -77,20 +77,13 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] FindFirstFile ../../base_cfg.scs -> found
 [w32] CreateFile C:\game\base_cfg.scs -> ok (read)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2 -> found
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/music
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/screenshot
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\live_streams.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> found
 [w32] FindFirstFile ../..//* -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mods_info.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mod//* -> no such directory
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profile -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/.history.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/config.cfg -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (read)
@@ -118,16 +111,16 @@ You can also choose [Cancel] to suppress further warnings.
 [vk] vkext: EXT_image_robustness EXT_4444_formats EXT_blend_operation_advanced EXT_primitive_topology_list_restart EXT_pipeline_robustness EXT_rasterization_order_attachment_access 
 [vk] hidden from Mesa: VK_EXT_extended_dynamic_state
 WARNING: Some incorrect rendering might occur because the selected Vulkan device (SwiftShader Device (LLVM 10.0.0)) doesn't support base Zink requirements: feats.features.logicOp 
-[vk] vkCmdBeginRendering(0xc173fe58, 0x2, 0x400, 0, 0x3e8f762c)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x2, 0x400, 0, 0x2ef409c)
 [gl] wglCreateContext -> ok
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 [w32] CreateWindowEx class "prism3d" title "Euro Truck Simulator 2" 1x1 style 0x6c80000 -> 0x10104
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
 [w32] module not provided: winhttp.dll
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
-[vk] vkCmdBeginRendering(0xc173fe58, 0x2, 0x400, 0, 0x3e8f312c)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x2, 0x400, 0, 0xe5adbc4)
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] OpenGL on the host: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
 [gl] extensions: 188
@@ -148,39 +141,39 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [gl] ext: EXT_texture_sRGB EXT_texture_sRGB_R8 EXT_texture_sRGB_RG8 EXT_texture_sRGB_decode EXT_texture_shared_exponent EXT_texture_snorm EXT_texture_swizzle EXT_timer_query EXT_vertex_array_bgra EXT_vertex_attrib_64bit IBM_multimode_draw_arrays KHR_blend_equation_advanced 
 [gl] ext: KHR_blend_equation_advanced_coherent KHR_context_flush_control KHR_debug KHR_no_error KHR_parallel_shader_compile KHR_robust_buffer_access_behavior KHR_robustness KHR_texture_compression_astc_ldr KHR_texture_compression_astc_sliced_3d MESA_pack_invert 
 [gl] ext: MESA_shader_integer_functions MESA_texture_signed_rgba NVX_gpu_memory_info NV_conditional_render NV_copy_image NV_depth_clamp NV_packed_depth_stencil NV_texture_barrier OES_EGL_image S3_s3tc 
-[vk] vkCmdBeginRendering(0xc173fe58, 0x4, 0x300, 0x20, 0x4)
-[vk] vkCmdBeginRendering(0xc173fe58, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x4, 0x300, 0x20, 0x4)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x4, 0x300, 0x8, 0x25)
 [vk] pipeline 1 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x5e8686a0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0xa2e5eb30, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xcc1f41c8)
-[vk] vkCmdBeginRendering(0xc173fe58, 0x4, 0x300, 0x8, 0x25)
-[vk] vkCmdBindPipeline(0, 0x5e8686a0, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x256fc1c8)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBindPipeline(0, 0xa2e5eb30, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDrawIndexed(0x3, 0x1, 0, 0x1, 0)
-[vk] vkCmdBeginRendering(0xc173fe58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x4, 0x300, 0, 0x25)
 [vk] pipeline 2 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x5e866210, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0xa2e595e0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xcc1f41c8)
-[vk] vkCmdBeginRendering(0xc173fe58, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x5e866210, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x256fc1c8)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0xa2e595e0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xcc1f41c8)
-[vk] vkCmdBeginRendering(0xc173fe58, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x5e866210, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x256fc1c8)
+[vk] vkCmdBeginRendering(0xfbf1e58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0xa2e595e0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xcc1f41c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x256fc1c8)
 [vk] pipeline 3 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x5e8692d0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0xa2e5f760, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xcc1f41c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x256fc1c8)
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 [vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
@@ -194,19 +187,18 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] audio: AAudio output stream open, 48000 Hz, 2 channels, float samples
 [w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
 [w32] module not provided: tobii_gameintegration_x64.dll
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (read)
 [w32] module not provided: RzChromaSDK64.dll
 [w32] CoCreateInstance: class 05921124 not provided
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
 [w32] FindFirstFile C:/game/readme.rtf -> found
 [w32] CoCreateInstance: class 00021401 not provided
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (read)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
@@ -217,16 +209,16 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 [vk] pipeline 4 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x5e86e820, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0xa2e62820, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 64.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 256 64
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x871fa128)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xda9fa128)
 [vk] pipeline 5 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x5e866e40, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0xa2e5d2d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 256.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 256 256
-[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0x871f98b8)
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x871f9e48)
+[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0xda9f98b8)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xda9f9e48)
 [vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 97 depth 130 stencil 130] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
@@ -238,249 +230,67 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0393 (1.0 is full scale), played through AAudio
-[gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.55 of real time)
-[audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.359, average level 0.0502 (1.0 is full scale), played through AAudio
-[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0641 (1.0 is full scale), played through AAudio
-[gl] frames presented: 200 (6.6 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0740 (1.0 is full scale), played through AAudio
-[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.43 of real time)
-[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0618 (1.0 is full scale), played through AAudio
-[audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0636 (1.0 is full scale), played through AAudio
-[gl] frames presented: 400 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0683 (1.0 is full scale), played through AAudio
+[audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0390 (1.0 is full scale), played through AAudio
+[gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.359, average level 0.0503 (1.0 is full scale), played through AAudio
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0638 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.58 of real time)
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0734 (1.0 is full scale), played through AAudio
+[gl] frames presented: 300 (6.7 per second over the last 100; the program's clock runs at 0.55 of real time)
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0623 (1.0 is full scale), played through AAudio
+[audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
+[gl] frames presented: 400 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0682 (1.0 is full scale), played through AAudio
 [gl] frames presented: 500 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5612, draws issued 12289, failed calls 0
-[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0803 (1.0 is full scale), played through AAudio
-[audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0748 (1.0 is full scale), played through AAudio
-[gl] frames presented: 600 (6.7 per second over the last 100; the program's clock runs at 0.54 of real time)
-[audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0605 (1.0 is full scale), played through AAudio
-[gl] frames presented: 700 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0599 (1.0 is full scale), played through AAudio
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0790 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0770 (1.0 is full scale), played through AAudio
-[gl] frames presented: 900 (6.8 per second over the last 100; the program's clock runs at 0.49 of real time)
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0640 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0622 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5616, draws issued 12293, failed calls 0
+[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0804 (1.0 is full scale), played through AAudio
+[audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0749 (1.0 is full scale), played through AAudio
+[gl] frames presented: 600 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0604 (1.0 is full scale), played through AAudio
+[gl] frames presented: 700 (6.8 per second over the last 100; the program's clock runs at 0.52 of real time)
+[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0597 (1.0 is full scale), played through AAudio
+[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0788 (1.0 is full scale), played through AAudio
+[gl] frames presented: 800 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0762 (1.0 is full scale), played through AAudio
+[gl] frames presented: 900 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0652 (1.0 is full scale), played through AAudio
+[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0619 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.52 of real time)
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11361, draws issued 25038, failed calls 0
-[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0782 (1.0 is full scale), played through AAudio
+[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11365, draws issued 25042, failed calls 0
+[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0784 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1100 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0825 (1.0 is full scale), played through AAudio
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0496 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1200 (6.7 per second over the last 100; the program's clock runs at 0.55 of real time)
+[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0376 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0522 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1427,893)
-[gl] frames presented: 1100 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0831 (1.0 is full scale), played through AAudio
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0481 (1.0 is full scale), played through AAudio
+[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0718 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1400 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1500 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
+[vk] so far: pipelines created 14, pipeline binds 25175, render passes begun 17123, draws issued 37800, failed calls 0
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[gl] frames presented: 1200 (5.4 per second over the last 100; the program's clock runs at 0.54 of real time)
-[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0378 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1112,670)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1006,742)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1304,670)
-[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0529 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1300 (6.6 per second over the last 100; the program's clock runs at 0.55 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1377,742)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1498,670)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1166,742)
-[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0721 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1266,859)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii -> ok (read)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (read)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (read)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
-[gl] frames presented: 1400 (6.5 per second over the last 100; the program's clock runs at 0.50 of real time)
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0806 (1.0 is full scale), played through AAudio
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0742 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1500 (6.6 per second over the last 100; the program's clock runs at 0.53 of real time)
-[gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[vk] so far: pipelines created 15, pipeline binds 31607, render passes begun 17437, draws issued 48553, failed calls 0
-[w32] xinput: a controller is connected (number 0)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
-[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0810 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1600 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
-[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0635 (1.0 is full scale), played through AAudio
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0983 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1700 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1025 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0946 (1.0 is full scale), played through AAudio
-[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0990 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.55 of real time)
-[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0538 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
+[w32] SetCursorPos 640,360 (pointer was at 1280,710)
+[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0745 (1.0 is full scale), played through AAudio
+[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0806 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1600 (6.8 per second over the last 100; the program's clock runs at 0.52 of real time)
+[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.399, average level 0.0647 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1700 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0967 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1800 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1031 (1.0 is full scale), played through AAudio
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0942 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1900 (6.8 per second over the last 100; the program's clock runs at 0.55 of real time)
+[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.416, average level 0.0996 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2000 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[vk] so far: pipelines created 15, pipeline binds 41607, render passes begun 22940, draws issued 62603, failed calls 0
-[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1110 (1.0 is full scale), played through AAudio
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1064 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (6.6 per second over the last 100; the program's clock runs at 0.55 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1061,779)
-[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1021 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2200 (6.5 per second over the last 100; the program's clock runs at 0.52 of real time)
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1025 (1.0 is full scale), played through AAudio
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0354 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0296 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2400 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0686 (1.0 is full scale), played through AAudio
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1088 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2500 (6.7 per second over the last 100; the program's clock runs at 0.51 of real time)
-[gl] frame 2500: sampled pixels that are not black: 253 of 256 in the OSMesa buffer, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[vk] so far: pipelines created 15, pipeline binds 51607, render passes begun 28444, draws issued 77320, failed calls 0
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1036 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1061,571)
-[gl] frames presented: 2600 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1008 (1.0 is full scale), played through AAudio
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0866 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (6.6 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0202 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0154 (1.0 is full scale), played through AAudio
-[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0228 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2900 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0721 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3000 (6.6 per second over the last 100; the program's clock runs at 0.51 of real time)
-[gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 181 of 256
-[vk] so far: pipelines created 15, pipeline binds 59963, render passes begun 33945, draws issued 87387, failed calls 0
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1532,1020)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0777 (1.0 is full scale), played through AAudio
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/cache/456E7A6F.navcache -> nothing
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0820 (1.0 is full scale), played through AAudio
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\cache\456E7A6F.navcache -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0804 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (3.4 per second over the last 100; the program's clock runs at 0.37 of real time)
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0874 (1.0 is full scale), played through AAudio
-[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0886 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3200 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
-[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0854 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.1108 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[gl] frames presented: 3300 (5.4 per second over the last 100; the program's clock runs at 0.48 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.1105 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1340,827)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
-[recomp] crash: signal 11 (invalid memory access), bad address 0xfdcab6500750, in translated function 0 (+0 host bytes)
-[recomp] Windows API calls so far: 37332191. Last 256:
-[recomp] call stack, innermost first (addresses in the original executable):
-[stack] 0x1410e9880
-[stack] 0x140306af0
-[stack] 0x140621ed0
-[stack] 0x1401b1cd0
-[stack] 0x1401b1e10
-[stack] 0x1401bf3b0
-[stack] 0x141151074
-[reg] rax=0xb400fdcab6500750 rcx=0x141350208 rdx=0x4228cc00 rbx=0xb400fdc4df050d28
-[reg] rsp=0xfdc24cbff890 rbp=0xb400fdc4df050d50 rsi=0xb400fdc271368978 rdi=0xb400fdc3feeec998
-[reg] r8=0xb400fdc271368750 r9=0x140307100 r10=0xb400fdc46e910b77 r11=0xfdc24cbff9d0
-[reg] r12=0x140307190 r13=0xb400fdc4df050d20 r14=0x8 r15=0xb400fdc4df050d38
-[gstack] +0x28 0x1410e995f
-[gstack] +0x48 0x1401b6db7
-[gstack] +0x58 0x1401b6db7
-[gstack] +0xc8 0x140355add
-[gstack] +0xf8 0x14046a19b
-[gstack] +0x138 0x140324b3e
-[gstack] +0x168 0x1410e08c4
-[gstack] +0x198 0x141144590
-[gstack] +0x1b8 0x1401b6369
-[gstack] +0x1c8 0x1410e08c4
-[gstack] +0x1e8 0x1401b654a
-[gstack] +0x1f8 0x1401f2ae4
-[gstack] +0x228 0x1403246a6
-[gstack] +0x2e8 0x14032dfa2
-[gstack] +0x498 0x140306c6c
-[gstack] +0x4a8 0x1401b1cba
-[gstack] +0x4d8 0x140621f4c
-[gstack] +0x508 0x1401b1d7b
-[gstack] +0x538 0x1401b1ede
-[gstack] +0x568 0x1401bf412
-[gstack] +0x598 0x1411510c4
+[vk] so far: pipelines created 14, pipeline binds 33675, render passes begun 22872, draws issued 50549, failed calls 0
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.394, average level 0.0534 (1.0 is full scale), played through AAudio
+[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1114 (1.0 is full scale), played through AAudio
+--- last Windows calls recorded at a stop (newest last)
