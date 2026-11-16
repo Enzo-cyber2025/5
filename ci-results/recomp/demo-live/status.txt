@@ -1,4 +1,4 @@
-ANDROID session second: 909 of 3300; app running: yes; screenshots published: 44
+ANDROID session second: 932 of 3300; app running: yes; screenshots published: 45
 commands taken so far: 58
 --- last input commands
 second 769: done: wait 150
@@ -92,21 +92,19 @@ RECOMP_FRAMES 4500
 --- OpenGL frames
 [gl] frame 4000: sampled pixels that are not black: 126 of 256 in the OSMesa buffer, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 4500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 4600 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
 [gl] frames presented: 4700 (2.8 per second over the last 100; the program's clock runs at 0.22 of real time)
+[gl] frames presented: 4800 (2.4 per second over the last 100; the program's clock runs at 0.18 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
- 100 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
 --- the game's log, last lines
-00:05:29.688 : Sector force started.
-00:05:29.727 : Sector force finished.
 00:05:29.804 : [actor] Initialized at [2772.5;43.2;-1292.4]
 00:05:29.815 : Sector force started.
 00:05:30.085 : Sector force finished.
@@ -117,10 +115,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:55.229 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:58.995 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 00:06:43.714 : Nothing to activate
+00:06:45.123 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+00:06:45.123 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 4100 (4.4 per second over the last 100; the program's clock runs at 0.35 of real time)
-Mesa: 39 similar GL_INVALID_ENUM errors
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [gl] frames presented: 4200 (2.5 per second over the last 100; the program's clock runs at 0.25 of real time)
@@ -132,14 +129,18 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [gl] frames presented: 4600 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
 [gl] frames presented: 4700 (2.8 per second over the last 100; the program's clock runs at 0.22 of real time)
+Mesa: 10 similar GL_INVALID_ENUM errors
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+[gl] frames presented: 4800 (2.4 per second over the last 100; the program's clock runs at 0.18 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     13 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     24 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
-      2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 10 similar GL_INVALID_ENUM errors
       1 D vulkan  : searching for layers in '/data/app/~~H9EXI43jwozuNmi6Sa9Lmg==/dev.recomp.ets2-KxLO48ig8BNqwhiK9wehMQ==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~H9EXI43jwozuNmi6Sa9Lmg==/dev.recomp.ets2-KxLO48ig8BNqwhiK9wehMQ==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
