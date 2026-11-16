@@ -1,44 +1,9 @@
 machine: x86_64, 4 cores, NDK 30.0.16248370, Android (16134705, +pgo, +bolt, +lto, +mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)
-lift exit: 0 in 64 s; generated C files: 306
-compile time: 277 s at -O1; files that fell back to -O0: 0
-objects: 306; files that failed to compile: 0
+translated C already compiled for Android (cache): 306 objects
 machine: x86_64, 4 cores, NDK 30.0.16248370, Android (16134705, +pgo, +bolt, +lto, +mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)
 translated C already compiled for Android (cache): 306 objects
-link exit: 1 in 6 s
-In file included from /home/runner/work/5/5/recomp/runtime/rt_diag.c:26:
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/sys/uio.h:162:9: error: expected parameter declarator
-  162 | ssize_t process_vm_readv(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __local_iov, unsigned long __local_iov_count, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __remote_iov, unsigned long __remote_iov_count, unsigned long __flags) __INTRODUCED_IN(23);
-      |         ^
-/home/runner/work/5/5/recomp/runtime/rt_diag.c:18:57: note: expanded from macro 'process_vm_readv'
-   18 | #define process_vm_readv(pid, l, ln, r, rn, fl) syscall(SYS_process_vm_readv, (long)(pid), (l), (long)(ln), (r), (long)(rn), (long)(fl))
-      |                                                         ^
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/bits/glibc-syscalls.h:859:32: note: expanded from macro 'SYS_process_vm_readv'
-  859 |   #define SYS_process_vm_readv __NR_process_vm_readv
-      |                                ^
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/aarch64-linux-android/asm/unistd_64.h:263:31: note: expanded from macro '__NR_process_vm_readv'
-  263 | #define __NR_process_vm_readv 270
-      |                               ^
-In file included from /home/runner/work/5/5/recomp/runtime/rt_diag.c:26:
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/sys/uio.h:162:9: error: expected ')'
-/home/runner/work/5/5/recomp/runtime/rt_diag.c:18:57: note: expanded from macro 'process_vm_readv'
-   18 | #define process_vm_readv(pid, l, ln, r, rn, fl) syscall(SYS_process_vm_readv, (long)(pid), (l), (long)(ln), (r), (long)(rn), (long)(fl))
-      |                                                         ^
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/bits/glibc-syscalls.h:859:32: note: expanded from macro 'SYS_process_vm_readv'
-  859 |   #define SYS_process_vm_readv __NR_process_vm_readv
-      |                                ^
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/aarch64-linux-android/asm/unistd_64.h:263:31: note: expanded from macro '__NR_process_vm_readv'
-  263 | #define __NR_process_vm_readv 270
-      |                               ^
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/sys/uio.h:162:9: note: to match this '('
-/home/runner/work/5/5/recomp/runtime/rt_diag.c:18:56: note: expanded from macro 'process_vm_readv'
-   18 | #define process_vm_readv(pid, l, ln, r, rn, fl) syscall(SYS_process_vm_readv, (long)(pid), (l), (long)(ln), (r), (long)(rn), (long)(fl))
-      |                                                        ^
-In file included from /home/runner/work/5/5/recomp/runtime/rt_diag.c:28:
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/unistd.h:463:6: error: conflicting types for 'syscall'
-  463 | long syscall(long __number, ...);
-      |      ^
-/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/sys/uio.h:162:9: note: previous declaration is here
-  162 | ssize_t process_vm_readv(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __local_iov, unsigned long __local_iov_count, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __remote_iov, unsigned long __remote_iov_count, unsigned long __flags) __INTRODUCED_IN(23);
-      |         ^
-/home/runner/work/5/5/recomp/runtime/rt_diag.c:18:49: note: expanded from macro 'process_vm_readv'
-   18 | #define process_vm_readv(pid, l, ln, r, rn, fl) syscall(SYS_process_vm_readv, (long)(pid), (l), (long)(ln), (r), (long)(rn), (long)(fl))
+link exit: 0 in 14 s
+libets2.so: 138155096 bytes
+libOSMesa.so: 13322080 bytes, checksum as expected
+signing key: new
+package: 59847188 bytes
