@@ -1,5 +1,5 @@
 host: aarch64, 4 cores, 15 GiB
-package: 59863668 bytes
+package: 59867764 bytes
 game data: 8 files, 5918 MiB
 base.scs base_cfg.scs core.scs def.scs effect.scs licenses locale.scs manual.pdf readme.rtf 
 Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
@@ -11,3 +11,39 @@ data as the device sees it: base.scs base_cfg.scs core.scs def.scs effect.scs li
 install: Success
 install took 1 s
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
+live session: quit requested
+--- end of the session: second 1234, app running: yes
+--- app (logcat)
+--------- beginning of main
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/local/tmp/ets2demo, 9 data entries linked
+RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
+RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
+RECOMP_ENV MESA_DEBUG=1
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_FRAMES 1
+RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
+RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
+RECOMP_FRAMES 3500
+RECOMP_FRAMES 4000
+RECOMP_FRAMES 4500
+RECOMP_FRAMES 5000
+--- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     26 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+      1 E Mesa    : 39 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 10 similar GL_INVALID_ENUM errors
+      1 D vulkan  : searching for layers in '/data/app/~~H9EXI43jwozuNmi6Sa9Lmg==/dev.recomp.ets2-KxLO48ig8BNqwhiK9wehMQ==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~H9EXI43jwozuNmi6Sa9Lmg==/dev.recomp.ets2-KxLO48ig8BNqwhiK9wehMQ==/base.apk!/lib/arm64-v8a'
+--- crashes reported by Android
