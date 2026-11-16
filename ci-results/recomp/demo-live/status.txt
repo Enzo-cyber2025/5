@@ -1,14 +1,14 @@
-ANDROID session second: 819 of 5100; app running: yes; screenshots published: 38
+ANDROID session second: 842 of 5100; app running: yes; screenshots published: 39
 commands taken so far: 68
 --- last input commands
-second 701: done: wait 12
-second 701: done: tap 640 683
-second 713: done: wait 12
-second 713: done: tap 646 685
-second 768: done: wait 55
-second 813: done: tap 56 34
 second 817: done: wait 4
 second 817: done: tap 1236 518
+second 829: done: wait 12
+second 829: done: pad 96
+second 832: done: wait 3
+second 832: done: pad 100
+second 835: done: wait 3
+second 835: done: hold 1197 637 14000
 --- app (logcat)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -98,15 +98,13 @@ RECOMP_FRAMES 3500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-64.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+65.3 dev.recomp.ets2
+53.8 dev.recomp.ets2
+ 7.6 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:04:08.534 : Sector force finished.
-00:04:08.588 : [actor] Initialized at [2648.9;44.0;-1737.9]
 00:04:08.589 : Sector force started.
 00:04:08.857 : Sector force finished.
 00:04:32.497 : Incompatible save game loaded.
@@ -117,11 +115,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:04:37.556 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 00:05:01.933 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:05:01.933 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:05:28.594 : Nothing to activate
+00:05:28.669 : Nothing to activate
 --- runtime, last lines
-[audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3600 (2.6 per second over the last 100; the program's clock runs at 0.30 of real time)
-[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3700 (3.5 per second over the last 100; the program's clock runs at 0.22 of real time)
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
@@ -132,6 +128,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
 [audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
 [audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0118 (1.0 is full scale), played through AAudio
+[w32] xinput: a controller is connected (number 0)
+[audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.094, average level 0.0072 (1.0 is full scale), played through AAudio
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
