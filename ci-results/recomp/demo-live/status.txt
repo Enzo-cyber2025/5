@@ -1,7 +1,6 @@
-ANDROID session second: 1055 of 5100; app running: yes; screenshots published: 49
+ANDROID session second: 1078 of 5100; app running: yes; screenshots published: 50
 commands taken so far: 80
 --- last input commands
-second 851: done: wait 16
 second 900: done: hold 1197 637 60000
 second 950: done: wait 50
 second 962: done: wait 12
@@ -9,6 +8,7 @@ second 1003: done: tap 1156 518
 second 1009: done: wait 6
 second 1009: done: hold 1197 637 70000
 second 1054: done: wait 45
+second 1074: done: wait 20
 --- app (logcat)
 RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
@@ -98,12 +98,12 @@ RECOMP_FRAMES 4000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-88.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
+ 116 dev.recomp.ets2
+44.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:04:08.589 : Sector force started.
 00:04:08.857 : Sector force finished.
@@ -118,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:28.594 : Nothing to activate
 00:05:28.669 : Nothing to activate
 --- runtime, last lines
-[audio] 950 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.217, average level 0.0726 (1.0 is full scale), played through AAudio
-[audio] 960 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.216, average level 0.0610 (1.0 is full scale), played through AAudio
 [gl] frames presented: 4100 (1.7 per second over the last 100; the program's clock runs at 0.12 of real time)
 [audio] 970 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.111, average level 0.0193 (1.0 is full scale), played through AAudio
 [audio] 980 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.027, average level 0.0064 (1.0 is full scale), played through AAudio
@@ -132,6 +130,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 1040 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.280, average level 0.0684 (1.0 is full scale), played through AAudio
 [audio] 1049 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.214, average level 0.0454 (1.0 is full scale), played through AAudio
+[audio] 1059 s of sound from the program so far, 0.6 s of gaps; last 10 s: peak level 0.370, average level 0.1023 (1.0 is full scale), played through AAudio
+[audio] 1069 s of sound from the program so far, 0.7 s of gaps; last 10 s: peak level 0.307, average level 0.0809 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
