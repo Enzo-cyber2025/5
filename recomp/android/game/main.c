@@ -39,6 +39,9 @@ extern void (*rt_present_hook)(const unsigned char *rgba, int w, int h);
 void rt_diag_install(void) __attribute__((weak));
 void x_host_key(unsigned vk, int down);
 void x_host_char(unsigned ch);
+void x_host_pad_button(unsigned mask, int down);            /* controller, as XInput shows it to the game (win32_ext7.c) */
+void x_host_pad_axes(float lx, float ly, float rx, float ry, float lt, float rt);
+int x_pad_keys(void);                                       /* also press keyboard keys for the controller? */
 void x_host_touch(int action, int x, int y);
 void x_host_rel(int dx, int dy);
 void x_host_button(int button, int down);
@@ -498,10 +501,29 @@ static unsigned vk_of(int key, int shift, unsigned *ch) {
   return 0;
 }
 static void axis_key(int *state, int now, unsigned vk) { if (*state != now) { *state = now; x_host_key(vk, now); } }
+/* Android controller key -> XInput button bit (0: not a controller key) */
+static unsigned pad_bit(int key, int from_pad) {
+  switch (key) {
+    case AKEYCODE_BUTTON_A: return 0x1000; case AKEYCODE_BUTTON_B: return 0x2000; case AKEYCODE_BUTTON_X: return 0x4000; case AKEYCODE_BUTTON_Y: return 0x8000;
+    case AKEYCODE_BUTTON_L1: return 0x0100; case AKEYCODE_BUTTON_R1: return 0x0200;
+    case AKEYCODE_BUTTON_THUMBL: return 0x0040; case AKEYCODE_BUTTON_THUMBR: return 0x0080;
+    case AKEYCODE_BUTTON_START: return 0x0010; case AKEYCODE_BUTTON_SELECT: return 0x0020;
+    case AKEYCODE_DPAD_UP: return from_pad ? 0x0001 : 0; case AKEYCODE_DPAD_DOWN: return from_pad ? 0x0002 : 0;
+    case AKEYCODE_DPAD_LEFT: return from_pad ? 0x0004 : 0; case AKEYCODE_DPAD_RIGHT: return from_pad ? 0x0008 : 0;
+  }
+  return 0;
+}
 static int on_event(AInputEvent *ev) {
   int type = AInputEvent_getType(ev);
   if (type == AINPUT_EVENT_TYPE_KEY) {
     int key = AKeyEvent_getKeyCode(ev), action = AKeyEvent_getAction(ev);
+    int ksrc = AInputEvent_getSource(ev);
+    int from_pad = (ksrc & AINPUT_SOURCE_GAMEPAD) == AINPUT_SOURCE_GAMEPAD || (ksrc & AINPUT_SOURCE_JOYSTICK) == AINPUT_SOURCE_JOYSTICK;
+    unsigned bit = pad_bit(key, from_pad);
+    if (bit && (action == AKEY_EVENT_ACTION_DOWN || action == AKEY_EVENT_ACTION_UP)) {
+      if (AKeyEvent_getRepeatCount(ev) == 0) x_host_pad_button(bit, action == AKEY_EVENT_ACTION_DOWN);
+      if (!x_pad_keys()) return 1;                       /* RECOMP_PAD=xinput: the game reads the controller itself */
+    }
     unsigned ch, vk = vk_of(key, (AKeyEvent_getMetaState(ev) & AMETA_SHIFT_ON) != 0, &ch);
     if (!vk) return 0;                                   /* volume keys and the like stay with the system */
     if (action == AKEY_EVENT_ACTION_DOWN) { if (AKeyEvent_getRepeatCount(ev) == 0) x_host_key(vk, 1); if (ch) x_host_char(ch); }
@@ -515,7 +537,14 @@ static int on_event(AInputEvent *ev) {
     float x = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_X, 0);
     float g = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_RTRIGGER, 0) + AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_GAS, 0);
     float b = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_LTRIGGER, 0) + AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_BRAKE, 0);
-    axis_key(&l, x < -0.35f, 0x41); axis_key(&r, x > 0.35f, 0x44); axis_key(&gas, g > 0.3f, 0x57); axis_key(&brake, b > 0.3f, 0x53);
+    float hx = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_HAT_X, 0), hy = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_HAT_Y, 0);
+    static int hat;                                      /* the d-pad of many controllers is an axis pair */
+    int now = (hy < -0.5f ? 1 : 0) | (hy > 0.5f ? 2 : 0) | (hx < -0.5f ? 4 : 0) | (hx > 0.5f ? 8 : 0);
+    for (int i = 0; i < 4; i++) if ((hat ^ now) & (1 << i)) x_host_pad_button(1u << i, (now >> i) & 1);
+    hat = now;
+    x_host_pad_axes(x, -AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_Y, 0), AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_Z, 0),
+                    -AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_RZ, 0), b > 1.0f ? 1.0f : b, g > 1.0f ? 1.0f : g);
+    if (x_pad_keys()) { axis_key(&l, x < -0.35f, 0x41); axis_key(&r, x > 0.35f, 0x44); axis_key(&gas, g > 0.3f, 0x57); axis_key(&brake, b > 0.3f, 0x53); }
     return 1;
   }
   if (!g_started) {                                      /* the "data files missing" screen: a touch tries again */

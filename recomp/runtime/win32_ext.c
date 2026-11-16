@@ -283,7 +283,8 @@ API(KERNEL32, FlushInstructionCache) { RET(1); }
 /* ---------------------------------------------------------------- modules */
 static const char *g_exe_path = "C:\\game\\bin\\win_x64\\eurotrucks2.exe";
 void *gl_sym(const char *name) __attribute__((weak));
-static const char *const g_sysdll[] = {"kernel32", "kernelbase", "ntdll", "user32", "advapi32", "gdi32", "shell32", "ole32", 0};
+static const char *const g_sysdll[] = {"kernel32", "kernelbase", "ntdll", "user32", "advapi32", "gdi32", "shell32", "ole32",
+                                       "xinput1_4", "xinput1_3", "xinput9_1_0", 0};   /* XInput: win32_ext7.c */
 uint64_t x_fake_module(const char *name) {
   const char *b = name;
   for (const char *p = name; *p; p++) if (*p == '\\' || *p == '/') b = p + 1;

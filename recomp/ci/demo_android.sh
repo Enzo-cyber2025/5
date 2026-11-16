@@ -4,7 +4,7 @@
 #   - new input lines from ci-results/recomp/demo-live/input.txt on the branch (after the last
 #     "# session" line) are carried out with Android's own input tool, as a finger would:
 #       tap X Y | hold X Y MS (in the background, so holds can overlap) | swipe X1 Y1 X2 Y2 MS |
-#       text words | key ANDROID_KEY | wait SECONDS | shot | quit
+#       text words | key ANDROID_KEY | pad ANDROID_KEY | wait SECONDS | shot | quit
 #   - the device's screen (one JPEG) and a status text are published.
 # Only screenshots and text leave the runner.
 # usage: demo_android.sh <apk> <game data dir> <minutes> <report dir>
@@ -69,6 +69,7 @@ alive() { [ -n "$(A pidof "$PKG")" ]; }
       swipe) adb shell input swipe "$2" "$3" "$4" "$5" "${6:-300}" < /dev/null ;;
       text) shift; adb shell input text "$(printf '%s' "$*" | sed 's/ /%s/g')" < /dev/null ;;
       key) adb shell input keyevent "$2" < /dev/null ;;
+      pad) adb shell input gamepad keyevent "$2" < /dev/null ;;      # a controller button (Android key code: 96 A, 97 B, 99 X, 100 Y, 108 Start)
       wait) sleep "$2" ;;
       env) shift; n="${1%%=*}"; grep -v "^$n=" "$W/ets2-env.txt" > "$W/ets2-env.new"; echo "$*" >> "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;

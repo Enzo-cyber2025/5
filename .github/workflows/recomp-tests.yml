@@ -43,10 +43,11 @@ jobs:
           set -o pipefail
           python3 recomp/tests/run_tests.py recomp --work "$RUNNER_TEMP/tw" --tag linux-x86_64 \
             --report "$RUNNER_TEMP/out/report-linux-x86_64.json" | tee "$RUNNER_TEMP/out-x86_64.log"
-      - name: Library test and sound test (x86-64)
+      - name: Library, sound and controller tests (x86-64)
         run: |
           bash recomp/tests/dll/run.sh "$RUNNER_TEMP/dll"
           bash recomp/tests/audio/run.sh "$RUNNER_TEMP/aud"
+          bash recomp/tests/pad/run.sh "$RUNNER_TEMP/pad"
       - name: Keep logs
         if: always()
         run: |
