@@ -4,9 +4,9 @@
 |---|---|
 | kernel | enzoaimv/ets2ai-train |
 | status | enzoaimv/ets2ai-train has status "KernelWorkerStatus.QUEUED" |
-| amostras acumuladas (ultima colheita) | RUNNING |
+| amostras acumuladas (ultima colheita) | NONE |
 | meta | 500.000.000.000 amostras (~1,25 bilhao de km simulados) |
 | janelas | seg, qui e sab, 08:00 UTC — colhe, promove e empurra sozinho |
-| atualizado | 2026-11-16 12:38 UTC |
+| atualizado | 2026-11-16 18:00 UTC |
 
 Fonte: API do Kaggle consultada pelo workflow da cadeia em cada janela.
