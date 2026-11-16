@@ -1,14 +1,14 @@
-ANDROID session second: 515 of 3300; app running: yes; screenshots published: 25
+ANDROID session second: 538 of 3300; app running: yes; screenshots published: 26
 commands taken so far: 44
 --- last input commands
-second 237: done: wait 20
-second 237: done: pad 106
-second 245: done: wait 8
-second 332: done: tap 421 419
-second 342: done: wait 10
-second 400: done: tap 421 211
-second 408: done: wait 8
-second 463: done: tap 892 660
+second 523: done: wait 60
+second 523: done: tap 640 467
+second 528: done: wait 5
+second 528: done: tap 817 365
+second 532: done: wait 4
+second 532: done: tap 640 682
+second 538: done: wait 6
+second 538: done: tap 700 467
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -92,8 +92,8 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 253 of 256 in the OSMesa buffer, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 181 of 256
-[gl] frames presented: 3100 (3.4 per second over the last 100; the program's clock runs at 0.37 of real time)
 [gl] frames presented: 3200 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] frames presented: 3300 (5.4 per second over the last 100; the program's clock runs at 0.48 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
@@ -101,7 +101,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -118,20 +118,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:04:20.813 : Garage update finished.
 00:04:20.815 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0804 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (3.4 per second over the last 100; the program's clock runs at 0.37 of real time)
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0874 (1.0 is full scale), played through AAudio
 [audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0886 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3200 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
 [audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0854 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,827)
+[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.1108 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1457,725)
+[gl] frames presented: 3300 (5.4 per second over the last 100; the program's clock runs at 0.48 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.1105 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
