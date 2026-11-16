@@ -1,14 +1,14 @@
-ANDROID session second: 315 of 3300; app running: yes; screenshots published: 16
+ANDROID session second: 338 of 3300; app running: yes; screenshots published: 17
 commands taken so far: 32
 --- last input commands
-second 292: done: wait 4
-second 292: done: tap 472 310
-second 298: done: wait 6
-second 298: done: tap 366 382
-second 304: done: wait 6
 second 304: done: tap 664 310
 second 310: done: wait 6
 second 311: done: tap 737 382
+second 317: done: wait 6
+second 317: done: tap 858 310
+second 323: done: wait 6
+second 323: done: tap 526 382
+second 331: done: wait 8
 --- app (logcat)
 RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
@@ -92,14 +92,14 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2000: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 1900 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] frames presented: 2000 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 2100 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 2200 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
 16.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,12 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:01:41.361 : Steam profiles backup complete
 00:01:41.361 : Profiles backup complete
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[gl] frames presented: 1900 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1112,670)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1006,742)
 [gl] frames presented: 2000 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
 [gl] frame 2000: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
@@ -132,6 +126,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [w32] SetCursorPos 640,360 (pointer was at 1304,670)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1377,742)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1498,670)
+[gl] frames presented: 2100 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1166,742)
+[gl] frames presented: 2200 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
