@@ -252,6 +252,7 @@ static void *worker(void *arg) {
   setenv("RECOMP_LOG", "1", 1);
   setenv("RECOMP_MIN_FPS", "10", 1);
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
+  setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
   /* the game asks for OpenGL 3.3; where the Vulkan driver lacks something Mesa wants for that version,
    * Mesa would offer less: ask it to offer 3.3 anyway (what the game does not use is not missed) */
   setenv("MESA_GL_VERSION_OVERRIDE", "3.3", 1);

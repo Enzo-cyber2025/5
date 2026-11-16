@@ -69,12 +69,20 @@ static void os_DrawBuffers(int n, const unsigned *b) {
   E.DrawBuffers(n, t);
 }
 
+static void (*g_vk_report)(const char *);
 static int osmesa_init(void) {
   const char *lib = getenv("RECOMP_OSMESA");
   if (!lib || !*lib) return 0;
   void *vk = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
   if (!vk) vk = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
   if (!vk) { glog("no Vulkan library on this device: %s", dlerror()); return 0; }
+  const char *pass = getenv("RECOMP_VKPASS");            /* vk_pass.c: sits between Mesa and the Vulkan library */
+  if (pass && *pass && strcmp(pass, "0")) {
+    void *h = dlopen(pass, RTLD_NOW | RTLD_LOCAL);
+    int (*init)(void *) = h ? (int (*)(void *))dlsym(h, "vkpass_init") : 0;
+    if (init && init(vk)) { vk = h; g_vk_report = (void (*)(const char *))dlsym(h, "vkpass_report"); }
+    else glog("the Vulkan pass-through %s is not in use: %s", pass, h ? "it lacks its entry" : dlerror());
+  }
   char hex[32];
   snprintf(hex, sizeof hex, "%lx", (unsigned long)(uintptr_t)vk);
   setenv("VULKAN_PTR", hex, 1);                         /* this build of Mesa takes the Vulkan library handle from here */
@@ -248,6 +256,7 @@ static void gl_selftest(void) {
   E.Finish();
   while (GetError()) {}
   glog("self-test: %sOpenGL errors %#x %#x", line, e1, e2);
+  if (g_vk_report) g_vk_report("after the self-test");
   #undef SHOW
 }
 
@@ -486,6 +495,7 @@ API(GDI32, SwapBuffers) {
            "window draw buffer %#x read buffer %#x double-buffered %d; OpenGL errors before the swap %#x %#x %#x, reading back %#x; "
            "framebuffer %d (read buffer %#x) holds %d of 256",
            g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr, rfb, src_buf, lit_src);
+    if (diag && g_vk_report) g_vk_report("so far");
   }
   save_frame();
   g_frames++;

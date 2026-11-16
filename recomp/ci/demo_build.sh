@@ -97,6 +97,7 @@ if [ "${GL_DRIVER:-llvmpipe}" = zink ]; then
 elif [ "${GL_DRIVER:-llvmpipe}" = osmesa ]; then
   # the same route as the Android package: Mesa 23.0 built as libOSMesa with only the zink driver (OpenGL on Vulkan)
   export RECOMP_OSMESA="${MESA_OSMESA_LIB:?}" LIBGL_ALWAYS_SOFTWARE=1
+  cc -O1 -w -shared -fPIC -o "$W/libvkpass.so" "$RT/vk_pass.c" -ldl && export RECOMP_VKPASS="$W/libvkpass.so" RECOMP_VK_LOG="${RECOMP_VK_LOG:-6}"
   [ -n "${MESA_GL_OVERRIDE:-}" ] && export MESA_GL_VERSION_OVERRIDE="$MESA_GL_OVERRIDE" MESA_GLSL_VERSION_OVERRIDE="${MESA_GL_OVERRIDE/./}0"
   [ -n "${MESA_EXT_OVERRIDE:-}" ] && { export MESA_EXTENSION_OVERRIDE="$MESA_EXT_OVERRIDE"; echo "OpenGL extensions switched: $MESA_EXT_OVERRIDE" | tee -a "$OUT/build.log"; }
   { echo "OpenGL driver: OSMesa + zink from $RECOMP_OSMESA (version override: ${MESA_GL_OVERRIDE:-none})"; vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|driverInfo' | sed 's/^ */  Vulkan /'; } | tee -a "$OUT/build.log"

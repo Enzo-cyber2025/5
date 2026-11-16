@@ -1,0 +1,184 @@
+/* Vulkan pass-through for Mesa's zink (OpenGL on Vulkan).
+   Mesa looks its Vulkan functions up through vkGetInstanceProcAddr and vkGetDeviceProcAddr of a library handle that
+   the runtime gives it. This small library is that handle: it forwards everything to the device's Vulkan library,
+   and on the way it can hide device extensions from Mesa (drivers that announce a feature and then get it wrong are
+   common on phones) and it reports what Mesa asks the driver to do: failed calls, pipelines created, draws issued.
+   It is a library of its own, loaded privately, so that its two lookup functions never stand in for the real ones
+   anywhere else in the process.
+     RECOMP_VK_HIDE=name,name,...   extensions not to show to Mesa ("VK_EXT_extended_dynamic_state2", ...)
+     RECOMP_VK_LOG=N                 describe the first N pipelines and state commands (default 0: failures only) */
+#include <dlfcn.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define EXPORT __attribute__((visibility("default")))
+static void glog(const char *fmt, ...) {
+  va_list ap; va_start(ap, fmt);
+  fprintf(stderr, "[vk] "); vfprintf(stderr, fmt, ap); fputc('\n', stderr);
+  va_end(ap);
+}
+typedef void (*vk_fn)(void);
+typedef uintptr_t (*vk_fn6)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+static vk_fn (*vk_real_gipa)(void *, const char *), (*vk_real_gdpa)(void *, const char *);
+static const char *vk_hide; static int vk_log_n;
+static struct { unsigned long draws, pipelines, failed, binds, passes, submits; } vk_n;
+static int vk_hidden(const char *name) {
+  if (!vk_hide) return 0;
+  size_t n = strlen(name);
+  for (const char *p = vk_hide; (p = strstr(p, name)); p += n)
+    if ((p == vk_hide || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) return 1;
+  return 0;
+}
+typedef struct { char name[256]; uint32_t version; } VkExt;
+static int (*vk_real_enum_ext)(void *, const char *, uint32_t *, VkExt *);
+static int vk_enum_ext(void *pd, const char *layer, uint32_t *count, VkExt *out) {
+  uint32_t n = 0;
+  int r = vk_real_enum_ext(pd, layer, &n, 0);
+  if (r < 0) return r;
+  VkExt *all = calloc(n ? n : 1, sizeof *all);
+  r = vk_real_enum_ext(pd, layer, &n, all);
+  static int told;
+  int tell = !told && !layer;
+  if (tell) {
+    told = 1;
+    char row[300]; int rn = 0;
+    glog("device extensions: %u", n);
+    for (uint32_t i = 0; i < n; i++) {
+      const char *e = all[i].name; if (!strncmp(e, "VK_", 3)) e += 3;
+      if (rn + (int)strlen(e) + 2 > 270) { glog("vkext: %s", row); rn = 0; }
+      rn += snprintf(row + rn, sizeof row - (size_t)rn, "%s ", e);
+    }
+    if (rn) glog("vkext: %s", row);
+  }
+  uint32_t keep = 0;
+  for (uint32_t i = 0; i < n; i++) if (!vk_hidden(all[i].name)) all[keep++] = all[i]; else if (tell) glog("hidden from Mesa: %s", all[i].name);
+  if (!out) { *count = keep; free(all); return r < 0 ? r : 0; }
+  uint32_t give = *count < keep ? *count : keep;
+  memcpy(out, all, give * sizeof *all);
+  *count = give; free(all);
+  return give < keep ? 5 : 0;                               /* VK_INCOMPLETE */
+}
+/* calls that return a result code: report the failures */
+enum { VK_R_MAX = 32 };
+static struct { const char *name; vk_fn real; } vk_r[VK_R_MAX];
+static uintptr_t vk_result(int k, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d, uintptr_t e, uintptr_t f) {
+  int r = (int)((vk_fn6)vk_r[k].real)(a, b, c, d, e, f);
+  if (r < 0 && vk_n.failed++ < 40) glog("%s failed with %d", vk_r[k].name, r);
+  return (uintptr_t)(intptr_t)r;
+}
+/* commands without a result: count them, describe the first ones */
+enum { VK_C_MAX = 32 };
+static struct { const char *name; vk_fn real; unsigned long calls; } vk_c[VK_C_MAX];
+static uintptr_t vk_command(int k, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d, uintptr_t e, uintptr_t f) {
+  if (vk_c[k].calls++ < (unsigned long)vk_log_n)
+    glog("%s(%#lx, %#lx, %#lx, %#lx, %#lx)", vk_c[k].name, (unsigned long)(uint32_t)b, (unsigned long)(uint32_t)c, (unsigned long)(uint32_t)d, (unsigned long)(uint32_t)e, (unsigned long)(uint32_t)f);
+  if (!strncmp(vk_c[k].name, "vkCmdDraw", 9)) vk_n.draws++;
+  return ((vk_fn6)vk_c[k].real)(a, b, c, d, e, f);
+}
+#define VK_SLOT(k) \
+  static uintptr_t vk_rs##k(uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d, uintptr_t e, uintptr_t f) { return vk_result(k, a, b, c, d, e, f); } \
+  static uintptr_t vk_cs##k(uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d, uintptr_t e, uintptr_t f) { return vk_command(k, a, b, c, d, e, f); }
+VK_SLOT(0) VK_SLOT(1) VK_SLOT(2) VK_SLOT(3) VK_SLOT(4) VK_SLOT(5) VK_SLOT(6) VK_SLOT(7) VK_SLOT(8) VK_SLOT(9) VK_SLOT(10) VK_SLOT(11) VK_SLOT(12) VK_SLOT(13) VK_SLOT(14) VK_SLOT(15)
+VK_SLOT(16) VK_SLOT(17) VK_SLOT(18) VK_SLOT(19) VK_SLOT(20) VK_SLOT(21) VK_SLOT(22) VK_SLOT(23) VK_SLOT(24) VK_SLOT(25) VK_SLOT(26) VK_SLOT(27) VK_SLOT(28) VK_SLOT(29) VK_SLOT(30) VK_SLOT(31)
+#define VK_ROW(k) vk_rs##k, vk_cs##k
+static const vk_fn6 vk_slots[VK_R_MAX][2] = {
+  {VK_ROW(0)}, {VK_ROW(1)}, {VK_ROW(2)}, {VK_ROW(3)}, {VK_ROW(4)}, {VK_ROW(5)}, {VK_ROW(6)}, {VK_ROW(7)}, {VK_ROW(8)}, {VK_ROW(9)}, {VK_ROW(10)}, {VK_ROW(11)}, {VK_ROW(12)}, {VK_ROW(13)}, {VK_ROW(14)}, {VK_ROW(15)},
+  {VK_ROW(16)}, {VK_ROW(17)}, {VK_ROW(18)}, {VK_ROW(19)}, {VK_ROW(20)}, {VK_ROW(21)}, {VK_ROW(22)}, {VK_ROW(23)}, {VK_ROW(24)}, {VK_ROW(25)}, {VK_ROW(26)}, {VK_ROW(27)}, {VK_ROW(28)}, {VK_ROW(29)}, {VK_ROW(30)}, {VK_ROW(31)}};
+static const char *const vk_result_names[] = {
+  "vkCreateShaderModule", "vkCreateRenderPass", "vkCreateRenderPass2", "vkCreateRenderPass2KHR", "vkCreateFramebuffer", "vkCreateImage", "vkCreateImageView",
+  "vkCreatePipelineLayout", "vkCreateDescriptorSetLayout", "vkAllocateDescriptorSets", "vkQueueSubmit", "vkAllocateMemory", "vkCreateBuffer", "vkCreateSampler",
+  "vkCreateDescriptorUpdateTemplate", "vkCreateDescriptorUpdateTemplateKHR", "vkBeginCommandBuffer", "vkEndCommandBuffer", "vkCreateDescriptorPool", "vkBindImageMemory",
+  "vkBindBufferMemory", "vkMapMemory", "vkCreateBufferView", "vkCreateCommandPool", "vkAllocateCommandBuffers", "vkCreateComputePipelines", "vkCreatePipelineCache", 0};
+static const char *const vk_command_names[] = {
+  "vkCmdDraw", "vkCmdDrawIndexed", "vkCmdDrawIndirect", "vkCmdDrawIndexedIndirect", "vkCmdBindPipeline", "vkCmdBeginRendering", "vkCmdBeginRenderingKHR", "vkCmdBeginRenderPass",
+  "vkCmdBeginRenderPass2", "vkCmdBeginRenderPass2KHR", "vkCmdSetRasterizerDiscardEnable", "vkCmdSetRasterizerDiscardEnableEXT", "vkCmdSetCullMode", "vkCmdSetCullModeEXT",
+  "vkCmdSetFrontFace", "vkCmdSetFrontFaceEXT", "vkCmdSetPrimitiveTopology", "vkCmdSetPrimitiveTopologyEXT", "vkCmdSetDepthTestEnable", "vkCmdSetDepthTestEnableEXT",
+  "vkCmdSetStencilTestEnable", "vkCmdSetStencilTestEnableEXT", "vkCmdSetColorWriteEnableEXT", "vkCmdSetDepthBoundsTestEnable", "vkCmdSetDepthBoundsTestEnableEXT",
+  "vkCmdSetDepthCompareOp", "vkCmdSetDepthCompareOpEXT", "vkCmdSetDepthWriteEnable", "vkCmdSetDepthWriteEnableEXT", "vkCmdSetPrimitiveRestartEnable", "vkCmdSetPrimitiveRestartEnableEXT", 0};
+/* pipelines: what Mesa asks for */
+typedef struct { uint32_t sType; const void *pNext; uint32_t flags, stageCount; const void *pStages, *pVertexInput, *pInputAssembly, *pTess, *pViewport, *pRaster, *pMultisample, *pDepthStencil, *pBlend, *pDynamic;
+                 uint64_t layout, renderPass; uint32_t subpass; uint64_t baseHandle; int32_t baseIndex; } VkGpci;
+static int (*vk_real_pipelines)(void *, uint64_t, uint32_t, const VkGpci *, const void *, uint64_t *);
+static int vk_pipelines(void *dev, uint64_t cache, uint32_t count, const VkGpci *ci, const void *alloc, uint64_t *out) {
+  int r = vk_real_pipelines(dev, cache, count, ci, alloc, out);
+  for (uint32_t i = 0; i < count; i++) {
+    if (vk_n.pipelines++ >= (unsigned long)vk_log_n && r >= 0) continue;
+    const VkGpci *c = &ci[i];
+    char dyn[400] = ""; int dn = 0;
+    const uint32_t *ia = c->pInputAssembly, *rs = c->pRaster, *ms = c->pMultisample, *ds = c->pDepthStencil, *bl = c->pBlend, *dy = c->pDynamic;
+    if (dy) { const uint32_t *list = *(const uint32_t *const *)(dy + 6); for (uint32_t k = 0; k < dy[5] && dn < 380; k++) dn += snprintf(dyn + dn, sizeof dyn - (size_t)dn, "%u ", list[k]); }
+    char chain[200] = ""; int cn = 0;
+    for (const uint32_t *p = c->pNext; p && cn < 180; p = *(const uint32_t *const *)(p + 2)) {
+      cn += snprintf(chain + cn, sizeof chain - (size_t)cn, "%u", p[0]);
+      if (p[0] == 1000044002) {                              /* rendering info: view mask, colour formats, depth, stencil */
+        const uint32_t *fm = *(const uint32_t *const *)(p + 6);
+        cn += snprintf(chain + cn, sizeof chain - (size_t)cn, "[colour formats:");
+        for (uint32_t k = 0; k < p[5] && cn < 170; k++) cn += snprintf(chain + cn, sizeof chain - (size_t)cn, " %u", fm[k]);
+        cn += snprintf(chain + cn, sizeof chain - (size_t)cn, " depth %u stencil %u]", p[8], p[9]);
+      }
+      cn += snprintf(chain + cn, sizeof chain - (size_t)cn, " ");
+    }
+    const uint32_t *att = bl ? *(const uint32_t *const *)(bl + 8) : 0;
+    const uint32_t *mask = ms ? *(const uint32_t *const *)(ms + 8) : 0;
+    glog("pipeline %lu -> %d: flags %#x stages %u; topology %u restart %u; depth-clamp %u DISCARD %u polygon %u cull %u front %u; samples %u sample-mask %s%#x alpha-to-coverage %u; "
+         "depth test %u write %u stencil %u; blend attachments %u logic-op %u first: enable %u write-mask %#x; render pass %#llx subpass %u; dynamic states: %s; chained: %s",
+         vk_n.pipelines, r, c->flags, c->stageCount, ia ? ia[5] : 99, ia ? ia[6] : 99, rs ? rs[5] : 99, rs ? rs[6] : 99, rs ? rs[7] : 99, rs ? rs[8] : 99, rs ? rs[9] : 99,
+         ms ? ms[5] : 99, mask ? "" : "none ", mask ? mask[0] : 0, ms ? ms[10] : 99, ds ? ds[5] : 99, ds ? ds[6] : 99, ds ? ds[9] : 99,
+         bl ? bl[7] : 99, bl ? bl[5] : 99, att && bl[7] ? att[0] : 99, att && bl[7] ? att[7] : 0, (unsigned long long)c->renderPass, c->subpass, dyn, chain);
+  }
+  return r;
+}
+typedef struct { float x, y, w, h, zmin, zmax; } VkVp;
+static void (*vk_real_viewport)(void *, uint32_t, uint32_t, const VkVp *), (*vk_real_viewport_n)(void *, uint32_t, const VkVp *);
+static unsigned long vk_vp_calls;
+static void vk_vp_note(const char *what, uint32_t n, const VkVp *v) {
+  if (vk_vp_calls++ < (unsigned long)vk_log_n && n && v) glog("%s: %u, first %.1f %.1f %.1f %.1f depth %.2f..%.2f", what, n, v->x, v->y, v->w, v->h, v->zmin, v->zmax);
+}
+static void vk_viewport(void *cmd, uint32_t first, uint32_t n, const VkVp *v) { vk_vp_note("vkCmdSetViewport", n, v); vk_real_viewport(cmd, first, n, v); }
+static void vk_viewport_n(void *cmd, uint32_t n, const VkVp *v) { vk_vp_note("vkCmdSetViewportWithCount", n, v); vk_real_viewport_n(cmd, n, v); }
+static void (*vk_real_scissor)(void *, uint32_t, uint32_t, const int32_t *), (*vk_real_scissor_n)(void *, uint32_t, const int32_t *);
+static unsigned long vk_sc_calls;
+static void vk_sc_note(const char *what, uint32_t n, const int32_t *s) {
+  if (vk_sc_calls++ < (unsigned long)vk_log_n && n && s) glog("%s: %u, first %d %d %d %d", what, n, s[0], s[1], s[2], s[3]);
+}
+static void vk_scissor(void *cmd, uint32_t first, uint32_t n, const int32_t *s) { vk_sc_note("vkCmdSetScissor", n, s); vk_real_scissor(cmd, first, n, s); }
+static void vk_scissor_n(void *cmd, uint32_t n, const int32_t *s) { vk_sc_note("vkCmdSetScissorWithCount", n, s); vk_real_scissor_n(cmd, n, s); }
+
+static vk_fn vk_wrap_device(const char *name, vk_fn real) {
+  if (!real) return real;
+  if (!strcmp(name, "vkCreateGraphicsPipelines")) { vk_real_pipelines = (void *)real; return (vk_fn)vk_pipelines; }
+  if (!strcmp(name, "vkCmdSetViewport")) { vk_real_viewport = (void *)real; return (vk_fn)vk_viewport; }
+  if (!strcmp(name, "vkCmdSetViewportWithCount") || !strcmp(name, "vkCmdSetViewportWithCountEXT")) { vk_real_viewport_n = (void *)real; return (vk_fn)vk_viewport_n; }
+  if (!strcmp(name, "vkCmdSetScissor")) { vk_real_scissor = (void *)real; return (vk_fn)vk_scissor; }
+  if (!strcmp(name, "vkCmdSetScissorWithCount") || !strcmp(name, "vkCmdSetScissorWithCountEXT")) { vk_real_scissor_n = (void *)real; return (vk_fn)vk_scissor_n; }
+  for (int k = 0; vk_result_names[k] && k < VK_R_MAX; k++) if (!strcmp(name, vk_result_names[k])) { vk_r[k].name = vk_result_names[k]; vk_r[k].real = real; return (vk_fn)vk_slots[k][0]; }
+  for (int k = 0; vk_command_names[k] && k < VK_C_MAX; k++) if (!strcmp(name, vk_command_names[k])) { vk_c[k].name = vk_command_names[k]; vk_c[k].real = real; return (vk_fn)vk_slots[k][1]; }
+  return real;
+}
+EXPORT vk_fn vkGetDeviceProcAddr(void *dev, const char *name) { return vk_wrap_device(name, vk_real_gdpa(dev, name)); }
+EXPORT vk_fn vkGetInstanceProcAddr(void *inst, const char *name) {
+  vk_fn f = vk_real_gipa(inst, name);
+  if (!f) return f;
+  if (!strcmp(name, "vkEnumerateDeviceExtensionProperties")) { vk_real_enum_ext = (void *)f; return (vk_fn)vk_enum_ext; }
+  if (!strcmp(name, "vkGetDeviceProcAddr")) return (vk_fn)vkGetDeviceProcAddr;
+  return f;
+}
+EXPORT void vkpass_report(const char *when) {
+  if (!vk_real_gipa) return;
+  unsigned long binds = 0, passes = 0;
+  for (int k = 0; k < VK_C_MAX; k++) if (vk_c[k].name) { if (!strcmp(vk_c[k].name, "vkCmdBindPipeline")) binds += vk_c[k].calls; else if (!strncmp(vk_c[k].name, "vkCmdBegin", 10)) passes += vk_c[k].calls; }
+  glog("%s: pipelines created %lu, pipeline binds %lu, render passes begun %lu, draws issued %lu, failed calls %lu", when, vk_n.pipelines, binds, passes, vk_n.draws, vk_n.failed);
+}
+/* vulkan_library: the handle of the device's Vulkan library. Returns 1 when the pass-through can be used. */
+EXPORT int vkpass_init(void *vulkan_library) {
+  vk_real_gipa = (vk_fn (*)(void *, const char *))dlsym(vulkan_library, "vkGetInstanceProcAddr");
+  vk_real_gdpa = (vk_fn (*)(void *, const char *))dlsym(vulkan_library, "vkGetDeviceProcAddr");
+  if (!vk_real_gipa || !vk_real_gdpa) { vk_real_gipa = 0; return 0; }
+  vk_hide = getenv("RECOMP_VK_HIDE"); if (vk_hide && !*vk_hide) vk_hide = 0;
+  vk_log_n = getenv("RECOMP_VK_LOG") ? atoi(getenv("RECOMP_VK_LOG")) : 0;
+  glog("pass-through in place%s%s", vk_hide ? "; extensions to hide: " : "", vk_hide ? vk_hide : "");
+  return 1;
+}

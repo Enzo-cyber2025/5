@@ -52,6 +52,7 @@ $CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$EXE\"" \
   -Wl,-u,ANativeActivity_onCreate -Wl,-z,max-page-size=16384 -landroid -llog -lm -ldl \
   -o "$W/lib/arm64-v8a/libets2.so" > "$W/link.err" 2>&1
 rc=$?
+$CC -shared -O1 $CF "$RT"/vk_pass.c -Wl,-z,max-page-size=16384 -ldl -o "$W/lib/arm64-v8a/libvkpass.so" >> "$W/link.err" 2>&1 || echo "the Vulkan pass-through library did not build"
 {
   echo "link exit: $rc in $(( $(date +%s) - t0 )) s"
   head -c 4000 "$W/link.err"

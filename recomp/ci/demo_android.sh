@@ -47,9 +47,10 @@ A() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
   echo "vulkan driver on this Android: $(A cmd gpu vkjson | grep -m1 -o '"driverName" : "[^"]*"') $(A cmd gpu vkjson | grep -m1 -o '"deviceName" : "[^"]*"')"
   echo "data as the device sees it: $(A ls /data/local/tmp/ets2demo | head -20 | tr '\n' ' ')"
 } >> "$LOG" 2>&1
+A cmd gpu vkjson | head -c 400000 > "$OUT/vulkan-device.json.txt" 2>/dev/null   # the device's Vulkan features, limits and extensions
 A settings put global hide_error_dialogs 1; A settings put secure immersive_mode_confirmations confirmed
 sleep 6
-printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "MESA_DEBUG=1" "RECOMP_MIN_FPS=${RECOMP_MIN_FPS:-12}" ${ANDROID_ENV:-} > "$W/ets2-env.txt"   # the Vulkan driver of this test device is a software one
+printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "MESA_DEBUG=1" "RECOMP_VK_LOG=${RECOMP_VK_LOG:-8}" "RECOMP_MIN_FPS=${RECOMP_MIN_FPS:-12}" ${ANDROID_ENV:-} > "$W/ets2-env.txt"   # the Vulkan driver of this test device is a software one
 adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1; A chmod 644 /data/local/tmp/ets2-env.txt
 adb logcat -c
 t0=$(date +%s)
@@ -102,6 +103,10 @@ PY
     echo "--- OpenGL"
     grep -E '^\[gl\] (OpenGL on the host|OSMesa|EGL|context|no |cannot|wgl)' "$W/recomp.log" | sort -u | head -6 | cut -c1-220
     grep -E '^\[gl\] (self-test|extensions)' "$W/recomp.log" | tail -3 | cut -c1-900
+    echo "--- Vulkan, as Mesa uses it"
+    grep -E '^\[vk\]' "$W/recomp.log" | grep -v '^\[vk\] vkext' | head -60 | cut -c1-700
+    grep -E '^\[vk\] so far' "$W/recomp.log" | tail -1
+    echo "--- OpenGL frames"
     grep -E '^\[gl\] frame [0-9]' "$W/recomp.log" | tail -2
     grep -E '^\[gl\] frames' "$W/recomp.log" | tail -2
     echo "--- settings given to the app"; tr '\n' ' ' < "$W/ets2-env.txt"; echo
