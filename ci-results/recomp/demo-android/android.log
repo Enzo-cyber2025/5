@@ -12,7 +12,7 @@ install: Success
 install took 1 s
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
 live session: quit requested
---- end of the session: second 87, app running: no
+--- end of the session: second 185, app running: yes
 --- app (logcat)
 --------- beginning of main
 RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
@@ -21,4 +21,10 @@ RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/local/tmp/ets2de
 RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
 RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_FRAMES 1
+RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
+RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
 --- crashes reported by Android
