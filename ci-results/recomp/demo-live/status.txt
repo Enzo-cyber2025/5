@@ -1,14 +1,14 @@
-ANDROID session second: 287 of 5100; app running: yes; screenshots published: 14
+ANDROID session second: 310 of 5100; app running: yes; screenshots published: 15
 commands taken so far: 40
 --- last input commands
-second 271: done: wait 4
-second 271: done: tap 737 382
 second 275: done: wait 4
 second 275: done: tap 858 310
 second 279: done: wait 4
 second 279: done: tap 526 382
 second 283: done: wait 4
 second 283: done: tap 626 499
+second 303: done: wait 20
+second 303: done: tap 421 419
 --- app (logcat)
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_PAD input devices: 1, controller attached: no
@@ -92,37 +92,32 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 1700 (6.6 per second over the last 100; the program's clock runs at 0.49 of real time)
 [gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 1900 (6.4 per second over the last 100; the program's clock runs at 0.54 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:37.954 : uset g_adviser_running_message "1"
-00:02:37.954 : uset g_adviser_auto_parking "1"
-00:02:37.954 : uset g_adviser_keep_hidden "0"
-00:02:37.954 : uset g_adviser "1"
-00:02:37.954 : uset g_desktop_tutorial "1"
-00:02:37.954 : uset g_tutorial "1"
-00:02:37.954 : uset g_fatigue "1"
-00:02:37.954 : uset g_time_zones "0"
-00:02:37.954 : uset g_police "1"
-00:02:37.954 : uset g_subtitles "0"
-00:02:37.954 : uset g_clock_24 "1"
-00:02:38.508 : [inp] Device change detected
+00:02:48.536 : [inp] Applying input.steer.xinput.gamepad
+00:02:48.536 : [inp] Applying input.pedals.xinput.gamepad
+00:02:48.536 : [inp] Applying input.clutch.default
+00:02:48.537 : [inp] Applying input.look.xinput.gamepad
+00:02:48.537 : [inp] Applying input.gearbox.updown.xinput.gamepad
+00:02:48.537 : [inp] Applying input.gearbox.drive.default
+00:02:48.537 : [inp] Applying input.gearbox.hshifter.default
+00:02:48.538 : [inp] Applying input.gearbox.hshifter.switch.default
+00:02:48.538 : [inp] Applying input.menu.xinput.gamepad
+00:02:48.539 : [inp] Applying input.misc.xinput.gamepad
+00:02:48.539 : [inp] Applying input.info.xinput.gamepad
+00:02:48.539 : H-shifter HW not detected
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
@@ -132,6 +127,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
+[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.416, average level 0.0999 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1900 (6.4 per second over the last 100; the program's clock runs at 0.54 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,779)
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.432, average level 0.0534 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
