@@ -1,4 +1,4 @@
-ANDROID session second: 1078 of 5100; app running: yes; screenshots published: 50
+ANDROID session second: 1100 of 5100; app running: yes; screenshots published: 51
 commands taken so far: 80
 --- last input commands
 second 900: done: hold 1197 637 60000
@@ -92,17 +92,17 @@ RECOMP_FRAMES 4000
 --- OpenGL frames
 [gl] frame 3500: sampled pixels that are not black: 250 of 256 in the OSMesa buffer, 250 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 252 of 256
 [gl] frame 4000: sampled pixels that are not black: 219 of 256 in the OSMesa buffer, 219 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
-[gl] frames presented: 4100 (1.7 per second over the last 100; the program's clock runs at 0.12 of real time)
 [gl] frames presented: 4200 (1.6 per second over the last 100; the program's clock runs at 0.12 of real time)
+[gl] frames presented: 4300 (1.6 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
- 116 dev.recomp.ets2
-44.0 dev.recomp.ets2
+80.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:04:08.589 : Sector force started.
@@ -118,9 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:28.594 : Nothing to activate
 00:05:28.669 : Nothing to activate
 --- runtime, last lines
-[gl] frames presented: 4100 (1.7 per second over the last 100; the program's clock runs at 0.12 of real time)
-[audio] 970 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.111, average level 0.0193 (1.0 is full scale), played through AAudio
-[audio] 980 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.027, average level 0.0064 (1.0 is full scale), played through AAudio
 [audio] 990 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.031, average level 0.0066 (1.0 is full scale), played through AAudio
 [audio] 1000 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.102, average level 0.0075 (1.0 is full scale), played through AAudio
 [audio] 1010 s of sound from the program so far, 0.4 s of gaps; last 10 s: peak level 0.150, average level 0.0192 (1.0 is full scale), played through AAudio
@@ -132,6 +129,9 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 1049 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.214, average level 0.0454 (1.0 is full scale), played through AAudio
 [audio] 1059 s of sound from the program so far, 0.6 s of gaps; last 10 s: peak level 0.370, average level 0.1023 (1.0 is full scale), played through AAudio
 [audio] 1069 s of sound from the program so far, 0.7 s of gaps; last 10 s: peak level 0.307, average level 0.0809 (1.0 is full scale), played through AAudio
+[audio] 1079 s of sound from the program so far, 0.7 s of gaps; last 10 s: peak level 0.291, average level 0.0759 (1.0 is full scale), played through AAudio
+[audio] 1089 s of sound from the program so far, 0.9 s of gaps; last 10 s: peak level 0.340, average level 0.0296 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4300 (1.6 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
