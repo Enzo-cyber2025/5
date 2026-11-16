@@ -1,18 +1,20 @@
 machine: aarch64, 4 cores, cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-lift exit: 0 in 107 s
+lift exit: 0 in 111 s
 generated C files: 306
 generated C bytes: 279009076
-compile time: 454 s at -O1; files that fell back to -O0: 0
+compile time: 452 s at -O1; files that fell back to -O0: 0
 objects: 306
 files that failed to compile: 0
 library fmod.dll: 1826304 bytes, sha256 abe848823afbe26d651e47874982033b809ad68ff99a7e7af97eb489ced5b47c
 rebase: 0x180000000 -> 0x190000000, 2817 addresses moved
 library fmod.dll: lift exit 0 in 7 s; 4272 functions, 305146 instructions, 3188 without translation {'vmovaps': 329, 'vmovss': 211, 'vmovups': 203, 'vmulss': 130, 'vmulps': 110, 'vmovdqu': 95, 'vxorps': 93, 'vshufps': 84, 'vmovq': 82, 'movsldup': 76, 'vcvtsi2ss': 74, 'vmulsd': 69}, 1093 exports, thread-local data: True
-library fmod.dll: strip: 1258923 instruction bytes blanked out of 1299174 bytes of code sections; 38108 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
-library fmod.dll: compiled in 43 s, 15 objects
+library fmod.dll: strip: 165 tables that the program reads from inside its code sections are kept (10245 bytes)
+library fmod.dll: strip: 1258910 instruction bytes blanked out of 1299174 bytes of code sections; 38118 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
+library fmod.dll: compiled in 45 s, 15 objects
 library fmodstudio.dll: 1436672 bytes, sha256 9555602ba900dd45c207833b0947b8eaadb3b2055cf1ce70dc7739477c9eff16
 rebase: 0x180000000 -> 0x1a0000000, 3689 addresses moved
 library fmodstudio.dll: lift exit 0 in 7 s; 4999 functions, 293257 instructions, 454 without translation {'vmovdqa': 45, 'vmovd': 41, 'vmulsd': 38, 'vfmadd213sd': 20, 'vpand': 19, 'vmovsd': 16, 'vmulss': 15, 'vaddsd': 14, 'vmovapd': 13, 'vaddss': 13, 'vmovq': 13, 'vsubsd': 13}, 357 exports, thread-local data: True
+library fmodstudio.dll: strip: 35 tables that the program reads from inside its code sections are kept (1476 bytes)
 library fmodstudio.dll: strip: 1066499 instruction bytes blanked out of 1104156 bytes of code sections; 36764 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
 library fmodstudio.dll: compiled in 26 s, 17 objects
 machine: aarch64, 4 cores, cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
@@ -21,9 +23,9 @@ library fmod.dll: already compiled (cache), 15 objects
 library fmodstudio.dll: already compiled (cache), 17 objects
 recompiled libraries linked in: 2
 link exit: 0 in 14 s
-recompiled binary: 168749408 bytes, AArch64
+recompiled binary: 168819048 bytes, AArch64
 Windows functions imported by the game: 718; provided by the runtime: 408; missing: 310
-library fmod.dll imports 141 functions: 0 from a recompiled library, 124 provided by the runtime, 17 missing
+library fmod.dll imports 141 functions: 0 from a recompiled library, 125 provided by the runtime, 16 missing
 library fmodstudio.dll imports 206 functions: 119 from a recompiled library, 85 provided by the runtime, 2 missing
 game directory: 14 files, 5943 MiB
 graphics settings file written: 48 lines, 3D scale 0.5

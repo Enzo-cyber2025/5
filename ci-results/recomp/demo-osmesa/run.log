@@ -1,4 +1,4 @@
-run exit: 137 (still running when the time limit was reached)
+run exit: 70
 Windows API calls traced: 300; distinct missing functions called: 0
 --- missing Windows functions the game called (it got 0 back)
 --- crash / fatal
@@ -13,140 +13,230 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [recomp] Windows API calls so far: 19459. Last 256:
 [message-box] Message: Warning: Failed to create cursor.
 [recomp] Windows API calls so far: 19541. Last 256:
+[recomp] fatal: instruction not translated yet at 0x1900c1139: fxsave
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x1410b1030
+[recomp] Windows API calls so far: 2098857. Last 256:
+[reg] rax=0xce4a275e7f1b rcx=0xff6b47dffdb8 rdx=0xff6c9315c5a0 rbx=0xff6c93105f38
+[reg] rsp=0xff6b47dffad0 rbp=0xff6c9315c5a0 rsi=0 rdi=0xff6c93105f38
+[reg] r8=0x400 r9=0x2 r10=0xff6c930edb68 r11=0xff6b47dffd98
+[reg] r12=0 r13=0 r14=0x400 r15=0x5
+--- crash site in the original program
+function 0x1410b1030, first 60 instructions:
+  1410b1030: cmp edx, 0xf
+  1410b1033: je 0x1410b1081
+  1410b1035: cmp edx, 0x15
+  1410b1038: je 0x1410b1077
+  1410b103a: cmp edx, 0x24
+  1410b103d: je 0x1410b1060
+  1410b103f: cmp dword ptr [rcx + 0x14], 0
+  1410b1043: jne 0x1410b1050
+  1410b1045: cmp edx, 0x1c
+  1410b1048: jne 0x1410b1050
+  1410b104a: mov eax, 0x3b
+  1410b104f: ret 
+  1410b1050: lea rax, [rip - 0xf7a6d7]
+  1410b1057: mov qword ptr [rcx], rax
+  1410b105a: mov eax, 0xffffffff
+  1410b105f: ret 
+  1410b1060: lea rax, [rip + 0x359]
+  1410b1067: mov dword ptr [rcx + 0xc], 0x27
+  1410b106e: mov qword ptr [rcx], rax
+  1410b1071: mov eax, 0x2e
+  1410b1076: ret 
+  1410b1077: lea rax, [rip - 0x9e]
+  1410b107e: mov qword ptr [rcx], rax
+  1410b1081: mov eax, 0x27
+  1410b1086: ret 
+  1410b1087: int3 
+  1410b1088: int3 
+  1410b1089: int3 
+  1410b108a: int3 
+  1410b108b: int3 
+  1410b108c: int3 
+  1410b108d: int3 
+  1410b108e: int3 
+  1410b108f: int3 
+  1410b1090: lea eax, [rdx - 0xf]
+  1410b1093: cmp eax, 0x1a
+  1410b1096: ja 0x1410b1107
+  1410b1098: lea r9, [rip - 0x10b109f]
+  1410b109f: cdqe 
+  1410b10a1: movzx eax, byte ptr [r9 + rax + 0x10b1144]
+  1410b10aa: mov r8d, dword ptr [r9 + rax*4 + 0x10b1128]
+  1410b10b2: add r8, r9
+  1410b10b5: jmp r8
+  1410b10b8: mov eax, 0x27
+  1410b10bd: ret 
+  1410b10be: inc dword ptr [rcx + 8]
+  1410b10c1: mov eax, 0x2c
+  1410b10c6: ret 
+  1410b10c7: lea rax, [rip + 0x92]
+  1410b10ce: mov qword ptr [rcx], rax
+  1410b10d1: mov eax, 0x33
+  1410b10d6: ret 
+  1410b10d7: lea rax, [rip + 0x82]
+  1410b10de: mov qword ptr [rcx], rax
+  1410b10e1: mov eax, 0x35
+  1410b10e6: ret 
+  1410b10e7: lea rax, [rip + 0x72]
+  1410b10ee: mov qword ptr [rcx], rax
+  1410b10f1: mov eax, 0x34
+  1410b10f6: ret 
 --- Windows API calls right before the last message or stop
-      1 [recomp] Windows API calls so far: 19541. Last 256:
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      4 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      5 [tail] KERNEL32.dll!HeapFree
-     11 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      6 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!WakeAllConditionVariable
-      3 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!OutputDebugStringW
-      2 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] USER32.dll!MessageBoxW
-      6 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      4 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      2 [tail] KERNEL32.dll!HeapFree
-      3 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!WideCharToMultiByte
-      4 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      5 [tail] KERNEL32.dll!HeapFree
-     11 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      6 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      3 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!OutputDebugStringW
-      2 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      1 [tail] USER32.dll!MessageBoxW
-      6 [tail] KERNEL32.dll!HeapFree
-      5 [tail] KERNEL32.dll!HeapAlloc
-      5 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!EnterCriticalSection
-      1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] KERNEL32.dll!WaitForSingleObject
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
       1 [tail] KERNEL32.dll!EnterCriticalSection
       1 [tail] KERNEL32.dll!LeaveCriticalSection
-      1 [tail] KERNEL32.dll!WakeAllConditionVariable
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!GetSystemTimeAsFileTime
-      5 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!GetLastError
-      1 [tail] KERNEL32.dll!SetLastError
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      3 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      1 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] KERNEL32.dll!HeapAlloc
-      1 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapAlloc
-      2 [tail] KERNEL32.dll!MultiByteToWideChar
-      2 [tail] KERNEL32.dll!HeapFree
-      1 [tail] USER32.dll!MessageBoxW
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] WINMM.dll!timeGetTime
+      1 [tail] KERNEL32.dll!Sleep
+      1 [tail] WS2_32.dll!WSAResetEvent
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!AcquireSRWLockExclusive
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!ReleaseSRWLockExclusive
+      1 [tail] WS2_32.dll!WSAWaitForMultipleEvents
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!QueryPerformanceCounter
+      1 [tail] KERNEL32.dll!QueryPerformanceFrequency
+      1 [tail] KERNEL32.dll!Sleep
 --- program output (stdout), last part
+
+[recomp] fatal: instruction not translated yet at 0x1900c1139: fxsave
 
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
@@ -177,18 +267,6 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [gl] ext: KHR_context_flush_control KHR_debug KHR_no_error KHR_parallel_shader_compile KHR_robust_buffer_access_behavior KHR_robustness KHR_texture_compression_astc_ldr KHR_texture_compression_astc_sliced_3d MESA_pack_invert MESA_shader_integer_functions 
 [gl] ext: MESA_texture_signed_rgba NVX_gpu_memory_info NV_conditional_render NV_copy_image NV_depth_clamp NV_fragment_shader_interlock NV_packed_depth_stencil NV_shader_atomic_float NV_shader_atomic_int64 NV_texture_barrier OES_EGL_image S3_s3tc 
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
-[gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[gl] frames presented: 3000 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3100 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3200 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
 --- runtime log, first part
 [w32] SetCurrentDirectory C:\game\bin\win_x64
 [w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
@@ -253,37 +331,12 @@ Windows API calls traced: 300; distinct missing functions called: 0
 [w32] module not provided: winhttp.dll
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
-[w32] CoCreateInstance: class BCDE0395 not provided
-[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
-[w32] module not provided: tobii_gameintegration_x64.dll
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
-[w32] module not provided: RzChromaSDK64.dll
-[w32] CoCreateInstance: class 05921124 not provided
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
-[w32] FindFirstFile C:/game/readme.rtf -> found
-[w32] CoCreateInstance: class 00021401 not provided
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[w32] input: click 787 533   [second 75.0; program clock 73.0 s; pointer 640,360 (program's 0,0); frames 1857; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] audio: the program asked for the sound devices (Core Audio)
+[w32] audio: the program opened the output: 48000 Hz, 2 channels, 32-bit float, buffer of 4095 frames (85 ms), flags 0x40000
+[w32] audio: the program started the output stream
+[w32] audio: this system has no AAudio (libaaudio.so not found); samples are measured and not played
+[w32] module not provided: ext-ms-win-kernel32-package-current-l1-1-0
+[w32] module not provided: ext-ms-win-kernel32-package-current-l1-1-0
 --- DirectInput
 [w32] DirectInput8Create: version 0x800
 [w32] DirectInput8Create: version 0x800
@@ -294,126 +347,126 @@ Windows API calls traced: 300; distinct missing functions called: 0
 CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
 eadpoolTimerCallbacks 
 --- runtime log, last part
-[vk] vkCmdSetStencilTestEnable(0, 0xa018223c, 0, 0x8435bc4c, 0xf288435b)
-[vk] vkCmdSetFrontFace(0, 0xa018235c, 0, 0x840044bc, 0x7)
-[vk] vkCmdSetCullMode(0, 0xa01823bc, 0, 0x843c8f0c, 0x7)
-[vk] vkCmdSetPrimitiveTopology(0x3, 0xa01822fc, 0x2f426d4, 0x843c1630, 0xb83c3a08)
-[vk] vkCmdSetPrimitiveRestartEnable(0, 0xa018208c, 0, 0x840a6aac, 0xb83c3a08)
-[vk] vkCmdSetRasterizerDiscardEnable(0, 0xa018241c, 0xba26bc90, 0x84003f3c, 0xb83c3a08)
-[vk] vkCmdBeginRendering(0xba0f5208, 0xba0f2b60, 0xa018250c, 0, 0x840a4ab0)
-[vk] vkCmdBindPipeline(0, 0x841743a0, 0xa018253c, 0, 0xba0f48e4)
+[gl] ext: ARB_copy_image ARB_cull_distance ARB_debug_output ARB_depth_buffer_float ARB_depth_clamp ARB_derivative_control ARB_direct_state_access ARB_draw_buffers ARB_draw_buffers_blend ARB_draw_elements_base_vertex ARB_draw_indirect ARB_draw_instanced ARB_enhanced_layouts 
+[gl] ext: ARB_explicit_attrib_location ARB_explicit_uniform_location ARB_fragment_coord_conventions ARB_fragment_layer_viewport ARB_fragment_shader ARB_fragment_shader_interlock ARB_framebuffer_no_attachments ARB_framebuffer_object ARB_framebuffer_sRGB ARB_get_program_binary 
+[gl] ext: ARB_get_texture_sub_image ARB_gl_spirv ARB_gpu_shader5 ARB_gpu_shader_fp64 ARB_gpu_shader_int64 ARB_half_float_pixel ARB_half_float_vertex ARB_indirect_parameters ARB_instanced_arrays ARB_internalformat_query ARB_internalformat_query2 ARB_invalidate_subdata 
+[gl] ext: ARB_map_buffer_alignment ARB_map_buffer_range ARB_multi_bind ARB_multi_draw_indirect ARB_occlusion_query2 ARB_parallel_shader_compile ARB_pipeline_statistics_query ARB_pixel_buffer_object ARB_point_sprite ARB_polygon_offset_clamp ARB_post_depth_coverage 
+[gl] ext: ARB_program_interface_query ARB_provoking_vertex ARB_query_buffer_object ARB_robust_buffer_access_behavior ARB_robustness ARB_sample_shading ARB_sampler_objects ARB_seamless_cube_map ARB_seamless_cubemap_per_texture ARB_separate_shader_objects 
+[gl] ext: ARB_shader_atomic_counter_ops ARB_shader_atomic_counters ARB_shader_ballot ARB_shader_bit_encoding ARB_shader_clock ARB_shader_draw_parameters ARB_shader_group_vote ARB_shader_image_load_store ARB_shader_image_size ARB_shader_objects ARB_shader_precision 
+[gl] ext: ARB_shader_stencil_export ARB_shader_storage_buffer_object ARB_shader_subroutine ARB_shader_texture_image_samples ARB_shader_texture_lod ARB_shader_viewport_layer_array ARB_shading_language_420pack ARB_shading_language_include ARB_shading_language_packing 
+[gl] ext: ARB_sparse_buffer ARB_sparse_texture ARB_spirv_extensions ARB_stencil_texturing ARB_sync ARB_tessellation_shader ARB_texture_barrier ARB_texture_buffer_object ARB_texture_buffer_object_rgb32 ARB_texture_buffer_range ARB_texture_compression_bptc 
+[gl] ext: ARB_texture_compression_rgtc ARB_texture_cube_map_array ARB_texture_filter_anisotropic ARB_texture_filter_minmax ARB_texture_float ARB_texture_gather ARB_texture_mirror_clamp_to_edge ARB_texture_multisample ARB_texture_non_power_of_two ARB_texture_query_levels 
+[gl] ext: ARB_texture_query_lod ARB_texture_rectangle ARB_texture_rg ARB_texture_rgb10_a2ui ARB_texture_stencil8 ARB_texture_storage ARB_texture_storage_multisample ARB_texture_swizzle ARB_texture_view ARB_timer_query ARB_transform_feedback2 ARB_transform_feedback3 
+[gl] ext: ARB_transform_feedback_instanced ARB_transform_feedback_overflow_query ARB_uniform_buffer_object ARB_vertex_array_bgra ARB_vertex_array_object ARB_vertex_attrib_64bit ARB_vertex_attrib_binding ARB_vertex_buffer_object ARB_vertex_shader ARB_vertex_type_10f_11f_11f_rev 
+[gl] ext: ARB_vertex_type_2_10_10_10_rev ARB_viewport_array ATI_blend_equation_separate ATI_meminfo ATI_texture_float EXT_EGL_image_storage EXT_EGL_sync EXT_abgr EXT_blend_equation_separate EXT_debug_label EXT_demote_to_helper_invocation EXT_draw_buffers2 EXT_draw_instanced 
+[gl] ext: EXT_framebuffer_blit EXT_framebuffer_multisample EXT_framebuffer_multisample_blit_scaled EXT_framebuffer_object EXT_framebuffer_sRGB EXT_memory_object EXT_memory_object_fd EXT_packed_depth_stencil EXT_packed_float EXT_pixel_buffer_object EXT_polygon_offset_clamp 
+[gl] ext: EXT_provoking_vertex EXT_shader_image_load_formatted EXT_shader_integer_mix EXT_texture_array EXT_texture_compression_dxt1 EXT_texture_compression_rgtc EXT_texture_compression_s3tc EXT_texture_filter_anisotropic EXT_texture_integer EXT_texture_sRGB 
+[gl] ext: EXT_texture_sRGB_decode EXT_texture_shared_exponent EXT_texture_snorm EXT_texture_swizzle EXT_timer_query EXT_transform_feedback EXT_vertex_array_bgra EXT_vertex_attrib_64bit IBM_multimode_draw_arrays KHR_blend_equation_advanced KHR_blend_equation_advanced_coherent 
+[gl] ext: KHR_context_flush_control KHR_debug KHR_no_error KHR_parallel_shader_compile KHR_robust_buffer_access_behavior KHR_robustness KHR_texture_compression_astc_ldr KHR_texture_compression_astc_sliced_3d MESA_pack_invert MESA_shader_integer_functions 
+[gl] ext: MESA_texture_signed_rgba NVX_gpu_memory_info NV_conditional_render NV_copy_image NV_depth_clamp NV_fragment_shader_interlock NV_packed_depth_stencil NV_shader_atomic_float NV_shader_atomic_int64 NV_texture_barrier OES_EGL_image S3_s3tc 
+[vk] vkCmdBeginRendering(0x920f5908, 0x920f3260, 0x67fc250c, 0x1, 0x5c001270)
+[vk] vkCmdSetColorWriteEnableEXT(0x8, 0x86fed418, 0x86fed418, 0x67fc21dc, 0)
+[vk] vkCmdSetColorWriteEnableEXT(0x8, 0xa475b868, 0xa475b868, 0x67fc21dc, 0)
+[vk] vkCmdSetColorWriteEnableEXT(0x8, 0xa475b548, 0xa475b548, 0x67fc21dc, 0)
+[vk] vkCmdSetColorWriteEnableEXT(0x8, 0xa475b558, 0xa475b558, 0x67fc21dc, 0)
+[vk] vkCmdBeginRendering(0x920f5908, 0x920f3260, 0x67fc250c, 0x1, 0x5c0042f0)
+[vk] pipeline 1 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 37 depth 129 stencil 129] 
+[vk] vkCmdBindPipeline(0, 0x5c0a8540, 0x67fc253c, 0, 0x904ec2f0)
 [vk] vkCmdSetViewportWithCount: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
-[vk] vkCmdSetDepthBoundsTestEnable(0, 0xa01821ac, 0, 0x84003f40, 0xaefebf77)
-[vk] vkCmdSetDepthTestEnable(0, 0xa018229c, 0, 0x843b914c, 0xaefebf77)
-[vk] vkCmdSetDepthCompareOp(0, 0xa018214c, 0, 0x840a754c, 0xaefebf77)
-[vk] vkCmdSetStencilTestEnable(0, 0xa018223c, 0, 0x840043cc, 0xf2884004)
-[vk] vkCmdSetFrontFace(0, 0xa018235c, 0, 0x8400411c, 0x7)
-[vk] vkCmdSetCullMode(0, 0xa01823bc, 0, 0x843df37c, 0x7)
-[vk] vkCmdSetPrimitiveTopology(0x3, 0xa01822fc, 0x2f426d4, 0x84322800, 0xb83c3a08)
-[vk] vkCmdSetPrimitiveRestartEnable(0, 0xa018208c, 0, 0x840b153c, 0xb83c3a08)
-[vk] vkCmdSetRasterizerDiscardEnable(0, 0xa018241c, 0xba26bc90, 0x8416db7c, 0xb83c3a08)
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0x67fc21ac, 0, 0x5c0a3b60, 0x86febf77)
+[vk] vkCmdSetDepthTestEnable(0, 0x67fc229c, 0, 0x5c0ab3ac, 0x86febf77)
+[vk] vkCmdSetDepthCompareOp(0, 0x67fc214c, 0, 0x5c0ab42c, 0x86febf77)
+[vk] vkCmdSetDepthWriteEnable(0, 0x67fc20ec, 0x7, 0x5c0ab3ec, 0x5c0008e0)
+[vk] vkCmdSetStencilTestEnable(0, 0x67fc223c, 0, 0x5c0aac1c, 0x5c0008e0)
+[vk] vkCmdSetFrontFace(0, 0x67fc235c, 0x81, 0x5c0a40bc, 0x50)
+[vk] vkCmdSetCullMode(0, 0x67fc23bc, 0x81, 0x5c0a55fc, 0x40)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0x67fc22fc, 0x2ef426d4, 0x5c0b2ad0, 0x5c0008e0)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0x67fc208c, 0, 0x5c16893c, 0x40)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0x67fc241c, 0x9227c850, 0x5c16897c, 0x40)
+[vk] vkCmdSetDepthWriteEnable(0, 0xa4a50b50, 0, 0x67fc20ec, 0)
+[vk] vkCmdSetDepthWriteEnable(0, 0xa4a50b50, 0, 0x67fc20ec, 0)
+[vk] vkCmdSetDepthWriteEnable(0, 0xa4a50b50, 0, 0x67fc20ec, 0)
+[vk] vkCmdBeginRendering(0x920f5908, 0x920f3260, 0x67fc250c, 0, 0x5c072ce0)
+[vk] vkCmdBindPipeline(0, 0x5c0a8540, 0x67fc253c, 0, 0x904c81e0)
+[vk] vkCmdSetViewportWithCount: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0x67fc21ac, 0, 0x5c1688b0, 0xf6b5c168)
+[vk] vkCmdSetDepthTestEnable(0, 0x67fc229c, 0, 0x5c16893c, 0xf6b5c168)
+[vk] vkCmdSetDepthCompareOp(0, 0x67fc214c, 0, 0x5c16897c, 0xf6b5c168)
+[vk] vkCmdSetDepthWriteEnable(0, 0x67fc20ec, 0, 0x5c1689bc, 0xf6b5c168)
+[vk] vkCmdSetStencilTestEnable(0, 0x67fc223c, 0, 0x5c1689fc, 0xf6b5c168)
+[vk] vkCmdSetFrontFace(0, 0x67fc235c, 0x5c168a00, 0x5c168a4c, 0x50)
+[vk] vkCmdSetCullMode(0, 0x67fc23bc, 0, 0x5c15dcdc, 0x50)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0x67fc22fc, 0x2ef426d4, 0x5c0a6d70, 0x55)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0x67fc208c, 0, 0x5c15da5c, 0x55)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0x67fc241c, 0x9226c2e0, 0x5c0aac1c, 0xf6b5c0aa)
+[vk] vkCmdSetDepthWriteEnable(0, 0xa4a50b50, 0, 0x67fc20ec, 0)
+[vk] vkCmdBeginRendering(0x920f5908, 0x920f3260, 0x67fc250c, 0, 0x5c0b13c0)
+[vk] pipeline 2 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 37 depth 129 stencil 129] 
+[vk] vkCmdBindPipeline(0, 0x5c174450, 0x67fc253c, 0, 0x904ec2f0)
+[vk] vkCmdSetViewportWithCount: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0x67fc21ac, 0, 0x5c3bdea0, 0x86febf77)
+[vk] vkCmdSetDepthTestEnable(0, 0x67fc229c, 0, 0x5c3eafec, 0x86febf77)
+[vk] vkCmdSetDepthCompareOp(0, 0x67fc214c, 0, 0x5c3b746c, 0x86febf77)
+[vk] vkCmdSetStencilTestEnable(0, 0x67fc223c, 0, 0x5c003e0c, 0x5c0008e0)
+[vk] vkCmdSetFrontFace(0, 0x67fc235c, 0, 0x5c34f7dc, 0x7)
+[vk] vkCmdSetCullMode(0, 0x67fc23bc, 0, 0x5c0a3b5c, 0x7)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0x67fc22fc, 0x2ef426d4, 0x5c3b03c0, 0x921d1ae8)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0x67fc208c, 0x71, 0x5c0b1fec, 0x40)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0x67fc241c, 0x9226c2e0, 0x5c0b213c, 0x40)
+[vk] vkCmdBeginRendering(0x920f5908, 0x920f3260, 0x67fc250c, 0, 0x5c2fe5e0)
+[vk] vkCmdBindPipeline(0, 0x5c174450, 0x67fc253c, 0, 0x920f4fe4)
+[vk] vkCmdSetViewportWithCount: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0x67fc21ac, 0, 0x5c072cb0, 0x86febf77)
+[vk] vkCmdSetDepthTestEnable(0, 0x67fc229c, 0, 0x5c0b1fec, 0x86febf77)
+[vk] vkCmdSetDepthCompareOp(0, 0x67fc214c, 0, 0x5c0b213c, 0x86febf77)
+[vk] vkCmdSetStencilTestEnable(0, 0x67fc223c, 0, 0x5c3bd2fc, 0xf6b5c3bd)
+[vk] vkCmdSetFrontFace(0, 0x67fc235c, 0, 0x5c00427c, 0x7)
+[vk] vkCmdSetCullMode(0, 0x67fc23bc, 0, 0x5c34ff3c, 0x7)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0x67fc22fc, 0x2ef426d4, 0x5c2fcdf0, 0x921d1ae8)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0x67fc208c, 0, 0x5c0aac9c, 0x921d1ae8)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0x67fc241c, 0x9226c2e0, 0x5c00412c, 0x921d1ae8)
+[vk] vkCmdBeginRendering(0x920f5908, 0x920f3260, 0x67fc250c, 0, 0x5c0a5bf0)
+[vk] vkCmdBindPipeline(0, 0x5c174450, 0x67fc253c, 0, 0x920f4fe4)
+[vk] vkCmdSetViewportWithCount: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0x67fc21ac, 0, 0x5c0aaca0, 0x86febf77)
+[vk] vkCmdSetDepthTestEnable(0, 0x67fc229c, 0, 0x5c00412c, 0x86febf77)
+[vk] vkCmdSetDepthCompareOp(0, 0x67fc214c, 0, 0x5c00422c, 0x86febf77)
+[vk] vkCmdSetStencilTestEnable(0, 0x67fc223c, 0, 0x5c3388ac, 0xf6b5c338)
+[vk] vkCmdSetFrontFace(0, 0x67fc235c, 0, 0x5c1688fc, 0x7)
+[vk] vkCmdSetCullMode(0, 0x67fc23bc, 0, 0x5c3bde9c, 0x7)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0x67fc22fc, 0x2ef426d4, 0x5c0b18b0, 0xf6b5c2fc)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0x67fc208c, 0, 0x5c35b4fc, 0xf6b5c2fc)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0x67fc241c, 0x9226c2e0, 0x5c2fe92c, 0xf6b5c2fc)
 [vk] pipeline 3 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x8433c3f0, 0xa018253c, 0, 0xb84ec2f0)
+[vk] vkCmdBindPipeline(0, 0x5c3e7d40, 0x67fc253c, 0, 0x904ec2f0)
 [vk] vkCmdSetViewportWithCount: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissorWithCount: 1, first 0 0 1280 720
-[vk] vkCmdSetDepthBoundsTestEnable(0, 0xa01821ac, 0, 0x8416fa20, 0xaefebf77)
-[vk] vkCmdSetDepthTestEnable(0, 0xa018229c, 0, 0x8416f77c, 0xaefebf77)
-[vk] vkCmdSetDepthCompareOp(0, 0xa018214c, 0, 0x843d186c, 0xaefebf77)
-[vk] vkCmdSetStencilTestEnable(0, 0xa018223c, 0, 0x8415d9ac, 0x840008e0)
-[vk] vkCmdSetFrontFace(0x1, 0xa018235c, 0x61, 0x8436be7c, 0x50)
-[vk] vkCmdSetCullMode(0, 0xa01823bc, 0, 0x840a6aac, 0x50)
-[vk] vkCmdSetPrimitiveTopology(0x3, 0xa01822fc, 0x2f426d4, 0x840b1a10, 0x55)
-[vk] vkCmdSetPrimitiveRestartEnable(0, 0xa018208c, 0, 0x843e1bbc, 0x45)
-[vk] vkCmdSetRasterizerDiscardEnable(0, 0xa018241c, 0xba26bc90, 0x843e1bfc, 0x45)
+[vk] vkCmdSetDepthBoundsTestEnable(0, 0x67fc21ac, 0, 0x5c0b1470, 0x86febf77)
+[vk] vkCmdSetDepthTestEnable(0, 0x67fc229c, 0, 0x5c16fa0c, 0x86febf77)
+[vk] vkCmdSetDepthCompareOp(0, 0x67fc214c, 0, 0x5c16fcac, 0x86febf77)
+[vk] vkCmdSetStencilTestEnable(0, 0x67fc223c, 0, 0x5c16f8bc, 0x5c0008e0)
+[vk] vkCmdSetFrontFace(0x1, 0x67fc235c, 0x61, 0x5c3eb6cc, 0x50)
+[vk] vkCmdSetCullMode(0, 0x67fc23bc, 0, 0x5c003f5c, 0x50)
+[vk] vkCmdSetPrimitiveTopology(0x3, 0x67fc22fc, 0x2ef426d4, 0x5c0b3ba0, 0x50)
+[vk] vkCmdSetPrimitiveRestartEnable(0, 0x67fc208c, 0x7, 0x5c34a62c, 0x5c0008e0)
+[vk] vkCmdSetRasterizerDiscardEnable(0, 0x67fc241c, 0x9226c2e0, 0x5c3eb97c, 0x40)
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 [vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 8, draws issued 0, failed calls 0
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
-[w32] CoCreateInstance: class BCDE0395 not provided
-[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
-[w32] module not provided: tobii_gameintegration_x64.dll
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
-[w32] module not provided: RzChromaSDK64.dll
-[w32] CoCreateInstance: class 05921124 not provided
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
-[w32] FindFirstFile C:/game/readme.rtf -> found
-[w32] CoCreateInstance: class 00021401 not provided
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 9, draws issued 0, failed calls 0
-[gl] frames presented: 1
-[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 0, failed calls 0
-[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 0, failed calls 0
-[vk] pipeline 4 -> 0: flags 0x6000000 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] pipeline 5 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 57 depth 129 stencil 129] 
-[vk] pipeline 6 -> 0: flags 0x6000000 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 1000267003 1000267004 5 1000267009 1000267008 1000267006 1000267007 7 6 1000267011 1000267010 1000267001 1000267002 1000267000 1000352000 1000377004 1000377001 1000377000 1000455003 1000455016 1000455004 1000455019 1000455022 1000455020 1000455021 1000259000 1000455006 1000455005 1000377003 1000455009 1000455007 1000455008 1000455010 1000455011 1000455012 1000381000 ; chained: 1000044002[colour formats: 97 depth 129 stencil 129] 
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[gl] frames presented: 100 (12.7 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 200 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 300 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 400 (26.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 500 (26.2 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 8173, render passes begun 5622, draws issued 0, failed calls 0
-[gl] frames presented: 600 (25.9 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 700 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 800 (26.2 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 900 (26.2 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1000 (26.2 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 16673, render passes begun 11373, draws issued 0, failed calls 0
-[gl] frames presented: 1100 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1200 (26.2 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1300 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1400 (26.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1500 (26.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 1500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 25173, render passes begun 17125, draws issued 0, failed calls 0
-[gl] frames presented: 1600 (26.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1700 (26.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 1800 (26.1 per second over the last 100; the program's clock runs at 1.00 of real time)
-[w32] input: click 787 533   [second 75.0; program clock 73.0 s; pointer 640,360 (program's 0,0); frames 1857; since the last command: messages taken 0, longest wait 0 ms, waiting 0; SetCursorPos 9, GetCursorInfo 7, message pos/time 0, SetCapture 5, key state 3]
-[gl] frames presented: 1900 (26.0 per second over the last 100; the program's clock runs at 1.00 of real time)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[gl] frames presented: 2000 (13.1 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 34916, render passes begun 23229, draws issued 0, failed calls 0
-[gl] frames presented: 2100 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2200 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2300 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2400 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2500 (25.4 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 53416, render passes begun 28980, draws issued 0, failed calls 0
-[gl] frames presented: 2600 (25.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2700 (25.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2800 (25.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 2900 (25.3 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3000 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 64 of 256
-[vk] so far: pipelines created 9, pipeline binds 71916, render passes begun 34731, draws issued 0, failed calls 0
-[gl] frames presented: 3100 (25.6 per second over the last 100; the program's clock runs at 1.00 of real time)
-[gl] frames presented: 3200 (25.5 per second over the last 100; the program's clock runs at 1.00 of real time)
+[w32] audio: the program asked for the sound devices (Core Audio)
+[w32] audio: the program opened the output: 48000 Hz, 2 channels, 32-bit float, buffer of 4095 frames (85 ms), flags 0x40000
+[w32] audio: the program started the output stream
+[w32] audio: this system has no AAudio (libaaudio.so not found); samples are measured and not played
+[w32] module not provided: ext-ms-win-kernel32-package-current-l1-1-0
+[w32] module not provided: ext-ms-win-kernel32-package-current-l1-1-0
+[recomp] fatal: instruction not translated yet at 0x1900c1139: fxsave
+[recomp] call stack, innermost first (addresses in the original executable):
+[recomp] Windows API calls so far: 2098857. Last 256:
 --- first API calls
       1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
       1 [api] KERNEL32.dll!GetCurrentThreadId
