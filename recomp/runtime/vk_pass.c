@@ -5,7 +5,10 @@
    common on phones) and it reports what Mesa asks the driver to do: failed calls, pipelines created, draws issued.
    It is a library of its own, loaded privately, so that its two lookup functions never stand in for the real ones
    anywhere else in the process.
-     RECOMP_VK_HIDE=name,name,...   extensions not to show to Mesa ("VK_EXT_extended_dynamic_state2", ...)
+     RECOMP_VK_HIDE=name,name,...   extensions not to show to Mesa ("VK_EXT_extended_dynamic_state2", ...); "none": show all
+     RECOMP_VK_SAFE=1                hide every optional extension that changes how Mesa draws (slower, safer)
+   Without either, the list comes from the device name (drivers with known trouble).
+     RECOMP_VK_FORMAT=57=43          send pixel format 57 to the driver as 43 ("none": never)
      RECOMP_VK_LOG=N                 describe the first N pipelines and state commands (default 0: failures only) */
 #include <dlfcn.h>
 #include <stdarg.h>
@@ -32,9 +35,39 @@ static int vk_hidden(const char *name) {
     if ((p == vk_hide || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) return 1;
   return 0;
 }
+static void *vk_instance;
+static uint32_t vk_fmt_from, vk_fmt_to;
+/* Drivers known to get an extension wrong, found with the runtime's OpenGL self-test:
+     SwiftShader (the software driver of Android emulators and containers): with VK_EXT_extended_dynamic_state in use,
+     nothing that Mesa draws arrives in the picture (clears do). */
+static const char *vk_known_trouble(const char *device) {
+  if (strstr(device, "SwiftShader")) return "VK_EXT_extended_dynamic_state";
+  return 0;
+}
+#define VK_SAFE_LIST "VK_EXT_extended_dynamic_state,VK_EXT_extended_dynamic_state2,VK_EXT_extended_dynamic_state3,VK_EXT_vertex_input_dynamic_state," \
+                     "VK_EXT_graphics_pipeline_library,VK_EXT_descriptor_buffer,VK_EXT_color_write_enable"
+static int vk_hide_set;
+static void vk_choose_hidden(void *pd) {
+  if (vk_hide_set) return;
+  vk_hide_set = 1;
+  char device[256] = "";
+  void (*props)(void *, void *) = vk_instance ? (void (*)(void *, void *))vk_real_gipa(vk_instance, "vkGetPhysicalDeviceProperties") : 0;
+  if (props) { uint32_t *buf = calloc(1, 4096); props(pd, buf); memcpy(device, (char *)(buf + 5), 255); free(buf); }   /* the name follows five numbers */
+  const char *env = getenv("RECOMP_VK_HIDE"), *safe = getenv("RECOMP_VK_SAFE");
+  if (env && *env) vk_hide = strcmp(env, "none") ? env : 0;
+  else if (safe && *safe && strcmp(safe, "0")) vk_hide = VK_SAFE_LIST;
+  else vk_hide = vk_known_trouble(device);
+  glog("Vulkan device: %s; extensions kept from Mesa: %s%s", device[0] ? device : "?", vk_hide ? vk_hide : "none",
+       env && *env ? " (RECOMP_VK_HIDE)" : vk_hide == 0 ? "" : safe && *safe && strcmp(safe, "0") ? " (safe mode)" : " (known trouble of this driver)");
+  const char *fenv = getenv("RECOMP_VK_FORMAT");            /* "57=43": send format 57 as 43; "none" */
+  if (fenv && *fenv) { if (strchr(fenv, '=')) { vk_fmt_from = (uint32_t)atoi(fenv); vk_fmt_to = (uint32_t)atoi(strchr(fenv, '=') + 1); } }
+  else if (strstr(device, "SwiftShader")) { vk_fmt_from = 57; vk_fmt_to = 43; }   /* its blending does not know A8B8G8R8_SRGB_PACK32, it knows R8G8B8A8_SRGB */
+  if (vk_fmt_from) glog("pixel format %u is sent to the driver as %u", vk_fmt_from, vk_fmt_to);
+}
 typedef struct { char name[256]; uint32_t version; } VkExt;
 static int (*vk_real_enum_ext)(void *, const char *, uint32_t *, VkExt *);
 static int vk_enum_ext(void *pd, const char *layer, uint32_t *count, VkExt *out) {
+  vk_choose_hidden(pd);
   uint32_t n = 0;
   int r = vk_real_enum_ext(pd, layer, &n, 0);
   if (r < 0) return r;
@@ -88,22 +121,67 @@ static const vk_fn6 vk_slots[VK_R_MAX][2] = {
   {VK_ROW(0)}, {VK_ROW(1)}, {VK_ROW(2)}, {VK_ROW(3)}, {VK_ROW(4)}, {VK_ROW(5)}, {VK_ROW(6)}, {VK_ROW(7)}, {VK_ROW(8)}, {VK_ROW(9)}, {VK_ROW(10)}, {VK_ROW(11)}, {VK_ROW(12)}, {VK_ROW(13)}, {VK_ROW(14)}, {VK_ROW(15)},
   {VK_ROW(16)}, {VK_ROW(17)}, {VK_ROW(18)}, {VK_ROW(19)}, {VK_ROW(20)}, {VK_ROW(21)}, {VK_ROW(22)}, {VK_ROW(23)}, {VK_ROW(24)}, {VK_ROW(25)}, {VK_ROW(26)}, {VK_ROW(27)}, {VK_ROW(28)}, {VK_ROW(29)}, {VK_ROW(30)}, {VK_ROW(31)}};
 static const char *const vk_result_names[] = {
-  "vkCreateShaderModule", "vkCreateRenderPass", "vkCreateRenderPass2", "vkCreateRenderPass2KHR", "vkCreateFramebuffer", "vkCreateImage", "vkCreateImageView",
+  "vkCreateShaderModule", "vkCreateRenderPass", "vkCreateRenderPass2", "vkCreateRenderPass2KHR", "vkCreateFramebuffer",
   "vkCreatePipelineLayout", "vkCreateDescriptorSetLayout", "vkAllocateDescriptorSets", "vkQueueSubmit", "vkAllocateMemory", "vkCreateBuffer", "vkCreateSampler",
   "vkCreateDescriptorUpdateTemplate", "vkCreateDescriptorUpdateTemplateKHR", "vkBeginCommandBuffer", "vkEndCommandBuffer", "vkCreateDescriptorPool", "vkBindImageMemory",
-  "vkBindBufferMemory", "vkMapMemory", "vkCreateBufferView", "vkCreateCommandPool", "vkAllocateCommandBuffers", "vkCreateComputePipelines", "vkCreatePipelineCache", 0};
+  "vkBindBufferMemory", "vkMapMemory", "vkCreateCommandPool", "vkAllocateCommandBuffers", "vkCreateComputePipelines", "vkCreatePipelineCache", 0};
 static const char *const vk_command_names[] = {
   "vkCmdDraw", "vkCmdDrawIndexed", "vkCmdDrawIndirect", "vkCmdDrawIndexedIndirect", "vkCmdBindPipeline", "vkCmdBeginRendering", "vkCmdBeginRenderingKHR", "vkCmdBeginRenderPass",
   "vkCmdBeginRenderPass2", "vkCmdBeginRenderPass2KHR", "vkCmdSetRasterizerDiscardEnable", "vkCmdSetRasterizerDiscardEnableEXT", "vkCmdSetCullMode", "vkCmdSetCullModeEXT",
   "vkCmdSetFrontFace", "vkCmdSetFrontFaceEXT", "vkCmdSetPrimitiveTopology", "vkCmdSetPrimitiveTopologyEXT", "vkCmdSetDepthTestEnable", "vkCmdSetDepthTestEnableEXT",
   "vkCmdSetStencilTestEnable", "vkCmdSetStencilTestEnableEXT", "vkCmdSetColorWriteEnableEXT", "vkCmdSetDepthBoundsTestEnable", "vkCmdSetDepthBoundsTestEnableEXT",
   "vkCmdSetDepthCompareOp", "vkCmdSetDepthCompareOpEXT", "vkCmdSetDepthWriteEnable", "vkCmdSetDepthWriteEnableEXT", "vkCmdSetPrimitiveRestartEnable", "vkCmdSetPrimitiveRestartEnableEXT", 0};
+/* ---- one pixel format standing in for another ----
+   Mesa names the usual 8-bit sRGB colour format "A8B8G8R8 packed" (on these processors the same bytes as "R8G8B8A8").
+   A driver may handle only the second name in full; then every use of the first is sent as the second. */
+typedef struct { uint32_t *at[24]; int n; } VkSwap;
+static void vk_swap(VkSwap *w, const uint32_t *p) { if (vk_fmt_from && p && *p == vk_fmt_from && w->n < 24) { w->at[w->n++] = (uint32_t *)p; *(uint32_t *)p = vk_fmt_to; } }
+static void vk_swap_back(VkSwap *w) { while (w->n > 0) *w->at[--w->n] = vk_fmt_from; }
+static void vk_swap_chain(VkSwap *w, const uint32_t *p) {     /* structures chained to a call's main structure */
+  for (; p; p = *(const uint32_t *const *)(p + 2)) {
+    if (p[0] == 1000147000) { const uint32_t *list = *(const uint32_t *const *)(p + 6); for (uint32_t k = 0; k < p[4] && list; k++) vk_swap(w, list + k); }        /* list of view formats */
+    else if (p[0] == 1000044002) { const uint32_t *list = *(const uint32_t *const *)(p + 6); for (uint32_t k = 0; k < p[5] && list; k++) vk_swap(w, list + k); }   /* colour formats of a pipeline */
+  }
+}
+static uint32_t vk_fmt(uint32_t f) { return vk_fmt_from && f == vk_fmt_from ? vk_fmt_to : f; }
+static void (*vk_real_fmt_props)(void *, uint32_t, void *), (*vk_real_fmt_props2)(void *, uint32_t, void *);
+static void vk_fmt_props(void *pd, uint32_t f, void *out) { vk_real_fmt_props(pd, vk_fmt(f), out); }
+static void vk_fmt_props2(void *pd, uint32_t f, void *out) { vk_real_fmt_props2(pd, vk_fmt(f), out); }
+static int (*vk_real_img_props)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void *);
+static int vk_img_props(void *pd, uint32_t f, uint32_t type, uint32_t tiling, uint32_t usage, uint32_t flags, void *out) { return vk_real_img_props(pd, vk_fmt(f), type, tiling, usage, flags, out); }
+static int (*vk_real_img_props2)(void *, const uint32_t *, void *);
+static int vk_img_props2(void *pd, const uint32_t *info, void *out) {
+  VkSwap w = {.n = 0}; vk_swap(&w, info + 4); vk_swap_chain(&w, *(const uint32_t *const *)(info + 2));
+  int r = vk_real_img_props2(pd, info, out); vk_swap_back(&w); return r;
+}
+static int (*vk_real_create_image)(void *, const uint32_t *, const void *, void *), (*vk_real_create_view)(void *, const uint32_t *, const void *, void *), (*vk_real_create_bufview)(void *, const uint32_t *, const void *, void *);
+static int vk_create_image(void *dev, const uint32_t *ci, const void *alloc, void *out) {
+  VkSwap w = {.n = 0}; vk_swap(&w, ci + 6); vk_swap_chain(&w, *(const uint32_t *const *)(ci + 2));
+  int r = vk_real_create_image(dev, ci, alloc, out); vk_swap_back(&w);
+  if (r < 0 && vk_n.failed++ < 40) glog("vkCreateImage failed with %d (format %u)", r, ci[6]);
+  return r;
+}
+static int vk_create_view(void *dev, const uint32_t *ci, const void *alloc, void *out) {
+  VkSwap w = {.n = 0}; vk_swap(&w, ci + 9);
+  int r = vk_real_create_view(dev, ci, alloc, out); vk_swap_back(&w);
+  if (r < 0 && vk_n.failed++ < 40) glog("vkCreateImageView failed with %d (format %u)", r, ci[9]);
+  return r;
+}
+static int vk_create_bufview(void *dev, const uint32_t *ci, const void *alloc, void *out) {
+  VkSwap w = {.n = 0}; vk_swap(&w, ci + 8);
+  int r = vk_real_create_bufview(dev, ci, alloc, out); vk_swap_back(&w);
+  return r;
+}
+
 /* pipelines: what Mesa asks for */
 typedef struct { uint32_t sType; const void *pNext; uint32_t flags, stageCount; const void *pStages, *pVertexInput, *pInputAssembly, *pTess, *pViewport, *pRaster, *pMultisample, *pDepthStencil, *pBlend, *pDynamic;
                  uint64_t layout, renderPass; uint32_t subpass; uint64_t baseHandle; int32_t baseIndex; } VkGpci;
 static int (*vk_real_pipelines)(void *, uint64_t, uint32_t, const VkGpci *, const void *, uint64_t *);
 static int vk_pipelines(void *dev, uint64_t cache, uint32_t count, const VkGpci *ci, const void *alloc, uint64_t *out) {
+  VkSwap w = {.n = 0};
+  for (uint32_t i = 0; i < count; i++) vk_swap_chain(&w, ci[i].pNext);
   int r = vk_real_pipelines(dev, cache, count, ci, alloc, out);
+  vk_swap_back(&w);
   for (uint32_t i = 0; i < count; i++) {
     if (vk_n.pipelines++ >= (unsigned long)vk_log_n && r >= 0) continue;
     const VkGpci *c = &ci[i];
@@ -149,6 +227,9 @@ static void vk_scissor_n(void *cmd, uint32_t n, const int32_t *s) { vk_sc_note("
 
 static vk_fn vk_wrap_device(const char *name, vk_fn real) {
   if (!real) return real;
+  if (!strcmp(name, "vkCreateImage")) { vk_real_create_image = (void *)real; return (vk_fn)vk_create_image; }
+  if (!strcmp(name, "vkCreateImageView")) { vk_real_create_view = (void *)real; return (vk_fn)vk_create_view; }
+  if (!strcmp(name, "vkCreateBufferView")) { vk_real_create_bufview = (void *)real; return (vk_fn)vk_create_bufview; }
   if (!strcmp(name, "vkCreateGraphicsPipelines")) { vk_real_pipelines = (void *)real; return (vk_fn)vk_pipelines; }
   if (!strcmp(name, "vkCmdSetViewport")) { vk_real_viewport = (void *)real; return (vk_fn)vk_viewport; }
   if (!strcmp(name, "vkCmdSetViewportWithCount") || !strcmp(name, "vkCmdSetViewportWithCountEXT")) { vk_real_viewport_n = (void *)real; return (vk_fn)vk_viewport_n; }
@@ -160,10 +241,15 @@ static vk_fn vk_wrap_device(const char *name, vk_fn real) {
 }
 EXPORT vk_fn vkGetDeviceProcAddr(void *dev, const char *name) { return vk_wrap_device(name, vk_real_gdpa(dev, name)); }
 EXPORT vk_fn vkGetInstanceProcAddr(void *inst, const char *name) {
+  if (inst && !vk_instance) vk_instance = inst;
   vk_fn f = vk_real_gipa(inst, name);
   if (!f) return f;
   if (!strcmp(name, "vkEnumerateDeviceExtensionProperties")) { vk_real_enum_ext = (void *)f; return (vk_fn)vk_enum_ext; }
   if (!strcmp(name, "vkGetDeviceProcAddr")) return (vk_fn)vkGetDeviceProcAddr;
+  if (!strcmp(name, "vkGetPhysicalDeviceFormatProperties")) { vk_real_fmt_props = (void *)f; return (vk_fn)vk_fmt_props; }
+  if (!strcmp(name, "vkGetPhysicalDeviceFormatProperties2") || !strcmp(name, "vkGetPhysicalDeviceFormatProperties2KHR")) { vk_real_fmt_props2 = (void *)f; return (vk_fn)vk_fmt_props2; }
+  if (!strcmp(name, "vkGetPhysicalDeviceImageFormatProperties")) { vk_real_img_props = (void *)f; return (vk_fn)vk_img_props; }
+  if (!strcmp(name, "vkGetPhysicalDeviceImageFormatProperties2") || !strcmp(name, "vkGetPhysicalDeviceImageFormatProperties2KHR")) { vk_real_img_props2 = (void *)f; return (vk_fn)vk_img_props2; }
   return f;
 }
 EXPORT void vkpass_report(const char *when) {
@@ -177,8 +263,7 @@ EXPORT int vkpass_init(void *vulkan_library) {
   vk_real_gipa = (vk_fn (*)(void *, const char *))dlsym(vulkan_library, "vkGetInstanceProcAddr");
   vk_real_gdpa = (vk_fn (*)(void *, const char *))dlsym(vulkan_library, "vkGetDeviceProcAddr");
   if (!vk_real_gipa || !vk_real_gdpa) { vk_real_gipa = 0; return 0; }
-  vk_hide = getenv("RECOMP_VK_HIDE"); if (vk_hide && !*vk_hide) vk_hide = 0;
   vk_log_n = getenv("RECOMP_VK_LOG") ? atoi(getenv("RECOMP_VK_LOG")) : 0;
-  glog("pass-through in place%s%s", vk_hide ? "; extensions to hide: " : "", vk_hide ? vk_hide : "");
+  glog("pass-through in place");
   return 1;
 }

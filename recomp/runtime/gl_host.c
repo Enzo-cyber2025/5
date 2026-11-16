@@ -43,6 +43,7 @@ static struct {
   void (*Finish)(void);
   void (*DrawBuffer)(unsigned); void (*ReadBuffer)(unsigned); void (*DrawBuffers)(int, const unsigned *);
 } E;
+int rt_gl_selftest_wrong = -1;                                      /* the self-test below: -1 not run, else the number of checks that failed */
 void (*rt_present_hook)(const unsigned char *rgba, int w, int h);   /* set by the application: shows a finished frame (rows top to bottom) */
 
 #define GMAGIC 0x474C4358u
@@ -256,6 +257,8 @@ static void gl_selftest(void) {
   E.Finish();
   while (GetError()) {}
   glog("self-test: %sOpenGL errors %#x %#x", line, e1, e2);
+  rt_gl_selftest_wrong = 0;
+  for (const char *q = line; (q = strstr(q, "WRONG")); q += 5) rt_gl_selftest_wrong++;
   if (g_vk_report) g_vk_report("after the self-test");
   #undef SHOW
 }

@@ -374,6 +374,7 @@ static void host_move_by(uint64_t h, Wnd *w, int dx, int dy) {
 static void *host_worker(void *arg) {
   (void)arg;
   static uint32_t key_t[256], btn_t[3]; static unsigned long key_f[256], btn_f[3];
+  unsigned last_vk = 0;
   for (;;) {
     pthread_mutex_lock(&g_hl);
     while (g_hq_r == g_hq_w) pthread_cond_wait(&g_hc, &g_hl);
@@ -386,12 +387,15 @@ static void *host_worker(void *arg) {
     switch (e.kind) {
       case HK_KEY: {
         unsigned vk = (unsigned)e.a & 255;
-        if (e.b) { if (g_keys[vk]) break; key_t[vk] = host_ms(); key_f[vk] = rt_frames_presented; input_key(h, w, vk, 1, 0); }
+        if (e.b) { last_vk = vk; if (g_keys[vk]) break; key_t[vk] = host_ms(); key_f[vk] = rt_frames_presented; input_key(h, w, vk, 1, 0); }
         else { if (!g_keys[vk]) break; host_hold(key_t[vk], key_f[vk]); input_key(h, w, vk, 0, 1); }
         break;
       }
       case HK_CHAR:                                    /* the character a key typed (the key itself comes as HK_KEY) */
-        post(h, w->tid, 0x102, (unsigned)e.a, key_lparam((unsigned)e.a & 255, 0));
+        {                                              /* the message names the KEY that typed it: 'p' is not key 0x70 (F1) */
+          unsigned ch = (unsigned)e.a, k = last_vk ? last_vk : ch >= 'a' && ch <= 'z' ? ch - 32 : ch & 255;
+          post(h, w->tid, 0x102, ch, key_lparam(k, 0));
+        }
         break;
       case HK_DOWN:
         host_move_by(h, w, -4 * screen_w(), -4 * screen_h());

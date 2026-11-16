@@ -54,6 +54,8 @@ static int g_started, g_fw = 1280, g_fh = 720;   /* frame size the game renders 
 static int g_ww, g_wh;                       /* window size in screen pixels */
 static char g_int[512], g_ext[512], g_data[600], g_msg[2000];
 static volatile unsigned long g_presented;
+static char g_banner[400];
+static unsigned long g_banner_until;
 static volatile int g_game_over;
 
 /* ---------- drawing on a frame: rectangles and text ---------- */
@@ -83,10 +85,11 @@ static int text_w(const char *s, int scale) { return (int)strlen(s) * FONT_W * s
 
 /* ---------- on-screen controls (positions in frame pixels, computed for the frame size) ---------- */
 enum { M_MENU, M_DRIVE };
-enum { B_KEY, B_MODE, B_KEYB, B_HIDE };
-typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; } Btn;   /* modes: bit 0 menu, bit 1 drive */
-static Btn g_btn[24];
-static int g_nbtn, g_mode = M_MENU, g_hidden;
+enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_CHAR, B_SHIFT, B_SYSKEYB };
+typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the app's own keyboard */
+static Btn g_btn[80];
+static char g_keylab[48][2];
+static int g_nbtn, g_mode = M_MENU, g_hidden, g_keyb, g_shift;
 static void add_btn(const char *label, int kind, int vk, int modes, int x, int y, int w, int h) {
   Btn *b = &g_btn[g_nbtn++];
   b->label = label; b->kind = kind; b->vk = vk; b->modes = modes; b->x = x; b->y = y; b->w = w; b->h = h; b->held = 0;
@@ -115,9 +118,24 @@ static void layout(void) {
   add_btn("2", B_KEY, 0x32, 2, x, y, s, s); x -= s + g;                 /* outside view */
   add_btn("M", B_KEY, 0x4D, 2, x, y, s, s); x -= s + g;                 /* map */
   add_btn("F", B_KEY, 0x46, 2, x, y, s, s);                             /* hazard lights */
+  /* the app's own keyboard (ABC): works whatever keyboard app the device has */
+  static const char *const rows[4] = {"1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
+  int kw = (W - 11 * g) / 10, kh = H >= 700 ? 56 : 44, nl = 0;
+  int ky = H - 5 * (kh + g);
+  for (int r = 0; r < 4; r++, ky += kh + g) {
+    int n = (int)strlen(rows[r]), kx = (W - n * (kw + g) + g) / 2;
+    for (int i = 0; i < n; i++, kx += kw + g) { g_keylab[nl][0] = rows[r][i]; g_keylab[nl][1] = 0; add_btn(g_keylab[nl], B_CHAR, rows[r][i], 4, kx, ky, kw, kh); nl++; }
+  }
+  add_btn("Aa", B_SHIFT, 0, 4, g, ky, kw, kh);
+  add_btn("sistema", B_SYSKEYB, 0, 4, 2 * g + kw, ky, kw, kh);
+  add_btn(" ", B_CHAR, 0x20, 4, 3 * g + 2 * kw, ky, W - 6 * g - 5 * kw, kh);
+  add_btn(".", B_CHAR, 0xBE, 4, W - 3 * (kw + g), ky, kw, kh);
+  add_btn("-", B_CHAR, 0xBD, 4, W - 2 * (kw + g), ky, kw, kh);
+  add_btn("<-", B_CHAR, 0x08, 4, W - (kw + g), ky, kw, kh);
 }
 static int btn_visible(const Btn *b) {
   if (g_hidden) return b->kind == B_HIDE;
+  if (b->modes & 4) return g_keyb && g_mode == M_MENU;
   return (b->modes >> g_mode) & 1;
 }
 static void draw_controls(Canvas *cv) {
@@ -125,6 +143,8 @@ static void draw_controls(Canvas *cv) {
     Btn *b = &g_btn[i];
     if (!btn_visible(b)) continue;
     const char *label = b->kind == B_MODE ? (g_mode == M_MENU ? "MENU" : "DIRIGIR") : b->kind == B_HIDE && g_hidden ? "+" : b->label;
+    char low[2];
+    if (b->kind == B_CHAR && !g_shift && label[0] >= 'A' && label[0] <= 'Z' && !label[1]) { low[0] = (char)(label[0] + 32); low[1] = 0; label = low; }
     fill(cv, b->x, b->y, b->w, b->h, b->held ? 0xFFB000 : 0x101820, b->held ? 150 : 95);
     fill(cv, b->x, b->y, b->w, 2, 0xFFFFFF, 120); fill(cv, b->x, b->y + b->h - 2, b->w, 2, 0xFFFFFF, 120);
     fill(cv, b->x, b->y, 2, b->h, 0xFFFFFF, 120); fill(cv, b->x + b->w - 2, b->y, 2, b->h, 0xFFFFFF, 120);
@@ -146,13 +166,33 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
       if (rgba) for (int y = 0; y < rows; y++) memcpy((unsigned char *)buf.bits + (size_t)y * (size_t)buf.stride * 4, rgba + (size_t)y * (size_t)w * 4, (size_t)cols * 4);
       else fill(&cv, 0, 0, buf.width, buf.height, 0x10161C, 255);
       if (message) text(&cv, 40, 40, message, 2, 0xFFFFFF);
-      else draw_controls(&cv);
+      else {
+        draw_controls(&cv);
+        if (g_banner[0] && g_presented < g_banner_until) { fill(&cv, 0, buf.height / 2 - 50, buf.width, 100, 0x000000, 200); text(&cv, 40, buf.height / 2 - 30, g_banner, 2, 0xFFD040); }
+      }
       ANativeWindow_unlockAndPost(g_win);
     }
   }
   pthread_mutex_unlock(&g_wl);
 }
+/* The runtime draws a small test scene before the game draws. When the picture of that test is wrong, the Vulkan
+ * driver of this device does not get along with Mesa as it is: the next start hides more of the driver's optional
+ * features from Mesa ("safe mode"). */
+static void check_selftest(void) {
+  char p[700];
+  snprintf(p, sizeof p, "%s/vulkan-safe-mode", g_int);
+  int safe = access(p, F_OK) == 0;
+  LOGI("RECOMP_SELFTEST wrong=%d safe=%d", rt_gl_selftest_wrong, safe);
+  if (rt_gl_selftest_wrong <= 0) return;
+  if (!safe) {
+    FILE *f = fopen(p, "w"); if (f) { fputs("1\n", f); fclose(f); }
+    snprintf(g_banner, sizeof g_banner, "O driver Vulkan deste aparelho nao desenhou o teste inicial.\nFeche o app (X) e abra de novo: ele vai usar o modo seguro.");
+  } else
+    snprintf(g_banner, sizeof g_banner, "Mesmo no modo seguro o driver Vulkan deste aparelho nao desenha\ncerto com o Mesa (zink). Detalhes em recomp.log.");
+  g_banner_until = g_presented + 600;
+}
 static void present(const unsigned char *rgba, int w, int h) {
+  if (!g_presented) check_selftest();
   g_presented++;
   if (g_presented == 1 || g_presented % 500 == 0) LOGI("RECOMP_FRAMES %lu", g_presented);
   show(rgba, w, h, 0);
@@ -260,6 +300,8 @@ static void *worker(void *arg) {
   { char cache[700]; snprintf(cache, sizeof cache, "%s/shader-cache", g_int); mkdirs(cache); setenv("MESA_SHADER_CACHE_DIR", cache, 1); setenv("MESA_GLSL_CACHE_DIR", cache, 1); }
   snprintf(num, sizeof num, "%d", g_fw); setenv("RECOMP_WIDTH", num, 1);
   snprintf(num, sizeof num, "%d", g_fh); setenv("RECOMP_HEIGHT", num, 1);
+  snprintf(p, sizeof p, "%s/vulkan-safe-mode", g_int);
+  if (access(p, F_OK) == 0) setenv("RECOMP_VK_SAFE", "1", 1);
   /* optional settings files: lines NAME=VALUE become environment variables of the runtime
    * (next to the log, and a fixed place that test machines use) */
   for (int i = 0; i < 2; i++) {
@@ -369,13 +411,23 @@ static void btn_press(int i) {
   switch (b->kind) {
     case B_KEY: if (!b->held++) x_host_key((unsigned)b->vk, 1); break;
     case B_MODE: g_mode = g_mode == M_MENU ? M_DRIVE : M_MENU; break;
-    case B_KEYB: show_keyboard(g_act); break;
+    case B_KEYB: g_keyb = !g_keyb; break;
+    case B_SYSKEYB: show_keyboard(g_act); break;
+    case B_SHIFT: g_shift = !g_shift; break;
+    case B_CHAR:
+      if (!b->held++) {
+        unsigned vk = (unsigned)b->vk, ch = vk == 0xBE ? '.' : vk == 0xBD ? '-' : vk;
+        if (ch >= 'A' && ch <= 'Z' && !g_shift) ch += 32;
+        x_host_key(vk, 1); x_host_char(ch);
+        if (g_shift && ch >= 'A' && ch <= 'Z') g_shift = 0;        /* one capital, then small letters again */
+      }
+      break;
     case B_HIDE: g_hidden = !g_hidden; break;
   }
 }
 static void btn_release(int i) {
   Btn *b = &g_btn[i];
-  if (b->kind == B_KEY && b->held > 0 && !--b->held) x_host_key((unsigned)b->vk, 0);
+  if ((b->kind == B_KEY || b->kind == B_CHAR) && b->held > 0 && !--b->held) x_host_key((unsigned)b->vk, 0);
 }
 static void finger_down(int id, int x, int y) {
   int slot = -1;

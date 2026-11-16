@@ -49,6 +49,7 @@ uint64_t rt_import_address(const char *name);  /* guest-callable address of an i
 extern void *rt_host_window;           /* ANativeWindow* on Android, else NULL */
 extern const char *rt_host_file_dir;   /* where files created by the guest go */
 void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit);
+extern int rt_gl_selftest_wrong;       /* OpenGL self-test at the first modern context: -1 not run, else the number of failed checks */
 
 /* optional hook: when set on a thread, traps longjmp here instead of aborting */
 #include <setjmp.h>

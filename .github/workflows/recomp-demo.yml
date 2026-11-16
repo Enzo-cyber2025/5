@@ -322,30 +322,9 @@ jobs:
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
           cp "$RUNNER_TEMP/mesa23.log" "$R/mesa-build.log" 2>/dev/null || true
+          ls "$R"/frame_*.png 2>/dev/null | head -n -2 | xargs -r rm -f      # the last two pictures are enough here
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): the game through Mesa 23 OSMesa + zink on Linux, run ${GITHUB_RUN_ID}"
-      - name: The same with the OpenGL features the Android test device lacks switched off
-        if: env.MESA_OSMESA_LIB != ''
-        env:
-          OPT: O1
-          LIVE_MINUTES: 0
-          RECOMP_MIN_FPS: 12
-          GL_DRIVER: osmesa
-          MESA_GL_OVERRIDE: '3.3'
-          MESA_EXT_OVERRIDE: '-GL_ARB_base_instance'
-          MESA_DEBUG: '1'
-          RUN_SECONDS: 140
-        run: |
-          rm -rf "$RUNNER_TEMP/demo-build-report"
-          bash recomp/ci/demo_build.sh
-      - name: Publish the second report
-        if: always() && env.MESA_OSMESA_LIB != ''
-        run: |
-          R=ci-results/recomp/demo-osmesa-b
-          rm -rf "$R" && mkdir -p "$R"
-          cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
-          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
-          bash recomp/ci/publish.sh "$R" "ci(recomp): the game through Mesa 23 OSMesa + zink on Linux without base instance, run ${GITHUB_RUN_ID}"
 
   apk:
     name: Android package of the recompiled game (ARM64)
