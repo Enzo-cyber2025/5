@@ -1,4 +1,4 @@
-ANDROID session second: 0 of 3300; app running: yes; screenshots published: 0
+ANDROID session second: 12 of 3300; app running: no; screenshots published: 1
 commands taken so far: 0
 --- last input commands
 --- app (logcat)
@@ -11,45 +11,94 @@ RECOMP_ENV MESA_DEBUG=1
 RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
 --- OpenGL
+[gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
+[gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
+[gl] OpenGL on the host: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+[gl] extensions: 188
+[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
+[vk] pass-through in place
+[vk] Vulkan device in use: SwiftShader Device (LLVM 10.0.0); kind: CPU (software); vendor 0x1AE0; driver version 0x1400000; this is the system's own driver (libvulkan.so of the device), the app ships none
+[vk] Vulkan device: SwiftShader Device (LLVM 10.0.0); extensions kept from Mesa: VK_EXT_extended_dynamic_state (known trouble of this driver)
+[vk] pixel format 57 is sent to the driver as 43
+[vk] device extensions: 77
+[vk] hidden from Mesa: VK_EXT_extended_dynamic_state
+[vk] vkCmdBeginRendering(0x5b308e58, 0x2, 0x400, 0xe740a57c, 0x8196b8c4)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x2, 0x400, 0, 0x674f357c)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x4, 0x300, 0x20, 0x4)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x4, 0x300, 0x8, 0x8196ca04)
+[vk] pipeline 1 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
+[vk] vkCmdBindPipeline(0, 0x8746aa70, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x745f41c8)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBindPipeline(0, 0x8746aa70, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDrawIndexed(0x3, 0x1, 0, 0x1, 0)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x4, 0x300, 0, 0x25)
+[vk] pipeline 2 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
+[vk] vkCmdBindPipeline(0, 0x8746cf00, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x745f41c8)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x8746cf00, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x745f41c8)
+[vk] vkCmdBeginRendering(0x5b308e58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x8746cf00, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x745f41c8)
+[vk] pipeline 3 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
+[vk] vkCmdBindPipeline(0, 0x8746db30, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x745f41c8)
+[vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
 --- OpenGL frames
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
- 0.0 perfetto_hprof_
-56.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:00.000 : [sys] and 3 worker threads for IO.
-00:00:00.000 : [sys] plus 3 real-time worker threads.
-00:00:00.000 : [sys] using QPC / HPET timer, frequency 10000000Hz
-00:00:00.000 : [mem] physical total: 8192M
-00:00:00.000 : [mem] physical avail: 5120M
-00:00:00.001 : [mem] virtual total: 134217727M
-00:00:00.001 : [mem] virtual avail: 134213632M
-00:00:00.001 : [mem] Trying to allocate memory pool (1048576K)
-00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
-00:00:00.002 : <ERROR> [xinput] Missing XInput interfaces.
-00:00:00.472 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
-00:00:00.472 : [fs] device effect.scs mounted.
+00:00:04.496 : [gl] version: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605)
+00:00:04.496 : [gl] Using GLSL rendering path
+00:00:04.496 : [gdi] mode 0 - 1280x720 (60Hz) on \\.\DISPLAY1 already set
+00:00:04.496 : [gl] Setting vsync period to 0 (requested 0)
+00:00:04.496 : [disp] Adapter 0: OpenGL display adapter on GDI backend
+00:00:04.496 : [disp] Output 0 : \\.\DISPLAY1 - CRTC @ (0, 0, 1280, 720)
+00:00:04.496 : [disp] Detected color modes:
+00:00:04.497 : [disp] Mode 0 - SDR
+00:00:04.497 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:04.497 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:05.036 : [sound] Available drivers: #1
+00:00:05.037 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
-[w32] module not provided: Version.dll
-[w32] window class "prism3d_device_notify_window" registered
-[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
-[w32] DirectInput8Create: version 0x800
-[w32] module not provided: xinput1_4.dll
-[w32] module not provided: xinput1_3.dll
-[w32] module not provided: xinput9_1_0.dll
-[w32] DirectInput8Create: version 0x800
-[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[w32] FindFirstFile ../../effect.scs -> found
-[w32] CreateFile C:\game\effect.scs -> ok (read)
-[w32] FindFirstFile ../../base.scs -> found
-[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] audio: the program started the output stream
+[w32] module not provided: ext-ms-win-kernel32-package-current-l1-1-0
+[w32] module not provided: ext-ms-win-kernel32-package-current-l1-1-0
+[w32] audio: AAudio output stream open, 48000 Hz, 2 channels, float samples
+[recomp] fatal: instruction not translated yet at 0x1900c1139: fxsave
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x1410b1030
+[reg] rax=0xf64aa8867a78 rcx=0xfa7a417ffdb8 rdx=0xb400fa7db7443a00 rbx=0xb400fa7c27425098
+[reg] rsp=0xfa7a417ffad0 rbp=0xb400fa7db7443a00 rsi=0 rdi=0xb400fa7c27425098
+[reg] r8=0x400 r9=0x2 r10=0xb400fa7e5ac7a838 r11=0xfa7a417ffd98
+[reg] r12=0 r13=0 r14=0x400 r15=0x5
+[recomp] Windows API calls so far: 2081710. Last 256:
+
+[recomp] fatal: instruction not translated yet at 0x1900c1139: fxsave
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 D vulkan  : searching for layers in '/data/app/~~kY3HM6lYP74zFOL9mi4AjQ==/dev.recomp.ets2-8L1k5d8l_lKtafKjlY1BOA==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~kY3HM6lYP74zFOL9mi4AjQ==/dev.recomp.ets2-8L1k5d8l_lKtafKjlY1BOA==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
+11-16 20:09:42.463   233   699 I ActivityManager: Process dev.recomp.ets2 (pid 1886) has died: fg  TOP 
+11-16 20:09:42.465   233   699 W ActivityTaskManager: Force removing ActivityRecord{4d07e9f u0 dev.recomp.ets2/android.app.NativeActivity t8}: app died, no saved state
