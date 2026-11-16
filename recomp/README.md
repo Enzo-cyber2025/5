@@ -54,7 +54,7 @@ usa copia a pasta da própria instalação da demo (a que contém `base.scs`) pa
 
 - Modo MENU: tocar move o ponteiro e clica. Botões Esc, Enter, ABC (teclado desenhado pelo app) e X.
 - Modo DIRIGIR: `<` `>` volante, ACEL, FREIO, E motor, P freio de mão, T engate, L faróis,
-  1/2 câmeras, M mapa, F abastecer. Controle Bluetooth/USB e teclado físico também funcionam.
+  1/2 câmeras, M mapa, F pisca-alerta. Controle Bluetooth/USB e teclado físico também funcionam.
 - Registro em `Android/data/dev.recomp.ets2/files/recomp.log`; variáveis extras em `env.txt` na
   mesma pasta.
 
