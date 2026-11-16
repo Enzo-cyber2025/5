@@ -1,10 +1,10 @@
-ANDROID session second: 315 of 3300; app running: yes; screenshots published: 11
-commands taken so far: 2
+ANDROID session second: 331 of 3300; app running: yes; screenshots published: 12
+commands taken so far: 3
 --- last input commands
 second 171: done: env RECOMP_VK_HIDE=VK_EXT_extended_dynamic_state
 second 176: done: restart
+second 324: done: tap 787 533
 --- app (logcat)
-RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
 RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV MESA_DEBUG=1
 RECOMP_ENV RECOMP_VK_LOG=8
@@ -12,6 +12,7 @@ RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_VK_HIDE=VK_EXT_extended_dynamic_state
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -82,50 +83,50 @@ RECOMP_FRAMES 500
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 8 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 130 stencil 130] 
-[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5615, draws issued 12292, failed calls 0
+[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11364, draws issued 25041, failed calls 0
 --- OpenGL frames
-[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 500: sampled pixels that are not black: 252 of 256 in the OSMesa buffer, 252 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 800 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frame 1000: sampled pixels that are not black: 252 of 256 in the OSMesa buffer, 252 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frames presented: 900 (7.0 per second over the last 100; the program's clock runs at 0.59 of real time)
+[gl] frames presented: 1000 (6.9 per second over the last 100; the program's clock runs at 0.59 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_VK_HIDE=VK_EXT_extended_dynamic_state 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:04.382 : [disp] Mode 0 - SDR
-00:00:04.382 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
-00:00:04.383 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
-00:00:04.909 : <ERROR> [fmod] (28) An error occurred that wasn't supposed to.  Contact support.
-00:00:04.909 : <ERROR> [sound] Failed to create 'fmod studio system'.
-00:00:04.910 : <ERROR> [sound] Initialization of the sound system failed!
 00:00:04.910 : <ERROR> [sound] Failed to initialize internal sound system.
 00:00:04.938 : [Tobii] Tobii GameIntegration API unavailable
 00:00:05.114 : <ERROR> Unable to create readme.rtf link in the documents folder
 00:00:05.174 : dispatch
 00:00:06.325 : exit
 00:00:06.957 : [bullet] Starting physics server: Bullet
+00:01:29.954 : mm_flush_repeatedly
+00:01:29.964 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:29.964 : Local profiles backup complete
+00:01:29.965 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:29.965 : Steam profiles backup complete
+00:01:29.965 : Profiles backup complete
 --- runtime, last lines
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11364, draws issued 25041, failed calls 0
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1427,893)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[gl] frames presented: 100 (6.0 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frames presented: 200 (6.9 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frames presented: 300 (7.1 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frames presented: 400 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 500 (6.9 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frame 500: sampled pixels that are not black: 252 of 256 in the OSMesa buffer, 252 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
-[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5615, draws issued 12292, failed calls 0
-[gl] frames presented: 600 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 700 (6.9 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frames presented: 800 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] frames presented: 900 (7.0 per second over the last 100; the program's clock runs at 0.59 of real time)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
