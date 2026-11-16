@@ -1,14 +1,14 @@
-ANDROID session second: 502 of 3300; app running: yes; screenshots published: 26
+ANDROID session second: 522 of 3300; app running: yes; screenshots published: 27
 commands taken so far: 41
 --- last input commands
-second 341: done: wait 20
-second 429: done: tap 421 211
-second 435: done: wait 6
-second 435: done: tap 421 211
-second 441: done: wait 6
-second 441: done: tap 892 660
 second 501: done: wait 60
 second 501: done: tap 640 467
+second 506: done: wait 5
+second 506: done: tap 817 365
+second 510: done: wait 4
+second 510: done: tap 640 682
+second 516: done: wait 6
+second 516: done: tap 700 467
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -92,46 +92,46 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 201 of 256
-[gl] frames presented: 3000 (3.7 per second over the last 100; the program's clock runs at 0.46 of real time)
 [gl] frames presented: 3100 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] frames presented: 3200 (5.6 per second over the last 100; the program's clock runs at 0.46 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-14.8 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 3.7 dev.recomp.ets2
+92.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:04:08.461 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:04:08.749 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:04:08.757 : Map base sectors successfully loaded.
-00:04:08.765 : Map loaded
-00:04:08.776 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:04:08.777 : Route data generation started.
-00:04:08.803 : Route data generation finished.
-00:04:08.803 : Economy reset - company mismatch
 00:04:08.806 : Road network navigation caching started.
 00:04:09.724 : Garage update started.
 00:04:09.727 : Garage update finished.
 00:04:09.729 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:04:35.580 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:04:35.667 : First job selected from: sanbuilders.erfurt to euroacres.nurnberg
+00:04:35.698 : <WARNING> Another save is under way!
+00:04:35.753 : Sector force started.
+00:04:35.792 : Sector force finished.
+00:04:35.845 : [actor] Initialized at [2648.9;44.0;-1737.9]
+00:04:35.847 : Sector force started.
+00:04:36.119 : Sector force finished.
 --- runtime, last lines
+[w32] SetCursorPos 640,360 (pointer was at 1457,725)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[gl] frames presented: 3200 (5.6 per second over the last 100; the program's clock runs at 0.46 of real time)
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0854 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0776 (1.0 is full scale), played through AAudio
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0820 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3000 (3.7 per second over the last 100; the program's clock runs at 0.46 of real time)
-[gl] frame 3000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 18, pipeline binds 68445, render passes begun 34101, draws issued 105153, failed calls 0
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0804 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0872 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
