@@ -6,9 +6,11 @@ de execução: cada função x86 vira uma função C.
 
 **Estado (16/11/2026): a demo oficial do Euro Truck Simulator 2 (1.40.4.8) recompilada roda em
 Linux ARM64 e em Android ARM64** no GitHub Actions: menus, criação de perfil, carregamento do mapa,
-cabine e direção do caminhão. No Android o desenho passa por Vulkan e os controles são de toque.
-Ainda **não** foi testada em um celular de verdade, não há som, e no Vulkan por software do CI o
-mundo 3D fica em 2 a 3 quadros por segundo. Os relatórios ficam em `ci-results/recomp/`.
+cabine e direção do caminhão, **com som**. As duas DLLs de som do jogo (`fmod.dll`, `fmodstudio.dll`)
+também são recompiladas e ligadas no mesmo binário. No Android o desenho passa pelo Vulkan do próprio
+aparelho e os controles são de toque. Ainda **não** foi testada em um celular de verdade (nem em
+Xclipse), ninguém ouviu o som (ele foi medido), e no Vulkan por software do CI o mundo 3D fica em 2 a
+3 quadros por segundo. Os relatórios ficam em `ci-results/recomp/`.
 
 ## ETS2 demo
 
@@ -17,7 +19,10 @@ mundo 3D fica em 2 a 3 quadros por segundo. Os relatórios ficam em `ci-results/
 | Executável | `eurotrucks2.exe` 26,2 MB, 91.794 funções, 4.245.096 instruções |
 | Instruções sem tradução | cerca de 940, quase todas AVX/FMA em caminhos que o jogo não usa (o `cpuid` informado não anuncia AVX) |
 | Tradução + compilação | 103 s + 440 s (`-O1`), binário ARM64 de 149 MB |
-| Funções do Windows | 718 importadas, 407 fornecidas; a única chamada que falta de fato é a criação do FMOD (som) |
+| Funções do Windows | 718 importadas pelo jogo: 181 são das DLLs do FMOD (recompiladas), 408 reescritas nativas |
+| `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 3.188 sem tradução (AVX, SSE3 `haddps`, SSE4.1 `pmuldq`: caminhos que o `cpuid` informado desliga) |
+| `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 454 sem tradução (AVX/FMA, `pcmpistri`) |
+| Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
 | Linux ARM64, Mesa llvmpipe (sem Vulkan) | menus 15 a 25 quadros por segundo; mundo 3D 5,5 a 8,5 |
 | Linux ARM64, Mesa zink sobre Vulkan lavapipe | menus 26 a 28; mundo 3D 6,2 a 6,3 |
 | Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 7; mundo 3D 2 a 3 |
@@ -27,7 +32,48 @@ o Vulkan é calculado pela CPU. Não há medição em aparelho com GPU.
 
 Capturas reais do jogo recompilado em `ci-results/recomp/demo-shots/`. As de número 14 a 19 são do
 Android: ativação, teclado do app, perfil, vista da cidade, cabine e o caminhão andando com o botão
-ACEL de toque.
+ACEL de toque. As 20 e 21 são do APK com as DLLs recompiladas, sem os bytes de instrução originais e
+com som.
+
+### É recompilação, não emulação: o que está e o que não está no APK
+
+- Todo o código x86-64 do jogo e das duas DLLs é convertido **antes**, no build, em C (uma função C
+  por função original) e compilado pelo clang do NDK para ARM64. Dentro do app não existe emulador,
+  interpretador nem JIT de x86: `lib/arm64-v8a/libets2.so` só contém código ARM64.
+- As funções do Windows que o jogo chama (arquivos, threads, janelas, teclado, áudio) não são
+  DLLs da Microsoft: são funções escritas aqui em C (`runtime/win32*.c`). O áudio, por exemplo, é a
+  interface Core Audio (WASAPI) reescrita sobre o AAudio do Android (`runtime/win32_ext6.c`).
+- A imagem original (`.exe`/`.dll`) ainda vai dentro do binário, porque o código recompilado lê dela
+  os **dados**: textos, constantes, tabelas, recursos. O passo `lifter/pe_tool.py strip` zera os bytes
+  de instrução: no build de 16/11/2026, 17.811.603 de 18.589.572 bytes das seções de código do
+  `eurotrucks2.exe`, 1.258.910 de 1.299.174 do `fmod.dll` e 1.066.499 de 1.104.156 do
+  `fmodstudio.dll`. O que sobra nessas seções são tabelas de `switch` que o compilador original põe
+  no meio do código (1.094 no jogo), preenchimento e bytes que nenhuma função alcança.
+- **O que continua sendo tradução:** os gráficos. O jogo desenha em OpenGL (o executável não tem
+  Vulkan) e o Mesa `zink` converte essas chamadas OpenGL em chamadas Vulkan enquanto o jogo roda. Isso
+  é tradução de API, não de código de máquina, mas é tradução.
+- DLLs: as duas que o jogo carrega sempre (`fmod.dll`, `fmodstudio.dll`) estão recompiladas no APK.
+  `tobii_gameintegration_x64.dll` (rastreador de olhos, só carregada sob pedido e dependente de um
+  serviço do Windows) ficou de fora. As DLLs do sistema (kernel32, user32, ole32...) não são
+  distribuídas: suas funções são as reescritas acima.
+- Cada biblioteca é movida para um endereço próprio (`pe_tool.py rebase`), traduzida com
+  `lift.py --module`, e as chamadas do jogo para ela viram chamadas diretas de função C. O registro
+  mostra `[recomp] library fmod: recompiled, 4272 functions` e
+  `calls into recompiled libraries: 181 functions bound, 0 not found`.
+
+### Driver do sistema e Xclipse
+
+O app não leva driver de vídeo. `runtime/gl_host.c` abre o `libvulkan.so` do aparelho e o zink escolhe
+a GPU dele (Xclipse nos Exynos, Adreno, Mali). No início o app mostra e registra o dispositivo:
+`[vk] Vulkan device in use: <nome>; ... this is the system's own driver`. Se o Android só oferecer
+Vulkan por software, aparece um aviso.
+
+Para Xclipse (fabricante `0x144D` ou nome contendo "Xclipse") `runtime/vk_pass.c` liga de saída a
+lista de precaução do modo seguro (esconde `VK_EXT_extended_dynamic_state` 1/2/3,
+`vertex_input_dynamic_state`, `graphics_pipeline_library`, `descriptor_buffer`,
+`color_write_enable`). **Isso nunca foi executado em um Xclipse**: não há aparelho nem emulador dele
+aqui. O motivo da precaução são relatos de texturas quebradas com zink em Xclipse antes da One UI 7
+(PojavLauncher, issues 5180, 6667 e 6676). `RECOMP_VK_HIDE=none` em `env.txt` desliga a regra.
 
 ### Vulkan
 
@@ -62,15 +108,15 @@ O APK é montado no CI (`ci-results/recomp/demo-apk/apk-build.log`), mas só é 
 cifrado se o repositório tiver o segredo `RECOMP_APK_PASSWORD`. Sem o segredo ele fica só no cache
 privado do Actions.
 
-O que falta para ser jogável de verdade: teste em celular com GPU (Adreno/Mali podem pedir outras
-regras em `vk_pass.c`), som (FMOD Studio não é fornecido), XInput, e desempenho. Os dados do jogo
+O que falta para ser jogável de verdade: teste em celular com GPU (Xclipse/Adreno/Mali podem pedir
+outras regras em `vk_pass.c`), ouvir o som em um aparelho, XInput, e desempenho. Os dados do jogo
 nunca são publicados.
 
 ## Partes
 
 | pasta | o que é |
 |---|---|
-| `lifter/` | `lift.py`: lê o PE32+, descobre funções (tabela de unwind, chamadas, endereços tomados, relocações), recupera tabelas de `switch` e gera C. `pe.py`: leitor de PE. |
+| `lifter/` | `lift.py`: lê o PE32+, descobre funções (tabela de unwind, chamadas, endereços tomados, relocações), recupera tabelas de `switch` e gera C. `pe.py`: leitor de PE. `pe_tool.py`: move uma DLL de endereço e zera os bytes de instrução. |
 | `runtime/` | `rt.c`/`rt.h`: mapeia a imagem, pilha/TEB/TLS por thread, chamadas indiretas, ordem de memória do x86 (TSO) em ARM. `win32.c`: camada Win32 (kernel32, user32, arquivos). `vk_bridge.c`: `vulkan-1.dll` do programa → Vulkan do aparelho. |
 | `tests/` | 10 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. |
 | `android/` | APK sem Java (NativeActivity em C) que roda o programa de teste recompilado na superfície do app; `android/game/` é o app do ETS2. |
@@ -110,12 +156,12 @@ python3 recomp/lifter/lift.py programa.exe --out saida --stats-only           # 
 
 ## Limites conhecidos
 
-- x87: só cargas, armazenamentos, pilha e `fprem` (sem aritmética). Sem AVX/FMA (as instruções
+- x87: só cargas, armazenamentos, pilha, `fprem` e `fxsave`/`fxrstor` (sem aritmética). Sem AVX/FMA (as instruções
   aparecem no relatório como não traduzidas).
 - Código gerado em tempo de execução ou auto-modificável não é suportado.
 - Saltos indiretos que não são tabela de `switch` viram chamada por tabela de funções.
 - A camada Win32 pequena cobre o que os programas de teste usam (44 funções + 63 do Vulkan); a
-  camada grande (`win32_ext*.c`) cobre 407 das 718 funções que a demo do ETS2 importa. O resto
+  camada grande (`win32_ext*.c`) cobre 408 das 718 funções que a demo do ETS2 importa (outras 181 são do FMOD recompilado). O resto
   devolve zero e é registrado como `[missing]` quando chamado.
 - Nenhum arquivo de jogo é commitado. O executável da demo oficial fica só no runner e no
   cache privado do Actions; daqui saem apenas relatórios em texto.

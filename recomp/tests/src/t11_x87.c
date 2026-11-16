@@ -43,6 +43,15 @@ static NOINLINE void fxs(const void *in, uint32_t *o) {
                    "movsldup (%0), %%xmm5\n\tmovdqu %%xmm5, 40(%1)\n\tmovdqu 16(%0), %%xmm14\n\tmovshdup %%xmm14, %%xmm5\n\tmovdqu %%xmm5, 56(%1)"
                    : : "r"(in), "r"(o), "r"(fx_area) : "memory", "xmm5", "xmm14");
 }
+/* SSE3 sums of neighbours and the SSE4.1 signed 32x32 -> 64 multiply */
+static NOINLINE void hsum(const void *in, uint32_t *o) {
+  __asm__ volatile("movups (%0), %%xmm1\n\tmovups 16(%0), %%xmm2\n\tmovaps %%xmm1, %%xmm0\n\thaddps %%xmm2, %%xmm0\n\tmovups %%xmm0, (%1)\n\t"
+                   "movaps %%xmm1, %%xmm0\n\thsubps %%xmm2, %%xmm0\n\tmovups %%xmm0, 16(%1)\n\tmovaps %%xmm1, %%xmm0\n\taddsubps %%xmm2, %%xmm0\n\tmovups %%xmm0, 32(%1)\n\t"
+                   "movdqu 32(%0), %%xmm0\n\tmovdqu 48(%0), %%xmm3\n\tpmuldq %%xmm3, %%xmm0\n\tmovdqu %%xmm0, 48(%1)\n\t"
+                   "movupd 64(%0), %%xmm0\n\tmovupd 80(%0), %%xmm3\n\thaddpd %%xmm3, %%xmm0\n\tmovupd %%xmm0, 64(%1)\n\t"
+                   "movupd 64(%0), %%xmm0\n\thsubpd %%xmm3, %%xmm0\n\tmovupd %%xmm0, 80(%1)\n\tmovupd 64(%0), %%xmm0\n\taddsubpd %%xmm3, %%xmm0\n\tmovupd %%xmm0, 96(%1)"
+                   : : "r"(in), "r"(o) : "memory", "xmm0", "xmm1", "xmm2", "xmm3");
+}
 static uint64_t bits(double d) { uint64_t u; memcpy(&u, &d, 8); return u; }
 static double from(uint64_t u) { double d; memcpy(&d, &u, 8); return d; }
 
@@ -109,6 +118,16 @@ int test_main(void) {
     pf("fxsave: mxcsr inside %04x, after restore %04x, record %04x, xmm5 %08x %08x %08x %08x, xmm14 %08x %08x %08x %08x\n", o[0], o[1], mx, m5[0], m5[1], m5[2], m5[3], m14[0], m14[1], m14[2], m14[3]);
     pf("fxrstor: xmm5 %08x %08x %08x %08x, xmm14 %08x %08x %08x %08x\n", o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9]);
     pf("movsldup %08x %08x %08x %08x movshdup %08x %08x %08x %08x\n", o[10], o[11], o[12], o[13], o[14], o[15], o[16], o[17]);
+  }
+  {
+    struct { float a[4], b[4]; int32_t m[4], n[4]; double d[2], e[2]; } in = {{1.5f, 2.25f, -3.0f, 1e10f}, {0.125f, -7.5f, 1e-3f, 4.0f},
+      {-123456789, 7, 2000000000, -1}, {987654321, 9, -2000000000, 5}, {1.5, -2.75}, {1e100, 3.0}};
+    uint32_t o[28];
+    memset(o, 0, sizeof o);
+    hsum(&in, o);
+    pf("haddps %08x %08x %08x %08x hsubps %08x %08x %08x %08x addsubps %08x %08x %08x %08x\n", o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9], o[10], o[11]);
+    pf("pmuldq %08x%08x %08x%08x\n", o[13], o[12], o[15], o[14]);
+    pf("haddpd %08x%08x %08x%08x hsubpd %08x%08x %08x%08x addsubpd %08x%08x %08x%08x\n", o[17], o[16], o[19], o[18], o[21], o[20], o[23], o[22], o[25], o[24], o[27], o[26]);
   }
   return 0;
 }

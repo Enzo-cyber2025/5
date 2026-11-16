@@ -341,6 +341,14 @@ RT_INLINE XMM x_sqrtpd(XMM a, XMM b) { XLOOP(2) a.pd[i] = f64_sqrt(b.pd[i]); ret
 RT_INLINE XMM x_rcpps(XMM a, XMM b) { XLOOP(4) a.f[i] = f32_rcp(b.f[i]); return a; }
 RT_INLINE XMM x_rsqrtps(XMM a, XMM b) { XLOOP(4) a.f[i] = f32_rsqrt(b.f[i]); return a; }
 RT_INLINE XMM x_pmuludq(XMM a, XMM b) { XMM r; r.q[0] = (uint64_t)a.d[0] * b.d[0]; r.q[1] = (uint64_t)a.d[2] * b.d[2]; return r; }
+RT_INLINE XMM x_pmuldq(XMM a, XMM b) { XMM r; r.sq[0] = (int64_t)a.sd[0] * b.sd[0]; r.sq[1] = (int64_t)a.sd[2] * b.sd[2]; return r; }
+/* SSE3 sums and differences of neighbours */
+RT_INLINE XMM x_haddps(XMM a, XMM b) { XMM r; r.f[0] = f32_add(a.f[0], a.f[1]); r.f[1] = f32_add(a.f[2], a.f[3]); r.f[2] = f32_add(b.f[0], b.f[1]); r.f[3] = f32_add(b.f[2], b.f[3]); return r; }
+RT_INLINE XMM x_hsubps(XMM a, XMM b) { XMM r; r.f[0] = f32_sub(a.f[0], a.f[1]); r.f[1] = f32_sub(a.f[2], a.f[3]); r.f[2] = f32_sub(b.f[0], b.f[1]); r.f[3] = f32_sub(b.f[2], b.f[3]); return r; }
+RT_INLINE XMM x_haddpd(XMM a, XMM b) { XMM r; r.pd[0] = f64_add(a.pd[0], a.pd[1]); r.pd[1] = f64_add(b.pd[0], b.pd[1]); return r; }
+RT_INLINE XMM x_hsubpd(XMM a, XMM b) { XMM r; r.pd[0] = f64_sub(a.pd[0], a.pd[1]); r.pd[1] = f64_sub(b.pd[0], b.pd[1]); return r; }
+RT_INLINE XMM x_addsubps(XMM a, XMM b) { XMM r; r.f[0] = f32_sub(a.f[0], b.f[0]); r.f[1] = f32_add(a.f[1], b.f[1]); r.f[2] = f32_sub(a.f[2], b.f[2]); r.f[3] = f32_add(a.f[3], b.f[3]); return r; }
+RT_INLINE XMM x_addsubpd(XMM a, XMM b) { XMM r; r.pd[0] = f64_sub(a.pd[0], b.pd[0]); r.pd[1] = f64_add(a.pd[1], b.pd[1]); return r; }
 RT_INLINE XMM x_pmaddwd(XMM a, XMM b) { XMM r; XLOOP(4) r.d[i] = (uint32_t)(a.sw[2 * i] * b.sw[2 * i]) + (uint32_t)(a.sw[2 * i + 1] * b.sw[2 * i + 1]); return r; }
 RT_INLINE XMM x_psadbw(XMM a, XMM b) { XMM r; for (int h = 0; h < 2; h++) { uint32_t s = 0; for (int i = 0; i < 8; i++) { int d = a.b[h * 8 + i] - b.b[h * 8 + i]; s += d < 0 ? -d : d; } r.q[h] = s; } return r; }
 RT_INLINE XMM x_cmpps(XMM a, XMM b, int p) { XLOOP(4) a.d[i] = f32_cmp(a.f[i], b.f[i], p) ? 0xFFFFFFFFu : 0; return a; }

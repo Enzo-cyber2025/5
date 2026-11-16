@@ -63,7 +63,7 @@ for _n in ("paddb paddw paddd paddq psubb psubw psubd psubq paddsb paddsw psubsb
            "psubusb psubusw pmullw pmulhw pmulhuw pmulld pcmpeqb pcmpeqw pcmpeqd pcmpeqq pcmpgtb pcmpgtw "
            "pcmpgtd pminub pmaxub pminsw pmaxsw pminsd pmaxsd pminud pmaxud pavgb pavgw pmuludq pmaddwd "
            "psadbw punpcklbw punpckhbw punpcklwd punpckhwd punpckldq punpckhdq punpcklqdq punpckhqdq "
-           "packsswb packuswb packssdw packusdw").split():
+           "packsswb packuswb packssdw packusdw pmuldq haddps hsubps haddpd hsubpd addsubps addsubpd").split():
     PACKED_BIN[_n] = "x_" + _n
 PACKED_CONV = {"cvtdq2ps": 16, "cvttps2dq": 16, "cvtps2dq": 16, "cvttpd2dq": 16, "cvtpd2dq": 16,
                "cvtpd2ps": 16, "cvtdq2pd": 8, "cvtps2pd": 8}
