@@ -1,4 +1,4 @@
-ANDROID session second: 975 of 5100; app running: yes; screenshots published: 45
+ANDROID session second: 997 of 5100; app running: yes; screenshots published: 46
 commands taken so far: 73
 --- last input commands
 second 832: done: wait 3
@@ -98,10 +98,10 @@ RECOMP_FRAMES 4000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-76.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+68.0 dev.recomp.ets2
+52.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -118,9 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:05:28.594 : Nothing to activate
 00:05:28.669 : Nothing to activate
 --- runtime, last lines
-[audio] 870 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0064 (1.0 is full scale), played through AAudio
-[audio] 880 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 890 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
 [audio] 900 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.118, average level 0.0160 (1.0 is full scale), played through AAudio
 [gl] frames presented: 4000 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
 [gl] frame 4000: sampled pixels that are not black: 219 of 256 in the OSMesa buffer, 219 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
@@ -132,6 +129,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [audio] 950 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.217, average level 0.0726 (1.0 is full scale), played through AAudio
 [audio] 960 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.216, average level 0.0610 (1.0 is full scale), played through AAudio
 [gl] frames presented: 4100 (1.7 per second over the last 100; the program's clock runs at 0.12 of real time)
+[audio] 970 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.111, average level 0.0193 (1.0 is full scale), played through AAudio
+[audio] 980 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.027, average level 0.0064 (1.0 is full scale), played through AAudio
+[audio] 990 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.031, average level 0.0066 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
