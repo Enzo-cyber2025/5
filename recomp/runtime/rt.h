@@ -139,10 +139,20 @@ RT_INLINE double u2d(uint64_t u) { double f; memcpy(&f, &u, 8); return f; }
 RT_INLINE void rt_fpush(CPU *c, double v) { c->ftop = (uint8_t)((c->ftop - 1) & 7); c->st[c->ftop] = v; }
 RT_INLINE void rt_fpop(CPU *c) { c->ftop = (uint8_t)((c->ftop + 1) & 7); }
 RT_INLINE uint16_t rt_fsw(CPU *c) { return (uint16_t)((c->fsw & ~0x3800) | (c->ftop << 11)); }
-/* fprem / fprem1: ST0 = remainder of ST0 / ST1. The real instruction may stop half way and report that in C2;
-   here the reduction always completes in one step (C2 = 0). C0, C3, C1 = bits 2, 1, 0 of the quotient. */
+/* fprem / fprem1: ST0 = remainder of ST0 / ST1. When the two exponents are 64 or more apart the instruction
+   only does part of the reduction (it takes 32 to 63 bits of the quotient), sets C2 and leaves the quotient
+   bits alone; programs repeat it until C2 is clear. Otherwise C2 = 0 and C0, C3, C1 = bits 2, 1, 0 of the quotient. */
 RT_INLINE void rt_fprem(CPU *c, int nearest) {
   double x = RT_ST(c, 0), y = RT_ST(c, 1), r; unsigned q = 0;
+  if (x == x && y == y && y != 0 && __builtin_fabs(x) < __builtin_inf() && __builtin_fabs(y) < __builtin_inf()) {
+    int d = x != 0 ? ilogb(x) - ilogb(y) : 0;
+    if (d >= 64) {
+      int n = (d & 31) | 32;
+      RT_ST(c, 0) = fmod(x, ldexp(y, d - n));
+      c->fsw = (uint16_t)((c->fsw & ~0x4700) | 0x0400);
+      return;
+    }
+  }
   if (nearest) { int qi = 0; r = remquo(x, y, &qi); q = (unsigned)(qi < 0 ? -qi : qi); }
   else {
     r = fmod(x, y);
@@ -155,16 +165,22 @@ RT_INLINE void rt_fprem(CPU *c, int nearest) {
 RT_INLINE double rt_f80_load(uint64_t a) {              /* 80-bit extended -> double, rounded to nearest */
   uint64_t m = LD64(a); uint16_t se = LD16(a + 8);
   uint64_t sign = (uint64_t)(se >> 15) << 63; int e = se & 0x7FFF;
+  /* encodings the processor does not accept as numbers (integer bit clear with a non-zero exponent: "unnormal",
+   * pseudo-infinity, pseudo-NaN): storing them as a double is an invalid operation, the answer is the default NaN */
+  if (e && !(m >> 63)) return u2d(0xFFF8000000000000ull);
   if (e == 0x7FFF) return u2d(sign | 0x7FF0000000000000ull | ((m << 1) ? 0x0008000000000000ull | ((m << 1) >> 12) : 0));
   if (!m) return u2d(sign);
+  if (!e) e = 1;                                          /* denormal and pseudo-denormal: exponent as for 1 */
   while (!(m >> 63)) { m <<= 1; e--; }
-  e = e - 16383 + 1023;
-  uint64_t r = m >> 11, rem = m & 0x7FF;
-  if (rem > 0x400 || (rem == 0x400 && (r & 1))) r++;      /* ties to even */
-  if (r >> 53) { r >>= 1; e++; }
-  if (e >= 2047) return u2d(sign | 0x7FF0000000000000ull);
-  if (e <= 0) { int sh = 1 - e; return u2d(sign | (sh > 63 ? 0 : r >> sh)); }
-  return u2d(sign | ((uint64_t)e << 52) | (r & 0x000FFFFFFFFFFFFFull));
+  int de = e - 16383 + 1023, shift = 11;                  /* bits dropped for a 53-bit significand; more for a denormal double */
+  if (de <= 0) shift += 1 - de;
+  if (shift > 64) return u2d(sign);
+  uint64_t r = shift == 64 ? 0 : m >> shift, rem = shift == 64 ? m : m & ((1ull << shift) - 1), half = 1ull << (shift - 1);
+  if (rem > half || (rem == half && (r & 1))) r++;        /* ties to even */
+  if (de <= 0) return u2d(sign | r);                      /* r == 2^52 is the smallest normal number, encoded the same way */
+  if (r >> 53) { r >>= 1; de++; }
+  if (de >= 2047) return u2d(sign | 0x7FF0000000000000ull);
+  return u2d(sign | ((uint64_t)de << 52) | (r & 0x000FFFFFFFFFFFFFull));
 }
 RT_INLINE void rt_f80_store(uint64_t a, double v) {     /* double -> 80-bit extended, exact */
   uint64_t u = d2u(v), frac = u & 0x000FFFFFFFFFFFFFull, m; int e = (int)((u >> 52) & 0x7FF); uint16_t se = (uint16_t)((u >> 63) << 15);

@@ -89,7 +89,11 @@ void rt_bad_jump(CPU *c, uint64_t addr, uint64_t target) {
   rt_fatal("jump from %#llx to unknown target %#llx", (unsigned long long)addr, (unsigned long long)target);
 }
 
+/* How often the program asked the processor who it is or what time it is: answers that differ from machine
+ * to machine by nature (the comparison with the original code leaves such calls out). */
+unsigned long rt_env_reads;
 void rt_cpuid(CPU *c) {
+  rt_env_reads++;
   uint32_t leaf = (uint32_t)c->r[RAX];
   uint32_t a = 0, b = 0, cx = 0, d = 0;
   if (leaf == 0) { a = 1; b = 0x756E6547; d = 0x49656E69; cx = 0x6C65746E; }           /* GenuineIntel */
@@ -103,6 +107,7 @@ void rt_cpuid(CPU *c) {
   c->r[RAX] = a; c->r[RBX] = b; c->r[RCX] = cx; c->r[RDX] = d;
 }
 uint64_t rt_rdtsc(void) {
+  rt_env_reads++;
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
   return (uint64_t)ts.tv_sec * 3000000000ull + (uint64_t)ts.tv_nsec * 3;

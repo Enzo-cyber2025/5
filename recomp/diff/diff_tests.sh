@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Bit-for-bit comparison (see diff_common.h) over the test programs of recomp/tests.
+#   diff_tests.sh record <dir with clang-*/t*.exe> <out dir> [states per function]     x86-64 only: runs the original code
+#   diff_tests.sh replay <out dir> <report.txt>                                        any processor: runs the recompiled code
+# The out dir (programs + records) can be carried from an x86-64 machine to an ARM64 one.
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; TOP="$(cd "$HERE/../.." && pwd)"; RT="$TOP/recomp/runtime"
+PY="${PY:-python3}"; CC="${CC:-cc}"
+mode="$1"
+if [ "$mode" = record ]; then
+  SRC="$2"; OUT="$3"; SEEDS="${4:-16}"; mkdir -p "$OUT"
+  $CC -O1 -w -I "$RT" -I "$HERE" -o "$OUT/diff_native" "$HERE/diff_native.c" "$RT/rt.c" -lpthread -lm || exit 1
+  for exe in "$SRC"/clang-*/t*.exe; do
+    name="$(basename "$(dirname "$exe")")__$(basename "$exe" .exe)"
+    cp "$exe" "$OUT/$name.exe"
+    rm -rf "$OUT/tmp"; $PY "$TOP/recomp/lifter/lift.py" "$exe" --out "$OUT/tmp" --stats-only --quiet > /dev/null
+    $PY -c "import json,sys; print('\n'.join(sorted(json.load(open(sys.argv[1])))))" "$OUT/tmp/meta.json" > "$OUT/$name.funcs"
+    "$OUT/diff_native" "$exe" "$OUT/$name.funcs" "$OUT/$name.vec" "$SEEDS" > "$OUT/$name.native.txt" || { echo "$name: the original could not be run"; rm -f "$OUT/$name.vec"; fail=1; }
+    echo "$name: $(head -1 "$OUT/$name.native.txt" | sed 's/.*processor: //')"
+  done
+  rm -rf "$OUT/tmp" "$OUT/diff_native"
+  exit "${fail:-0}"
+fi
+if [ "$mode" = replay ]; then
+  OUT="$2"; REP="$3"; W="$(mktemp -d)"; : > "$REP"
+  CF="-O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w"
+  tot_same=0; tot_differ=0; tot_sa=0; tot_sd=0; tot_sm=0; progs=0; bad=0
+  printf '%-22s %10s %10s %12s %12s\n' "program" "identical" "DIFFERENT" "both stop" "ONLY ORIG." | tee -a "$REP"
+  for exe in "$OUT"/*.exe; do
+    name="$(basename "$exe" .exe)"
+    [ -f "$OUT/$name.vec" ] || continue
+    rm -rf "$W/l"; $PY "$TOP/recomp/lifter/lift.py" "$exe" --out "$W/l" --quiet > /dev/null
+    if ! $CC $CF -I "$RT" -I "$HERE" -I "$W/l" -o "$W/replay" "$HERE/diff_replay.c" "$W"/l/lift_*.c "$W/l/table.c" "$RT/rt.c" -lpthread -lm 2> "$W/cc.err"; then
+      echo "$name: does not compile: $(head -2 "$W/cc.err")" | tee -a "$REP"; bad=$((bad + 1)); continue
+    fi
+    "$W/replay" "$exe" "$OUT/$name.vec" "$W/detail.txt" > "$W/out.txt" 2>&1
+    r="$(grep '^RESULT' "$W/out.txt")"
+    if [ -z "$r" ]; then echo "$name: the comparison did not finish: $(tail -1 "$W/out.txt")" | tee -a "$REP"; bad=$((bad + 1)); continue; fi
+    same=$(echo "$r" | sed 's/.* same=\([0-9]*\).*/\1/'); differ=$(echo "$r" | sed 's/.* differ=\([0-9]*\).*/\1/')
+    sa=$(echo "$r" | sed 's/.* stop_agree=\([0-9]*\).*/\1/'); sd=$(echo "$r" | sed 's/.* stop_differ=\([0-9]*\).*/\1/'); sm=$(echo "$r" | sed 's/.* smashed=\([0-9]*\).*/\1/')
+    printf '%-22s %10s %10s %12s %12s\n' "$name" "$same" "$differ" "$sa" "$sd" | tee -a "$REP"
+    [ -s "$W/detail.txt" ] && head -6 "$W/detail.txt" | sed 's/^/      /' | tee -a "$REP"
+    tot_same=$((tot_same + same)); tot_differ=$((tot_differ + differ)); tot_sa=$((tot_sa + sa)); tot_sd=$((tot_sd + sd)); tot_sm=$((tot_sm + sm)); progs=$((progs + 1))
+    [ "$differ" = 0 ] && [ "$sd" = 0 ] || bad=$((bad + 1))
+  done
+  printf '%-22s %10s %10s %12s %12s\n' "TOTAL ($progs programs)" "$tot_same" "$tot_differ" "$tot_sa" "$tot_sd" | tee -a "$REP"
+  echo "processor of this run: $(uname -m). identical = the original returned and so did the recompiled code, with every compared bit equal;" | tee -a "$REP"
+  echo "both stop = neither returned normally from that starting state; the two capital columns are disagreements." | tee -a "$REP"
+  echo "calls where a function overwrote its own return address (original dies at its ret, recompiled returns; inherent, counted apart): $tot_sm" | tee -a "$REP"
+  echo "programs with a disagreement or that could not be compared: $bad" | tee -a "$REP"
+  rm -rf "$W"
+  if [ "$progs" = 0 ]; then echo "nothing was compared" | tee -a "$REP"; exit 1; fi
+  [ "$bad" = 0 ]; exit $?
+fi
+echo "usage: $0 record|replay ..."; exit 64

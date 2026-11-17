@@ -1269,7 +1269,8 @@ class Lifter:
         return ["XMM v=%s;c->x[%d].d[0]=v.d[1];c->x[%d].d[1]=v.d[1];c->x[%d].d[2]=v.d[3];c->x[%d].d[3]=v.d[3];" % (self.x128(o[1]), d, d, d, d)]
 
     def i_ldmxcsr(self, mn, o):
-        return ["c->mxcsr=LD32(%s);" % self.ea(o[0])]
+        # reserved bits set: the processor refuses the value (general protection fault)
+        return ["uint32_t v=LD32(%s);if(v&0xFFFF0000u)rt_trap(c,%#xull,TRAP_UD);c->mxcsr=v;" % (self.ea(o[0]), self.I.address)]
 
     def i_stmxcsr(self, mn, o):
         return ["ST32(%s,c->mxcsr);" % self.ea(o[0])]
