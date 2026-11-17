@@ -1,4 +1,4 @@
-ANDROID session second: 4002 of 4800; app running: yes; screenshots published: 192
+ANDROID session second: 4024 of 4800; app running: yes; screenshots published: 193
 commands taken so far: 312
 stops of the game kept so far: 0
 --- last input commands
@@ -93,18 +93,18 @@ RECOMP_FRAMES 4000
 --- OpenGL frames
 [gl] frame 3500: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 213 of 256
 [gl] frame 4000: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 212 of 256
-[gl] frames presented: 3900 (1.5 per second over the last 100; the program's clock runs at 0.13 of real time)
 [gl] frames presented: 4000 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
+[gl] frames presented: 4100 (1.4 per second over the last 100; the program's clock runs at 0.12 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-92.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
 48.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.364 : Sector force finished.
 00:03:16.417 : [actor] Initialized at [2648.9;44.0;-1737.9]
@@ -119,9 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:57.177 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:57.177 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1217 s of sound from the program so far, 3.1 s of gaps; last 10 s: peak level 0.030, average level 0.0068 (1.0 is full scale), played through AAudio
-[audio] 1227 s of sound from the program so far, 3.3 s of gaps; last 10 s: peak level 0.031, average level 0.0070 (1.0 is full scale), played through AAudio
-[audio] 1237 s of sound from the program so far, 3.4 s of gaps; last 10 s: peak level 0.031, average level 0.0070 (1.0 is full scale), played through AAudio
 [gl] frames presented: 4000 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
 [gl] frame 4000: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 602, pipeline binds 509179, render passes begun 74390, draws issued 1850889, failed calls 0
@@ -133,6 +130,9 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 1285 s of sound from the program so far, 4.6 s of gaps; last 10 s: peak level 0.075, average level 0.0142 (1.0 is full scale), played through AAudio
 [audio] 1295 s of sound from the program so far, 4.8 s of gaps; last 10 s: peak level 0.081, average level 0.0153 (1.0 is full scale), played through AAudio
 [audio] 1305 s of sound from the program so far, 4.8 s of gaps; last 10 s: peak level 0.166, average level 0.0368 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4100 (1.4 per second over the last 100; the program's clock runs at 0.12 of real time)
+[audio] 1315 s of sound from the program so far, 5.1 s of gaps; last 10 s: peak level 0.129, average level 0.0234 (1.0 is full scale), played through AAudio
+[audio] 1325 s of sound from the program so far, 5.3 s of gaps; last 10 s: peak level 0.082, average level 0.0153 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
