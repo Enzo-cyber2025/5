@@ -1,6 +1,6 @@
 machine: x86_64, 4 cores, NDK 30.0.16248370, Android (16134705, +pgo, +bolt, +lto, +mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)
-lift exit: 0 in 83 s; generated C files: 306
-compile time: 319 s at -O1; files that fell back to -O0: 0
+lift exit: 0 in 85 s; generated C files: 306
+compile time: 327 s at -O1; files that fell back to -O0: 0
 objects: 306; files that failed to compile: 0
 library fmod.dll: 1826304 bytes, sha256 abe848823afbe26d651e47874982033b809ad68ff99a7e7af97eb489ced5b47c
 rebase: 0x180000000 -> 0x190000000, 2817 addresses moved
@@ -21,9 +21,9 @@ library fmodstudio.dll: already compiled (cache), 17 objects
 eurotrucks2.exe: strip: 1094 tables that the program reads from inside its code sections are kept (64878 bytes)
 eurotrucks2.exe: strip: 17811603 instruction bytes blanked out of 18589572 bytes of code sections; 762920 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
 recompiled libraries linked in: 2
-link exit: 0 in 9 s
-libets2.so: 156279840 bytes
+link exit: 0 in 10 s
+libets2.so: 156274600 bytes
 libOSMesa.so: 13322080 bytes, checksum as expected
 name and icon: application-label:'ETS 2 Demo R' application-icon-640:'res/mipmap-xxxhdpi-v4/ic_launcher.png' 
 signing key: the one kept from earlier builds
-package: 56636426 bytes
+package: 56632330 bytes
