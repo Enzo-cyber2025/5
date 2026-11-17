@@ -1,15 +1,15 @@
-ANDROID session second: 3178 of 4800; app running: yes; screenshots published: 152
+ANDROID session second: 3199 of 4800; app running: yes; screenshots published: 153
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
-second 3139: done: wait 80
-second 3139: done: tap 640 683
-second 3151: done: wait 12
-second 3151: done: tap 646 685
 second 3163: done: wait 12
 second 3163: done: tap 640 683
 second 3175: done: wait 12
 second 3175: done: tap 646 685
+second 3187: done: wait 12
+second 3187: done: tap 640 683
+second 3199: done: wait 12
+second 3199: done: tap 646 685
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -99,8 +99,8 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
+40.0 dev.recomp.ets2
 36.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
 12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
@@ -119,10 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:41.491 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:45.175 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[w32] SetCursorPos 640,360 (pointer was at -3840,-1837)
-[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0720 (1.0 is full scale), played through AAudio
-Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0593 (1.0 is full scale), played through AAudio
@@ -133,6 +129,10 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0313 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
+[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.197, average level 0.0240 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
+[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.214, average level 0.0388 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
