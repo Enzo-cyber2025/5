@@ -1,14 +1,14 @@
-ANDROID session second: 873 of 5100; app running: yes; screenshots published: 41
+ANDROID session second: 881 of 5100; app running: yes; screenshots published: 42
 commands taken so far: 67
 --- last input commands
-second 655: done: tap 646 685
-second 667: done: wait 12
 second 667: done: tap 640 683
 second 679: done: wait 12
 second 679: done: tap 646 685
 second 734: done: wait 55
 second 827: done: wait 45
 second 873: done: tap 56 34
+second 877: done: wait 4
+second 877: done: tap 1236 518
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -92,16 +92,16 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 3000: sampled pixels that are not black: 253 of 256 in the OSMesa buffer, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 3200 (2.6 per second over the last 100; the program's clock runs at 0.20 of real time)
 [gl] frames presented: 3300 (1.9 per second over the last 100; the program's clock runs at 0.11 of real time)
+[gl] frames presented: 3400 (0.8 per second over the last 100; the program's clock runs at 0.06 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-64.2 dev.recomp.ets2
- 7.1 dev.recomp.ets2
- 7.1 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+69.2 dev.recomp.ets2
+23.0 dev.recomp.ets2
+11.5 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -118,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:23.987 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:23.987 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3300 (1.9 per second over the last 100; the program's clock runs at 0.11 of real time)
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 760 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [audio] 770 s of sound from the program so far, 0.4 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
@@ -132,6 +130,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 837 s of sound from the program so far, 2.7 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
 [audio] 847 s of sound from the program so far, 3.2 s of gaps; last 10 s: peak level 0.003, average level 0.0008 (1.0 is full scale), played through AAudio
 [audio] 856 s of sound from the program so far, 3.6 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 866 s of sound from the program so far, 4.1 s of gaps; last 10 s: peak level 0.004, average level 0.0008 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3400 (0.8 per second over the last 100; the program's clock runs at 0.06 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      23 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
