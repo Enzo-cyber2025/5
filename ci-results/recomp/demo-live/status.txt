@@ -1,4 +1,4 @@
-ANDROID session second: 4038 of 4800; app running: yes; screenshots published: 194
+ANDROID session second: 4059 of 4800; app running: yes; screenshots published: 195
 commands taken so far: 314
 stops of the game kept so far: 0
 --- last input commands
@@ -99,10 +99,10 @@ RECOMP_FRAMES 4000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-92.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+96.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -119,8 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:57.177 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:57.177 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frame 4000: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 602, pipeline binds 509179, render passes begun 74390, draws issued 1850889, failed calls 0
 [audio] 1246 s of sound from the program so far, 3.7 s of gaps; last 10 s: peak level 0.106, average level 0.0147 (1.0 is full scale), played through AAudio
 [audio] 1256 s of sound from the program so far, 3.8 s of gaps; last 10 s: peak level 0.229, average level 0.0650 (1.0 is full scale), played through AAudio
 [audio] 1266 s of sound from the program so far, 4.2 s of gaps; last 10 s: peak level 0.370, average level 0.0962 (1.0 is full scale), played through AAudio
@@ -133,6 +131,8 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 1315 s of sound from the program so far, 5.1 s of gaps; last 10 s: peak level 0.129, average level 0.0234 (1.0 is full scale), played through AAudio
 [audio] 1325 s of sound from the program so far, 5.3 s of gaps; last 10 s: peak level 0.082, average level 0.0153 (1.0 is full scale), played through AAudio
 [audio] 1335 s of sound from the program so far, 5.5 s of gaps; last 10 s: peak level 0.074, average level 0.0141 (1.0 is full scale), played through AAudio
+[audio] 1344 s of sound from the program so far, 5.7 s of gaps; last 10 s: peak level 0.173, average level 0.0257 (1.0 is full scale), played through AAudio
+[audio] 1354 s of sound from the program so far, 5.8 s of gaps; last 10 s: peak level 0.039, average level 0.0084 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
