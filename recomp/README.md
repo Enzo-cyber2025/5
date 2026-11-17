@@ -8,9 +8,9 @@ de execução: cada função x86 vira uma função C.
 Linux ARM64 e em Android ARM64** no GitHub Actions: menus, criação de perfil, carregamento do mapa,
 cabine e direção do caminhão, **com som**. As duas DLLs de som do jogo (`fmod.dll`, `fmodstudio.dll`)
 também são recompiladas e ligadas no mesmo binário. No Android o desenho passa pelo Vulkan do próprio
-aparelho e os controles são de toque. Ainda **não** foi testada em um celular de verdade (nem em
-Xclipse), ninguém ouviu o som (ele foi medido), e no Vulkan por software do CI o mundo 3D fica em 2 a
-3 quadros por segundo. Os relatórios ficam em `ci-results/recomp/`.
+aparelho e os controles são de toque ou de controle (XInput reescrito nativo). Ainda **não** foi
+testada em um celular de verdade (nem em Xclipse), ninguém ouviu o som (ele foi medido), e no Vulkan por
+software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios ficam em `ci-results/recomp/`.
 
 ## ETS2 demo
 
@@ -23,6 +23,8 @@ Xclipse), ninguém ouviu o som (ele foi medido), e no Vulkan por software do CI 
 | `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 3.188 sem tradução (AVX, SSE3 `haddps`, SSE4.1 `pmuldq`: caminhos que o `cpuid` informado desliga) |
 | `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 454 sem tradução (AVX/FMA, `pcmpistri`) |
 | Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
+| Controle (sessões 23 a 25, Android) | o jogo usa `XInput 1.4`, reconhece `xinput.xinput_gamepad_1`, o assistente configura "Joy X Axis / Joy RT / Joy LT"; com o gatilho direito em 255 e nenhuma tecla o caminhão foi a 13 km/h, e o analógico virou o volante |
+| Som com o mundo 3D a menos de 1,5 quadro por segundo (sessão 25) | falhas de cerca de 1 s a cada 10 s enquanto o caminhão anda (17,5 s em 1.122 s); nos menus, 0 |
 | Linux ARM64, Mesa llvmpipe (sem Vulkan) | menus 15 a 25 quadros por segundo; mundo 3D 5,5 a 8,5 |
 | Linux ARM64, Mesa zink sobre Vulkan lavapipe | menus 26 a 28; mundo 3D 6,2 a 6,3 |
 | Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 7; mundo 3D 2 a 3 |
@@ -100,7 +102,16 @@ usa copia a pasta da própria instalação da demo (a que contém `base.scs`) pa
 
 - Modo MENU: tocar move o ponteiro e clica. Botões Esc, Enter, ABC (teclado desenhado pelo app) e X.
 - Modo DIRIGIR: `<` `>` volante, ACEL, FREIO, E motor, P freio de mão, T engate, L faróis,
-  1/2 câmeras, M mapa, F pisca-alerta. Controle Bluetooth/USB e teclado físico também funcionam.
+  1/2 câmeras, M mapa, F pisca-alerta. Teclado físico também funciona.
+- Controle Bluetooth/USB: botões, analógicos, gatilhos e direcional chegam ao jogo como um controle
+  XInput (`runtime/win32_ext7.c`, escrito nativo; o jogo carrega `xinput1_4.dll`). O app pergunta ao
+  Android se há um controle ligado já na partida, para o jogo achar o dispositivo ao abrir o perfil.
+  Por padrão o controle também aperta teclas (A = Enter, B/Start = Esc, X = E, Y = espaço, gatilhos =
+  W/S), o que serve para quem escolheu "Keyboard" no assistente; `RECOMP_PAD=xinput` em `env.txt`
+  deixa só o XInput, `RECOMP_PAD=keys` só as teclas. Sem vibração.
+  **O que foi testado:** o caminho jogo ⇄ XInput (sessão 25, estado do controle escrito por um arquivo
+  de teste) e botões enviados pela ferramenta `input` do Android. **Não testado:** um controle físico;
+  a leitura dos eixos do Android (`AMotionEvent`) nunca recebeu um evento real.
 - Registro em `Android/data/dev.recomp.ets2/files/recomp.log`; variáveis extras em `env.txt` na
   mesma pasta.
 
@@ -109,7 +120,12 @@ cifrado se o repositório tiver o segredo `RECOMP_APK_PASSWORD`. Sem o segredo e
 privado do Actions.
 
 O que falta para ser jogável de verdade: teste em celular com GPU (Xclipse/Adreno/Mali podem pedir
-outras regras em `vk_pass.c`), ouvir o som em um aparelho, XInput, e desempenho. Os dados do jogo
+outras regras em `vk_pass.c`), ouvir o som em um aparelho, um controle físico, e desempenho.
+
+Problema conhecido: na sessão 23 o jogo parou com acesso inválido à memória enquanto carregava o mapa
+(uma vez em 5 carregamentos do mapa no Android, sessões 21 a 25; não se repetiu, a causa não foi achada). O relatório
+de parada agora diz em que biblioteca e função do aparelho o erro aconteceu e guarda as últimas
+chamadas do Windows, para a próxima vez. Os dados do jogo
 nunca são publicados.
 
 ## Partes
@@ -118,7 +134,7 @@ nunca são publicados.
 |---|---|
 | `lifter/` | `lift.py`: lê o PE32+, descobre funções (tabela de unwind, chamadas, endereços tomados, relocações), recupera tabelas de `switch` e gera C. `pe.py`: leitor de PE. `pe_tool.py`: move uma DLL de endereço e zera os bytes de instrução. |
 | `runtime/` | `rt.c`/`rt.h`: mapeia a imagem, pilha/TEB/TLS por thread, chamadas indiretas, ordem de memória do x86 (TSO) em ARM. `win32.c`: camada Win32 (kernel32, user32, arquivos). `vk_bridge.c`: `vulkan-1.dll` do programa → Vulkan do aparelho. |
-| `tests/` | 10 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. |
+| `tests/` | 10 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. Mais três testes pequenos: `dll/` (biblioteca recompilada junto com o programa), `audio/` (som) e `pad/` (controle: o programa carrega `xinput1_4.dll`, `xinput1_3.dll` e `xinput9_1_0.dll` e lê o controle com e sem um ligado). |
 | `android/` | APK sem Java (NativeActivity em C) que roda o programa de teste recompilado na superfície do app; `android/game/` é o app do ETS2. |
 | `ci/` | scripts dos workflows. |
 
