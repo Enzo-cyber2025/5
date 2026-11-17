@@ -1,4 +1,4 @@
-ANDROID session second: 3304 of 4800; app running: yes; screenshots published: 158
+ANDROID session second: 3325 of 4800; app running: yes; screenshots published: 159
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
@@ -11,7 +11,6 @@ second 3223: done: wait 12
 second 3223: done: tap 646 685
 second 3235: done: wait 12
 --- app (logcat)
-RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -19,6 +18,7 @@ RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -89,22 +89,22 @@ RECOMP_FRAMES 2500
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] so far: pipelines created 147, pipeline binds 57840, render passes begun 31659, draws issued 105673, failed calls 0
+[vk] so far: pipelines created 560, pipeline binds 156857, render passes begun 45327, draws issued 489113, failed calls 0
 --- OpenGL frames
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
 [gl] frame 2500: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 2800 (2.5 per second over the last 100; the program's clock runs at 0.30 of real time)
+[gl] frame 3000: sampled pixels that are not black: 217 of 256 in the OSMesa buffer, 217 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 213 of 256
 [gl] frames presented: 2900 (3.5 per second over the last 100; the program's clock runs at 0.29 of real time)
+[gl] frames presented: 3000 (2.6 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
-28.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+65.3 dev.recomp.ets2
+15.3 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.364 : Sector force finished.
 00:03:16.417 : [actor] Initialized at [2648.9;44.0;-1737.9]
@@ -119,11 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:57.177 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:57.177 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-Mesa: 21 similar GL_INVALID_ENUM errors
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0161 (1.0 is full scale), played through AAudio
 [audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.006, average level 0.0007 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2800 (2.5 per second over the last 100; the program's clock runs at 0.30 of real time)
 [audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
@@ -133,12 +128,17 @@ Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3000 (2.6 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] frame 3000: sampled pixels that are not black: 217 of 256 in the OSMesa buffer, 217 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
+[vk] so far: pipelines created 560, pipeline binds 156857, render passes begun 45327, draws issued 489113, failed calls 0
+[audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.002, average level 0.0004 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-     39 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     40 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      14 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-     12 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+     13 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
      11 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/lib/arm64'
       7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/base.apk!/lib/arm64-v8a'
