@@ -1,7 +1,6 @@
-ANDROID session second: 1046 of 5100; app running: yes; screenshots published: 50
+ANDROID session second: 1069 of 5100; app running: yes; screenshots published: 51
 commands taken so far: 73
 --- last input commands
-second 877: done: wait 4
 second 877: done: tap 1236 518
 second 891: done: wait 14
 second 891: done: padstate 0 0 0 0 0 0 255
@@ -9,6 +8,7 @@ second 951: done: wait 60
 second 995: done: padstate 0 24000 0 0 0 0 200
 second 1035: done: wait 40
 second 1035: done: padstate 0 0 0 0 0 0 0
+second 1060: done: wait 25
 --- app (logcat)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -98,11 +98,11 @@ RECOMP_FRAMES 3500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-76.9 dev.recomp.ets2
-26.9 dev.recomp.ets2
- 7.6 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+92.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:28.363 : Sector force finished.
@@ -118,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:23.987 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:23.987 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 956 s of sound from the program so far, 13.9 s of gaps; last 10 s: peak level 0.310, average level 0.0826 (1.0 is full scale), played through AAudio
-[audio] 965 s of sound from the program so far, 14.8 s of gaps; last 10 s: peak level 0.357, average level 0.1059 (1.0 is full scale), played through AAudio
 [audio] 974 s of sound from the program so far, 15.6 s of gaps; last 10 s: peak level 0.300, average level 0.0790 (1.0 is full scale), played through AAudio
 [w32] xinput: state from the file: 0 24000 0 0 0 0 200
 [audio] 983 s of sound from the program so far, 16.7 s of gaps; last 10 s: peak level 0.162, average level 0.0224 (1.0 is full scale), played through AAudio
@@ -132,6 +130,8 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 1013 s of sound from the program so far, 16.9 s of gaps; last 10 s: peak level 0.169, average level 0.0496 (1.0 is full scale), played through AAudio
 [w32] xinput: state from the file: 0 0 0 0 0 0 0
 [audio] 1023 s of sound from the program so far, 16.9 s of gaps; last 10 s: peak level 0.165, average level 0.0274 (1.0 is full scale), played through AAudio
+[audio] 1033 s of sound from the program so far, 17.0 s of gaps; last 10 s: peak level 0.025, average level 0.0061 (1.0 is full scale), played through AAudio
+[audio] 1043 s of sound from the program so far, 17.1 s of gaps; last 10 s: peak level 0.027, average level 0.0065 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
