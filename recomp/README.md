@@ -4,7 +4,7 @@ Pesquisa. Traduz o código de máquina de um `.exe` de Windows (x86-64) para C, 
 compilado para qualquer CPU (ARM64 Linux, ARM64 Android, x86-64). Nada é emulado em tempo
 de execução: cada função x86 vira uma função C.
 
-**Estado (16/11/2026): a demo oficial do Euro Truck Simulator 2 (1.40.4.8) recompilada roda em
+**Estado (17/11/2026): a demo oficial do Euro Truck Simulator 2 (1.40.4.8) recompilada roda em
 Linux ARM64 e em Android ARM64** no GitHub Actions: menus, criação de perfil, carregamento do mapa,
 cabine e direção do caminhão, **com som**. As duas DLLs de som do jogo (`fmod.dll`, `fmodstudio.dll`)
 também são recompiladas e ligadas no mesmo binário. No Android o desenho passa pelo Vulkan do próprio
@@ -35,7 +35,7 @@ o Vulkan é calculado pela CPU. Não há medição em aparelho com GPU.
 Capturas reais do jogo recompilado em `ci-results/recomp/demo-shots/`. As de número 14 a 19 são do
 Android: ativação, teclado do app, perfil, vista da cidade, cabine e o caminhão andando com o botão
 ACEL de toque. As 20 e 21 são do APK com as DLLs recompiladas, sem os bytes de instrução originais e
-com som.
+com som. A 27 é da sessão feita depois da correção da parada (cabine, 12 km/h).
 
 ### É recompilação, não emulação: o que está e o que não está no APK
 
@@ -115,18 +115,48 @@ usa copia a pasta da própria instalação da demo (a que contém `base.scs`) pa
 - Registro em `Android/data/dev.recomp.ets2/files/recomp.log`; variáveis extras em `env.txt` na
   mesma pasta.
 
-O APK é montado no CI (`ci-results/recomp/demo-apk/apk-build.log`), mas só é publicado como artefato
-cifrado se o repositório tiver o segredo `RECOMP_APK_PASSWORD`. Sem o segredo ele fica só no cache
-privado do Actions.
+O APK é montado no CI (`ci-results/recomp/demo-apk/apk-build.log`) e só sai do runner **cifrado**
+(ele contém o código do jogo e o repositório é público): artefato `ets2-recomp-apk-encrypted` da
+execução, um `.7z` com senha, guardado por 5 dias. A senha é o segredo `RECOMP_APK_PASSWORD` do
+repositório, se existir. Sem o segredo, cada montagem sorteia uma senha nova e publica só a versão
+cifrada dela (`demo-apk/apk-password.enc.txt`, RSA com a chave pública `ci/demo_apk_owner.pub`; a
+chave privada não está no repositório). Para instalar: baixar o artefato na página da execução
+(precisa estar logado no GitHub), abrir o `.zip`, abrir o `.7z` com a senha (7-Zip, ZArchiver) e
+instalar o `ets2-recomp.apk`.
 
 O que falta para ser jogável de verdade: teste em celular com GPU (Xclipse/Adreno/Mali podem pedir
 outras regras em `vk_pass.c`), ouvir o som em um aparelho, um controle físico, e desempenho.
 
-Problema conhecido: na sessão 23 o jogo parou com acesso inválido à memória enquanto carregava o mapa
-(uma vez em 5 carregamentos do mapa no Android, sessões 21 a 25; não se repetiu, a causa não foi achada). O relatório
-de parada agora diz em que biblioteca e função do aparelho o erro aconteceu e guarda as últimas
-chamadas do Windows, para a próxima vez. Os dados do jogo
-nunca são publicados.
+**A parada ao carregar o mapa (sessão 23): causa achada e corrigida.** Toda chamada por ponteiro de
+função passa por `rt_find` (`runtime/rt.c`), que guarda as últimas respostas numa tabela de 4.096
+posições. Cada posição tinha dois campos, endereço e função, escritos e lidos um de cada vez. Quando
+duas threads usavam a mesma posição para funções diferentes no mesmo instante, uma podia ler o
+endereço de uma função ao lado do ponteiro da outra, e o jogo executava **outra função** no lugar da
+que chamou. Isso só acontece com várias threads chamando ao mesmo tempo (o carregamento do mapa), por
+isso era raro. Agora cada posição é um ponteiro só, lido e escrito de uma vez.
+
+- Reprodução: 21 carregamentos seguidos no Linux ARM64 com o código antigo, 1 parada
+  (`ci-results/recomp/demo-stress-before/`). No relatório dela, a função que o jogo queria
+  (`0x140127c10`) e a que foi executada (`0x14013e650`) caem na mesma posição da tabela (777 de 4.096).
+  Na parada da sessão 23 o estado também é o de outra função no lugar da chamada (a função de
+  comparação chamada não usa pilha e a que estava rodando tinha 40 bytes de pilha); qual era não dá
+  para saber pelo relatório.
+- Teste novo `tests/src/t12_icall.c`: 4.096 funções, 4 threads chamando pares que dividem a mesma
+  posição. Com o código antigo, centenas a milhares de chamadas erradas em 16 milhões, em 9 de 9
+  execuções (x86-64); com o novo, 0.
+- Depois da correção (execução `44126527204`): 72 carregamentos seguidos no Linux ARM64, nenhuma parada
+  (`ci-results/recomp/demo-stress/summary.txt`). No Android (sessão 27) o app foi aberto 7 vezes sem
+  parar; **um** carregamento foi até a cabine e o caminhão andou a 12 km/h com o botão ACEL
+  (`demo-shots/27-…`). As outras 6 aberturas foram apagadas pelo próprio roteiro cerca de 80 s depois
+  de começar a carregar o mapa, antes do ponto em que a sessão 23 parou: não contam como
+  carregamentos completos. A parada era de 1 em 5 no Android e 1 em 21 no Linux, então 72 execuções
+  sem parada não provam sozinhas que acabou; a prova é o teste `t12_icall` e a coincidência da posição.
+- Ferramentas que ficaram: `stress_shards`/`stress_runs` em `ci/demo_live.conf` repetem a abertura no
+  Linux; `android_loop=1` faz a sessão Android continuar depois de uma parada e guardar o relatório em
+  `demo-live/stops.txt`, com nomes de função (`ci/demo_symbolize.py`); `ci/demo_crash_*.txt` são
+  relatórios de parada que o job `analyze` cruza com o executável (`demo/crashsite-*.txt`).
+
+Os dados do jogo nunca são publicados.
 
 ## Partes
 
@@ -134,7 +164,7 @@ nunca são publicados.
 |---|---|
 | `lifter/` | `lift.py`: lê o PE32+, descobre funções (tabela de unwind, chamadas, endereços tomados, relocações), recupera tabelas de `switch` e gera C. `pe.py`: leitor de PE. `pe_tool.py`: move uma DLL de endereço e zera os bytes de instrução. |
 | `runtime/` | `rt.c`/`rt.h`: mapeia a imagem, pilha/TEB/TLS por thread, chamadas indiretas, ordem de memória do x86 (TSO) em ARM. `win32.c`: camada Win32 (kernel32, user32, arquivos). `vk_bridge.c`: `vulkan-1.dll` do programa → Vulkan do aparelho. |
-| `tests/` | 10 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. Mais três testes pequenos: `dll/` (biblioteca recompilada junto com o programa), `audio/` (som) e `pad/` (controle: o programa carrega `xinput1_4.dll`, `xinput1_3.dll` e `xinput9_1_0.dll` e lê o controle com e sem um ligado). |
+| `tests/` | 12 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. Mais três testes pequenos: `dll/` (biblioteca recompilada junto com o programa), `audio/` (som) e `pad/` (controle: o programa carrega `xinput1_4.dll`, `xinput1_3.dll` e `xinput9_1_0.dll` e lê o controle com e sem um ligado). |
 | `android/` | APK sem Java (NativeActivity em C) que roda o programa de teste recompilado na superfície do app; `android/game/` é o app do ETS2. |
 | `ci/` | scripts dos workflows. |
 
