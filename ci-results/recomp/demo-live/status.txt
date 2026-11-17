@@ -1,4 +1,4 @@
-ANDROID session second: 1069 of 5100; app running: yes; screenshots published: 51
+ANDROID session second: 1090 of 5100; app running: yes; screenshots published: 52
 commands taken so far: 73
 --- last input commands
 second 877: done: tap 1236 518
@@ -92,18 +92,18 @@ RECOMP_FRAMES 3500
 --- OpenGL frames
 [gl] frame 3000: sampled pixels that are not black: 253 of 256 in the OSMesa buffer, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 3500: sampled pixels that are not black: 220 of 256 in the OSMesa buffer, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 42; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 42 (read buffer 0x8ce0) holds 45 of 256
-[gl] frames presented: 3400 (0.8 per second over the last 100; the program's clock runs at 0.06 of real time)
 [gl] frames presented: 3500 (0.7 per second over the last 100; the program's clock runs at 0.10 of real time)
+[gl] frames presented: 3600 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-92.0 dev.recomp.ets2
+84.0 dev.recomp.ets2
 24.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:28.363 : Sector force finished.
 00:03:28.454 : [actor] Initialized at [2502.9;44.1;-1820.0]
@@ -118,9 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:23.987 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:23.987 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 974 s of sound from the program so far, 15.6 s of gaps; last 10 s: peak level 0.300, average level 0.0790 (1.0 is full scale), played through AAudio
-[w32] xinput: state from the file: 0 24000 0 0 0 0 200
-[audio] 983 s of sound from the program so far, 16.7 s of gaps; last 10 s: peak level 0.162, average level 0.0224 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 993 s of sound from the program so far, 16.8 s of gaps; last 10 s: peak level 0.279, average level 0.0712 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3500 (0.7 per second over the last 100; the program's clock runs at 0.10 of real time)
@@ -132,6 +129,9 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 1023 s of sound from the program so far, 16.9 s of gaps; last 10 s: peak level 0.165, average level 0.0274 (1.0 is full scale), played through AAudio
 [audio] 1033 s of sound from the program so far, 17.0 s of gaps; last 10 s: peak level 0.025, average level 0.0061 (1.0 is full scale), played through AAudio
 [audio] 1043 s of sound from the program so far, 17.1 s of gaps; last 10 s: peak level 0.027, average level 0.0065 (1.0 is full scale), played through AAudio
+[audio] 1053 s of sound from the program so far, 17.2 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3600 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
+[audio] 1063 s of sound from the program so far, 17.2 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
