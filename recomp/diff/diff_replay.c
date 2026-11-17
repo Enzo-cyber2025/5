@@ -19,6 +19,7 @@ static void d_execute(uint64_t addr, DState *st) {
   c.mxcsr = 0x1F80; c.fcw = 0x027F;
   c.gs_base = D_TEB;
   rt_fn fn = rt_find(addr);
+  feclearexcept(FE_ALL_EXCEPT);                        /* MXCSR status bits start clear, as in the original run */
   fn(&c);
   /* The original only counts as returned when its `ret` took the address it was given. Recompiled code returns
    * to its C caller whatever address the `ret` popped, so that is checked here. */
@@ -113,6 +114,7 @@ int main(int argc, char **argv) {
   rt_trap_jmp = jp;
   rt_extra_call = bad_call;
   g_limit_ms = 400;
+  if (d_why_mode()) return 0;
   if (d_dump_mode()) return 0;
   S = d_shared(sizeof *S);
   if (!freopen("/dev/null", "w", stderr)) return 70;   /* the runtime reports every stopped function there */

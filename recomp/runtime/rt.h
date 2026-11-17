@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
+#include <fenv.h>
 
 typedef union XMM {
   uint8_t b[16]; int8_t sb[16];
@@ -159,6 +160,15 @@ extern unsigned long rt_env_reads;
 /* fprem / fprem1: ST0 = remainder of ST0 / ST1. When the two exponents are 64 or more apart the instruction
    only does part of the reduction (it takes 32 to 63 bits of the quotient), sets C2 and leaves the quotient
    bits alone; programs repeat it until C2 is clear. Otherwise C2 = 0 and C0, C3, C1 = bits 2, 1, 0 of the quotient. */
+/* the C library's NaN for an invalid remainder has the host's sign (negative on x86, positive on ARM): x86 rules here */
+RT_INLINE double rt_fprem_res(double r, double a, double b) {
+  if (__builtin_expect(r != r, 0)) {
+    if (a != a) return u2d(d2u(a) | 0x0008000000000000ull);
+    if (b != b) return u2d(d2u(b) | 0x0008000000000000ull);
+    return u2d(0xFFF8000000000000ull);
+  }
+  return r;
+}
 RT_INLINE void rt_fprem(CPU *c, int nearest) {
   double x = RT_ST(c, 0), y = RT_ST(c, 1), r; unsigned q = 0;
   if (x == x && y == y && y != 0 && __builtin_fabs(x) < __builtin_inf() && __builtin_fabs(y) < __builtin_inf()) {
@@ -177,7 +187,7 @@ RT_INLINE void rt_fprem(CPU *c, int nearest) {
     double qd = __builtin_fabs((x - r) / y);
     if (qd == qd && qd < 9007199254740992.0) q = (unsigned)((uint64_t)qd & 7);
   }
-  RT_ST(c, 0) = r;
+  RT_ST(c, 0) = rt_fprem_res(r, x, y);
   c->fsw = (uint16_t)((c->fsw & ~0x4700) | ((q & 4) ? 0x0100 : 0) | ((q & 2) ? 0x4000 : 0) | ((q & 1) ? 0x0200 : 0));
 }
 RT_INLINE double rt_f80_load(uint64_t a) {              /* 80-bit extended -> double, rounded to nearest */
@@ -211,16 +221,40 @@ RT_INLINE void rt_f80_store(uint64_t a, double v) {     /* double -> 80-bit exte
 }
 /* fxsave / fxrstor: the 512-byte record of the floating point state (a sound mixer saves it, changes
  * MXCSR and puts it back). x87 registers are doubles here; the instruction and data pointers read as zero. */
+/* MXCSR: the control bits are kept in the CPU record; the six sticky status bits (invalid, denormal, divide by
+ * zero, overflow, underflow, inexact) are the ones the host's floating point unit collected, since the SSE
+ * arithmetic of the program is done by the host's. */
+RT_INLINE uint32_t rt_mxcsr_get(CPU *c) {
+  int e = fetestexcept(FE_ALL_EXCEPT);
+  uint32_t f = 0;
+  if (e & FE_INVALID) f |= 0x01;
+  if (e & FE_DIVBYZERO) f |= 0x04;
+  if (e & FE_OVERFLOW) f |= 0x08;
+  if (e & FE_UNDERFLOW) f |= 0x10;
+  if (e & FE_INEXACT) f |= 0x20;
+  return (c->mxcsr & ~0x3Du) | f;
+}
+RT_INLINE void rt_mxcsr_set(CPU *c, uint32_t v) {
+  int e = 0;
+  if (v & 0x01) e |= FE_INVALID;
+  if (v & 0x04) e |= FE_DIVBYZERO;
+  if (v & 0x08) e |= FE_OVERFLOW;
+  if (v & 0x10) e |= FE_UNDERFLOW;
+  if (v & 0x20) e |= FE_INEXACT;
+  c->mxcsr = v;
+  feclearexcept(FE_ALL_EXCEPT);
+  if (e) feraiseexcept(e);
+}
 RT_INLINE void rt_fxsave(CPU *c, uint64_t a) {
   memset((void *)a, 0, 512);
   ST16(a, c->fcw); ST16(a + 2, rt_fsw(c));
-  ST32(a + 24, c->mxcsr); ST32(a + 28, 0xFFFF);
+  ST32(a + 24, rt_mxcsr_get(c)); ST32(a + 28, 0xFFFF);
   for (int i = 0; i < 8; i++) rt_f80_store(a + 32 + 16 * i, RT_ST(c, i));
   memcpy((void *)(a + 160), c->x, 16 * 16);
 }
 RT_INLINE void rt_fxrstor(CPU *c, uint64_t a) {
   c->fcw = LD16(a); c->fsw = LD16(a + 2); c->ftop = (uint8_t)((c->fsw >> 11) & 7);
-  c->mxcsr = LD32(a + 24);
+  rt_mxcsr_set(c, LD32(a + 24));
   for (int i = 0; i < 8; i++) RT_ST(c, i) = rt_f80_load(a + 32 + 16 * i);
   memcpy(c->x, (const void *)(a + 160), 16 * 16);
 }

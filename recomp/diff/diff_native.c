@@ -139,6 +139,7 @@ int main(int argc, char **argv) {
   syscall(SYS_arch_prctl, 0x1001 /* ARCH_SET_GS */, D_TEB);
   d_signals();
   g_limit_ms = 20;
+  if (d_why_mode()) return 0;
   if (d_dump_mode()) return 0;
 
   g_recs = d_shared(g_nfuncs * g_seeds * sizeof(DRecord));

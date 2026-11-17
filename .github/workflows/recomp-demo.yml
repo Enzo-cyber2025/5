@@ -456,6 +456,13 @@ jobs:
         env:
           RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
         run: bash recomp/ci/demo_android.sh "$RUNNER_TEMP/apk/ets2-recomp.apk" "$PWD/demo-data" "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
+      - name: The app's own download of the game data, on an Android without game data
+        if: always()
+        run: |
+          docker rm -f redroid > /dev/null 2>&1 || true
+          rm -rf "$PWD/demo-data"                      # room for what the app downloads
+          df -h "$RUNNER_TEMP" | tail -1
+          bash recomp/ci/demo_fetch_check.sh "$RUNNER_TEMP/apk/ets2-recomp.apk" "$RUNNER_TEMP/android-report"
       - name: Publish the report
         if: always()
         run: |

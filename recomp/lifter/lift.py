@@ -1270,10 +1270,10 @@ class Lifter:
 
     def i_ldmxcsr(self, mn, o):
         # reserved bits set: the processor refuses the value (general protection fault)
-        return ["uint32_t v=LD32(%s);if(v&0xFFFF0000u)rt_trap(c,%#xull,TRAP_UD);c->mxcsr=v;" % (self.ea(o[0]), self.I.address)]
+        return ["uint32_t v=LD32(%s);if(v&0xFFFF0000u)rt_trap(c,%#xull,TRAP_UD);rt_mxcsr_set(c,v);" % (self.ea(o[0]), self.I.address)]
 
     def i_stmxcsr(self, mn, o):
-        return ["ST32(%s,c->mxcsr);" % self.ea(o[0])]
+        return ["ST32(%s,rt_mxcsr_get(c));" % self.ea(o[0])]
 
     # ---------------------------------------------------------------- jump tables
     def jump_table(self, I, op):

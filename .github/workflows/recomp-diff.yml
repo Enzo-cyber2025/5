@@ -108,3 +108,31 @@ jobs:
           cp -r "$RUNNER_TEMP"/out/* "$R/" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): bit-for-bit comparison report for run ${GITHUB_RUN_ID}"
+
+  explain:
+    name: where the original stopped, for the calls that differ (x86-64)
+    needs: replay
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Game executable
+        id: exe
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+      - name: Run the listed calls again, name the instruction
+        if: steps.exe.outputs.cache-hit == 'true'
+        run: |
+          pip install --quiet capstone==5.0.6
+          L=ci-results/recomp/diff/game/differences-strict.txt
+          [ -s "$L" ] || { echo "no differences listed"; exit 0; }
+          cc -O1 -w -I recomp/runtime -I recomp/diff -o "$RUNNER_TEMP/diff_native" recomp/diff/diff_native.c recomp/runtime/rt.c -lpthread -lm
+          DIFF_WHY="$L" "$RUNNER_TEMP/diff_native" demo-exe/eurotrucks2_x64.exe /dev/null /dev/null > "$RUNNER_TEMP/why.txt"
+          python3 recomp/diff/diff_why.py demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/why.txt" | tee ci-results/recomp/diff/game/explain.txt
+          bash recomp/ci/publish.sh ci-results/recomp/diff/game "ci(recomp): bit-for-bit comparison, where the original stopped, run ${GITHUB_RUN_ID}"

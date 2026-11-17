@@ -186,6 +186,38 @@ static void d_run_case(uint64_t addr, uint32_t seed, DRecord *rec, DState *st_ou
     mprotect((void *)g_dirty[i], 0x1000, PROT_READ);
   }
 }
+/* DIFF_WHY=file: for each line "0x<address> state <n>..." of that file (a differences list), run that one test
+ * and print how it ended and, when it did not return, at which instruction. Returns 1 when done. */
+static int d_why_mode(void) {
+  const char *e = getenv("DIFF_WHY");
+  if (!e) return 0;
+  FILE *f = fopen(e, "r");
+  if (!f) { perror(e); exit(66); }
+  char line[512];
+  int n = 0;
+  while (fgets(line, sizeof line, f) && n < 400) {
+    unsigned long long addr; unsigned seed;
+    if (sscanf(line, "%llx state %u", &addr, &seed) != 2) continue;
+    n++;
+    fflush(stdout);
+    pid_t pid = fork();
+    if (!pid) {
+      DRecord r;
+      g_sig_pc = g_sig_addr = 0; g_sig_no = 0;
+      d_run_case(addr, seed, &r, 0);
+      printf("%#llx state %u: %s", addr, seed, d_kind_name[r.outcome]);
+      if (r.outcome != D_OK) printf("; signal %d at pc %#llx, memory address %#llx", g_sig_no, (unsigned long long)g_sig_pc, (unsigned long long)g_sig_addr);
+      printf("\n");
+      fflush(stdout);
+      _exit(0);
+    }
+    int st;
+    waitpid(pid, &st, 0);
+    if (!WIFEXITED(st)) printf("%#llx state %u: the test process died\n", addr, seed);
+  }
+  fclose(f);
+  return 1;
+}
 /* DIFF_DUMP=address:state:file -> run only that test and write its full result there. Returns 1 when done. */
 static int d_dump_mode(void) {
   const char *e = getenv("DIFF_DUMP");
