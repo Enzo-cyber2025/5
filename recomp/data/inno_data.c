@@ -248,7 +248,7 @@ int inno_extract(const InnoSrc *src, const InnoLayout *l, const char *dest, Inno
   struct xz_dec_lzma2 *dec = 0;
   int rc = 0, fd = -1;
   char path[1024], part[1040];
-  if (!in || !out) { rc = fail(err, errcap, -10, "sem mem\xC3\xB3ria%s%s", "", ""); goto end; }
+  if (!in || !out) { rc = fail(err, errcap, -10, "sem memoria%s%s", "", ""); goto end; }
   mkdir(dest, 0775);
   for (int i = 0; i < l->nfiles && !rc; i++) {
     const InnoFile *f = &l->files[i];
@@ -257,12 +257,12 @@ int inno_extract(const InnoSrc *src, const InnoLayout *l, const char *dest, Inno
     Slices s = {src, l, f->slice, f->offset};
     size_t got;
     unsigned char head[5];
-    if (slices_read(&s, head, 5, &got) || got != 5) { rc = fail(err, errcap, -2, "%s: n\xC3\xA3o consegui ler o instalador%s", f->name, ""); break; }
-    if (memcmp(head, "zlb\x1a", 4)) { rc = fail(err, errcap, -3, "%s: este n\xC3\xA3o \xC3\xA9 o instalador da demo 1.40.4.8%s", f->name, ""); break; }
+    if (slices_read(&s, head, 5, &got) || got != 5) { rc = fail(err, errcap, -2, "%s: nao consegui ler o instalador%s", f->name, ""); break; }
+    if (memcmp(head, "zlb\x1a", 4)) { rc = fail(err, errcap, -3, "%s: este nao e o instalador da demo 1.40.4.8%s", f->name, ""); break; }
     if (head[4] > 40) { rc = fail(err, errcap, -3, "%s: instalador com formato inesperado%s", f->name, ""); break; }
     if (dec) xz_dec_lzma2_end(dec);
     dec = xz_dec_lzma2_create(XZ_DYNALLOC, 1u << 30);
-    if (!dec || xz_dec_lzma2_reset(dec, head[4]) != XZ_OK) { rc = fail(err, errcap, -10, "%s: sem mem\xC3\xB3ria para descompactar%s", f->name, ""); break; }
+    if (!dec || xz_dec_lzma2_reset(dec, head[4]) != XZ_OK) { rc = fail(err, errcap, -10, "%s: sem memoria para descompactar%s", f->name, ""); break; }
     snprintf(path, sizeof path, "%s/%s", dest, f->name);
     snprintf(part, sizeof part, "%s.part", path);
     Sha1 sh;
@@ -278,13 +278,13 @@ int inno_extract(const InnoSrc *src, const InnoLayout *l, const char *dest, Inno
       }
     }
     if (fd < 0) {
-      if (xz_dec_lzma2_reset(dec, head[4]) != XZ_OK) { rc = fail(err, errcap, -10, "%s: sem mem\xC3\xB3ria para descompactar%s", f->name, ""); break; }
+      if (xz_dec_lzma2_reset(dec, head[4]) != XZ_OK) { rc = fail(err, errcap, -10, "%s: sem memoria para descompactar%s", f->name, ""); break; }
       sha1_init(&sh);
       consumed = written = saved_at = 0;
       slices_seek(&s, f, 5);
       fd = open(part, O_WRONLY | O_CREAT | O_TRUNC, 0664);
     }
-    if (fd < 0) { rc = fail(err, errcap, -4, "%s: n\xC3\xA3o consegui criar o arquivo (%s)", f->name, strerror(errno)); break; }
+    if (fd < 0) { rc = fail(err, errcap, -4, "%s: nao consegui criar o arquivo (%s)", f->name, strerror(errno)); break; }
     uint64_t cleft = f->csize - 1 - consumed;          /* the properties byte is part of the compressed size */
     struct xz_buf b = {in, 0, 0, out, 0, OUT_CAP};
     enum xz_ret xr = XZ_OK;
@@ -302,7 +302,7 @@ int inno_extract(const InnoSrc *src, const InnoLayout *l, const char *dest, Inno
       done += b.in_pos - in_before; consumed += b.in_pos - in_before;
       if (b.out_pos) {
         sha1_add(&sh, out, b.out_pos);
-        if (wr_all(fd, out, b.out_pos)) { rc = fail(err, errcap, -4, "%s: n\xC3\xA3o consegui gravar (%s)", f->name, errno == ENOSPC ? "sem espa\xC3\xA7o no aparelho" : strerror(errno)); break; }
+        if (wr_all(fd, out, b.out_pos)) { rc = fail(err, errcap, -4, "%s: nao consegui gravar (%s)", f->name, errno == ENOSPC ? "sem espaco no aparelho" : strerror(errno)); break; }
         written += b.out_pos;
       }
       if (xr == XZ_STREAM_END) break;
@@ -319,16 +319,16 @@ int inno_extract(const InnoSrc *src, const InnoLayout *l, const char *dest, Inno
     if (!rc) {
       unsigned char h[20];
       sha1_done(&sh, h);
-      if (memcmp(h, f->sha1, 20)) rc = fail(err, errcap, -6, "%s: o arquivo n\xC3\xA3o confere com o original (SHA-1 diferente)%s", f->name, "");
+      if (memcmp(h, f->sha1, 20)) rc = fail(err, errcap, -6, "%s: o arquivo nao confere com o original (SHA-1 diferente)%s", f->name, "");
     }
-    if (!rc && fsync(fd)) rc = fail(err, errcap, -4, "%s: n\xC3\xA3o consegui gravar (%s)", f->name, strerror(errno));
+    if (!rc && fsync(fd)) rc = fail(err, errcap, -4, "%s: nao consegui gravar (%s)", f->name, strerror(errno));
     close(fd); fd = -1;
     char state[1100];
     snprintf(state, sizeof state, "%s.state", part);
     if (rc == -5 || rc == -6) { unlink(part); unlink(state); }      /* bad data: start this file again next time */
     if (rc) break;                                                  /* anything else: the part and its saved state stay */
     unlink(state);
-    if (rename(part, path)) { rc = fail(err, errcap, -4, "%s: n\xC3\xA3o consegui gravar (%s)", f->name, strerror(errno)); break; }
+    if (rename(part, path)) { rc = fail(err, errcap, -4, "%s: nao consegui gravar (%s)", f->name, strerror(errno)); break; }
     char ok[1040], hx[41];
     snprintf(ok, sizeof ok, "%s.ok", path);
     hex20(f->sha1, hx);

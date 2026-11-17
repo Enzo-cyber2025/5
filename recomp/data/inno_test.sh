@@ -40,6 +40,35 @@ done
 say "bytes known from the installer in the CI cache, asked for by position: $ok of 3 match"
 [ "$ok" = 3 ] || { say "the link does not serve the same installer"; echo "failures: $((fails + 1))" | tee -a "$R"; exit 1; }
 
+say "== the app's own download code (java.net through JNI), on this machine's Java"
+# http_jni.c is what the Android app uses. Here it is linked against a desktop Java and fetches the five
+# small game files from the real link, with one stop in the middle; the SHA-1 of each file must match.
+JH="${JAVA_HOME:-${JAVA_HOME_17_X64:-}}"
+[ -n "$JH" ] || JH="$(dirname "$(dirname "$(readlink -f "$(command -v javac 2>/dev/null || echo /nonexistent)")")")"
+LJ="$(find "$JH" -name libjvm.so 2>/dev/null | head -1)"
+if [ -z "$LJ" ] || [ ! -f "$JH/include/jni.h" ]; then
+  say "no Java development kit on this machine: NOT TESTED"; fails=$((fails + 1))
+else
+  if cc -O2 -w -DWITH_JVM -I "$JH/include" -I "$JH/include/linux" -o "$T/inno_jni" "$HERE/inno_cli.c" "$HERE/inno_data.c" "$HERE/http_jni.c" -L "$(dirname "$LJ")" -ljvm -Wl,-rpath,"$(dirname "$LJ")" 2> "$T/jni.err"; then
+    { echo "zip 5965775665"; echo "slice 75 2098550016"; echo "slice 2098550166 2100000000"; echo "slice 4198550241 1765864342"
+      echo "file base_cfg.scs 0 17208606 8735 12016 90fa28c99d753d93bc799c65f8b79339329622ef"
+      echo "file core.scs 0 17217347 9579 12940 fa9b766055ca430cb2389886318f4820f0aa8ab0"
+      echo "file def.scs 0 17226932 7554378 9248281 83b79ee49ce204962a65476561ff41f4e1237e47"
+      echo "file locale.scs 0 24781316 31688514 31708085 5def847e76d883ca14ca812896810e05b33827d1"
+      echo "file effect.scs 0 56469836 14700172 18448870 4d465133297cde9a86a809395cc122df1a88fbf3"; } > "$T/small.txt"
+    INNO_STOP_AT=20000000 "$T/inno_jni" "jni:$URL" "$T/jgame" "$T/small.txt" 2> "$T/j1.log" | tee -a "$R"
+    "$T/inno_jni" "jni:$URL" "$T/jgame" "$T/small.txt" 2> "$T/j2.log" | tee "$T/j2.out" | tee -a "$R"
+    grep -q '^result 0' "$T/j2.out" || { say "the JNI download did not finish: $(tail -2 "$T/j2.log" | tr '\n' ' ')"; fails=$((fails + 1)); }
+    for f in base_cfg core def locale effect; do
+      [ -f "$T/jgame/$f.scs" ] && say "  $f.scs: $(stat -c %s "$T/jgame/$f.scs") bytes, sha256 $(sha256sum "$T/jgame/$f.scs" | cut -d' ' -f1)" || { say "  $f.scs: missing"; fails=$((fails + 1)); }
+    done
+    [ "$(sha256sum "$T/jgame/def.scs" 2>/dev/null | cut -d' ' -f1)" = 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d ] && say "  def.scs = innoextract's, bit for bit" || { say "  def.scs DIFFERENT from innoextract's"; fails=$((fails + 1)); }
+    rm -rf "$T/jgame"
+  else
+    say "the JNI code does not compile here: $(head -3 "$T/jni.err" | tr '\n' ' ')"; fails=$((fails + 1))
+  fi
+fi
+
 say "== the real installer, unpacked while it downloads"
 df -BM --output=avail "$T" | tail -1 | sed 's/^/free space before: /' | tee -a "$R"
 # first stop in the middle of the big file, as when the app is closed, then go on

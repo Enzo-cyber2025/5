@@ -48,7 +48,7 @@ uint64_t inno_unpacked_bytes(const InnoLayout *l);
 /* Unpacks every file of the layout that is not already complete in dest. Returns 0 when all
  * files are there and verified; otherwise a negative number and a message in err. */
 int inno_extract(const InnoSrc *src, const InnoLayout *l, const char *dest, InnoProgress progress, void *pctx, char *err, size_t errcap);
-/* While a big file is being unpacked its state is saved next to it now and then (64 MiB), so a
+/* While a big file is being unpacked its state is saved next to it now and then (256 MiB), so a
  * later call goes on from there instead of starting the file again. */
 extern uint64_t inno_checkpoint_every;      /* unpacked bytes between saved states (default 256 MiB) */
 /* 1 when dest already holds every file of the layout, complete and verified earlier. */

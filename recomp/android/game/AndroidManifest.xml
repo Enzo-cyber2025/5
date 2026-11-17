@@ -6,7 +6,10 @@
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <!-- the game's data files are copied to the device by the player; /sdcard/ETS2Demo is one of the places looked at -->
+    <!-- the game's data files are fetched by the app itself from the publisher's download server (INTERNET).
+         Files the player copied by hand are accepted too; /sdcard/ETS2Demo is one of the places looked at, and reading
+         it needs "all files access", granted by the player in the system settings. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <application

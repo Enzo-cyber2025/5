@@ -1,7 +1,8 @@
 /* Command-line use of the extractor (CI and tests):
  *   inno_cli <installer.zip | https://...> <dest dir> [layout.txt]
- * With a link, the zip is read from the network as it is unpacked and never stored (through the
- * curl program here; the Android app does the same through the system's HTTPS client).
+ * With a link, the zip is read from the network as it is unpacked and never stored: through the
+ * curl program, or, with "jni:https://..." (built with -DWITH_JVM), through the very code the
+ * Android app uses (http_jni.c: java.net.HttpURLConnection reached by JNI) on a desktop Java.
  * With a third argument the layout comes from that text file instead of the built-in one. */
 #define _FILE_OFFSET_BITS 64
 #include <fcntl.h>
@@ -49,6 +50,21 @@ static int64_t rd_url(void *ctx, uint64_t off, void *buf, size_t n) {
   }
   return (int64_t)got;
 }
+#ifdef WITH_JVM
+#include "http_jni.h"
+static HttpJni g_http;
+static volatile int g_http_stop;
+static void http_log(const char *line) { fprintf(stderr, "  %s\n", line); }
+static int jvm_source(const char *url) {
+  JavaVM *vm; JNIEnv *env;
+  JavaVMInitArgs args;
+  memset(&args, 0, sizeof args);
+  args.version = JNI_VERSION_1_6;
+  if (JNI_CreateJavaVM(&vm, (void **)&env, &args) != JNI_OK) return -1;
+  http_jni_init(&g_http, vm, url, &g_http_stop, http_log);
+  return 0;
+}
+#endif
 static time_t g_t;
 static uint64_t g_stop;      /* test: stop once this many compressed bytes were consumed */
 static int prog(void *ctx, const char *file, uint64_t done, uint64_t total) {
@@ -70,20 +86,31 @@ int main(int argc, char **argv) {
   }
   InnoLayout l;
   if (inno_layout_parse(lt, &l)) { fprintf(stderr, "bad layout\n"); return 65; }
-  int net = !strncmp(argv[1], "http", 4);
+  int net = !strncmp(argv[1], "http", 4), jni = !strncmp(argv[1], "jni:", 4);
+  InnoSrc src = {net ? rd_url : rd, 0};
   if (net) g_url = argv[1];
-  else {
+  else if (jni) {
+#ifdef WITH_JVM
+    if (jvm_source(argv[1] + 4)) { fprintf(stderr, "no Java here\n"); return 69; }
+    src.read_at = http_jni_read_at; src.ctx = &g_http;
+#else
+    fprintf(stderr, "built without -DWITH_JVM\n"); return 64;
+#endif
+  } else {
     g_fd = open(argv[1], O_RDONLY);
     if (g_fd < 0) { perror(argv[1]); return 66; }
   }
   if (getenv("INNO_STOP_AT")) g_stop = strtoull(getenv("INNO_STOP_AT"), 0, 10);
   if (getenv("INNO_SAVE_EVERY")) inno_checkpoint_every = strtoull(getenv("INNO_SAVE_EVERY"), 0, 10);
-  InnoSrc src = {net ? rd_url : rd, 0};
   char err[256] = "";
   time_t t0 = time(0);
   int rc = inno_extract(&src, &l, argv[2], prog, 0, err, sizeof err);
   printf("result %d%s%s; %d files, %llu compressed bytes -> %llu bytes; read %llu bytes of the zip in %llu separate runs (%llu after a failure); %ld s; complete: %s\n", rc, err[0] ? ": " : "", err,
          l.nfiles, (unsigned long long)inno_total_bytes(&l), (unsigned long long)inno_unpacked_bytes(&l), (unsigned long long)g_bytes, (unsigned long long)g_seeks, (unsigned long long)g_retries, (long)(time(0) - t0),
          inno_complete(&l, argv[2]) ? "yes" : "no");
+#ifdef WITH_JVM
+  if (jni) printf("java.net client: %llu bytes over %llu connections, %llu failures, file size stated by the server %llu%s%s\n", (unsigned long long)g_http.bytes, (unsigned long long)g_http.connections,
+                  (unsigned long long)g_http.failures, (unsigned long long)g_http.total, g_http.last_error[0] ? ", last error: " : "", g_http.last_error);
+#endif
   return rc ? 1 : 0;
 }
