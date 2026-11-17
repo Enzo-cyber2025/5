@@ -1,15 +1,15 @@
-ANDROID session second: 2592 of 4800; app running: yes; screenshots published: 124
+ANDROID session second: 2615 of 4800; app running: yes; screenshots published: 125
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
-second 2517: done: wait 20
-second 2517: done: tap 421 211
-second 2523: done: wait 6
-second 2523: done: tap 421 211
-second 2530: done: wait 6
-second 2530: done: tap 892 660
 second 2590: done: wait 60
 second 2590: done: tap 640 467
+second 2595: done: wait 5
+second 2595: done: tap 817 365
+second 2599: done: wait 4
+second 2599: done: tap 640 682
+second 2605: done: wait 6
+second 2605: done: tap 700 467
 --- app (logcat)
 RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_SELFTEST wrong=0 safe=0
@@ -93,46 +93,46 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 229 of 256
-[gl] frames presented: 1900 (3.3 per second over the last 100; the program's clock runs at 0.45 of real time)
 [gl] frames presented: 2000 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] frames presented: 2100 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+11.5 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:42.207 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:02:42.498 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:02:42.506 : Map base sectors successfully loaded.
-00:02:42.514 : Map loaded
-00:02:42.525 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:02:42.525 : Route data generation started.
-00:02:42.551 : Route data generation finished.
-00:02:42.551 : Economy reset - company mismatch
 00:02:42.554 : Road network navigation caching started.
 00:02:43.465 : Garage update started.
 00:02:43.469 : Garage update finished.
 00:02:43.470 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:08.740 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:08.829 : First job selected from: sanbuilders.erfurt to stokes.nurnberg
+00:03:08.853 : <WARNING> Another save is under way!
+00:03:08.904 : Sector force started.
+00:03:08.942 : Sector force finished.
+00:03:08.994 : [actor] Initialized at [2657.0;44.0;-1730.7]
+00:03:08.996 : Sector force started.
+00:03:09.260 : Sector force finished.
 --- runtime, last lines
+[w32] SetCursorPos 640,360 (pointer was at 1457,725)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0356 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0537 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1900 (3.3 per second over the last 100; the program's clock runs at 0.45 of real time)
-[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1111 (1.0 is full scale), played through AAudio
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1062 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 18, pipeline binds 40280, render passes begun 22862, draws issued 64864, failed calls 0
-[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1022 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.425, average level 0.1026 (1.0 is full scale), played through AAudio
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0295 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      80 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      80 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
