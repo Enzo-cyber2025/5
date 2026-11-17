@@ -1,0 +1,14 @@
+== stand-in
+4 slices, 5 files
+result 0; 5 files, 2184572 compressed bytes -> 5152017 bytes; read 2184628 bytes of the zip in 4 separate runs (0 after a failure); 0 s; complete: yes
+in one go: 5 of 5 files identical
+result 0; 5 files, 2184572 compressed bytes -> 5152017 bytes; read 13065 bytes of the zip in 1 separate runs (0 after a failure); 0 s; complete: yes
+stopped three times and resumed: 5 of 5 files identical
+result -5: d_big.scs: dados do instalador corrompidos; 5 files, 2184572 compressed bytes -> 5152017 bytes; read 1274946 bytes of the zip in 3 separate runs (0 after a failure); 0 s; complete: no
+one flipped bit: the damaged file is refused
+== the publisher's server
+link: https://download.eurotrucksimulator2.com/EuroTruckSimulator2_1_40_4_8_setup.zip
+answer: Content-Length: 5965775665;Last-Modified: Wed, 27 May 2026 20:28:08 GMT;Accept-Ranges: bytes;
+bytes known from the installer in the CI cache, asked for by position: 3 of 3 match
+== the real installer, unpacked while it downloads
+free space before: 104189M
