@@ -1,4 +1,4 @@
-ANDROID session second: 3959 of 4800; app running: yes; screenshots published: 190
+ANDROID session second: 3981 of 4800; app running: yes; screenshots published: 191
 commands taken so far: 312
 stops of the game kept so far: 0
 --- last input commands
@@ -99,11 +99,11 @@ RECOMP_FRAMES 4000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
- 100 dev.recomp.ets2
-44.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+92.3 dev.recomp.ets2
+34.6 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.364 : Sector force finished.
@@ -119,10 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:57.177 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:57.177 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1168 s of sound from the program so far, 2.4 s of gaps; last 10 s: peak level 0.029, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 1178 s of sound from the program so far, 2.4 s of gaps; last 10 s: peak level 0.026, average level 0.0068 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3900 (1.5 per second over the last 100; the program's clock runs at 0.13 of real time)
-[audio] 1187 s of sound from the program so far, 2.6 s of gaps; last 10 s: peak level 0.028, average level 0.0069 (1.0 is full scale), played through AAudio
 [audio] 1197 s of sound from the program so far, 2.8 s of gaps; last 10 s: peak level 0.028, average level 0.0068 (1.0 is full scale), played through AAudio
 [audio] 1207 s of sound from the program so far, 2.9 s of gaps; last 10 s: peak level 0.029, average level 0.0068 (1.0 is full scale), played through AAudio
 [audio] 1217 s of sound from the program so far, 3.1 s of gaps; last 10 s: peak level 0.030, average level 0.0068 (1.0 is full scale), played through AAudio
@@ -133,11 +129,15 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [vk] so far: pipelines created 602, pipeline binds 509179, render passes begun 74390, draws issued 1850889, failed calls 0
 [audio] 1246 s of sound from the program so far, 3.7 s of gaps; last 10 s: peak level 0.106, average level 0.0147 (1.0 is full scale), played through AAudio
 [audio] 1256 s of sound from the program so far, 3.8 s of gaps; last 10 s: peak level 0.229, average level 0.0650 (1.0 is full scale), played through AAudio
+[audio] 1266 s of sound from the program so far, 4.2 s of gaps; last 10 s: peak level 0.370, average level 0.0962 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 1276 s of sound from the program so far, 4.4 s of gaps; last 10 s: peak level 0.204, average level 0.0315 (1.0 is full scale), played through AAudio
+[audio] 1285 s of sound from the program so far, 4.6 s of gaps; last 10 s: peak level 0.075, average level 0.0142 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
      40 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-     14 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+     15 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
      13 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
      11 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/lib/arm64'
