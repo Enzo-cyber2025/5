@@ -33,6 +33,7 @@ jobs:
       have: ${{ steps.check.outputs.have }}
       target: ${{ steps.plan.outputs.target }}
       osmesa: ${{ steps.plan.outputs.osmesa }}
+      apk_only: ${{ steps.plan.outputs.apk_only }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,6 +46,7 @@ jobs:
           echo "target=${target:-linux}" >> "$GITHUB_OUTPUT"
           m='["fast"'; for i in $(seq 1 "${stress_shards:-0}"); do m="$m,\"stress$i\""; done      # repeat runs on Linux, in parallel jobs
           echo "osmesa=$m]" >> "$GITHUB_OUTPUT"
+          echo "apk_only=${apk_only:-0}" >> "$GITHUB_OUTPUT"       # 1: only build the package (no Linux run, no Android session)
       - name: Executables already cached?
         id: exe
         uses: actions/cache/restore@v4
@@ -230,7 +232,7 @@ jobs:
   osmesa:
     name: the game on Linux ARM64 through Mesa 23 OSMesa + zink (${{ matrix.variant }})
     needs: extract
-    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android' && needs.extract.outputs.apk_only != '1'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 300
     strategy:
@@ -338,8 +340,6 @@ jobs:
     if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
-    env:
-      APK_PW: ${{ secrets.RECOMP_APK_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -394,45 +394,28 @@ jobs:
         with:
           path: ${{ runner.temp }}/apk
           key: ets2demo-apk-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Password of the encrypted copy
-        # The package is derived from the game, so it only leaves the runner encrypted. The password is the repository
-        # secret RECOMP_APK_PASSWORD when there is one. Without it, a new random password is made for this build and
-        # published only encrypted with the public key recomp/ci/demo_apk_owner.pub (the private key is not in the repository).
-        run: |
-          if [ -n "$APK_PW" ]; then
-            echo "APK_PASS=$APK_PW" >> "$GITHUB_ENV"; echo "password of the encrypted copy: the repository secret" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
-          elif [ -f recomp/ci/demo_apk_owner.pub ] && [ -f "$RUNNER_TEMP/apk/ets2-recomp.apk" ]; then
-            PW="$(openssl rand -hex 10)"; echo "::add-mask::$PW"
-            printf '%s' "$PW" | openssl pkeyutl -encrypt -pubin -inkey recomp/ci/demo_apk_owner.pub -pkeyopt rsa_padding_mode:oaep | base64 -w0 > "$RUNNER_TEMP/apk-report/apk-password.enc.txt"
-            echo "APK_PASS=$PW" >> "$GITHUB_ENV"; echo "password of the encrypted copy: random for this build, published encrypted (apk-password.enc.txt)" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
-          fi
-      - name: Encrypted copy for the repository owner
-        if: env.APK_PASS != ''
-        run: |
-          sudo apt-get install -y -qq p7zip-full > /dev/null
-          cd "$RUNNER_TEMP/apk" && 7z a -bd -mhe=on -mx=1 -p"$APK_PASS" "$RUNNER_TEMP/ets2-recomp-apk.7z" ets2-recomp.apk > /dev/null
-          echo "encrypted archive: $(stat -c %s "$RUNNER_TEMP/ets2-recomp-apk.7z") bytes, sha256 of the package inside: $(sha256sum ets2-recomp.apk | cut -d' ' -f1)" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
-      - name: Upload the encrypted copy
-        if: env.APK_PASS != ''
+      - name: Upload the package (a plain .zip with the .apk inside, no password)
+        # The repository owner asked for the package without encryption. Anyone logged in to GitHub can download it.
         uses: actions/upload-artifact@v4
         with:
-          name: ets2-recomp-apk-encrypted
-          path: ${{ runner.temp }}/ets2-recomp-apk.7z
-          retention-days: 5
+          name: ets2-recomp-apk
+          path: ${{ runner.temp }}/apk/ets2-recomp.apk
+          retention-days: 30
           compression-level: 0
+          if-no-files-found: warn
       - name: Publish the build log
         if: always()
         run: |
           R=ci-results/recomp/demo-apk
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/apk-report/* "$R/" 2>/dev/null || true
-          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"encrypted_copy\": \"$([ -n "${APK_PASS:-}" ] && echo yes || echo no)\"}" > "$R/run.json"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"artifact\": \"ets2-recomp-apk (plain zip)\", \"apk_sha256\": \"$(sha256sum "$RUNNER_TEMP/apk/ets2-recomp.apk" 2>/dev/null | cut -d' ' -f1)\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): Android package build log for run ${GITHUB_RUN_ID}"
 
   android:
     name: the game on ARM64 Android (container), live session
     needs: [extract, apk]
-    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android' && needs.extract.outputs.apk_only != '1'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 300
     steps:

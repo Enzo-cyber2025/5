@@ -115,14 +115,11 @@ usa copia a pasta da própria instalação da demo (a que contém `base.scs`) pa
 - Registro em `Android/data/dev.recomp.ets2/files/recomp.log`; variáveis extras em `env.txt` na
   mesma pasta.
 
-O APK é montado no CI (`ci-results/recomp/demo-apk/apk-build.log`) e só sai do runner **cifrado**
-(ele contém o código do jogo e o repositório é público): artefato `ets2-recomp-apk-encrypted` da
-execução, um `.7z` com senha, guardado por 5 dias. A senha é o segredo `RECOMP_APK_PASSWORD` do
-repositório, se existir. Sem o segredo, cada montagem sorteia uma senha nova e publica só a versão
-cifrada dela (`demo-apk/apk-password.enc.txt`, RSA com a chave pública `ci/demo_apk_owner.pub`; a
-chave privada não está no repositório). Para instalar: baixar o artefato na página da execução
-(precisa estar logado no GitHub), abrir o `.zip`, abrir o `.7z` com a senha (7-Zip, ZArchiver) e
-instalar o `ets2-recomp.apk`.
+O APK é montado no CI (`ci-results/recomp/demo-apk/apk-build.log`) e sai como o artefato
+`ets2-recomp-apk` da execução: um `.zip` comum com o `ets2-recomp.apk` dentro, **sem senha e sem
+criptografia** (pedido do dono do repositório), guardado por 30 dias. Como o repositório é público,
+qualquer pessoa logada no GitHub consegue baixar. Para instalar: baixar o artefato na página da
+execução, abrir o `.zip` e instalar o `.apk`.
 
 O que falta para ser jogável de verdade: teste em celular com GPU (Xclipse/Adreno/Mali podem pedir
 outras regras em `vk_pass.c`), ouvir o som em um aparelho, um controle físico, e desempenho.
