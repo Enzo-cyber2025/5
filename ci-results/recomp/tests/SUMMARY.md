@@ -2,8 +2,8 @@
 
 | recompiled for | programs | identical output | bytes compared | x86 instructions translated | originals run by |
 |---|---|---|---|---|---|
-| linux-arm64 (aarch64) | 66 | 66 | 246012 | 113159 | native, wine |
-| linux-x86_64 (x86_64) | 66 | 66 | 246012 | 113159 | native, wine |
+| linux-arm64 (aarch64) | 72 | 72 | 246306 | 475026 | native, wine |
+| linux-x86_64 (x86_64) | 72 | 72 | 246306 | 475026 | native, wine |
 
 ## Matrix
 
@@ -20,3 +20,4 @@
 | t09_thr | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical |
 | t10_bits | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical |
 | t11_x87 | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical |
+| t12_icall | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical | identical |
