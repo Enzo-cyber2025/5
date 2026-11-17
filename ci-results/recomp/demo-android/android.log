@@ -2,17 +2,17 @@ host: aarch64, 4 cores, 15 GiB
 package: 56500852 bytes
 game data: 8 files, 5918 MiB
 base.scs base_cfg.scs core.scs def.scs effect.scs licenses locale.scs manual.pdf readme.rtf 
-Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
+Android image redroid/redroid:14.0.0_64only-latest booted after 6 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
 tr: write error: Broken pipe
 tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 data as the device sees it: base.scs base_cfg.scs core.scs def.scs effect.scs licenses locale.scs manual.pdf readme.rtf 
 install: Success
-install took 2 s
+install took 1 s
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
 live session: quit requested
---- end of the session: second 1147, app running: yes
+--- end of the session: second 3, app running: yes
 --- app (logcat)
 --------- beginning of main
 RECOMP_PAD input devices: 1, controller attached: no
@@ -26,25 +26,5 @@ RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_SELFTEST wrong=0 safe=0
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
-RECOMP_FRAMES 1
-RECOMP_FRAMES 500
-RECOMP_FRAMES 1000
-RECOMP_FRAMES 1500
-RECOMP_FRAMES 2000
-RECOMP_FRAMES 2500
-RECOMP_FRAMES 3000
-RECOMP_FRAMES 3500
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      6 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
-      4 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      1 E Mesa    : 39 similar GL_INVALID_ENUM errors
-      1 E Mesa    : 10 similar GL_INVALID_ENUM errors
-      1 D vulkan  : searching for layers in '/data/app/~~ZeO9mS831-vObZVUQCiahA==/dev.recomp.ets2-JD57x5Hj31B2KywbrHdPhQ==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~ZeO9mS831-vObZVUQCiahA==/dev.recomp.ets2-JD57x5Hj31B2KywbrHdPhQ==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
