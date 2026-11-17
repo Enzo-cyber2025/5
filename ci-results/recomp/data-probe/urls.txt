@@ -1,0 +1,39 @@
+== TechSpot page
+agent 'Mozilla/5.0 (Windows NT 10.0...': status 403, 5814 bytes, title 'Just a moment...', downloadnow links 0, challenge words 1
+agent 'Mozilla/5.0 (Linux; Android ...': status 403, 5835 bytes, title 'Just a moment...', downloadnow links 0, challenge words 1
+agent 'curl/8.5.0...': status 403, 5579 bytes, title 'Just a moment...', downloadnow links 0, challenge words 1
+== the Internet Archive
+search 'euro_truck_simulator_2_1.40.4.8': 1 items
+search '"euro truck simulator 2" demo 1.40': 0 items
+search 'scs_esd': 4 items
+search '"euro truck simulator 2 demo"': 0 items
+== the publisher
+https://eurotrucksimulator2.com/download.php: status 200, 37943 bytes
+    link: https://download.eurotrucksimulator2.com/<token>.exe
+    link: https://download.eurotrucksimulator2.com/<token>.exe.torrent
+    link: https://download.eurotrucksimulator2.com/<token>.exe
+    link: https://download.eurotrucksimulator2.com/<token>.exe.torrent
+    link: https://download.eurotrucksimulator2.com/<token>.exe
+    link: https://download.eurotrucksimulator2.com/<token>.exe.torrent
+    link: https://download.eurotrucksimulator2.com/<token>.exe
+    link: https://download.eurotrucksimulator2.com/<token>.exe.torrent
+    link: https://download.eurotrucksimulator2.com/<token>.zip
+    link: https://download.eurotrucksimulator2.com/<token>.zip.torrent
+    link: https://www.eurotrucksimulator2.com/download.php
+https://eurotrucksimulator2.com/demo.php: status 200, 29167 bytes
+https://download.eurotrucksimulator2.com/: status 404, 548 bytes
+guess https://download.eurotrucksimulator2.com/euro_truck_simulator_2_1.40.4.8_scs_esd.zip
+    answer: Content-Length: 138;Server: nginx;Content-Type: text/html;Content-Length: 162;Server: nginx;Content-Type: text/html; charset=UTF-8; first bytes 3c21444f
+    known bytes found at the known places: 0 of 3
+guess https://download.eurotrucksimulator2.com/<token>.zip
+    answer: Content-Length: 138;Server: nginx;Content-Type: text/html;Content-Length: 162;Server: nginx;Content-Type: text/html; charset=UTF-8; first bytes 3c21444f
+    known bytes found at the known places: 0 of 3
+guess https://files03.tchspt.com/down/euro_truck_simulator_2_1.40.4.8_scs_esd.zip
+    answer: content-type: text/html; charset=UTF-8;content-length: 5840;server: cloudflare; first bytes 3c21444f
+    known bytes found at the known places: 0 of 3
+guess https://files02.tchspt.com/down/euro_truck_simulator_2_1.40.4.8_scs_esd.zip
+    answer: content-type: text/html; charset=UTF-8;content-length: 5840;server: cloudflare; first bytes 3c21444f
+    known bytes found at the known places: 0 of 3
+guess https://files03.tchspt.com/temp/euro_truck_simulator_2_1.40.4.8_scs_esd.zip
+    answer: content-type: text/html; charset=UTF-8;content-length: 5840;server: cloudflare; first bytes 3c21444f
+    known bytes found at the known places: 0 of 3
