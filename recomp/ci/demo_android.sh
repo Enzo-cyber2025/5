@@ -63,6 +63,31 @@ A am start -n "$PKG/android.app.NativeActivity" | tail -1 >> "$LOG"
 
 start=$(date +%s); consumed=0; shots=0; last_pub=0; last_sum=""; due=$((start + 25)); : > "$W/input.txt"; : > "$W/input.log"
 alive() { [ -n "$(A pidof "$PKG")" ]; }
+gamefile() { adb exec-out run-as "$PKG" cat "files/root/c/Users/player/Documents/Euro Truck Simulator 2/$1" 2>/dev/null < /dev/null; }
+applog() { adb exec-out cat "/sdcard/Android/data/$PKG/files/recomp.log" 2>/dev/null < /dev/null || adb exec-out run-as "$PKG" cat files/recomp.log 2>/dev/null < /dev/null; }
+# Names for host addresses in a stop report: the symbol table of the library inside the package (it stays on the runner).
+( cd "$W" && unzip -o -q "$APK" 'lib/arm64-v8a/libets2.so' -d apk 2>/dev/null && nm -n --defined-only apk/lib/arm64-v8a/libets2.so 2>/dev/null | grep -E ' [TtWw] ' > syms.txt; rm -rf apk )
+echo "symbols for stop reports: $(wc -l < "$W/syms.txt" 2>/dev/null || echo 0)" >> "$LOG"
+LOOP="$(sed -n 's/^android_loop=//p' "$(dirname "$0")/demo_live.conf" 2>/dev/null | tail -n 1)"   # 1: a stop of the game does not end the session (the input goes on with "wipe")
+: > "$W/crashes.txt"; : > "$W/crash-sums.txt"
+# The game stopped by itself: keep its report (the app starts a new log the next time it runs).
+save_crash() {
+  applog > "$W/dead.log" 2>/dev/null
+  grep -qE '^\[recomp\] (crash|fatal)' "$W/dead.log" || return 0
+  local sum; sum="$(md5sum < "$W/dead.log" | cut -c1-32)"
+  grep -qx "$sum" "$W/crash-sums.txt" 2>/dev/null && return 0
+  echo "$sum" >> "$W/crash-sums.txt"
+  {
+    echo "=== stop $(wc -l < "$W/crash-sums.txt"), session second $(( $(date +%s) - start ))"
+    echo "--- last input commands"; tail -n 6 "$W/input.log"
+    echo "--- the report"
+    sed -n '/^\[recomp\] \(crash\|fatal\)/,$p' "$W/dead.log" | grep -vE '^\[api\]|^\[tail\]' | head -n 120 | cut -c1-400 | python3 "$(dirname "$0")/demo_symbolize.py" "$W/syms.txt"
+    echo "--- last Windows calls before it (newest last)"; grep -E '^\[tail\]' "$W/dead.log" | tail -n 60 | cut -c1-300
+    echo "--- runtime log right before it"; grep -vE '^\[api\]|^\[tail\]|^\[audio\]|^\[gl\] frame|^\[vk\] so far' "$W/dead.log" | sed '/^\[recomp\] \(crash\|fatal\)/,$d' | tail -n 12 | cut -c1-240
+    echo "--- the game's log, last lines"; gamefile game.log.txt | tail -n 14 | tr -d '\r' | cut -c1-200
+    echo
+  } >> "$W/crashes.txt" 2>&1
+}
 # input executor: one command after the other, in the background
 ( tail -n +1 -f "$W/input.txt" 2>/dev/null | while IFS= read -r line; do
     set -- $line
@@ -79,9 +104,9 @@ alive() { [ -n "$(A pidof "$PKG")" ]; }
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
       unenv) grep -v "^$2=" "$W/ets2-env.txt" > "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
-      restart) : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1
+      restart) save_crash; : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1
            adb shell am start -n "$PKG/android.app.NativeActivity" < /dev/null > /dev/null 2>&1; sleep 4; rm -f "$W/restarting" ;;
-      wipe) : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1      # forget the profile and settings, start again
+      wipe) save_crash; : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1      # forget the profile and settings, start again
            adb shell "run-as $PKG rm -rf 'files/root/c/Users/player/Documents/Euro Truck Simulator 2'" < /dev/null > /dev/null 2>&1
            adb shell "rm -rf '/data/data/$PKG/files/root/c/Users/player/Documents/Euro Truck Simulator 2'" < /dev/null > /dev/null 2>&1
            adb shell am start -n "$PKG/android.app.NativeActivity" < /dev/null > /dev/null 2>&1; sleep 4; rm -f "$W/restarting" ;;
@@ -91,8 +116,6 @@ alive() { [ -n "$(A pidof "$PKG")" ]; }
     echo "second $(( $(date +%s) - start )): done: $line" >> "$W/input.log"
   done ) &
 EXEC=$!
-gamefile() { adb exec-out run-as "$PKG" cat "files/root/c/Users/player/Documents/Euro Truck Simulator 2/$1" 2>/dev/null; }
-applog() { adb exec-out cat "/sdcard/Android/data/$PKG/files/recomp.log" 2>/dev/null || adb exec-out run-as "$PKG" cat files/recomp.log 2>/dev/null; }
 publish() {
   local now; now=$(date +%s)
   adb exec-out screencap -p > "$W/screen.png" 2>/dev/null
@@ -105,6 +128,7 @@ PY
   {
     echo "ANDROID session second: $((now - start)) of $((MINUTES * 60)); app running: $(alive && echo yes || echo no); screenshots published: $shots"
     echo "commands taken so far: $consumed"
+    echo "stops of the game kept so far: $(wc -l < "$W/crash-sums.txt")"
     echo "--- last input commands"
     tail -n 8 "$W/input.log"
     echo "--- app (logcat)"
@@ -130,7 +154,8 @@ PY
     echo "--- crashes reported by Android"
     adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|$PKG.*(died|crash)|dlopen failed|linker" | tail -n 12 | cut -c1-220
   } > "$R/status.txt" 2>&1
-  git add -f "$R/frame.jpg" "$R/status.txt" 2>/dev/null
+  head -c 300000 "$W/crashes.txt" > "$R/stops.txt"
+  git add -f "$R/frame.jpg" "$R/status.txt" "$R/stops.txt" 2>/dev/null
   if ! git diff --cached --quiet; then
     git commit -q -m "ci(recomp): Android live session screen at second $((now - start)) [skip ci]"
     for attempt in 1 2 3; do
@@ -145,7 +170,14 @@ while :; do
   now=$(date +%s)
   [ $((now - start)) -ge $((MINUTES * 60)) ] && { echo "live session: time is up" >> "$LOG"; break; }
   if [ -e "$W/restarting" ]; then dead=0
-  elif ! alive; then dead=$((${dead:-0} + 1)); [ "$dead" -ge 4 ] && { echo "live session: the app is not running any more" >> "$LOG"; break; }; else dead=0; fi
+  elif ! alive; then
+    dead=$((${dead:-0} + 1))
+    if [ "$dead" -eq 4 ]; then
+      save_crash
+      if [ "$LOOP" = 1 ]; then echo "second $((now - start)): the app stopped; the session goes on" >> "$LOG"; due=$now
+      else echo "live session: the app is not running any more" >> "$LOG"; break; fi
+    fi
+  else dead=0; fi
   if git fetch -q origin "$BRANCH" 2>/dev/null; then
     git show "FETCH_HEAD:$R/input.txt" > "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"
     mark=$(grep -n '^# session' "$W/remote-input.txt" | tail -1 | cut -d: -f1); mark=${mark:-0}
@@ -180,6 +212,9 @@ if [ "$(wc -c < "$W/recomp.short.log")" -gt 160000 ]; then      # long session: 
   { head -c 90000 "$W/recomp.short.log"; printf '\n--- (middle left out) ---\n'; tail -c 70000 "$W/recomp.short.log"; } > "$OUT/recomp.log.txt"
 else cp "$W/recomp.short.log" "$OUT/recomp.log.txt"; fi
 { echo "--- last Windows calls recorded at a stop (newest last)"; grep -E '^\[tail\]' "$W/recomp.full.log" | tail -n 40; } >> "$OUT/recomp.log.txt"
+save_crash
+head -c 600000 "$W/crashes.txt" > "$OUT/stops.txt"
+python3 "$(dirname "$0")/demo_symbolize.py" "$W/syms.txt" < "$OUT/recomp.log.txt" > "$W/named.txt" 2>/dev/null && [ -s "$W/named.txt" ] && cp "$W/named.txt" "$OUT/recomp.log.txt"
 gamefile game.log.txt | head -c 150000 > "$OUT/game.log.txt"
 gamefile config.cfg | head -c 60000 > "$OUT/config.cfg.txt"
 adb exec-out screencap -p > "$W/last.png" 2>/dev/null

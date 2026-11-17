@@ -57,6 +57,8 @@ static void host_where(const char *what, uintptr_t a) {
     const char *b = strrchr(di.dli_fname, '/');
     fprintf(stderr, "[host] %s %p: %s+%#lx", what, (void *)a, b ? b + 1 : di.dli_fname, (unsigned long)(a - (uintptr_t)di.dli_fbase));
     if (di.dli_sname) fprintf(stderr, " (%s+%#lx)", di.dli_sname, (unsigned long)(a - (uintptr_t)di.dli_saddr));
+    uint64_t off = 0, g = guest_of((void *)a, &off);
+    if (g) fprintf(stderr, " = translated function %#llx +%#llx host bytes", (unsigned long long)g, (unsigned long long)off);
     fprintf(stderr, "\n");
   } else fprintf(stderr, "[host] %s %p: not inside a loaded library\n", what, (void *)a);
 }
@@ -140,6 +142,18 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
   fprintf(stderr, "[host] x0=%#llx x1=%#llx x2=%#llx x3=%#llx x4=%#llx x5=%#llx\n", (unsigned long long)uc->uc_mcontext.regs[0], (unsigned long long)uc->uc_mcontext.regs[1],
           (unsigned long long)uc->uc_mcontext.regs[2], (unsigned long long)uc->uc_mcontext.regs[3], (unsigned long long)uc->uc_mcontext.regs[4], (unsigned long long)uc->uc_mcontext.regs[5]);
 #endif
+  {
+    uint32_t w[5];                                        /* the machine instructions around the fault (host code, 4 bytes each) */
+    if (pc > 8 && safe_read(pc - 8, w, sizeof w)) fprintf(stderr, "[host] instructions around pc: %08x %08x >%08x< %08x %08x\n", w[0], w[1], w[2], w[3], w[4]);
+    uintptr_t f = fp;
+    for (int i = 0; i < 8 && f && !(f & 7); i++) {         /* the host's own call chain, by frame pointer */
+      uintptr_t rec[2];
+      if (!safe_read(f, rec, sizeof rec)) break;
+      host_where("caller", rec[1]);
+      if (rec[0] <= f) break;
+      f = rec[0];
+    }
+  }
   rt_api_tail();
   fflush(stderr);
   frame_walk(pc, fp, lr);

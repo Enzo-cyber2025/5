@@ -2,6 +2,13 @@
 # Runs the static recompiler over the demo executables and writes text reports only.
 set -uo pipefail
 OUT="$RUNNER_TEMP/demo-report"; mkdir -p "$OUT"
+# Stops seen on Android (where the package has no instruction bytes): the saved report of each one is
+# matched against the executable here, a short listing of the function and of its callers.
+for crash in recomp/ci/demo_crash_*.txt; do
+  [ -f "$crash" ] && [ -f demo-exe/eurotrucks2_x64.exe ] || continue
+  n="$(basename "$crash" .txt)"
+  { echo "from $crash:"; head -3 "$crash"; python3 recomp/ci/demo_crashsite.py demo-exe/eurotrucks2_x64.exe "$crash" 140 2>&1 | head -420; } | cut -c1-200 > "$OUT/crashsite-${n#demo_crash_}.txt"
+done
 for arch in x64; do
   exe="demo-exe/eurotrucks2_${arch}.exe"
   [ -f "$exe" ] || continue

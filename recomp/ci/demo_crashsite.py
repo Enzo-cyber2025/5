@@ -86,9 +86,10 @@ def main():
             if ins is not None and ins.mnemonic == "call" and ins.size == back:
                 seen.add(ret)
                 print("stack +%s: returns to %#x after  %x: call %s" % (m.group(1), ret, ins.address, ins.op_str))
-                if shown < 3:
+                lines = before(ret, 45) if shown < 5 else []     # only for callers that are on the call stack
+                if lines:
                     shown += 1
-                    for t in before(ret, 45):
+                    for t in lines:
                         print("      " + t)
                 break
 

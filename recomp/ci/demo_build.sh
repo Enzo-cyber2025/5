@@ -146,6 +146,38 @@ if [ "${LIVE_MINUTES:-0}" -gt 0 ]; then
   ( cd "$HERE" && bash recomp/ci/demo_live.sh "$GAME" "$W" "$ROOT" "$LIVE_MINUTES" ) 2>&1 | tail -40 | tee -a "$OUT/build.log"
   if kill -0 "$GAME" 2>/dev/null; then kill -9 "$GAME"; wait "$GAME" 2>/dev/null; rc=137; else wait "$GAME"; rc=$?; fi
   [ -f "$W/latest.ppm" ] && cp "$W/latest.ppm" "$FRAMES/frame_99999.ppm"
+elif [ "${STRESS_RUNS:-0}" -gt 0 ]; then
+  # Repeat runs: the same unattended opening (new profile, new game, first view of the map) again and again, each time
+  # from an empty profile folder, to catch a stop that only happens now and then. The first run that stops ends the loop.
+  INPUT="$(grep -v '^#' "$HERE/recomp/ci/demo_stress_input.txt" | tr '\n' ';')"
+  echo "repeat runs: $STRESS_RUNS, ${RUN_SECONDS:-345} s each, large heap blocks unmapped when freed: ${STRESS_MMAP:-0}" | tee -a "$OUT/build.log"
+  nm -n --defined-only demo.bin | grep -E ' [TtWw] ' > syms.txt
+  DOCS="$ROOT/c/Users/player/Documents/Euro Truck Simulator 2"
+  [ -f "$DOCS/config.cfg" ] && cp "$DOCS/config.cfg" "$W/config.first"
+  : > "$OUT/stress.txt"
+  for i in $(seq 1 "$STRESS_RUNS"); do
+    rm -rf "$DOCS"; mkdir -p "$DOCS"; [ -f "$W/config.first" ] && cp "$W/config.first" "$DOCS/config.cfg"
+    rm -f "$FRAMES"/*
+    if [ "${STRESS_MMAP:-0}" = 1 ]; then export GLIBC_TUNABLES=glibc.malloc.mmap_threshold=65536; fi
+    RECOMP_INPUT="$INPUT" RECOMP_FRAME_DIR="$FRAMES" timeout -s KILL ${RUN_SECONDS:-345} ./demo.bin > run.out 2> run.err
+    rc=$?
+    unset GLIBC_TUNABLES
+    GLOG="$(find "$ROOT/c" -iname 'game.log.txt' | head -1)"
+    stopped=no; grep -qE '^\[recomp\] (crash|fatal)' run.err && stopped=yes
+    echo "run $i: exit $rc, stopped by itself: $stopped, map sectors loaded: $(grep -c 'Sector force finished' "${GLOG:-/dev/null}"), frames: $(grep -E '^\[gl\] frames presented' run.err | tail -1 | sed 's/^.*presented: //; s/ (.*//'), last line of the game log: $(tail -n 1 "${GLOG:-/dev/null}" | tr -d '\r' | cut -c1-90)" | tee -a "$OUT/stress.txt"
+    if [ "$stopped" = yes ] || { [ "$rc" != 137 ] && [ "$rc" != 0 ]; }; then
+      {
+        echo "=== run $i stopped (exit $rc)"
+        sed -n '/^\[recomp\] \(crash\|fatal\)/,$p' run.err | grep -vE '^\[api\]|^\[tail\]' | head -n 120 | cut -c1-400 | python3 "$HERE/recomp/ci/demo_symbolize.py" syms.txt
+        echo "--- crash site in the original program"
+        ${PY:-python3} "$HERE/recomp/ci/demo_crashsite.py" "$EXE" run.err 140 2>&1 | head -420 | cut -c1-200
+        echo "--- last Windows calls before it (newest last)"; grep -E '^\[tail\]' run.err | tail -n 80 | cut -c1-300
+        echo "--- runtime log right before it"; grep -vE '^\[api\]|^\[tail\]|^\[audio\]|^\[gl\] frame' run.err | sed '/^\[recomp\] \(crash\|fatal\)/,$d' | tail -n 15 | cut -c1-240
+        echo "--- the game's log, last lines"; tail -n 14 "${GLOG:-/dev/null}" | tr -d '\r' | cut -c1-200
+      } > "$OUT/stop-run$i.txt" 2>&1
+      break
+    fi
+  done
 else
   echo "scripted input: $INPUT" | tee -a "$OUT/build.log"
   RECOMP_INPUT="$INPUT" RECOMP_FRAME_DIR="$FRAMES" timeout -s KILL ${RUN_SECONDS:-210} ./demo.bin > run.out 2> run.err

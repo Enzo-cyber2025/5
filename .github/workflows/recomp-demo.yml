@@ -32,6 +32,7 @@ jobs:
     outputs:
       have: ${{ steps.check.outputs.have }}
       target: ${{ steps.plan.outputs.target }}
+      osmesa: ${{ steps.plan.outputs.osmesa }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +43,8 @@ jobs:
         run: |
           . recomp/ci/demo_live.conf
           echo "target=${target:-linux}" >> "$GITHUB_OUTPUT"
+          m='["fast"'; for i in $(seq 1 "${stress_shards:-0}"); do m="$m,\"stress$i\""; done      # repeat runs on Linux, in parallel jobs
+          echo "osmesa=$m]" >> "$GITHUB_OUTPUT"
       - name: Executables already cached?
         id: exe
         uses: actions/cache/restore@v4
@@ -225,7 +228,7 @@ jobs:
 
 
   osmesa:
-    name: the game on Linux ARM64 through Mesa 23 OSMesa + zink (the Android package's OpenGL route)
+    name: the game on Linux ARM64 through Mesa 23 OSMesa + zink (${{ matrix.variant }})
     needs: extract
     if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
     runs-on: ubuntu-24.04-arm
@@ -233,7 +236,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [fast]
+        variant: ${{ fromJSON(needs.extract.outputs.osmesa) }}     # fast: one short run; stressN: repeat runs (demo_live.conf, stress_shards)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -314,15 +317,17 @@ jobs:
           GL_DRIVER: osmesa
           MESA_GL_OVERRIDE: '3.3'
           MESA_DEBUG: '1'
-          RUN_SECONDS: 140
+          RUN_SECONDS: ${{ startsWith(matrix.variant, 'stress') && '345' || '140' }}
+          STRESS_RUNS: ${{ startsWith(matrix.variant, 'stress') && '4' || '0' }}
+          STRESS_MMAP: ${{ contains(fromJSON('["stress1","stress3","stress5","stress7"]'), matrix.variant) && '1' || '0' }}
         run: bash recomp/ci/demo_build.sh
       - name: Publish the report
         if: always()
         run: |
-          R=ci-results/recomp/demo-osmesa
+          if [ "${{ matrix.variant }}" = fast ]; then R=ci-results/recomp/demo-osmesa; else R=ci-results/recomp/demo-stress/${{ matrix.variant }}; fi
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
-          cp "$RUNNER_TEMP/mesa23.log" "$R/mesa-build.log" 2>/dev/null || true
+          [ "${{ matrix.variant }}" = fast ] && cp "$RUNNER_TEMP/mesa23.log" "$R/mesa-build.log" 2>/dev/null || true
           ls "$R"/frame_*.png 2>/dev/null | head -n -2 | xargs -r rm -f      # the last two pictures are enough here
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): the game through Mesa 23 OSMesa + zink on Linux, run ${GITHUB_RUN_ID}"
@@ -389,14 +394,26 @@ jobs:
         with:
           path: ${{ runner.temp }}/apk
           key: ets2demo-apk-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Password of the encrypted copy
+        # The package is derived from the game, so it only leaves the runner encrypted. The password is the repository
+        # secret RECOMP_APK_PASSWORD when there is one. Without it, a new random password is made for this build and
+        # published only encrypted with the public key recomp/ci/demo_apk_owner.pub (the private key is not in the repository).
+        run: |
+          if [ -n "$APK_PW" ]; then
+            echo "APK_PASS=$APK_PW" >> "$GITHUB_ENV"; echo "password of the encrypted copy: the repository secret" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
+          elif [ -f recomp/ci/demo_apk_owner.pub ] && [ -f "$RUNNER_TEMP/apk/ets2-recomp.apk" ]; then
+            PW="$(openssl rand -hex 10)"; echo "::add-mask::$PW"
+            printf '%s' "$PW" | openssl pkeyutl -encrypt -pubin -inkey recomp/ci/demo_apk_owner.pub -pkeyopt rsa_padding_mode:oaep | base64 -w0 > "$RUNNER_TEMP/apk-report/apk-password.enc.txt"
+            echo "APK_PASS=$PW" >> "$GITHUB_ENV"; echo "password of the encrypted copy: random for this build, published encrypted (apk-password.enc.txt)" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
+          fi
       - name: Encrypted copy for the repository owner
-        if: env.APK_PW != ''
+        if: env.APK_PASS != ''
         run: |
           sudo apt-get install -y -qq p7zip-full > /dev/null
-          cd "$RUNNER_TEMP/apk" && 7z a -bd -mhe=on -mx=1 -p"$APK_PW" "$RUNNER_TEMP/ets2-recomp-apk.7z" ets2-recomp.apk > /dev/null
-          echo "encrypted archive: $(stat -c %s "$RUNNER_TEMP/ets2-recomp-apk.7z") bytes" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
+          cd "$RUNNER_TEMP/apk" && 7z a -bd -mhe=on -mx=1 -p"$APK_PASS" "$RUNNER_TEMP/ets2-recomp-apk.7z" ets2-recomp.apk > /dev/null
+          echo "encrypted archive: $(stat -c %s "$RUNNER_TEMP/ets2-recomp-apk.7z") bytes, sha256 of the package inside: $(sha256sum ets2-recomp.apk | cut -d' ' -f1)" | tee -a "$RUNNER_TEMP/apk-report/apk-build.log"
       - name: Upload the encrypted copy
-        if: env.APK_PW != ''
+        if: env.APK_PASS != ''
         uses: actions/upload-artifact@v4
         with:
           name: ets2-recomp-apk-encrypted
@@ -409,7 +426,7 @@ jobs:
           R=ci-results/recomp/demo-apk
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/apk-report/* "$R/" 2>/dev/null || true
-          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"encrypted_copy\": \"$([ -n "$APK_PW" ] && echo yes || echo 'no (secret RECOMP_APK_PASSWORD not set)')\"}" > "$R/run.json"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"encrypted_copy\": \"$([ -n "${APK_PASS:-}" ] && echo yes || echo no)\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): Android package build log for run ${GITHUB_RUN_ID}"
 
   android:
