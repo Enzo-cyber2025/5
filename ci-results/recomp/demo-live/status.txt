@@ -1,4 +1,4 @@
-ANDROID session second: 851 of 6000; app running: yes; screenshots published: 39
+ANDROID session second: 874 of 6000; app running: yes; screenshots published: 40
 commands taken so far: 522
 stops of the game kept so far: 0
 --- last input commands
@@ -93,18 +93,18 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 229 of 256
-[gl] frames presented: 2200 (3.7 per second over the last 100; the program's clock runs at 0.34 of real time)
 [gl] frames presented: 2300 (4.6 per second over the last 100; the program's clock runs at 0.38 of real time)
+[gl] frames presented: 2400 (3.9 per second over the last 100; the program's clock runs at 0.27 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+68.0 dev.recomp.ets2
+64.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:02:42.417 : Road network navigation caching started.
 00:02:43.345 : Garage update started.
@@ -119,10 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:09.256 : Sector force started.
 00:03:09.523 : Sector force finished.
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1340,827)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
@@ -133,13 +129,17 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1085 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2300 (4.6 per second over the last 100; the program's clock runs at 0.38 of real time)
 [audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1039 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1010 (1.0 is full scale), played through AAudio
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0867 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2400 (3.9 per second over the last 100; the program's clock runs at 0.27 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       6 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       2 D vulkan  : searching for layers in '/data/app/~~NClP6HFmq5EAL1viGmPegQ==/dev.recomp.ets2-gxrxZ6udK3lF-9yMIQ1gCg==/lib/arm64'
       2 D vulkan  : searching for layers in '/data/app/~~NClP6HFmq5EAL1viGmPegQ==/dev.recomp.ets2-gxrxZ6udK3lF-9yMIQ1gCg==/base.apk!/lib/arm64-v8a'
       1 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
