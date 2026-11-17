@@ -5,8 +5,8 @@ name: recomp - game data straight from the official installer
 # published) and tests the extractor that goes into the app against innoextract.
 
 on:
-  pull_request:
-    branches: ['arena/01a0f37d-5']
+  push:
+    branches: ['arena/fbb31d25-5']
     paths:
       - 'recomp/ci/data_*'
       - 'recomp/data/**'
@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: recomp-data
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   BRANCH: arena/fbb31d25-5

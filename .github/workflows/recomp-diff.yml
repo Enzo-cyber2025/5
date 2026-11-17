@@ -15,6 +15,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  BRANCH: arena/fbb31d25-5
 concurrency:
   group: recomp-diff
   cancel-in-progress: true
@@ -35,9 +37,11 @@ jobs:
           python3 recomp/tests/run_tests.py build --work "$RUNNER_TEMP/tw" --jobs 2 > "$RUNNER_TEMP/build.log" 2>&1 || tail -20 "$RUNNER_TEMP/build.log"
           bash recomp/diff/diff_tests.sh record "$RUNNER_TEMP/tw" "$RUNNER_TEMP/rec/tests" 16
       - name: Test programs - recompiled code on this same processor
+        if: always()
         run: bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/rec/tests-x86_64.txt"
       - name: Game executable
         id: exe
+        if: always()
         uses: actions/cache/restore@v4
         with:
           path: demo-exe

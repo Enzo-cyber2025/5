@@ -35,11 +35,13 @@ if [ "$mode" = replay ]; then
     fi
     "$W/replay" "$exe" "$OUT/$name.vec" "$W/detail.txt" > "$W/out.txt" 2>&1
     r="$(grep '^RESULT' "$W/out.txt")"
+    grep -E '^calls left out|^  [a-z].* -> ' "$W/out.txt" | grep -vE '^  (returned +-> returned|invalid memory access +-> invalid memory access|call into the operating system +-> call into the operating system) ' > "$W/odd.txt" || true
     if [ -z "$r" ]; then echo "$name: the comparison did not finish: $(tail -1 "$W/out.txt")" | tee -a "$REP"; bad=$((bad + 1)); continue; fi
     same=$(echo "$r" | sed 's/.* same=\([0-9]*\).*/\1/'); differ=$(echo "$r" | sed 's/.* differ=\([0-9]*\).*/\1/')
     sa=$(echo "$r" | sed 's/.* stop_agree=\([0-9]*\).*/\1/'); sd=$(echo "$r" | sed 's/.* stop_differ=\([0-9]*\).*/\1/'); sm=$(echo "$r" | sed 's/.* smashed=\([0-9]*\).*/\1/')
     printf '%-22s %10s %10s %12s %12s\n' "$name" "$same" "$differ" "$sa" "$sd" | tee -a "$REP"
-    [ -s "$W/detail.txt" ] && head -6 "$W/detail.txt" | sed 's/^/      /' | tee -a "$REP"
+    [ -s "$W/detail.txt" ] && head -12 "$W/detail.txt" | sed 's/^/      /' | tee -a "$REP"
+    [ "$differ" = 0 ] && [ "$sd" = 0 ] || sed 's/^/      /' "$W/odd.txt" | tee -a "$REP"
     tot_same=$((tot_same + same)); tot_differ=$((tot_differ + differ)); tot_sa=$((tot_sa + sa)); tot_sd=$((tot_sd + sd)); tot_sm=$((tot_sm + sm)); progs=$((progs + 1))
     [ "$differ" = 0 ] && [ "$sd" = 0 ] || bad=$((bad + 1))
   done

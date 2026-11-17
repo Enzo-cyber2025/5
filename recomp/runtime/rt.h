@@ -139,6 +139,10 @@ RT_INLINE double u2d(uint64_t u) { double f; memcpy(&f, &u, 8); return f; }
 RT_INLINE void rt_fpush(CPU *c, double v) { c->ftop = (uint8_t)((c->ftop - 1) & 7); c->st[c->ftop] = v; }
 RT_INLINE void rt_fpop(CPU *c) { c->ftop = (uint8_t)((c->ftop + 1) & 7); }
 RT_INLINE uint16_t rt_fsw(CPU *c) { return (uint16_t)((c->fsw & ~0x3800) | (c->ftop << 11)); }
+/* Counts what has no single right answer across processors: cpuid, rdtsc, a partial fprem step, and the
+   approximate reciprocals (rcpps, rsqrtps: Intel and AMD give different low bits; here they are computed exactly).
+   Only the comparison with the original code reads it (recomp/diff). */
+extern unsigned long rt_env_reads;
 /* fprem / fprem1: ST0 = remainder of ST0 / ST1. When the two exponents are 64 or more apart the instruction
    only does part of the reduction (it takes 32 to 63 bits of the quotient), sets C2 and leaves the quotient
    bits alone; programs repeat it until C2 is clear. Otherwise C2 = 0 and C0, C3, C1 = bits 2, 1, 0 of the quotient. */
@@ -147,6 +151,7 @@ RT_INLINE void rt_fprem(CPU *c, int nearest) {
   if (x == x && y == y && y != 0 && __builtin_fabs(x) < __builtin_inf() && __builtin_fabs(y) < __builtin_inf()) {
     int d = x != 0 ? ilogb(x) - ilogb(y) : 0;
     if (d >= 64) {
+      rt_env_reads++;                                     /* how many bits one step takes differs between processor makers */
       int n = (d & 31) | 32;
       RT_ST(c, 0) = fmod(x, ldexp(y, d - n));
       c->fsw = (uint16_t)((c->fsw & ~0x4700) | 0x0400);
@@ -256,8 +261,8 @@ RT_INLINE double f64_max(double a, double b) { return a > b ? a : b; }
 RT_INLINE double f64_sqrt(double a) { return f64_res(__builtin_sqrt(a), a, a); }
 /* approximate reciprocals: x86 uses CPU-specific tables (max rel. error 1.5*2^-12), so these
  * are NOT bit-exact against real hardware; they are within the documented error bound. */
-RT_INLINE float f32_rcp(float a) { return f32_res(1.0f / a, a, a); }
-RT_INLINE float f32_rsqrt(float a) { return f32_res(1.0f / __builtin_sqrtf(a), a, a); }
+RT_INLINE float f32_rcp(float a) { rt_env_reads++; return f32_res(1.0f / a, a, a); }
+RT_INLINE float f32_rsqrt(float a) { rt_env_reads++; return f32_res(1.0f / __builtin_sqrtf(a), a, a); }
 
 RT_INLINE float f64_to_f32(double a) { if (f64_isnan(a)) { uint64_t u = d2u(a); return u2f((uint32_t)((u >> 63) << 31) | 0x7FC00000u | (uint32_t)((u >> 29) & 0x003FFFFFu)); } return (float)a; }
 RT_INLINE double f32_to_f64(float a) { if (f32_isnan(a)) { uint32_t u = f2u(a); return u2d(((uint64_t)(u >> 31) << 63) | 0x7FF8000000000000ull | ((uint64_t)(u & 0x003FFFFFu) << 29)); } return (double)a; }

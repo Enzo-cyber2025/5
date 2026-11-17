@@ -135,7 +135,7 @@ int main(int argc, char **argv) {
   printf("  original returned, recompiled DIFFERENT:                            %llu\n", (unsigned long long)S->differ);
   printf("  original did not return, recompiled did not return either:          %llu\n", (unsigned long long)S->stop_agree);
   printf("  original did not return, recompiled RETURNED:                       %llu\n", (unsigned long long)S->stop_differ);
-  printf("calls left out: %llu (time limit in the original, or the test process died) and %llu that differed after asking the processor for its identity or clock (cpuid, rdtsc)\n",
+  printf("calls left out: %llu (time limit in the original, or the test process died) and %llu that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)\n",
          (unsigned long long)S->skipped, (unsigned long long)S->env);
   printf("calls where the function overwrote its own return address: the original died at its `ret`, the recompiled code returned (inherent, see diff_common.h): %llu\n", (unsigned long long)S->smashed);
   printf("functions the recompiler does not list: %llu; test processes lost: %llu\n", (unsigned long long)S->not_function, (unsigned long long)losses);
