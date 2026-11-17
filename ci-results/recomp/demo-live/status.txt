@@ -1,4 +1,4 @@
-ANDROID session second: 3240 of 4800; app running: yes; screenshots published: 155
+ANDROID session second: 3261 of 4800; app running: yes; screenshots published: 156
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
@@ -93,17 +93,17 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
 [gl] frame 2500: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 2600 (2.2 per second over the last 100; the program's clock runs at 0.20 of real time)
 [gl] frames presented: 2700 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
+[gl] frames presented: 2800 (2.5 per second over the last 100; the program's clock runs at 0.30 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.364 : Sector force finished.
@@ -119,9 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:57.177 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:57.177 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.214, average level 0.0388 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -3834,-1835)
 [audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0456 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2700 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
@@ -133,6 +130,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 Mesa: 21 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0161 (1.0 is full scale), played through AAudio
+[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.006, average level 0.0007 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2800 (2.5 per second over the last 100; the program's clock runs at 0.30 of real time)
+[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
