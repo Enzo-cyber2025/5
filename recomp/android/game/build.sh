@@ -84,7 +84,9 @@ echo "libOSMesa.so: $(stat -c %s "$W/lib/arm64-v8a/libOSMesa.so") bytes, checksu
 
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 PLATFORM="$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)"
-"$BT/aapt2" link -o "$W/base.apk" --manifest "$HERE/AndroidManifest.xml" -I "$PLATFORM/android.jar" 2>&1 | tee -a "$LOG"
+"$BT/aapt2" compile --dir "$HERE/res" -o "$W/res.zip" 2>&1 | tee -a "$LOG"       # the launcher icon (an original drawing, not the game's)
+"$BT/aapt2" link -o "$W/base.apk" --manifest "$HERE/AndroidManifest.xml" -I "$PLATFORM/android.jar" "$W/res.zip" 2>&1 | tee -a "$LOG"
+echo "name and icon: $("$BT/aapt2" dump badging "$W/base.apk" 2>/dev/null | grep -E "^application-label:|^application-icon-640" | tr '\n' ' ')" | tee -a "$LOG"
 (cd "$W" && zip -q -r -1 base.apk lib)
 "$BT/zipalign" -f -p 4 "$W/base.apk" "$W/aligned.apk"
 KS="${KEYSTORE:-$W/debug.keystore}"

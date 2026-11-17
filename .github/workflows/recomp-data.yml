@@ -41,8 +41,11 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL 2>/dev/null || true
           df -BG --output=avail "$RUNNER_TEMP" | tail -1
+      - name: Where can a phone get the installer from
+        run: bash recomp/ci/data_urls.sh "$RUNNER_TEMP/data-report"
       - name: Study the installer
-        run: bash recomp/ci/data_probe.sh "$RUNNER_TEMP/data-report"
+        if: hashFiles('recomp/data/inno_test.sh') != ''
+        run: bash recomp/data/inno_test.sh "$RUNNER_TEMP/data-report"
       - name: Publish the report
         if: always()
         run: |
