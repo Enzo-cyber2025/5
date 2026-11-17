@@ -1,0 +1,37 @@
+android 14, arm64-v8a; no game data on the device
+free space for the app: 104G
+install: Success
+1. opened: RECOMP_NODATA
+2. one minute after the touch:
+    RECOMP_NODATA
+    RECOMP_FETCH start, 110.9 GB free in /storage/emulated/0/Android/data/dev.recomp.ets2/files/game
+    RECOMP_FETCH base_cfg.scs 0 of 5945 MB, 0.0 MB/s, 0 connections, 0 failures
+    RECOMP_FETCH def.scs 7 of 5945 MB, 0.2 MB/s, 3 connections, 0 failures
+    base_cfg.scs: 12016 bytes
+    base_cfg.scs.ok: 41 bytes
+    core.scs: 12940 bytes
+    core.scs.ok: 41 bytes
+    def.scs: 9248281 bytes
+    def.scs.ok: 41 bytes
+    locale.scs.part: 6297508 bytes
+3. app stopped by force; files left:
+    base_cfg.scs: 12016 bytes
+    base_cfg.scs.ok: 41 bytes
+    core.scs: 12940 bytes
+    core.scs.ok: 41 bytes
+    def.scs: 9248281 bytes
+    def.scs.ok: 41 bytes
+    locale.scs.part: 6297508 bytes
+4. opened again, 45 s later, without any touch:
+    RECOMP_NODATA
+    RECOMP_FETCH start, 110.9 GB free in /storage/emulated/0/Android/data/dev.recomp.ets2/files/game
+    RECOMP_FETCH locale.scs 7 of 5945 MB, 0.0 MB/s, 0 connections, 0 failures
+    RECOMP_FETCH locale.scs 15 of 5945 MB, 0.3 MB/s, 1 connections, 0 failures
+    base_cfg.scs: 12016 bytes
+    base_cfg.scs.ok: 41 bytes
+    core.scs: 12940 bytes
+    core.scs.ok: 41 bytes
+    def.scs: 9248281 bytes
+    def.scs.ok: 41 bytes
+    locale.scs.part: 10491593 bytes
+RESULT: the download went on by itself after the app was reopened
