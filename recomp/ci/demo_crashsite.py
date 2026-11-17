@@ -64,6 +64,24 @@ def main():
         if count >= limit:
             break
     funcs = sorted(set(int(x, 16) for x in re.findall(r"^\[stack\] (0x[0-9a-f]+)", text, re.M)))
+    # more of the picture: the next functions on the call stack, and any address the report asks for
+    # with a line "[also] 0x<address> <instructions>"; "[data] 0x<address>" shows a pointer stored in the image
+    more = [(int(x, 16), 26) for x in re.findall(r"^\[stack\] (0x[0-9a-f]+)", text, re.M)[1:4]]
+    more += [(int(a_, 16), int(n_)) for a_, n_ in re.findall(r"^\[also\] (0x[0-9a-f]+) (\d+)", text, re.M)]
+    done = {func}
+    for va, n in more:
+        if va in done:
+            continue
+        done.add(va)
+        print("function %#x, first %d instructions:" % (va, n))
+        for k, ins in enumerate(md.disasm(code(va, n * 15), va)):
+            if k >= n:
+                break
+            print("  %x: %s %s" % (ins.address, ins.mnemonic, ins.op_str))
+    for a_ in re.findall(r"^\[data\] (0x[0-9a-f]+)", text, re.M):
+        raw = code(int(a_, 16), 8)
+        if len(raw) == 8:
+            print("pointer stored at %s: %#x" % (a_, int.from_bytes(raw, "little")))
 
     def before(ret, n):
         """the last n instructions before a return address, decoded from the start of its function"""
@@ -78,7 +96,7 @@ def main():
     seen = set()
     for m in re.finditer(r"^\[gstack\] \+(0x[0-9a-f]+|0) (0x[0-9a-f]+)", text, re.M):
         ret = int(m.group(2), 16)
-        if ret in seen or len(seen) >= 12:
+        if ret in seen or len(seen) >= 22:
             continue
         # a return address follows a call: try the usual call lengths
         for back in (5, 6, 2, 3, 7):

@@ -319,7 +319,7 @@ jobs:
           MESA_DEBUG: '1'
           RUN_SECONDS: ${{ startsWith(matrix.variant, 'stress') && '345' || '140' }}
           STRESS_RUNS: ${{ startsWith(matrix.variant, 'stress') && '4' || '0' }}
-          STRESS_MMAP: ${{ contains(fromJSON('["stress1","stress3","stress5","stress7"]'), matrix.variant) && '1' || '0' }}
+          STRESS_MMAP: ${{ contains(fromJSON('["stress1","stress3","stress5","stress7","stress9","stress11"]'), matrix.variant) && '1' || '0' }}
         run: bash recomp/ci/demo_build.sh
       - name: Publish the report
         if: always()

@@ -1,0 +1,35 @@
+Repeat runs BEFORE the fix of the function lookup (commit fcfb4d2, run 44120344336, Linux ARM64, Mesa 23 OSMesa + zink).
+Each run: empty profile folder, new profile, new game, first view of the map, 345 s. 21 runs, 1 stopped by itself.
+
+stress1:
+run 1: exit 71, stopped by itself: yes, map sectors loaded: 2, frames: 5700, last line of the game log: 00:04:37.967 : Sector force finished.
+
+stress2:
+run 1: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6200, last line of the game log: 00:04:46.027 : Sector force finished.
+run 2: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6300, last line of the game log: 00:05:13.968 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 3: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6300, last line of the game log: 00:05:15.249 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 4: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6300, last line of the game log: 00:05:15.557 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+
+stress3:
+run 1: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5800, last line of the game log: 00:04:39.804 : Sector force finished.
+run 2: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5900, last line of the game log: 00:04:40.753 : Sector force finished.
+run 3: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5900, last line of the game log: 00:05:07.531 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 4: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5800, last line of the game log: 00:05:07.456 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+
+stress4:
+run 1: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6300, last line of the game log: 00:04:46.143 : Sector force finished.
+run 2: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6300, last line of the game log: 00:05:14.992 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 3: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6400, last line of the game log: 00:05:15.039 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 4: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6400, last line of the game log: 00:05:17.960 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
+
+stress5:
+run 1: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5900, last line of the game log: 00:04:40.406 : Sector force finished.
+run 2: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5900, last line of the game log: 00:05:07.739 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/
+run 3: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6000, last line of the game log: 00:05:08.659 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 4: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 5900, last line of the game log: 00:05:07.098 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+
+stress6:
+run 1: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6400, last line of the game log: 00:05:13.119 : Incompatible save game loaded.
+run 2: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6500, last line of the game log: 00:05:14.904 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 3: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6500, last line of the game log: 00:05:15.527 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/c
+run 4: exit 137, stopped by itself: no, map sectors loaded: 2, frames: 6500, last line of the game log: 00:05:18.407 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )

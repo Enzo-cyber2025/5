@@ -45,6 +45,10 @@ static uint64_t guest_of(void *pc, uint64_t *off) {
   }
   if (!best || p - best > (1u << 20)) return 0;
   if (best == top && p - best > 4096) return 0;         /* past the last translated function: runtime code */
+  /* The runtime is linked right after the translated code, so an address inside the runtime has the last translated
+   * function as its nearest one below. A function of the runtime between the two says which it is. */
+  const uintptr_t own[] = { (uintptr_t)rt_fatal, (uintptr_t)rt_call, (uintptr_t)rt_find, (uintptr_t)rt_cpuid, (uintptr_t)rt_guest_call };
+  for (unsigned i = 0; i < sizeof own / sizeof own[0]; i++) if (own[i] > best && own[i] <= p) return 0;
   *off = p - best;
   return addr;
 }

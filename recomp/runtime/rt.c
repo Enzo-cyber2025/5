@@ -192,24 +192,31 @@ static void mods_bind(void) {
   if (bound || unbound) fprintf(stderr, "[recomp] calls into recompiled libraries: %u functions bound, %u not found\n", bound, unbound);
 }
 
-/* ---- function lookup ---- */
+/* ---- function lookup ----
+ * Indirect calls come here from every thread of the program. The cache holds one word per slot (a pointer to a whole
+ * table entry), read and written with a single load or store. An earlier version kept the address and the function
+ * in two separate fields: a thread could then see the address written by one thread next to the function written by
+ * another, and call the wrong function. */
 #define FCACHE 4096
-static struct { uint64_t addr; rt_fn fn; } g_fcache[FCACHE];
-rt_fn rt_find(uint64_t addr) {
-  unsigned h = (unsigned)((addr * 0x9E3779B97F4A7C15ull) >> 52) & (FCACHE - 1);
-  if (g_fcache[h].addr == addr && g_fcache[h].fn) return g_fcache[h].fn;
-  unsigned lo = 0, hi = rt_nfuncs;
+static const RtFunc *g_fcache[FCACHE];
+static const RtFunc *func_entry(const RtFunc *tab, unsigned n, uint64_t addr) {
+  unsigned lo = 0, hi = n;
   while (lo < hi) {
     unsigned mid = (lo + hi) / 2;
-    if (rt_funcs[mid].addr < addr) lo = mid + 1; else hi = mid;
+    if (tab[mid].addr < addr) lo = mid + 1; else hi = mid;
   }
-  if (lo < rt_nfuncs && rt_funcs[lo].addr == addr) {
-    g_fcache[h].addr = addr; g_fcache[h].fn = rt_funcs[lo].fn;
-    return rt_funcs[lo].fn;
-  }
-  rt_fn fn = mod_find(addr);
-  if (fn) { g_fcache[h].addr = addr; g_fcache[h].fn = fn; }
-  return fn;
+  return lo < n && tab[lo].addr == addr ? &tab[lo] : 0;
+}
+rt_fn rt_find(uint64_t addr) {
+  unsigned h = (unsigned)((addr * 0x9E3779B97F4A7C15ull) >> 52) & (FCACHE - 1);
+  const RtFunc *e = __atomic_load_n(&g_fcache[h], __ATOMIC_ACQUIRE);
+  if (e && e->addr == addr) return e->fn;
+  e = func_entry(rt_funcs, rt_nfuncs, addr);
+  for (unsigned m = 1; !e && m < RT_MAX_MODS; m++)
+    if (g_mod[m] && addr - g_mod[m]->base < g_mod[m]->size) e = func_entry(g_mod[m]->funcs, g_mod[m]->nfuncs, addr);
+  if (!e || !e->fn) return 0;
+  __atomic_store_n(&g_fcache[h], e, __ATOMIC_RELEASE);
+  return e->fn;
 }
 
 void *rt_host_window;

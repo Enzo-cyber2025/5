@@ -150,6 +150,7 @@ elif [ "${STRESS_RUNS:-0}" -gt 0 ]; then
   # Repeat runs: the same unattended opening (new profile, new game, first view of the map) again and again, each time
   # from an empty profile folder, to catch a stop that only happens now and then. The first run that stops ends the loop.
   INPUT="$(grep -v '^#' "$HERE/recomp/ci/demo_stress_input.txt" | tr '\n' ';')"
+  n="$(sed -n 's/^stress_runs=//p' "$HERE/recomp/ci/demo_live.conf" | tail -n 1)"; STRESS_RUNS="${n:-$STRESS_RUNS}"
   echo "repeat runs: $STRESS_RUNS, ${RUN_SECONDS:-345} s each, large heap blocks unmapped when freed: ${STRESS_MMAP:-0}" | tee -a "$OUT/build.log"
   nm -n --defined-only demo.bin | grep -E ' [TtWw] ' > syms.txt
   DOCS="$ROOT/c/Users/player/Documents/Euro Truck Simulator 2"
@@ -175,7 +176,6 @@ elif [ "${STRESS_RUNS:-0}" -gt 0 ]; then
         echo "--- runtime log right before it"; grep -vE '^\[api\]|^\[tail\]|^\[audio\]|^\[gl\] frame' run.err | sed '/^\[recomp\] \(crash\|fatal\)/,$d' | tail -n 15 | cut -c1-240
         echo "--- the game's log, last lines"; tail -n 14 "${GLOG:-/dev/null}" | tr -d '\r' | cut -c1-200
       } > "$OUT/stop-run$i.txt" 2>&1
-      break
     fi
   done
 else
