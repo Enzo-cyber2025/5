@@ -96,9 +96,31 @@ chamadas Vulkan do aparelho.
 
 ### App Android (`android/game/`, pacote `dev.recomp.ets2`)
 
-NativeActivity em C, sem Java, Android 10 ou mais novo, só ARM64. O APK não traz dados do jogo: quem
-usa copia a pasta da própria instalação da demo (a que contém `base.scs`) para
-`Android/data/dev.recomp.ets2/files/game` ou para `/sdcard/ETS2Demo`.
+NativeActivity em C, sem Java, Android 10 ou mais novo, só ARM64. Nome na tela inicial: **ETS 2 Demo R**;
+o ícone é um desenho original (caminhão laranja sem marca), não o ícone do jogo.
+
+**Não precisa instalar o jogo nem ter PC.** O APK não traz os dados do jogo (6,2 GB não cabem); na
+primeira vez o app mostra uma tela de oferta e, com um toque, baixa o instalador oficial da demo do
+servidor da SCS Software (`download.eurotrucksimulator2.com`, 5,9 GB) e tira os seis arquivos `.scs`
+enquanto o download chega (`data/inno_data.c`: o zip guarda as partes do instalador sem compressão, cada
+arquivo é um bloco LZMA2 próprio; o zip nunca é gravado no aparelho). Cada arquivo é conferido com o
+SHA-1 que o instalador traz. Se o app for fechado, ao abrir de novo ele continua sozinho de onde parou.
+A rede é `java.net.HttpURLConnection` chamada por JNI (`data/http_jni.c`), com pedidos por faixa e
+reconexão. Quem já tem a pasta da demo pode copiá-la para `Android/data/dev.recomp.ets2/files/game`
+e o download é pulado.
+
+O que foi testado disso:
+
+- Num Android 14 ARM64 sem dados (contêiner no CI; `ci-results/recomp/demo-android/fetch.txt` e
+  `fetch-*.jpg`): tela de oferta, toque, download começando, três arquivos pequenos completos e
+  conferidos, parada forçada e continuação sozinha ao reabrir.
+- O mesmo código de rede ligado a um Java de desktop, no link real (`data-probe/extractor.txt`): os cinco
+  arquivos pequenos (59 MB) baixados com uma parada no meio, todos com o SHA-1 certo; `def.scs` e
+  `core.scs` idênticos aos que o innoextract tira.
+- **Não testado até o fim: o arquivo grande (`base.scs`, 6,1 GB).** O servidor entrega cerca de
+  0,25 MB/s por conexão (medido três vezes, sempre igual), o que dá umas 6 horas e meia para os 5,9 GB;
+  o teste do CI com o instalador inteiro bateu no limite de 150 minutos sem terminar. O app usa uma
+  conexão só. Baixar por várias conexões ao mesmo tempo é o próximo passo e ainda não existe.
 
 - Modo MENU: tocar move o ponteiro e clica. Botões Esc, Enter, ABC (teclado desenhado pelo app) e X.
 - Modo DIRIGIR: `<` `>` volante, ACEL, FREIO, E motor, P freio de mão, T engate, L faróis,
@@ -163,6 +185,8 @@ Os dados do jogo nunca são publicados.
 | `runtime/` | `rt.c`/`rt.h`: mapeia a imagem, pilha/TEB/TLS por thread, chamadas indiretas, ordem de memória do x86 (TSO) em ARM. `win32.c`: camada Win32 (kernel32, user32, arquivos). `vk_bridge.c`: `vulkan-1.dll` do programa → Vulkan do aparelho. |
 | `tests/` | 12 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. Mais três testes pequenos: `dll/` (biblioteca recompilada junto com o programa), `audio/` (som) e `pad/` (controle: o programa carrega `xinput1_4.dll`, `xinput1_3.dll` e `xinput9_1_0.dll` e lê o controle com e sem um ligado). |
 | `android/` | APK sem Java (NativeActivity em C) que roda o programa de teste recompilado na superfície do app; `android/game/` é o app do ETS2. |
+| `diff/` | comparação função por função contra o código de máquina original (`diff_native`, `diff_replay`, `diff_tests.sh`); workflow `recomp-diff`. |
+| `data/` | `inno_data.c`: tira os arquivos do jogo do instalador oficial enquanto ele é baixado; `http_jni.c`: a rede do app. |
 | `ci/` | scripts dos workflows. |
 
 ## Como a comparação é feita
@@ -179,6 +203,61 @@ de CPU, e o que executa é a biblioteca `arm64-v8a` do APK).
 
 As telas também são conferidas (`tests/gfx/screens.py`): o print da tela do original (Wine)
 e os prints do Android são comparados, pixel a pixel, com o quadro que o original salva.
+
+### Função por função, bit a bit, contra o código original (`diff/`)
+
+A comparação acima olha o que o programa imprime. Esta olha **cada função**:
+
+1. Num processador x86-64 (`diff_native`), o `.exe` é mapeado e cada função é chamada como o **código de
+   máquina original**, a partir de um estado gerado (16 registradores gerais, 16 XMM, uma pilha, seis
+   áreas de memória e um bloco de thread em endereços fixos; 4 estilos de estado). O resultado vira um
+   registro de resumos.
+2. Num processador ARM64 (`diff_replay`), a mesma função **recompilada** é chamada a partir do mesmo
+   estado e o resultado é comparado: os 16 registradores gerais, os 16 XMM inteiros (128 bits), todo byte
+   das áreas de memória, do bloco de thread e da pilha de quem chamou, e toda página da imagem que a
+   função escreveu.
+
+Não entra na comparação: flags aritméticas, registradores x87 e a pilha abaixo do ponto de retorno. O
+registro guarda resumos (16 bits por registrador, 64 bits para a memória), então uma diferença num
+registrador pode passar sem ser vista com chance de 1 em 65 536. Quando a função original não retorna
+daquele estado (ponteiro inválido, chamada ao sistema), só se exige que a recompilada também não retorne.
+
+**Resultado no executável do jogo** (`ci-results/recomp/diff/game/`, execução 44189270241; original num
+Xeon 6975P-C, recompilado num Neoverse-N2, gcc 13 `-O1`):
+
+| | chamadas |
+|---|---|
+| feitas (91 794 funções × 8 estados) | 734 352 |
+| comparadas | 734 100 |
+| original retornou e o recompilado saiu **igual em todos os bits comparados** | **347 211** |
+| original retornou e o recompilado saiu **diferente** | **26** |
+| nenhum dos dois retornou | 386 863 |
+| só o original parou | 0 |
+| fora da conta: tempo esgotado no original (211); instrução sem resposta única entre processadores, como `cpuid`, `rdtsc`, `rcpps`/`rsqrtps` (41) | 252 |
+
+Das 91 790 funções testadas, 53 213 retornaram em pelo menos um estado; **as outras 38 577 nunca
+retornaram de um estado gerado, e delas só se sabe que a recompilada também não retorna**. As 26
+diferenças estão em 14 funções (`differences-strict.txt`):
+
+- 15 chamadas: a função lê o MXCSR logo depois de calcular. O original vê o bit "inexato" (`0x1FA0`), o
+  recompilado vê `0x1F80`: os seis bits de estado do MXCSR não são acompanhados. Pegar esses bits do
+  processador hospedeiro foi tentado e é errado (piorou a conta e quebrou o teste `t11_x87`).
+- 11 chamadas em 2 funções: variantes AVX/FMA de rotinas matemáticas (`vmulsd`, `vfmadd213sd` ...), que o
+  recompilador não traduz. O jogo só entra nelas quando o `cpuid` diz que há AVX, e o runtime diz que não.
+
+Essa comparação roda o C gerado com `-DRT_STRICT_LOADS` (`rt.h`), que faz duas coisas do x86-64 que um
+programa correto nunca percebe: toda leitura acontece mesmo que o valor não seja usado, e endereço com
+lixo nos bits de cima é recusado. Sem essa opção (`compare-plain.txt`, as mesmas opções de compilação do
+jogo) aparecem mais 16 chamadas em que só o original para: o ARM64 ignora o byte de cima de um endereço.
+O que foi comparado é o C gerado compilado com gcc para Linux ARM64; o `libets2.so` do APK é o mesmo C
+compilado com o clang do NDK, e esse binário não passou por esta comparação. As DLLs do FMOD também não.
+
+**Nos programas de teste** (36 programas, 16 estados por função): 203 419 chamadas iguais e 0 diferentes,
+em x86-64 e em ARM64 (`tests-*-strict.txt`); em 4 194 nenhum dos dois retorna.
+
+O que essa comparação achou e foi consertado: `fld` de 80 bits com formato não normal e arredondamento
+duplo em denormais; `fprem` com expoentes muito distantes (redução parcial) e, no ARM, o sinal do NaN;
+`ldmxcsr` com bits reservados; recursão mútua por salto que estourava a pilha do C com gcc `-O1`.
 
 ## Gráficos do programa de teste
 
@@ -199,6 +278,7 @@ python3 recomp/lifter/lift.py programa.exe --out saida --stats-only           # 
 
 ## Limites conhecidos
 
+- Bits de estado do MXCSR (inexato, estouro ...) não são acompanhados: quem lê recebe o que gravou.
 - x87: só cargas, armazenamentos, pilha, `fprem` e `fxsave`/`fxrstor` (sem aritmética). Sem AVX/FMA (as instruções
   aparecem no relatório como não traduzidas).
 - Código gerado em tempo de execução ou auto-modificável não é suportado.
