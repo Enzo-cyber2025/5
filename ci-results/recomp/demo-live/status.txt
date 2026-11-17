@@ -1,15 +1,15 @@
-ANDROID session second: 800 of 6000; app running: yes; screenshots published: 37
+ANDROID session second: 820 of 6000; app running: yes; screenshots published: 38
 commands taken so far: 522
 stops of the game kept so far: 0
 --- last input commands
-second 723: done: wait 20
-second 723: done: tap 421 211
-second 729: done: wait 6
-second 730: done: tap 421 211
-second 736: done: wait 6
-second 736: done: tap 892 660
 second 796: done: wait 60
 second 796: done: tap 640 467
+second 801: done: wait 5
+second 801: done: tap 817 365
+second 805: done: wait 4
+second 805: done: tap 640 682
+second 811: done: wait 6
+second 811: done: tap 700 467
 --- app (logcat)
 RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_SELFTEST wrong=0 safe=0
@@ -99,44 +99,44 @@ RECOMP_FRAMES 2000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:42.073 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:02:42.361 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:02:42.369 : Map base sectors successfully loaded.
-00:02:42.377 : Map loaded
-00:02:42.388 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:02:42.388 : Route data generation started.
-00:02:42.414 : Route data generation finished.
-00:02:42.414 : Economy reset - company mismatch
 00:02:42.417 : Road network navigation caching started.
 00:02:43.345 : Garage update started.
 00:02:43.348 : Garage update finished.
 00:02:43.350 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:08.950 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:09.036 : First job selected from: eurogoodies.erfurt to tradeaux.kassel
+00:03:09.063 : <WARNING> Another save is under way!
+00:03:09.114 : Sector force started.
+00:03:09.152 : Sector force finished.
+00:03:09.246 : [actor] Initialized at [2502.9;44.1;-1820.0]
+00:03:09.256 : Sector force started.
+00:03:09.523 : Sector force finished.
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0537 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1900 (3.4 per second over the last 100; the program's clock runs at 0.46 of real time)
-[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1112 (1.0 is full scale), played through AAudio
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1060 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
-[vk] so far: pipelines created 18, pipeline binds 40266, render passes begun 22861, draws issued 64814, failed calls 0
-[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1023 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1457,725)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1027 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (5.5 per second over the last 100; the program's clock runs at 0.49 of real time)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0356 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0294 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      32 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
       2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
