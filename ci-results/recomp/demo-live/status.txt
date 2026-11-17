@@ -1,4 +1,4 @@
-ANDROID session second: 3097 of 4800; app running: yes; screenshots published: 148
+ANDROID session second: 3118 of 4800; app running: yes; screenshots published: 149
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
@@ -99,11 +99,11 @@ RECOMP_FRAMES 2000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
+76.0 dev.recomp.ets2
 36.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
 --- the game's log, last lines
 00:02:49.954 : Road network navigation caching started.
@@ -119,9 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:16.419 : Sector force started.
 00:03:16.688 : Sector force finished.
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1340,827)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
@@ -133,11 +130,14 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1037 (1.0 is full scale), played through AAudio
 [audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1009 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2400 (4.7 per second over the last 100; the program's clock runs at 0.39 of real time)
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0867 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0203 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
      16 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-     11 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+     12 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       8 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       8 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/lib/arm64'
