@@ -2,9 +2,11 @@ name: recomp - original code against recompiled code, bit for bit
 # Every function is run twice from the same starting state: once as the ORIGINAL x86-64 machine code on an
 # x86-64 processor, once as the RECOMPILED code on an ARM64 processor. Registers and memory must come out equal.
 # See recomp/diff/diff_common.h for what exactly is compared.
+# Started by the pull request (not by a plain push): the game executable sits in an Actions cache that only
+# runs of the pull request can read.
 on:
-  push:
-    branches: [arena/fbb31d25-5]
+  pull_request:
+    branches: ['arena/01a0f37d-5']
     paths:
       - 'recomp/diff/**'
       - 'recomp/lifter/**'
@@ -12,7 +14,6 @@ on:
       - 'recomp/runtime/rt.c'
       - 'recomp/ci/demo_diff.sh'
       - '.github/workflows/recomp-diff.yml'
-  workflow_dispatch:
 permissions:
   contents: write
 env:
@@ -36,9 +37,14 @@ jobs:
         run: |
           python3 recomp/tests/run_tests.py build --work "$RUNNER_TEMP/tw" --jobs 2 > "$RUNNER_TEMP/build.log" 2>&1 || tail -20 "$RUNNER_TEMP/build.log"
           bash recomp/diff/diff_tests.sh record "$RUNNER_TEMP/tw" "$RUNNER_TEMP/rec/tests" 16
-      - name: Test programs - recompiled code on this same processor
+      - name: Test programs - recompiled code on this same processor, every load performed
         if: always()
-        run: bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/rec/tests-x86_64.txt"
+        env:
+          DIFF_CF: -DRT_STRICT_LOADS
+        run: bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/rec/tests-x86_64-strict.txt"
+      - name: Test programs - recompiled code on this same processor, the game's build flags
+        if: always()
+        run: bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/rec/tests-x86_64-plain.txt"
       - name: Game executable
         id: exe
         if: always()
@@ -73,11 +79,16 @@ jobs:
         with:
           name: diff-records
           path: ${{ runner.temp }}/rec
-      - name: Test programs - recompiled code on ARM64
+      - name: Test programs - recompiled code on ARM64, every load performed
+        env:
+          DIFF_CF: -DRT_STRICT_LOADS
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          cp "$RUNNER_TEMP/rec/tests-x86_64.txt" "$RUNNER_TEMP/out/" 2>/dev/null || true
-          bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/out/tests-arm64.txt"
+          cp "$RUNNER_TEMP"/rec/tests-x86_64-*.txt "$RUNNER_TEMP/out/" 2>/dev/null || true
+          bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/out/tests-arm64-strict.txt"
+      - name: Test programs - recompiled code on ARM64, the game's build flags
+        if: always()
+        run: bash recomp/diff/diff_tests.sh replay "$RUNNER_TEMP/rec/tests" "$RUNNER_TEMP/out/tests-arm64-plain.txt"
       - name: Game executable
         id: exe
         if: always()
@@ -86,27 +97,7 @@ jobs:
           path: demo-exe
           key: ets2demo-exe-v3
           enableCrossOsArchive: true
-      - name: Compiled objects from an earlier run
-        id: objs
-        if: always() && steps.exe.outputs.cache-hit == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/lift
-          key: ets2demo-objs-arm64-O1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
-      - name: Game - recompile, compile for ARM64
-        id: build
-        if: always() && steps.exe.outputs.cache-hit == 'true'
-        env:
-          OPT: O1
-          ONLY_COMPILE: 1
-        run: bash recomp/ci/demo_build.sh
-      - name: Keep the compiled objects
-        if: always() && steps.build.outputs.objects_new == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/lift
-          key: ${{ steps.objs.outputs.cache-primary-key }}
-      - name: Game - run every function as the recompiled code, compare
+      - name: Game - recompile, compile for ARM64, run every function, compare
         if: always() && steps.exe.outputs.cache-hit == 'true'
         run: bash recomp/ci/demo_diff.sh replay "$RUNNER_TEMP/rec/game" "$RUNNER_TEMP/out/game"
       - name: Publish the report

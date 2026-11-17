@@ -23,6 +23,8 @@ uint64_t d_host_rsp, d_target;
 DState d_out;
 uint32_t d_guest_mxcsr = 0x1F80, d_host_mxcsr = 0x1F80;
 uint16_t d_guest_fcw = 0x027F;                        /* x87 as 64-bit Windows sets it */
+/* fxsave image of a floating point unit nobody has used: x87 control word 0x027F, MXCSR 0x1F80, registers empty and zero */
+unsigned char d_clean_fx[512] __attribute__((aligned(64))) = {[0] = 0x7F, [1] = 0x02, [24] = 0x80, [25] = 0x1F};
 void d_enter(const DState *in, uint64_t fn);
 void d_landing(void);
 void d_import_entry(void);
@@ -34,7 +36,7 @@ __asm__(
     "  sub $8, %rsp\n"
     "  mov %rsp, d_host_rsp(%rip)\n"
     "  mov %rsi, d_target(%rip)\n"
-    "  fninit\n  fldcw d_guest_fcw(%rip)\n  ldmxcsr d_guest_mxcsr(%rip)\n"
+    "  fxrstor64 d_clean_fx(%rip)\n"                     /* floating point unit as new: nothing left over from the test before */
     "  pushq $0x202\n  popfq\n"                       /* arithmetic and direction flags clear */
     "  movdqu 128(%rdi), %xmm0\n  movdqu 144(%rdi), %xmm1\n  movdqu 160(%rdi), %xmm2\n  movdqu 176(%rdi), %xmm3\n"
     "  movdqu 192(%rdi), %xmm4\n  movdqu 208(%rdi), %xmm5\n  movdqu 224(%rdi), %xmm6\n  movdqu 240(%rdi), %xmm7\n"

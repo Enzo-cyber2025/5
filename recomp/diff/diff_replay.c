@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
   static sigjmp_buf *jp = &g_jmp;
   rt_trap_jmp = jp;
   rt_extra_call = bad_call;
-  g_limit_ms = 2000;
+  g_limit_ms = 400;
   if (d_dump_mode()) return 0;
   S = d_shared(sizeof *S);
   if (!freopen("/dev/null", "w", stderr)) return 70;   /* the runtime reports every stopped function there */

@@ -60,16 +60,24 @@ enum { TRAP_DIV = 1, TRAP_INT3 = 2, TRAP_UD = 3, TRAP_HLT = 4, TRAP_INT = 5 };
  * relies on it (a spinlock is released with a plain store). On hosts with a weaker memory
  * model every aligned guest access is therefore a load-acquire / store-release; unaligned
  * ones (which cannot use those instructions) are followed by a full barrier. */
+/* RT_STRICT_LOADS (used by the comparison with the original code, recomp/diff): a C compiler may leave out a
+ * load whose value is never used, so an access the original makes only to see whether the memory is there (a
+ * stack probe) does not fault. With this switch every load touches its first and last byte no matter what. */
+#ifdef RT_STRICT_LOADS
+#define RT_TOUCH(a, n) ((void)*(const volatile uint8_t *)(a), (void)*(const volatile uint8_t *)((a) + (n) - 1))
+#else
+#define RT_TOUCH(a, n) ((void)0)
+#endif
 #if defined(__x86_64__) || defined(__i386__) || defined(RT_NO_TSO)
-RT_INLINE uint8_t LD8(uint64_t a) { return *(const uint8_t *)a; }
-RT_INLINE uint16_t LD16(uint64_t a) { uint16_t v; memcpy(&v, (const void *)a, 2); return v; }
-RT_INLINE uint32_t LD32(uint64_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
-RT_INLINE uint64_t LD64(uint64_t a) { uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
+RT_INLINE uint8_t LD8_raw(uint64_t a) { return *(const uint8_t *)a; }
+RT_INLINE uint16_t LD16_raw(uint64_t a) { uint16_t v; memcpy(&v, (const void *)a, 2); return v; }
+RT_INLINE uint32_t LD32_raw(uint64_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
+RT_INLINE uint64_t LD64_raw(uint64_t a) { uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
 RT_INLINE void ST8(uint64_t a, uint8_t v) { *(uint8_t *)a = v; }
 RT_INLINE void ST16(uint64_t a, uint16_t v) { memcpy((void *)a, &v, 2); }
 RT_INLINE void ST32(uint64_t a, uint32_t v) { memcpy((void *)a, &v, 4); }
 RT_INLINE void ST64(uint64_t a, uint64_t v) { memcpy((void *)a, &v, 8); }
-RT_INLINE XMM LDX(uint64_t a) { XMM v; memcpy(&v, (const void *)a, 16); return v; }
+RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; memcpy(&v, (const void *)a, 16); return v; }
 RT_INLINE void STX(uint64_t a, XMM v) { memcpy((void *)a, &v, 16); }
 #else
 #define RT_TSO_LD(T, mask) \
@@ -78,17 +86,22 @@ RT_INLINE void STX(uint64_t a, XMM v) { memcpy((void *)a, &v, 16); }
 #define RT_TSO_ST(T, mask) \
   if (__builtin_expect((a & (mask)) == 0, 1)) { __atomic_store_n((T *)a, v, __ATOMIC_RELEASE); return; } \
   memcpy((void *)a, &v, sizeof v); __atomic_thread_fence(__ATOMIC_SEQ_CST);
-RT_INLINE uint8_t LD8(uint64_t a) { return __atomic_load_n((const uint8_t *)a, __ATOMIC_ACQUIRE); }
-RT_INLINE uint16_t LD16(uint64_t a) { RT_TSO_LD(uint16_t, 1) }
-RT_INLINE uint32_t LD32(uint64_t a) { RT_TSO_LD(uint32_t, 3) }
-RT_INLINE uint64_t LD64(uint64_t a) { RT_TSO_LD(uint64_t, 7) }
+RT_INLINE uint8_t LD8_raw(uint64_t a) { return __atomic_load_n((const uint8_t *)a, __ATOMIC_ACQUIRE); }
+RT_INLINE uint16_t LD16_raw(uint64_t a) { RT_TSO_LD(uint16_t, 1) }
+RT_INLINE uint32_t LD32_raw(uint64_t a) { RT_TSO_LD(uint32_t, 3) }
+RT_INLINE uint64_t LD64_raw(uint64_t a) { RT_TSO_LD(uint64_t, 7) }
 RT_INLINE void ST8(uint64_t a, uint8_t v) { __atomic_store_n((uint8_t *)a, v, __ATOMIC_RELEASE); }
 RT_INLINE void ST16(uint64_t a, uint16_t v) { RT_TSO_ST(uint16_t, 1) }
 RT_INLINE void ST32(uint64_t a, uint32_t v) { RT_TSO_ST(uint32_t, 3) }
 RT_INLINE void ST64(uint64_t a, uint64_t v) { RT_TSO_ST(uint64_t, 7) }
-RT_INLINE XMM LDX(uint64_t a) { XMM v; v.q[0] = LD64(a); v.q[1] = LD64(a + 8); return v; }
+RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; v.q[0] = LD64_raw(a); v.q[1] = LD64_raw(a + 8); return v; }
 RT_INLINE void STX(uint64_t a, XMM v) { ST64(a, v.q[0]); ST64(a + 8, v.q[1]); }
 #endif
+RT_INLINE uint8_t LD8(uint64_t a) { RT_TOUCH(a, 1); return LD8_raw(a); }
+RT_INLINE uint16_t LD16(uint64_t a) { RT_TOUCH(a, 2); return LD16_raw(a); }
+RT_INLINE uint32_t LD32(uint64_t a) { RT_TOUCH(a, 4); return LD32_raw(a); }
+RT_INLINE uint64_t LD64(uint64_t a) { RT_TOUCH(a, 8); return LD64_raw(a); }
+RT_INLINE XMM LDX(uint64_t a) { RT_TOUCH(a, 16); return LDX_raw(a); }
 RT_INLINE float LDF32(uint64_t a) { uint32_t u = LD32(a); float v; memcpy(&v, &u, 4); return v; }
 RT_INLINE double LDF64(uint64_t a) { uint64_t u = LD64(a); double v; memcpy(&v, &u, 8); return v; }
 

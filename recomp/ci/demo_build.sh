@@ -23,7 +23,7 @@ else
   cd "$L"
   t0=$(date +%s)
   ls lift_*.c | xargs -P "$J" -I{} sh -c \
-    "timeout ${OPT_TIMEOUT:-1500} cc -$OPT -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || { echo {} >> slow.txt; timeout 2400 cc -O0 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt; }"
+    "timeout ${OPT_TIMEOUT:-1500} cc -$OPT -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || { echo {} >> slow.txt; timeout 2400 cc -O0 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w -I '$RT' -I . -c {} -o {}.o 2> {}.err || echo {} >> fails.txt; }"
   {
     echo "compile time: $(( $(date +%s) - t0 )) s at -$OPT; files that fell back to -O0: $( [ -f slow.txt ] && wc -l < slow.txt || echo 0 )"
     echo "objects: $(ls *.o 2>/dev/null | wc -l)"

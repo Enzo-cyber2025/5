@@ -2,6 +2,8 @@
 # Bit-for-bit comparison (see diff_common.h) over the test programs of recomp/tests.
 #   diff_tests.sh record <dir with clang-*/t*.exe> <out dir> [states per function]     x86-64 only: runs the original code
 #   diff_tests.sh replay <out dir> <report.txt>                                        any processor: runs the recompiled code
+#       DIFF_CF=-DRT_STRICT_LOADS: every load of the original is performed (see rt.h); without it the C compiler
+#       leaves out loads whose value is not used, and a function that the original leaves through a fault there returns
 # The out dir (programs + records) can be carried from an x86-64 machine to an ARM64 one.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; TOP="$(cd "$HERE/../.." && pwd)"; RT="$TOP/recomp/runtime"
@@ -23,7 +25,9 @@ if [ "$mode" = record ]; then
 fi
 if [ "$mode" = replay ]; then
   OUT="$2"; REP="$3"; W="$(mktemp -d)"; : > "$REP"
-  CF="-O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -w"
+  # -foptimize-sibling-calls: a jump from one function into another stays a jump (gcc only does that from -O2 on)
+  CF="-O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w ${DIFF_CF:-}"
+  strict=0; case "${DIFF_CF:-}" in *RT_STRICT_LOADS*) strict=1;; esac
   tot_same=0; tot_differ=0; tot_sa=0; tot_sd=0; tot_sm=0; progs=0; bad=0
   printf '%-22s %10s %10s %12s %12s\n' "program" "identical" "DIFFERENT" "both stop" "ONLY ORIG." | tee -a "$REP"
   for exe in "$OUT"/*.exe; do
@@ -43,12 +47,14 @@ if [ "$mode" = replay ]; then
     [ -s "$W/detail.txt" ] && head -12 "$W/detail.txt" | sed 's/^/      /' | tee -a "$REP"
     [ "$differ" = 0 ] && [ "$sd" = 0 ] || sed 's/^/      /' "$W/odd.txt" | tee -a "$REP"
     tot_same=$((tot_same + same)); tot_differ=$((tot_differ + differ)); tot_sa=$((tot_sa + sa)); tot_sd=$((tot_sd + sd)); tot_sm=$((tot_sm + sm)); progs=$((progs + 1))
-    [ "$differ" = 0 ] && [ "$sd" = 0 ] || bad=$((bad + 1))
+    if [ "$differ" != 0 ]; then bad=$((bad + 1)); elif [ "$sd" != 0 ] && [ "$strict" = 1 ]; then bad=$((bad + 1)); fi
   done
   printf '%-22s %10s %10s %12s %12s\n' "TOTAL ($progs programs)" "$tot_same" "$tot_differ" "$tot_sa" "$tot_sd" | tee -a "$REP"
+  echo "build: $CC $CF" | tee -a "$REP"
   echo "processor of this run: $(uname -m). identical = the original returned and so did the recompiled code, with every compared bit equal;" | tee -a "$REP"
   echo "both stop = neither returned normally from that starting state; the two capital columns are disagreements." | tee -a "$REP"
   echo "calls where a function overwrote its own return address (original dies at its ret, recompiled returns; inherent, counted apart): $tot_sm" | tee -a "$REP"
+  [ "$strict" = 1 ] || echo "this build lets the C compiler drop loads whose value is unused: ONLY ORIG. (a stack probe that faults in the original) is expected here and not counted as a failure; DIFFERENT is" | tee -a "$REP"
   echo "programs with a disagreement or that could not be compared: $bad" | tee -a "$REP"
   rm -rf "$W"
   if [ "$progs" = 0 ]; then echo "nothing was compared" | tee -a "$REP"; exit 1; fi
