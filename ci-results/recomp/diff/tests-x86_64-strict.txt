@@ -1,0 +1,43 @@
+program                 identical  DIFFERENT    both stop   ONLY ORIG.
+clang-O0__t01_int             293          0          139            0
+clang-O0__t02_hash            232          0          168            0
+clang-O0__t03_sort            226          0          238            0
+clang-O0__t04_vm              361          0          119            0
+clang-O0__t05_float           463          0          161            0
+clang-O0__t06_str             231          0          217            0
+clang-O0__t07_rec             233          0          277            0
+clang-O0__t08_simd            235          0          229            0
+clang-O0__t09_thr             182          0          138            0
+clang-O0__t10_bits            515          0          157            0
+clang-O0__t11_x87             292          0          268            0
+clang-O0__t12_icall         65745          0          143            0
+clang-O2__t01_int             116          0           44            0
+clang-O2__t02_hash             55          0           89            0
+clang-O2__t03_sort             59          0          101            0
+clang-O2__t04_vm              185          0           23            0
+clang-O2__t05_float           370          0           46            0
+clang-O2__t06_str             105          0          119            0
+clang-O2__t07_rec              70          0          147            0
+clang-O2__t08_simd            133          0           43            0
+clang-O2__t09_thr               9          0           39            0
+clang-O2__t10_bits            336          0           64            0
+clang-O2__t11_x87             117          0          139            0
+clang-O2__t12_icall         65556          0           44            0
+clang-Os__t01_int             132          0           60            0
+clang-Os__t02_hash             66          0           94            0
+clang-Os__t03_sort             78          0          114            0
+clang-Os__t04_vm              204          0           36            0
+clang-Os__t05_float           399          0           62            0
+clang-Os__t06_str              94          0          114            0
+clang-Os__t07_rec              78          0          171            0
+clang-Os__t08_simd            145          0           63            0
+clang-Os__t09_thr              31          0           49            0
+clang-Os__t10_bits            346          0           86            0
+clang-Os__t11_x87             150          0          138            0
+clang-Os__t12_icall         65577          0           55            0
+TOTAL (36 programs)        203419          0         4194            0
+build: cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w -DRT_STRICT_LOADS
+processor of this run: x86_64. identical = the original returned and so did the recompiled code, with every compared bit equal;
+both stop = neither returned normally from that starting state; the two capital columns are disagreements.
+calls where a function overwrote its own return address (original dies at its ret, recompiled returns; inherent, counted apart): 0
+programs with a disagreement or that could not be compared: 0
