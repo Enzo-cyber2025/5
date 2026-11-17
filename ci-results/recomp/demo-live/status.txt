@@ -1,15 +1,15 @@
-ANDROID session second: 3199 of 4800; app running: yes; screenshots published: 153
+ANDROID session second: 3219 of 4800; app running: yes; screenshots published: 154
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
-second 3163: done: wait 12
-second 3163: done: tap 640 683
 second 3175: done: wait 12
 second 3175: done: tap 646 685
 second 3187: done: wait 12
 second 3187: done: tap 640 683
 second 3199: done: wait 12
 second 3199: done: tap 646 685
+second 3211: done: wait 12
+second 3211: done: tap 640 683
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -93,18 +93,18 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
 [gl] frame 2500: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 2500 (3.5 per second over the last 100; the program's clock runs at 0.04 of real time)
 [gl] frames presented: 2600 (2.2 per second over the last 100; the program's clock runs at 0.20 of real time)
+[gl] frames presented: 2700 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-40.0 dev.recomp.ets2
-36.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.274 : <WARNING> Another save is under way!
 00:03:16.326 : Sector force started.
@@ -119,12 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:41.491 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:45.175 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0593 (1.0 is full scale), played through AAudio
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0279 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 [gl] frames presented: 2600 (2.2 per second over the last 100; the program's clock runs at 0.20 of real time)
 [audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0313 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
@@ -133,6 +127,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 [audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.214, average level 0.0388 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -3834,-1835)
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0456 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2700 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0431 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
