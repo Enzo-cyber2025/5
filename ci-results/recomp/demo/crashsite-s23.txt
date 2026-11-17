@@ -143,6 +143,231 @@ function 0x1410e9880, first 140 instructions:
   1410e9a74: je 0x1410e9a98
   1410e9a76: mov r9, rdi
   1410e9a79: sub r9, r15
+function 0x140306af0, first 26 instructions:
+  140306af0: push rbp
+  140306af2: push r14
+  140306af4: push r15
+  140306af6: sub rsp, 0x20
+  140306afa: lea rbp, [rsp + 0x20]
+  140306aff: mov qword ptr [rbp + 0x20], rbx
+  140306b03: mov rbx, r8
+  140306b06: mov qword ptr [rbp + 0x28], rsi
+  140306b0a: mov r14, rcx
+  140306b0d: mov qword ptr [rbp + 0x30], rdi
+  140306b11: cmp r8, 2
+  140306b15: jb 0x140306d04
+  140306b1b: lea rsi, [r8*8]
+  140306b23: movabs r15, 0xffffffffffffff0
+  140306b2d: cmp rsi, 0x400
+  140306b34: ja 0x140306b55
+  140306b36: lea rax, [rsi + 0xf]
+  140306b3a: cmp rax, rsi
+  140306b3d: ja 0x140306b42
+  140306b3f: mov rax, r15
+  140306b42: and rax, 0xfffffffffffffff0
+  140306b46: call 0x141147b60
+  140306b4b: sub rsp, rax
+  140306b4e: lea rdi, [rsp + 0x20]
+  140306b53: jmp 0x140306b60
+  140306b55: mov rcx, rsi
+function 0x140621ed0, first 26 instructions:
+  140621ed0: mov qword ptr [rsp + 8], rbx
+  140621ed5: mov qword ptr [rsp + 0x10], rbp
+  140621eda: mov qword ptr [rsp + 0x18], rsi
+  140621edf: push rdi
+  140621ee0: sub rsp, 0x20
+  140621ee4: mov rdx, qword ptr [rip + 0x118443d]
+  140621eeb: mov rbp, rcx
+  140621eee: mov rcx, qword ptr [rcx + 0x38]
+  140621ef2: add rdx, 0x58
+  140621ef6: mov r8d, 2
+  140621efc: call 0x140324540
+  140621f01: mov rdx, qword ptr [rip + 0x1184420]
+  140621f08: mov r8d, 3
+  140621f0e: mov rcx, qword ptr [rbp + 0x38]
+  140621f12: add rdx, 0x58
+  140621f16: call 0x140324540
+  140621f1b: mov rdx, qword ptr [rip + 0x1184406]
+  140621f22: mov r8d, 4
+  140621f28: mov rcx, qword ptr [rbp + 0x38]
+  140621f2c: add rdx, 0x58
+  140621f30: call 0x140324540
+  140621f35: mov rdi, qword ptr [rbp + 0x38]
+  140621f39: mov r8, qword ptr [rdi + 0xa8]
+  140621f40: lea rcx, [rdi + 0x98]
+  140621f47: call 0x140306af0
+  140621f4c: mov r8, qword ptr [rdi + 0xc8]
+function 0x1401b1cd0, first 26 instructions:
+  1401b1cd0: mov qword ptr [rsp + 0x10], rbx
+  1401b1cd5: mov qword ptr [rsp + 0x18], rbp
+  1401b1cda: mov qword ptr [rsp + 0x20], rsi
+  1401b1cdf: push rdi
+  1401b1ce0: sub rsp, 0x20
+  1401b1ce4: xor ebp, ebp
+  1401b1ce6: mov rdi, rcx
+  1401b1ce9: add byte ptr [rcx + 0x27], 0xff
+  1401b1ced: jne 0x1401b1d0e
+  1401b1cef: mov rdx, qword ptr [rcx + 8]
+  1401b1cf3: mov rax, qword ptr [rcx + 0x10]
+  1401b1cf7: mov qword ptr [rdx + 8], rax
+  1401b1cfb: mov rdx, qword ptr [rcx + 0x10]
+  1401b1cff: mov rax, qword ptr [rcx + 8]
+  1401b1d03: mov qword ptr [rdx], rax
+  1401b1d06: mov qword ptr [rcx + 8], rbp
+  1401b1d0a: mov qword ptr [rcx + 0x10], rbp
+  1401b1d0e: inc byte ptr [rcx + 0x28]
+  1401b1d11: mov dword ptr [rsp + 0x30], 2
+  1401b1d19: lock or dword ptr [rsp], ebp
+  1401b1d1d: mov eax, dword ptr [rsp + 0x30]
+  1401b1d21: mov dword ptr [rcx + 0x20], eax
+  1401b1d24: lock or dword ptr [rsp], ebp
+  1401b1d28: lea rcx, [rip + 0x15b23c9]
+  1401b1d2f: call qword ptr [rip + 0x100a80b]
+  1401b1d35: mov rax, qword ptr gs:[0x58]
+function 0x140307190, first 60 instructions:
+  140307190: mov rax, qword ptr [rcx]
+  140307193: mov rcx, qword ptr [rax]
+  140307196: mov rax, qword ptr [rdx]
+  140307199: mov r8, qword ptr [rcx + 0x40]
+  14030719d: mov rcx, qword ptr [rax]
+  1403071a0: mov rdx, qword ptr [rcx + 0x40]
+  1403071a4: cmp r8, rdx
+  1403071a7: jae 0x1403071af
+  1403071a9: mov eax, 0xffffffff
+  1403071ae: ret 
+  1403071af: xor eax, eax
+  1403071b1: cmp rdx, r8
+  1403071b4: setb al
+  1403071b7: ret 
+  1403071b8: int3 
+  1403071b9: int3 
+  1403071ba: int3 
+  1403071bb: int3 
+  1403071bc: int3 
+  1403071bd: int3 
+  1403071be: int3 
+  1403071bf: int3 
+  1403071c0: push rbp
+  1403071c2: push r12
+  1403071c4: push r13
+  1403071c6: push r14
+  1403071c8: push r15
+  1403071ca: sub rsp, 0x20
+  1403071ce: lea rbp, [rsp + 0x20]
+  1403071d3: mov qword ptr [rbp + 0x30], rbx
+  1403071d7: mov rbx, r8
+  1403071da: mov qword ptr [rbp + 0x38], rsi
+  1403071de: mov r13, rcx
+  1403071e1: mov qword ptr [rbp + 0x40], rdi
+  1403071e5: cmp r8, 2
+  1403071e9: jb 0x140307329
+  1403071ef: lea r14, [r8*8]
+  1403071f7: movabs r12, 0xffffffffffffff0
+  140307201: cmp r14, 0x400
+  140307208: ja 0x140307229
+  14030720a: lea rax, [r14 + 0xf]
+  14030720e: cmp rax, r14
+  140307211: ja 0x140307216
+  140307213: mov rax, r12
+  140307216: and rax, 0xfffffffffffffff0
+  14030721a: call 0x141147b60
+  14030721f: sub rsp, rax
+  140307222: lea rsi, [rsp + 0x20]
+  140307227: jmp 0x140307234
+  140307229: mov rcx, r14
+  14030722c: call 0x1410d9dec
+  140307231: mov rsi, rax
+  140307234: xor edi, edi
+  140307236: mov r8d, edi
+  140307239: mov r9d, edi
+  14030723c: nop dword ptr [rax]
+  140307240: mov rdx, qword ptr [r13 + 8]
+  140307244: add rdx, r9
+  140307247: add r9, 0x18
+  14030724b: mov qword ptr [rsi + r8*8], rdx
+function 0x140307100, first 50 instructions:
+  140307100: lea edx, [rip + 0xfc7b62]
+  140307106: mov rax, qword ptr [rdi + 0xc8]
+  14030710d: mov qword ptr [rsi - 0x40], rax
+  140307111: mov eax, dword ptr [rdi + 0xd0]
+  140307117: mov dword ptr [rsi - 0x38], eax
+  14030711a: lea rax, [rip + 0xfc632f]
+  140307121: mov qword ptr [rdi + 0x20], rax
+  140307125: mov qword ptr [rdi + 0x28], 0
+  14030712d: cmp r13, r14
+  140307130: jb 0x140307060
+  140307136: mov rcx, qword ptr [rbp + 0x50]
+  14030713a: mov r8, r14
+  14030713d: mov r13, qword ptr [rbp + 0x58]
+  140307141: mov rdx, r13
+  140307144: mov rcx, qword ptr [rcx + 8]
+  140307148: call 0x140305080
+  14030714d: cmp qword ptr [rbp + 0x68], 0x400
+  140307155: jbe 0x140307164
+  140307157: test r13, r13
+  14030715a: je 0x140307164
+  14030715c: mov rcx, r13
+  14030715f: call 0x1410d9dd8
+  140307164: cmp r12, 0x400
+  14030716b: jbe 0x14030717a
+  14030716d: test r15, r15
+  140307170: je 0x14030717a
+  140307172: mov rcx, r15
+  140307175: call 0x1410d9dd8
+  14030717a: lea rsp, [rbp + 8]
+  14030717e: pop r15
+  140307180: pop r14
+  140307182: pop r13
+  140307184: pop r12
+  140307186: pop rdi
+  140307187: pop rsi
+  140307188: pop rbx
+  140307189: pop rbp
+  14030718a: ret 
+  14030718b: int3 
+  14030718c: int3 
+  14030718d: int3 
+  14030718e: int3 
+  14030718f: int3 
+  140307190: mov rax, qword ptr [rcx]
+  140307193: mov rcx, qword ptr [rax]
+  140307196: mov rax, qword ptr [rdx]
+  140307199: mov r8, qword ptr [rcx + 0x40]
+  14030719d: mov rcx, qword ptr [rax]
+  1403071a0: mov rdx, qword ptr [rcx + 0x40]
+  1403071a4: cmp r8, rdx
+function 0x1410d3580, first 30 instructions:
+  1410d3580: mov r11, rcx
+  1410d3583: mov r10, rdx
+  1410d3586: cmp r8, 0x10
+  1410d358a: jbe 0x1410d35e0
+  1410d358c: cmp r8, 0x20
+  1410d3590: jbe 0x1410d35c0
+  1410d3592: sub rdx, rcx
+  1410d3595: jae 0x1410d35a4
+  1410d3597: lea rax, [r8 + r10]
+  1410d359b: cmp rcx, rax
+  1410d359e: jb 0x1410d3880
+  1410d35a4: cmp r8, 0x80
+  1410d35ab: jbe 0x1410d37c0
+  1410d35b1: test byte ptr [rip + 0x6896a0], 2
+  1410d35b8: je 0x1410d3710
+  1410d35be: jmp 0x1410d3560
+  1410d35c0: movups xmm0, xmmword ptr [rdx]
+  1410d35c3: movups xmm1, xmmword ptr [rdx + r8 - 0x10]
+  1410d35c9: movups xmmword ptr [rcx], xmm0
+  1410d35cc: movups xmmword ptr [rcx + r8 - 0x10], xmm1
+  1410d35d2: mov rax, rcx
+  1410d35d5: ret 
+  1410d35d6: nop word ptr [rax + rax]
+  1410d35e0: mov rax, rcx
+  1410d35e3: lea r9, [rip - 0x10d35ea]
+  1410d35ea: mov ecx, dword ptr [r9 + r8*4 + 0x189f050]
+  1410d35f2: add rcx, r9
+  1410d35f5: jmp rcx
+  1410d35f7: nop word ptr [rax + rax]
+  1410d3600: ret 
+pointer stored at 0x1411bd708: 0x14116b9b0
 stack +0x28: returns to 0x1410e995f after  1410e9959: call qword ptr [rip + 0xd3da9]
       1410e98a5: mov r13, rcx
       1410e98a8: test rcx, rcx
@@ -197,6 +422,3 @@ stack +0x168: returns to 0x1410e08c4 after  1410e08be: call qword ptr [rip + 0xd
 stack +0x198: returns to 0x141144590 after  14114458e: call rax
 stack +0x1b8: returns to 0x1401b6369 after  1401b6366: call qword ptr [rax + 8]
 stack +0x1e8: returns to 0x1401b654a after  1401b6545: call 0x1401b62d0
-stack +0x1f8: returns to 0x1401f2ae4 after  1401f2adf: call 0x141147824
-stack +0x228: returns to 0x1403246a6 after  1403246a4: call qword ptr [rax]
-stack +0x2e8: returns to 0x14032dfa2 after  14032df9d: call 0x14032ea20
