@@ -47,6 +47,7 @@ jobs:
           m='["fast"'; for i in $(seq 1 "${stress_shards:-0}"); do m="$m,\"stress$i\""; done      # repeat runs on Linux, in parallel jobs
           echo "osmesa=$m]" >> "$GITHUB_OUTPUT"
           echo "apk_only=${apk_only:-0}" >> "$GITHUB_OUTPUT"       # 1: only build the package (no Linux run, no Android session)
+          echo "run=${demo_run:-1}" >> "$GITHUB_OUTPUT"            # 0: this workflow does nothing (other work is going on in the branch)
       - name: Executables already cached?
         id: exe
         uses: actions/cache/restore@v4
@@ -69,7 +70,7 @@ jobs:
         shell: bash
         run: |
           ls -la demo-exe || true
-          if [ -f demo-exe/eurotrucks2_x64.exe ]; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f demo-exe/eurotrucks2_x64.exe ] && [ "${{ steps.plan.outputs.run }}" != 0 ]; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
       - name: Keep the executables in the cache
         if: steps.exe.outputs.cache-hit != 'true' && steps.check.outputs.have == 'true'
         uses: actions/cache/save@v4
