@@ -49,35 +49,41 @@ if [ -f "$T/ts.html" ]; then
 fi
 
 say "== the Internet Archive"
-for q in 'euro_truck_simulator_2_1.40.4.8' '"euro truck simulator 2" demo 1.40' 'scs_esd' '"euro truck simulator 2 demo"'; do
-  curl -s --max-time 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode 'fl[]=identifier' --data-urlencode 'rows=25' --data-urlencode 'output=json' -o "$T/ia.json"
+for q in 'euro_truck_simulator_2_1.40.4.8' 'scs_esd' 'euro truck simulator 2 1.40' 'title:(euro truck simulator 2) AND mediatype:software'; do
+  curl -s --max-time 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode 'fl[]=identifier' --data-urlencode 'rows=40' --data-urlencode 'output=json' -o "$T/ia.json"
   ids=$(python3 -c 'import json,sys
 try: print(" ".join(d["identifier"] for d in json.load(open(sys.argv[1]))["response"]["docs"]))
 except Exception as e: print("")' "$T/ia.json")
   say "search '$q': $(echo $ids | wc -w) items"
   for id in $ids; do
+    grep -qx "$id" "$T/seen.txt" 2>/dev/null && continue; echo "$id" >> "$T/seen.txt"
     curl -s --max-time 40 "https://archive.org/metadata/$id" -o "$T/m.json"
-    python3 - "$T/m.json" "$id" <<'PY' | tee -a "$R" | grep '^CAND ' | cut -d' ' -f2- > "$T/cand.txt"
+    python3 - "$T/m.json" "$id" > "$T/m.txt" <<'PY'
 import json, sys
 try: m = json.load(open(sys.argv[1]))
-except Exception: sys.exit(0)
-for f in m.get("files", []):
-    n = f.get("name", ""); s = int(f.get("size", 0) or 0)
-    if s == 5965775665 or "1.40.4.8" in n or "scs_esd" in n or (s > 1500000000 and "truck" in n.lower()):
-        print("  item %s: file '%s', %d bytes, sha1 %s" % (sys.argv[2], n[:80], s, f.get("sha1", "?")))
-        if s == 5965775665: print("CAND https://archive.org/download/%s/%s" % (sys.argv[2], n.replace(" ", "%20")))
+except Exception as e:
+    print("  item %s: metadata not readable" % sys.argv[2]); sys.exit(0)
+big = [(int(f.get("size", 0) or 0), f.get("name", "")) for f in m.get("files", [])]
+big.sort(reverse=True)
+print("  item %s ('%s'): %d files, largest: %s" % (sys.argv[2], str(m.get("metadata", {}).get("title", ""))[:60], len(big), "; ".join("%s = %d" % (n[:70], s) for s, n in big[:4])))
+for s, n in big:
+    if s == 5965775665 or "1.40.4.8" in n:
+        print("CAND https://archive.org/download/%s/%s" % (sys.argv[2], n.replace(" ", "%20")))
 PY
-    while read -r u; do say "  candidate $(echo "$u" | shape)"; check "$u" "curl/8.5.0" "" && say "    => this is the installer, with byte ranges, as a bare link"; done < "$T/cand.txt"
+    grep -v '^CAND ' "$T/m.txt" | tee -a "$R"
+    grep '^CAND ' "$T/m.txt" | cut -d' ' -f2- | while read -r u; do say "  candidate $u"; check "$u" "curl/8.5.0" "" && say "    => this is the installer, with byte ranges, as a bare link"; done
   done
 done
 
 say "== the publisher"
-for u in "https://eurotrucksimulator2.com/download.php" "https://eurotrucksimulator2.com/demo.php" "https://download.eurotrucksimulator2.com/" ; do
-  code=$(curl -sL --compressed -A "$UA_PC" --max-time 40 -o "$T/o.html" -w '%{http_code}' "$u")
-  say "$u: status $code, $(stat -c %s "$T/o.html" 2>/dev/null || echo 0) bytes"
-  grep -aoE "https?://[^\"'<> ]*(\.zip|\.exe|download[^\"'<> ]*)" "$T/o.html" | sort -u | head -12 | shape | sed 's/^/    link: /' | tee -a "$R"
-done
-for u in "https://download.eurotrucksimulator2.com/euro_truck_simulator_2_1.40.4.8_scs_esd.zip" "https://download.eurotrucksimulator2.com/euro_truck_simulator_2_1_40_4_8.zip" "https://files03.tchspt.com/down/euro_truck_simulator_2_1.40.4.8_scs_esd.zip" "https://files02.tchspt.com/down/euro_truck_simulator_2_1.40.4.8_scs_esd.zip" "https://files03.tchspt.com/temp/euro_truck_simulator_2_1.40.4.8_scs_esd.zip"; do
-  say "guess $(echo "$u" | shape)"; check "$u" "$UA_PC" "https://www.techspot.com/" && say "    => this is the installer, with byte ranges"
+curl -sL --compressed -A "$UA_PC" --max-time 40 -o "$T/o.html" "https://eurotrucksimulator2.com/download.php"
+grep -aoE "https?://download\.eurotrucksimulator2\.com/[^\"'<> ]*" "$T/o.html" | sort -u | grep -v torrent | tee "$T/pub.txt" | sed 's/^/  on the download page: /' | tee -a "$R"
+while read -r u; do
+  say "  $(basename "$u"): $(curl -sI -A "$UA_PC" --max-time 30 "$u" | tr -d '\r' | grep -iE '^(HTTP/|content-length|accept-ranges|last-modified):' | tr '\n' ';')"
+done < "$T/pub.txt"
+base="https://download.eurotrucksimulator2.com"
+for n in euro_truck_simulator_2_1.40.4.8_scs_esd.zip euro_truck_simulator_2_1.40.4.8_scs_esd.exe euro_truck_simulator_2_1_40_4_8_scs_esd.zip euro_truck_simulator_2_1_40_4_8.zip euro_truck_simulator_2_1_40_4_8s.zip euro_truck_simulator_2_1_40_4_8s_esd.zip ets2_1_40_4_8.zip euro_truck_simulator_2_1.40.4.8.zip euro_truck_simulator_2_1.40.4.8s.zip; do
+  say "  guess $n: $(curl -sI -A "$UA_PC" --max-time 30 "$base/$n" | tr -d '\r' | grep -iE '^(HTTP/|content-length):' | tr '\n' ';')"
+  curl -sI -A "$UA_PC" --max-time 30 "$base/$n" | grep -q '^HTTP/[0-9.]* 200' && { check "$base/$n" "curl/8.5.0" "" && say "    => this is the installer, with byte ranges, as a bare link"; }
 done
 rm -rf "$T"
