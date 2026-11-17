@@ -1,15 +1,15 @@
-ANDROID session second: 3219 of 4800; app running: yes; screenshots published: 154
+ANDROID session second: 3240 of 4800; app running: yes; screenshots published: 155
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
-second 3175: done: wait 12
-second 3175: done: tap 646 685
-second 3187: done: wait 12
 second 3187: done: tap 640 683
 second 3199: done: wait 12
 second 3199: done: tap 646 685
 second 3211: done: wait 12
 second 3211: done: tap 640 683
+second 3223: done: wait 12
+second 3223: done: tap 646 685
+second 3235: done: wait 12
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -99,15 +99,13 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:03:16.274 : <WARNING> Another save is under way!
-00:03:16.326 : Sector force started.
 00:03:16.364 : Sector force finished.
 00:03:16.417 : [actor] Initialized at [2648.9;44.0;-1737.9]
 00:03:16.419 : Sector force started.
@@ -118,13 +116,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 00:03:41.491 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
 00:03:41.491 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:45.175 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
+00:03:57.177 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+00:03:57.177 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 2600 (2.2 per second over the last 100; the program's clock runs at 0.20 of real time)
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0313 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.197, average level 0.0240 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 [audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.214, average level 0.0388 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -3834,-1835)
@@ -133,13 +127,19 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0431 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
+[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.223, average level 0.0325 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
+Mesa: 21 similar GL_INVALID_ENUM errors
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0161 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-     26 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     39 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      14 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-     11 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
-     10 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+     12 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+     11 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/lib/arm64'
       7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/base.apk!/lib/arm64-v8a'
       3 E Mesa    : 39 similar GL_INVALID_ENUM errors
@@ -147,6 +147,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12
       1 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
       1 E Mesa    : 7 similar GL_INVALID_ENUM errors
       1 E Mesa    : 32 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 21 similar GL_INVALID_ENUM errors
       1 E Mesa    : 1 similar GL_INVALID_OPERATION errors
 --- crashes reported by Android
 11-17 17:17:57.161  6193  6193 F DEBUG   :       #08 pc 0000000000c183f8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+
