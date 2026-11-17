@@ -15,7 +15,6 @@
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
-#include <fenv.h>
 
 typedef union XMM {
   uint8_t b[16]; int8_t sb[16];
@@ -61,12 +60,17 @@ enum { TRAP_DIV = 1, TRAP_INT3 = 2, TRAP_UD = 3, TRAP_HLT = 4, TRAP_INT = 5 };
  * relies on it (a spinlock is released with a plain store). On hosts with a weaker memory
  * model every aligned guest access is therefore a load-acquire / store-release; unaligned
  * ones (which cannot use those instructions) are followed by a full barrier. */
-/* RT_STRICT_LOADS (used by the comparison with the original code, recomp/diff): a C compiler may leave out a
- * load whose value is never used, so an access the original makes only to see whether the memory is there (a
- * stack probe) does not fault. With this switch every load touches its first and last byte no matter what. */
+/* RT_STRICT_LOADS (used by the comparison with the original code, recomp/diff) makes two things behave as on
+ * the x86-64 processor that a correct program never notices:
+ * - a C compiler may leave out a load whose value is never used, so an access the original makes only to see
+ *   whether the memory is there (a stack probe) does not fault: here every load touches its first and last byte;
+ * - x86-64 refuses an address whose top 17 bits are not all equal; ARM64 Linux ignores the top byte of an
+ *   address, so a pointer with rubbish there works: here such an address stops the program. */
 #ifdef RT_STRICT_LOADS
-#define RT_TOUCH(a, n) ((void)*(const volatile uint8_t *)(a), (void)*(const volatile uint8_t *)((a) + (n) - 1))
+#define RT_CANON(a) ((void)(__builtin_expect((uint64_t)(((int64_t)(a)) >> 47) + 1 > 1, 0) ? __builtin_trap() : (void)0))
+#define RT_TOUCH(a, n) (RT_CANON(a), (void)*(const volatile uint8_t *)(a), (void)*(const volatile uint8_t *)((a) + (n) - 1))
 #else
+#define RT_CANON(a) ((void)0)
 #define RT_TOUCH(a, n) ((void)0)
 #endif
 #if defined(__x86_64__) || defined(__i386__) || defined(RT_NO_TSO)
@@ -74,12 +78,12 @@ RT_INLINE uint8_t LD8_raw(uint64_t a) { return *(const uint8_t *)a; }
 RT_INLINE uint16_t LD16_raw(uint64_t a) { uint16_t v; memcpy(&v, (const void *)a, 2); return v; }
 RT_INLINE uint32_t LD32_raw(uint64_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
 RT_INLINE uint64_t LD64_raw(uint64_t a) { uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
-RT_INLINE void ST8(uint64_t a, uint8_t v) { *(uint8_t *)a = v; }
-RT_INLINE void ST16(uint64_t a, uint16_t v) { memcpy((void *)a, &v, 2); }
-RT_INLINE void ST32(uint64_t a, uint32_t v) { memcpy((void *)a, &v, 4); }
-RT_INLINE void ST64(uint64_t a, uint64_t v) { memcpy((void *)a, &v, 8); }
+RT_INLINE void ST8_raw(uint64_t a, uint8_t v) { *(uint8_t *)a = v; }
+RT_INLINE void ST16_raw(uint64_t a, uint16_t v) { memcpy((void *)a, &v, 2); }
+RT_INLINE void ST32_raw(uint64_t a, uint32_t v) { memcpy((void *)a, &v, 4); }
+RT_INLINE void ST64_raw(uint64_t a, uint64_t v) { memcpy((void *)a, &v, 8); }
 RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; memcpy(&v, (const void *)a, 16); return v; }
-RT_INLINE void STX(uint64_t a, XMM v) { memcpy((void *)a, &v, 16); }
+RT_INLINE void STX_raw(uint64_t a, XMM v) { memcpy((void *)a, &v, 16); }
 #else
 #define RT_TSO_LD(T, mask) \
   if (__builtin_expect((a & (mask)) == 0, 1)) return __atomic_load_n((const T *)a, __ATOMIC_ACQUIRE); \
@@ -91,18 +95,23 @@ RT_INLINE uint8_t LD8_raw(uint64_t a) { return __atomic_load_n((const uint8_t *)
 RT_INLINE uint16_t LD16_raw(uint64_t a) { RT_TSO_LD(uint16_t, 1) }
 RT_INLINE uint32_t LD32_raw(uint64_t a) { RT_TSO_LD(uint32_t, 3) }
 RT_INLINE uint64_t LD64_raw(uint64_t a) { RT_TSO_LD(uint64_t, 7) }
-RT_INLINE void ST8(uint64_t a, uint8_t v) { __atomic_store_n((uint8_t *)a, v, __ATOMIC_RELEASE); }
-RT_INLINE void ST16(uint64_t a, uint16_t v) { RT_TSO_ST(uint16_t, 1) }
-RT_INLINE void ST32(uint64_t a, uint32_t v) { RT_TSO_ST(uint32_t, 3) }
-RT_INLINE void ST64(uint64_t a, uint64_t v) { RT_TSO_ST(uint64_t, 7) }
+RT_INLINE void ST8_raw(uint64_t a, uint8_t v) { __atomic_store_n((uint8_t *)a, v, __ATOMIC_RELEASE); }
+RT_INLINE void ST16_raw(uint64_t a, uint16_t v) { RT_TSO_ST(uint16_t, 1) }
+RT_INLINE void ST32_raw(uint64_t a, uint32_t v) { RT_TSO_ST(uint32_t, 3) }
+RT_INLINE void ST64_raw(uint64_t a, uint64_t v) { RT_TSO_ST(uint64_t, 7) }
 RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; v.q[0] = LD64_raw(a); v.q[1] = LD64_raw(a + 8); return v; }
-RT_INLINE void STX(uint64_t a, XMM v) { ST64(a, v.q[0]); ST64(a + 8, v.q[1]); }
+RT_INLINE void STX_raw(uint64_t a, XMM v) { ST64_raw(a, v.q[0]); ST64_raw(a + 8, v.q[1]); }
 #endif
 RT_INLINE uint8_t LD8(uint64_t a) { RT_TOUCH(a, 1); return LD8_raw(a); }
 RT_INLINE uint16_t LD16(uint64_t a) { RT_TOUCH(a, 2); return LD16_raw(a); }
 RT_INLINE uint32_t LD32(uint64_t a) { RT_TOUCH(a, 4); return LD32_raw(a); }
 RT_INLINE uint64_t LD64(uint64_t a) { RT_TOUCH(a, 8); return LD64_raw(a); }
 RT_INLINE XMM LDX(uint64_t a) { RT_TOUCH(a, 16); return LDX_raw(a); }
+RT_INLINE void ST8(uint64_t a, uint8_t v) { RT_CANON(a); ST8_raw(a, v); }
+RT_INLINE void ST16(uint64_t a, uint16_t v) { RT_CANON(a); ST16_raw(a, v); }
+RT_INLINE void ST32(uint64_t a, uint32_t v) { RT_CANON(a); ST32_raw(a, v); }
+RT_INLINE void ST64(uint64_t a, uint64_t v) { RT_CANON(a); ST64_raw(a, v); }
+RT_INLINE void STX(uint64_t a, XMM v) { RT_CANON(a); STX_raw(a, v); }
 RT_INLINE float LDF32(uint64_t a) { uint32_t u = LD32(a); float v; memcpy(&v, &u, 4); return v; }
 RT_INLINE double LDF64(uint64_t a) { uint64_t u = LD64(a); double v; memcpy(&v, &u, 8); return v; }
 
@@ -221,30 +230,12 @@ RT_INLINE void rt_f80_store(uint64_t a, double v) {     /* double -> 80-bit exte
 }
 /* fxsave / fxrstor: the 512-byte record of the floating point state (a sound mixer saves it, changes
  * MXCSR and puts it back). x87 registers are doubles here; the instruction and data pointers read as zero. */
-/* MXCSR: the control bits are kept in the CPU record; the six sticky status bits (invalid, denormal, divide by
- * zero, overflow, underflow, inexact) are the ones the host's floating point unit collected, since the SSE
- * arithmetic of the program is done by the host's. */
-RT_INLINE uint32_t rt_mxcsr_get(CPU *c) {
-  int e = fetestexcept(FE_ALL_EXCEPT);
-  uint32_t f = 0;
-  if (e & FE_INVALID) f |= 0x01;
-  if (e & FE_DIVBYZERO) f |= 0x04;
-  if (e & FE_OVERFLOW) f |= 0x08;
-  if (e & FE_UNDERFLOW) f |= 0x10;
-  if (e & FE_INEXACT) f |= 0x20;
-  return (c->mxcsr & ~0x3Du) | f;
-}
-RT_INLINE void rt_mxcsr_set(CPU *c, uint32_t v) {
-  int e = 0;
-  if (v & 0x01) e |= FE_INVALID;
-  if (v & 0x04) e |= FE_DIVBYZERO;
-  if (v & 0x08) e |= FE_OVERFLOW;
-  if (v & 0x10) e |= FE_UNDERFLOW;
-  if (v & 0x20) e |= FE_INEXACT;
-  c->mxcsr = v;
-  feclearexcept(FE_ALL_EXCEPT);
-  if (e) feraiseexcept(e);
-}
+/* MXCSR: the program gets back the value it stored. The six sticky status bits (invalid ... inexact) are not
+ * collected from the arithmetic: a function that reads them right after computing sees them clear, where the
+ * original sees e.g. "inexact". (Taking them from the host's floating point unit was tried and is wrong: the
+ * x87 arithmetic, which is done with host doubles here, must not touch them.) */
+RT_INLINE uint32_t rt_mxcsr_get(CPU *c) { return c->mxcsr; }
+RT_INLINE void rt_mxcsr_set(CPU *c, uint32_t v) { c->mxcsr = v; }
 RT_INLINE void rt_fxsave(CPU *c, uint64_t a) {
   memset((void *)a, 0, 512);
   ST16(a, c->fcw); ST16(a + 2, rt_fsw(c));
