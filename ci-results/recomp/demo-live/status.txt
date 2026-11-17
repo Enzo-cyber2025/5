@@ -1,15 +1,15 @@
-ANDROID session second: 2064 of 4800; app running: yes; screenshots published: 99
+ANDROID session second: 2085 of 4800; app running: yes; screenshots published: 100
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
-second 2035: done: wait 4
-second 2035: done: tap 858 310
-second 2039: done: wait 4
-second 2039: done: tap 526 382
 second 2043: done: wait 4
 second 2044: done: tap 626 499
 second 2064: done: wait 20
 second 2064: done: pad 106
+second 2072: done: wait 8
+second 2072: done: tap 421 419
+second 2082: done: wait 10
+second 2082: done: tap 421 211
 --- app (logcat)
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_PAD input devices: 1, controller attached: no
@@ -93,46 +93,46 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 1600 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frames presented: 1700 (6.4 per second over the last 100; the program's clock runs at 0.55 of real time)
+[gl] frames presented: 1800 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:23.736 : [inp] No combination found.
-00:02:23.737 : [inp] Applying input.steer.default
-00:02:23.737 : [inp] Applying input.pedals.default
-00:02:23.737 : [inp] Applying input.clutch.default
-00:02:23.737 : [inp] Applying input.look.default
-00:02:23.738 : [inp] Applying input.gearbox.updown.default
-00:02:23.738 : [inp] Applying input.gearbox.drive.default
-00:02:23.738 : [inp] Applying input.gearbox.hshifter.default
-00:02:23.738 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:24.309 : [inp] Looking for new devices
-00:02:27.369 : [inp] Looking for new devices
-00:02:30.427 : [inp] Looking for new devices
+00:02:35.916 : [inp] Applying input.info.xinput.gamepad
+00:02:36.492 : [inp] Looking for new devices
+00:02:39.541 : [inp] Looking for new devices
+00:02:41.191 : [inp] Applying input.steer.default
+00:02:41.191 : [inp] Applying input.pedals.default
+00:02:41.191 : [inp] Applying input.clutch.default
+00:02:41.192 : [inp] Applying input.look.default
+00:02:41.192 : [inp] Applying input.gearbox.updown.default
+00:02:41.192 : [inp] Applying input.gearbox.drive.default
+00:02:41.192 : [inp] Applying input.gearbox.hshifter.default
+00:02:41.192 : [inp] Applying input.gearbox.hshifter.switch.default
+00:02:41.193 : Disabling h-shifter selection, no controller
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
 [audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0640 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1700 (6.4 per second over the last 100; the program's clock runs at 0.55 of real time)
 [audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0976 (1.0 is full scale), played through AAudio
 [w32] xinput: a controller is connected (number 0)
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1030 (1.0 is full scale), played through AAudio
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,779)
+[gl] frames presented: 1800 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0944 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,571)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      68 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      68 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
