@@ -24,33 +24,25 @@ env:
 
 jobs:
   probe:
-    name: installer layout and extractor check
+    name: extractor check
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           ref: arena/fbb31d25-5
-      - name: Let the script ask the cache service for the installer
-        uses: actions/github-script@v7
-        with:
-          script: |
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
-            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL 2>/dev/null || true
           df -BG --output=avail "$RUNNER_TEMP" | tail -1
-      - name: Where can a phone get the installer from
-        run: bash recomp/ci/data_urls.sh "$RUNNER_TEMP/data-report"
-      - name: Study the installer
-        if: hashFiles('recomp/data/inno_test.sh') != ''
+      - name: Extractor test (stand-in, then the real installer from the publisher's server)
         run: bash recomp/data/inno_test.sh "$RUNNER_TEMP/data-report"
       - name: Publish the report
         if: always()
         run: |
           R=ci-results/recomp/data-probe
-          rm -rf "$R" && mkdir -p "$R"
+          git checkout -q -- "$R" 2>/dev/null || true
+          mkdir -p "$R"
           cp "$RUNNER_TEMP"/data-report/* "$R/" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): installer layout report for run ${GITHUB_RUN_ID}"
