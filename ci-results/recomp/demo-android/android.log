@@ -2,7 +2,7 @@ host: aarch64, 4 cores, 15 GiB
 package: 56500852 bytes
 game data: 8 files, 5918 MiB
 base.scs base_cfg.scs core.scs def.scs effect.scs licenses locale.scs manual.pdf readme.rtf 
-Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
+Android image redroid/redroid:14.0.0_64only-latest booted after 6 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
 tr: write error: Broken pipe
 tr: write error: Broken pipe
@@ -11,4 +11,124 @@ data as the device sees it: base.scs base_cfg.scs core.scs def.scs effect.scs li
 install: Success
 install took 1 s
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
-symbols for stop reports: 109075
+symbols for stop reports: 109076
+live session: quit requested
+--- end of the session: second 4084, app running: yes
+--- app (logcat)
+RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/local/tmp/ets2demo, 9 data entries linked
+RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
+RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
+RECOMP_ENV MESA_DEBUG=1
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_FRAMES 1
+RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
+RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/local/tmp/ets2demo, 9 data entries linked
+RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
+RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
+RECOMP_ENV MESA_DEBUG=1
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_FRAMES 1
+RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
+RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
+RECOMP_FRAMES 3500
+RECOMP_FRAMES 4000
+--- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+     40 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     15 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+     13 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+     11 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+      7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/lib/arm64'
+      7 D vulkan  : searching for layers in '/data/app/~~sep_UgoLWYaBvL3JnbbxRQ==/dev.recomp.ets2-CKlxOl2AixaLC_LZYMVh2Q==/base.apk!/lib/arm64-v8a'
+      3 E Mesa    : 39 similar GL_INVALID_ENUM errors
+      1 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+      1 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
+      1 E Mesa    : 7 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 32 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 21 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 1 similar GL_INVALID_OPERATION errors
+--- crashes reported by Android
+11-17 17:17:56.911  6184  6184 F DEBUG   :     lr  0000e22fe2cdf9b8  sp  0000fffff20bf6b0  pc  0000e22fe2cdf9e4  pst 0000000000001000
+11-17 17:17:56.911  6184  6184 F DEBUG   : 13 total frames
+11-17 17:17:56.911  6184  6184 F DEBUG   : backtrace:
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #00 pc 00000000000669e4  /apex/com.android.runtime/lib64/bionic/libc.so (abort+164) (BuildId: 8bd98d931a32d13659267d7d53286e73)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #01 pc 0000000000011328  /system/lib64/liblog.so (__android_log_default_aborter+12) (BuildId: 89df7bea7a0c4aafd4ef1135f5c7cdfa)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #02 pc 0000000000011ec8  /system/lib64/liblog.so (__android_log_assert+308) (BuildId: 89df7bea7a0c4aafd4ef1135f5c7cdfa)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #03 pc 00000000000f9b50  /vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim (android::hardware::bluetooth::V1_1::sim::BluetoothHci::initialize_impl(android::sp<android::hardware::bluet
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #04 pc 00000000000f78d0  /vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim (android::hardware::bluetooth::V1_1::sim::BluetoothHci::initialize_1_1(android::sp<android::hardware::blueto
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #05 pc 00000000000230b0  /vendor/lib64/android.hardware.bluetooth@1.1.so (android::hardware::bluetooth::V1_1::BnHwBluetoothHci::_hidl_initialize_1_1(android::hidl::base::V1_0::BnHwBase*, andr
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #06 pc 0000000000023b8c  /vendor/lib64/android.hardware.bluetooth@1.1.so (android::hardware::bluetooth::V1_1::BnHwBluetoothHci::onTransact(unsigned int, android::hardware::Parcel const&, andr
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #07 pc 000000000009bf28  /apex/com.android.vndk.v34/lib64/libhidlbase.so (android::hardware::BHwBinder::transact(unsigned int, android::hardware::Parcel const&, android::hardware::Parcel*, un
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #08 pc 00000000000a0c78  /apex/com.android.vndk.v34/lib64/libhidlbase.so (android::hardware::IPCThreadState::executeCommand(int)+2720) (BuildId: 941ffa13dbde7ee8aac126b316088dd0)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #09 pc 00000000000a0080  /apex/com.android.vndk.v34/lib64/libhidlbase.so (android::hardware::IPCThreadState::getAndExecuteCommand()+224) (BuildId: 941ffa13dbde7ee8aac126b316088dd0)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #10 pc 00000000000a1218  /apex/com.android.vndk.v34/lib64/libhidlbase.so (android::hardware::IPCThreadState::joinThreadPool(bool)+172) (BuildId: 941ffa13dbde7ee8aac126b316088dd0)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #11 pc 0000000000109a4c  /vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim (main.cfi+304) (BuildId: a5a1791ae3888433b5477974c63a29ce)
+11-17 17:17:56.911  6184  6184 F DEBUG   :       #12 pc 000000000005f628  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+104) (BuildId: 8bd98d931a32d13659267d7d53286e73)
+11-17 17:17:56.992  6142  6179 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6179 (bt_stack_manage), pid 6142 (droid.bluetooth)
+11-17 17:17:57.041  6193  6193 E DEBUG   : failed to read process info: failed to open /proc/6142: No such file or directory
+11-17 17:17:57.161  6193  6193 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+11-17 17:17:57.161  6193  6193 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:14/UD2A.240505.001.W1/eng.frank.20240527.152423:userdebug/test-keys'
+11-17 17:17:57.161  6193  6193 F DEBUG   : Revision: '0'
+11-17 17:17:57.161  6193  6193 F DEBUG   : ABI: 'arm64'
+11-17 17:17:57.161  6193  6193 F DEBUG   : Timestamp: 2026-11-17 17:17:57.041362628+0000
+11-17 17:17:57.161  6193  6193 F DEBUG   : Process uptime: 0s
+11-17 17:17:57.161  6193  6193 F DEBUG   : Cmdline: com.android.bluetooth
+11-17 17:17:57.161  6193  6193 F DEBUG   : pid: 6142, tid: 6179, name: bt_stack_manage  >>> com.android.bluetooth <<<
+11-17 17:17:57.161  6193  6193 F DEBUG   : uid: 1002
+11-17 17:17:57.161  6193  6193 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+11-17 17:17:57.161  6193  6193 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+11-17 17:17:57.161  6193  6193 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+11-17 17:17:57.161  6193  6193 F DEBUG   : Abort message: 'Failed HIDL return status not checked. Usually this happens because of a transport error (error parceling, binder driver, or from unparceling). If you see this in code calling into 
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x0  0000000000000000  x1  0000000000001823  x2  0000000000000006  x3  0000fcf6246fd1f0
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x4  0000000000000000  x5  0000000000000000  x6  0000000000000000  x7  0000000000000000
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x8  00000000000000f0  x9  0000fcf95e47b090  x10 0000000000000001  x11 0000fcf95e4ce058
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x12 0000fcf6246fc060  x13 00000000000001a6  x14 0000fcf6246fc110  x15 0000000000000000
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x16 0000fcf95e53bd08  x17 0000fcf95e50fe90  x18 0000fcf62305a050  x19 00000000000017fe
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x20 0000000000001823  x21 00000000ffffffff  x22 0000fcf6246fe000  x23 0000000000000000
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x24 0000fcf6a9a16000  x25 b400fcf79d416890  x26 0000000000000000  x27 0000000000000001
+11-17 17:17:57.161  6193  6193 F DEBUG   :     x28 0000000000000000  x29 0000fcf6246fd270
+11-17 17:17:57.161  6193  6193 F DEBUG   :     lr  0000fcf95e4bf9b8  sp  0000fcf6246fd1d0  pc  0000fcf95e4bf9e4  pst 0000000000001000
+11-17 17:17:57.161  6193  6193 F DEBUG   : 18 total frames
+11-17 17:17:57.161  6193  6193 F DEBUG   : backtrace:
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #00 pc 00000000000669e4  /apex/com.android.runtime/lib64/bionic/libc.so (abort+164) (BuildId: 8bd98d931a32d13659267d7d53286e73)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #01 pc 0000000000622bb0  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+116) (BuildId: 55b9536b61b755b7bae82e95aa498dab)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #02 pc 0000000000025140  /system/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 030d243d03132df8f0694d23b35276
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #03 pc 00000000000246c8  /system/lib64/libbase.so (android::base::LogMessage::~LogMessage()+352) (BuildId: 030d243d03132df8f0694d23b35276bc)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #04 pc 0000000000052504  /system/lib64/libhidlbase.so (android::hardware::details::return_status::assertOk() const+236) (BuildId: 920d7d7e0d28c60d44e0796088c1e616)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #05 pc 0000000000052544  /system/lib64/libhidlbase.so (android::hardware::details::return_status::~return_status()+48) (BuildId: 920d7d7e0d28c60d44e0796088c1e616)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #06 pc 0000000000c2d024  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::start_hidl()+1048) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #07 pc 0000000000c2c098  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::Start()+224) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #08 pc 0000000000c183f8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+636) (BuildId: c919f
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #09 pc 0000000000c18158  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (BuildId: c919fa58d30a78f
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #10 pc 0000000000c19678  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<voi
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #11 pc 0000000000c19998  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(bluetooth::ModuleList*, bl
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #12 pc 0000000000bb8564  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+236) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #13 pc 0000000000c1b588  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+596) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #14 pc 0000000000c1c10c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+176) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #15 pc 0000000000c1c294  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::defau
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #16 pc 00000000000cb6a8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+208) (BuildId: 8bd98d931a32d13659267d7d53286e73)
+11-17 17:17:57.161  6193  6193 F DEBUG   :       #17 pc 000000000006821c  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: 8bd98d931a32d13659267d7d53286e73)
