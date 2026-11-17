@@ -1,5 +1,5 @@
 host: aarch64, 4 cores, 15 GiB
-package: 56636426 bytes
+package: 56632330 bytes
 game data: 8 files, 5918 MiB
 base.scs base_cfg.scs core.scs def.scs effect.scs licenses locale.scs manual.pdf readme.rtf 
 Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
@@ -13,7 +13,7 @@ install took 1 s
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
 symbols for stop reports: 109100
 live session: quit requested
---- end of the session: second 10, app running: yes
+--- end of the session: second 4, app running: yes
 --- app (logcat)
 --------- beginning of main
 RECOMP_PAD input devices: 1, controller attached: no
@@ -27,12 +27,5 @@ RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_SELFTEST wrong=0 safe=0
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
-RECOMP_FRAMES 1
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      1 D vulkan  : searching for layers in '/data/app/~~NmQgi_GLuXfpBftbpW61Hw==/dev.recomp.ets2-IEMRPQl_5RL_l75ZuEsBgw==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~NmQgi_GLuXfpBftbpW61Hw==/dev.recomp.ets2-IEMRPQl_5RL_l75ZuEsBgw==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
