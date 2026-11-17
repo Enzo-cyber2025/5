@@ -1,7 +1,6 @@
-ANDROID session second: 988 of 5100; app running: yes; screenshots published: 47
-commands taken so far: 67
+ANDROID session second: 1002 of 5100; app running: yes; screenshots published: 48
+commands taken so far: 73
 --- last input commands
-second 734: done: wait 55
 second 827: done: wait 45
 second 873: done: tap 56 34
 second 877: done: wait 4
@@ -9,6 +8,7 @@ second 877: done: tap 1236 518
 second 891: done: wait 14
 second 891: done: padstate 0 0 0 0 0 0 255
 second 951: done: wait 60
+second 995: done: padstate 0 24000 0 0 0 0 200
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -98,9 +98,9 @@ RECOMP_FRAMES 3000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-76.0 dev.recomp.ets2
-28.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+88.0 dev.recomp.ets2
+48.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -118,8 +118,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:23.987 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:23.987 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 866 s of sound from the program so far, 4.1 s of gaps; last 10 s: peak level 0.004, average level 0.0008 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3400 (0.8 per second over the last 100; the program's clock runs at 0.06 of real time)
 [audio] 875 s of sound from the program so far, 4.9 s of gaps; last 10 s: peak level 0.150, average level 0.0125 (1.0 is full scale), played through AAudio
 [w32] xinput: state from the file: 0 0 0 0 0 0 255
 [audio] 884 s of sound from the program so far, 5.8 s of gaps; last 10 s: peak level 0.030, average level 0.0073 (1.0 is full scale), played through AAudio
@@ -132,11 +130,13 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 947 s of sound from the program so far, 12.6 s of gaps; last 10 s: peak level 0.139, average level 0.0186 (1.0 is full scale), played through AAudio
 [audio] 956 s of sound from the program so far, 13.9 s of gaps; last 10 s: peak level 0.310, average level 0.0826 (1.0 is full scale), played through AAudio
 [audio] 965 s of sound from the program so far, 14.8 s of gaps; last 10 s: peak level 0.357, average level 0.1059 (1.0 is full scale), played through AAudio
+[audio] 974 s of sound from the program so far, 15.6 s of gaps; last 10 s: peak level 0.300, average level 0.0790 (1.0 is full scale), played through AAudio
+[w32] xinput: state from the file: 0 24000 0 0 0 0 200
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      6 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
