@@ -2,8 +2,8 @@
  "tag": "linux-x86_64",
  "machine": "x86_64",
  "programs": 72,
- "identical": 66,
- "output_bytes_compared": 207966,
+ "identical": 72,
+ "output_bytes_compared": 246306,
  "instructions_translated": 475026,
  "references": [
   "native",
@@ -273,7 +273,7 @@
   {
    "variant": "clang-O0",
    "test": "t11_x87",
-   "ok": false,
+   "ok": true,
    "functions": 35,
    "instructions": 1554,
    "unsupported": 0,
@@ -281,24 +281,18 @@
    "recompiled": {
     "exit": 0,
     "bytes": 6390,
-    "sha256": "b69f2af8035b260a834cae3b197da770613bba6b1c24c3df5240215d73ab2005"
+    "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     }
    }
   },
@@ -591,7 +585,7 @@
   {
    "variant": "clang-O2",
    "test": "t11_x87",
-   "ok": false,
+   "ok": true,
    "functions": 16,
    "instructions": 1572,
    "unsupported": 0,
@@ -599,24 +593,18 @@
    "recompiled": {
     "exit": 0,
     "bytes": 6390,
-    "sha256": "b69f2af8035b260a834cae3b197da770613bba6b1c24c3df5240215d73ab2005"
+    "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     }
    }
   },
@@ -909,7 +897,7 @@
   {
    "variant": "clang-Os",
    "test": "t11_x87",
-   "ok": false,
+   "ok": true,
    "functions": 18,
    "instructions": 764,
    "unsupported": 0,
@@ -917,24 +905,18 @@
    "recompiled": {
     "exit": 0,
     "bytes": 6390,
-    "sha256": "b69f2af8035b260a834cae3b197da770613bba6b1c24c3df5240215d73ab2005"
+    "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     }
    }
   },
@@ -1227,7 +1209,7 @@
   {
    "variant": "gcc-O0",
    "test": "t11_x87",
-   "ok": false,
+   "ok": true,
    "functions": 35,
    "instructions": 1605,
    "unsupported": 0,
@@ -1235,24 +1217,18 @@
    "recompiled": {
     "exit": 0,
     "bytes": 6390,
-    "sha256": "b69f2af8035b260a834cae3b197da770613bba6b1c24c3df5240215d73ab2005"
+    "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     }
    }
   },
@@ -1545,7 +1521,7 @@
   {
    "variant": "gcc-O2",
    "test": "t11_x87",
-   "ok": false,
+   "ok": true,
    "functions": 33,
    "instructions": 1301,
    "unsupported": 0,
@@ -1553,24 +1529,18 @@
    "recompiled": {
     "exit": 0,
     "bytes": 6390,
-    "sha256": "b69f2af8035b260a834cae3b197da770613bba6b1c24c3df5240215d73ab2005"
+    "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     }
    }
   },
@@ -1863,7 +1833,7 @@
   {
    "variant": "gcc-O3",
    "test": "t11_x87",
-   "ok": false,
+   "ok": true,
    "functions": 33,
    "instructions": 1990,
    "unsupported": 0,
@@ -1871,24 +1841,18 @@
    "recompiled": {
     "exit": 0,
     "bytes": 6390,
-    "sha256": "b69f2af8035b260a834cae3b197da770613bba6b1c24c3df5240215d73ab2005"
+    "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
    },
    "compare": {
     "native": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     },
     "wine": {
-     "identical": false,
+     "identical": true,
      "bytes": 6390,
-     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad",
-     "first_difference_at_byte": 5809,
-     "original": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1f80, record 1f80, xmm5 11111111 22222222 33333333 44444444, x",
-     "recompiled": "8877665544332211\nfxsave: mxcsr inside 9fc0, after restore 1fb9, record 1fb9, xmm5 11111111 22222222 33333333 44444444, x"
+     "sha256": "167da2f3c54154b404d2c8ea5687a18d778794b7876f98b4551a5b907f19b8ad"
     }
    }
   },
