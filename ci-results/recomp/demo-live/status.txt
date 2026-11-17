@@ -1,15 +1,15 @@
-ANDROID session second: 2974 of 4800; app running: yes; screenshots published: 142
+ANDROID session second: 2994 of 4800; app running: yes; screenshots published: 143
 commands taken so far: 298
 stops of the game kept so far: 0
 --- last input commands
-second 2933: done: wait 4
-second 2933: done: tap 526 382
-second 2937: done: wait 4
-second 2937: done: tap 626 499
 second 2957: done: wait 20
 second 2957: done: pad 106
 second 2965: done: wait 8
 second 2965: done: tap 421 419
+second 2975: done: wait 10
+second 2975: done: tap 421 211
+second 2983: done: wait 8
+second 2983: done: tap 892 660
 --- app (logcat)
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_PAD input devices: 1, controller attached: no
@@ -93,46 +93,46 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
 [gl] frames presented: 1800 (6.5 per second over the last 100; the program's clock runs at 0.54 of real time)
+[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:35.236 : [inp] Applying input.steer.xinput.gamepad
-00:02:35.237 : [inp] Applying input.pedals.xinput.gamepad
-00:02:35.237 : [inp] Applying input.clutch.default
-00:02:35.237 : [inp] Applying input.look.xinput.gamepad
-00:02:35.237 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:35.238 : [inp] Applying input.gearbox.drive.default
-00:02:35.238 : [inp] Applying input.gearbox.hshifter.default
-00:02:35.238 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:35.238 : [inp] Applying input.menu.xinput.gamepad
-00:02:35.239 : [inp] Applying input.misc.xinput.gamepad
-00:02:35.239 : [inp] Applying input.info.xinput.gamepad
-00:02:35.239 : H-shifter HW not detected
+00:02:49.584 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FB21CE5070000
+00:02:49.584 : <WARNING> Unable to find 'City' 'olbia' for 0x2C4FBC04BE870000
+00:02:49.584 : <WARNING> Unable to find 'City' 'bonifacio' for 0x2F99EB34DD070001
+00:02:49.609 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
+00:02:49.899 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
+00:02:49.907 : Map base sectors successfully loaded.
+00:02:49.914 : Map loaded
+00:02:49.925 : <ERROR> Game state load failed. Game state will be restored from the initial save.
+00:02:49.925 : Route data generation started.
+00:02:49.951 : Route data generation finished.
+00:02:49.951 : Economy reset - company mismatch
+00:02:49.954 : Road network navigation caching started.
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
-[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0638 (1.0 is full scale), played through AAudio
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0980 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
-[w32] xinput: a controller is connected (number 0)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1028 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1061,779)
-[gl] frames presented: 1800 (6.5 per second over the last 100; the program's clock runs at 0.54 of real time)
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0945 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1532,1020)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0537 (1.0 is full scale), played through AAudio
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      92 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
