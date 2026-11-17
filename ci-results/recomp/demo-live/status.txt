@@ -1,56 +1,117 @@
-ANDROID session second: 2 of 4800; app running: yes; screenshots published: 0
+ANDROID session second: 8 of 360; app running: yes; screenshots published: 0
 commands taken so far: 0
 stops of the game kept so far: 0
 --- last input commands
 --- app (logcat)
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/local/tmp/ets2demo, 9 data entries linked
-RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
 RECOMP_ENV MESA_DEBUG=1
 RECOMP_ENV RECOMP_VK_LOG=8
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_FRAMES 1
 --- OpenGL
+[gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
+[gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
+[gl] OpenGL on the host: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+[gl] extensions: 188
+[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
+[vk] pass-through in place
+[vk] Vulkan device in use: SwiftShader Device (LLVM 10.0.0); kind: CPU (software); vendor 0x1AE0; driver version 0x1400000; this is the system's own driver (libvulkan.so of the device), the app ships none
+[vk] Vulkan device: SwiftShader Device (LLVM 10.0.0); extensions kept from Mesa: VK_EXT_extended_dynamic_state (known trouble of this driver)
+[vk] pixel format 57 is sent to the driver as 43
+[vk] device extensions: 77
+[vk] hidden from Mesa: VK_EXT_extended_dynamic_state
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x2, 0x400, 0, 0xefaf57fc)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x2, 0x400, 0, 0xefaf312c)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x4, 0x300, 0x20, 0x4)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x4, 0x300, 0x8, 0x25)
+[vk] pipeline 1 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
+[vk] vkCmdBindPipeline(0, 0x2fa63a70, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x554fc1c8)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBindPipeline(0, 0x2fa63a70, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDrawIndexed(0x3, 0x1, 0, 0x1, 0)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x4, 0x300, 0, 0x25)
+[vk] pipeline 2 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
+[vk] vkCmdBindPipeline(0, 0x2fa615e0, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x554fc1c8)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x2fa615e0, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x554fc1c8)
+[vk] vkCmdBeginRendering(0x5ac88e58, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x2fa615e0, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x554fc1c8)
+[vk] pipeline 3 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
+[vk] vkCmdBindPipeline(0, 0x2fa69bf0, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x554fc1c8)
+[vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 6, failed calls 0
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 12, draws issued 6, failed calls 0
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 --- OpenGL frames
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-40.0 dev.recomp.ets2
-28.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+88.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:00.001 : [mem] physical avail: 5120M
-00:00:00.001 : [mem] virtual total: 134217727M
-00:00:00.001 : [mem] virtual avail: 134213632M
-00:00:00.001 : [mem] Trying to allocate memory pool (1048576K)
-00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
-00:00:00.002 : [xinput] Using XInput version 1.4.0
-00:00:00.458 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
-00:00:00.458 : [fs] device effect.scs mounted.
-00:00:00.947 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
-00:00:00.947 : [fs] device base.scs mounted.
-00:00:00.950 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
-00:00:00.950 : [fs] device core.scs mounted.
+00:00:04.531 : [disp] Output 0 : \\.\DISPLAY1 - CRTC @ (0, 0, 1280, 720)
+00:00:04.531 : [disp] Detected color modes:
+00:00:04.531 : [disp] Mode 0 - SDR
+00:00:04.531 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:04.531 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:05.070 : [sound] Available drivers: #1
+00:00:05.071 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
+00:00:05.360 : [sound] Selecting default audio driver (0).
+00:00:05.389 : [Tobii] Tobii GameIntegration API unavailable
+00:00:05.618 : <ERROR> Unable to create readme.rtf link in the documents folder
+00:00:05.687 : dispatch
+00:00:06.839 : exit
 --- runtime, last lines
-[w32] DirectInput8Create: version 0x800
-[w32] DirectInput8Create: version 0x800
-[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[w32] FindFirstFile ../../effect.scs -> found
-[w32] CreateFile C:\game\effect.scs -> ok (read)
-[w32] FindFirstFile ../../base.scs -> found
-[w32] CreateFile C:\game\base.scs -> ok (read)
-[w32] xinput: controller state comes from the file /data/local/tmp/ets2-pad.txt
-[w32] xinput: state from the file: 0 0 0 0 0 0 0
-[w32] xinput: the program uses XInput (first call: XInputGetState); controller connected: yes
-[w32] FindFirstFile ../../core.scs -> found
-[w32] CreateFile C:\game\core.scs -> ok (read)
-[w32] FindFirstFile ../../def.scs -> found
-[w32] CreateFile C:\game\def.scs -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 6, failed calls 0
+[gl] frames presented: 1
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 12, draws issued 6, failed calls 0
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 D vulkan  : searching for layers in '/data/app/~~NmQgi_GLuXfpBftbpW61Hw==/dev.recomp.ets2-IEMRPQl_5RL_l75ZuEsBgw==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~NmQgi_GLuXfpBftbpW61Hw==/dev.recomp.ets2-IEMRPQl_5RL_l75ZuEsBgw==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
