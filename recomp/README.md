@@ -88,6 +88,17 @@ AVX-512, a saída do processador fica gravada em `tests/ref/` e é usada quando 
 instruções. Um ponto fica fora da comparação: quando um produto escalar (`dpps`) recebe mais de um
 NaN, qual deles aparece no resultado depende do processador; os testes tiram os NaN dessas entradas.
 
+Resultados de 18/11/2026 com esse código:
+
+- Programas de teste (não o jogo): 90 de 90 com saída idêntica à do original, em x86-64 e em ARM64
+  (`ci-results/recomp/tests/SUMMARY.md`); função por função em ARM64, 301.823 chamadas idênticas e 0
+  diferentes.
+- Jogo, função por função em ARM64 (`ci-results/recomp/diff/game/compare-strict.txt`): 347.222
+  chamadas idênticas e 15 diferentes. As 15 são os bits de estado do MXCSR (pendência conhecida);
+  as 11 que antes paravam em instrução sem tradução sumiram.
+- APK desse build no Android 14 ARM64 do CI (sessão 30, 16 minutos, Vulkan por software): 0 paradas,
+  cabine em Erfurt, caminhão andando, som pelo AAudio, 1,7 quadro por segundo.
+
 ### Arquivos do jogo: por que não vão dentro do APK
 
 Os dados do demo têm 6,2 GB (só o `base.scs` tem 6.143.823.061 bytes); o instalador oficial, já
