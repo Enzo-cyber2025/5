@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -59,6 +60,31 @@ def variants():
     return out
 
 
+def needs_cpu(test):
+    """Processor features a test program says it needs: a line `needs-cpu: avx2 fma` in its source."""
+    m = re.search(r"needs-cpu:([a-z0-9_ ]+)", open(os.path.join(SRC, test + ".c")).read())
+    return set(m.group(1).split()) if m else set()
+
+
+def cpu_flags():
+    if "RECOMP_TESTS_CPU_FLAGS" in os.environ:          # to try the path of a processor without the features
+        return set(os.environ["RECOMP_TESTS_CPU_FLAGS"].split())
+    try:
+        for line in open("/proc/cpuinfo"):
+            if line.startswith("flags"):
+                return set(line.split(":", 1)[1].split())
+    except OSError:
+        pass
+    return set()
+
+
+def recorded_reference(test):
+    """What the original printed on a processor that has the features (kept in the repository, one file per
+    program: the output does not depend on the compiler or the optimisation level)."""
+    p = os.path.join(HERE, "ref", test + ".txt")
+    return open(p, "rb").read() if os.path.exists(p) else None
+
+
 def build_one(work, vname, cc, libs, test):
     d = os.path.join(work, vname)
     os.makedirs(d, exist_ok=True)
@@ -72,15 +98,25 @@ def build_one(work, vname, cc, libs, test):
     res["exe_sha256"] = sha(open(exe, "rb").read())
     refs = {}
     native = os.path.join(work, "native_runner")
-    if os.path.exists(native):
+    missing = sorted(needs_cpu(test) - cpu_flags())
+    rec = recorded_reference(test)
+    if missing:
+        # this processor cannot run the original: the reference is the output recorded on one that can
+        res["cpu_features_missing"] = missing
+        if rec is not None:
+            open(os.path.join(d, test + ".native.txt"), "wb").write(rec)
+            refs["native"] = {"exit": 0, "bytes": len(rec), "sha256": sha(rec), "recorded": True}
+    elif os.path.exists(native):
         try:
             r = sh([native, exe], timeout=120)
             open(os.path.join(d, test + ".native.txt"), "wb").write(r.stdout)
             refs["native"] = {"exit": r.returncode, "bytes": len(r.stdout), "sha256": sha(r.stdout)}
+            if rec is not None:
+                refs["native"]["same_as_recorded"] = rec == r.stdout
         except subprocess.TimeoutExpired:
             refs["native"] = {"error": "timeout"}
     wine = shutil.which("wine64") or shutil.which("wine")
-    if wine:
+    if wine and not missing:
         env = dict(os.environ, WINEDEBUG="-all")
         try:
             r = sh([wine, exe], timeout=300, env=env)
@@ -115,6 +151,12 @@ def stage_build(a):
     agree = True
     for r in results:
         refs = r.get("references", {})
+        if r.get("cpu_features_missing"):
+            print("%s/%s: this processor lacks %s; reference = the recorded output (%s)" % (
+                r["variant"], r["test"], " ".join(r["cpu_features_missing"]), "present" if "native" in refs else "MISSING"))
+        if refs.get("native", {}).get("same_as_recorded") is False:
+            agree = False
+            print("REFERENCES DISAGREE: %s/%s this processor prints something else than the recorded output in tests/ref" % (r["variant"], r["test"]))
         if "native" in refs and "wine" in refs and refs["native"].get("sha256") != refs["wine"].get("sha256"):
             agree = False
             print("REFERENCES DISAGREE: %s/%s native=%s wine=%s" % (r["variant"], r["test"], refs["native"], refs["wine"]))

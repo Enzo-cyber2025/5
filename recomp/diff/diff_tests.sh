@@ -14,6 +14,10 @@ if [ "$mode" = record ]; then
   $CC -O1 -w -I "$RT" -I "$HERE" -o "$OUT/diff_native" "$HERE/diff_native.c" "$RT/rt.c" -lpthread -lm || exit 1
   for exe in "$SRC"/clang-*/t*.exe; do
     name="$(basename "$(dirname "$exe")")__$(basename "$exe" .exe)"
+    # a program that needs processor features this machine lacks cannot be run as the original here
+    need="$(grep -o 'needs-cpu:[a-z0-9_ ]*' "$TOP/recomp/tests/src/$(basename "$exe" .exe).c" 2>/dev/null | head -1 | cut -d: -f2)"
+    lack=""; for f in $need; do grep -m1 '^flags' /proc/cpuinfo | grep -qw "$f" || lack="$lack $f"; done
+    if [ -n "$lack" ]; then echo "$name: left out, this processor lacks$lack"; continue; fi
     cp "$exe" "$OUT/$name.exe"
     rm -rf "$OUT/tmp"; $PY "$TOP/recomp/lifter/lift.py" "$exe" --out "$OUT/tmp" --stats-only --quiet > /dev/null
     $PY -c "import json,sys; print('\n'.join(sorted(json.load(open(sys.argv[1])))))" "$OUT/tmp/meta.json" > "$OUT/$name.funcs"

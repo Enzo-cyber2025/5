@@ -12,6 +12,7 @@ import bisect
 import collections
 import json
 import os
+import re
 import sys
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
@@ -62,7 +63,7 @@ PACKED_BIN = {
 }
 for _n in ("paddb paddw paddd paddq psubb psubw psubd psubq paddsb paddsw psubsb psubsw paddusb paddusw "
            "psubusb psubusw pmullw pmulhw pmulhuw pmulld pcmpeqb pcmpeqw pcmpeqd pcmpeqq pcmpgtb pcmpgtw "
-           "pcmpgtd pminub pmaxub pminsw pmaxsw pminsd pmaxsd pminud pmaxud pavgb pavgw pmuludq pmaddwd "
+           "pcmpgtd pcmpgtq pminub pmaxub pminsw pmaxsw pminsd pmaxsd pminud pmaxud pavgb pavgw pmuludq pmaddwd "
            "psadbw punpcklbw punpckhbw punpcklwd punpckhwd punpckldq punpckhdq punpcklqdq punpckhqdq "
            "packsswb packuswb packssdw packusdw pmuldq haddps hsubps haddpd hsubpd addsubps addsubpd").split():
     PACKED_BIN[_n] = "x_" + _n
@@ -87,6 +88,20 @@ CMP_PRED_VEX = CMP_PRED + ["eq_uq", "nge", "ngt", "false", "neq_oq", "ge", "gt",
 VEX_NOWRITE = {"comiss", "ucomiss", "comisd", "ucomisd", "pcmpistri", "pcmpestri", "pcmpistrm", "pcmpestrm"}
 FULL_MOVES = {"movaps", "movups", "movapd", "movupd", "movdqa", "movdqu", "lddqu", "movntdq", "movntps", "movntpd"}
 X_DST = 99          # stand-in register number: the local variable `vd` of a VEX form
+VREG = {}
+for _i in range(32):
+    VREG["xmm%d" % _i] = ("xmm", _i)
+    VREG["ymm%d" % _i] = ("ymm", _i)
+    VREG["zmm%d" % _i] = ("zmm", _i)
+for _i in range(8):
+    VREG["k%d" % _i] = ("k", _i)
+LANES = {"xmm": 1, "ymm": 2, "zmm": 4}
+# AVX-512 names of the bitwise operations (the element size only matters under a write mask)
+VEC_BIN_ALIAS = {"pandd": "x_and", "pandq": "x_and", "pandnd": "x_andn", "pandnq": "x_andn", "pord": "x_or", "porq": "x_or",
+                 "pxord": "x_xor", "pxorq": "x_xor"}
+GATHERS = {"gatherdps": (4, 4), "gatherqps": (8, 4), "gatherdpd": (4, 8), "gatherqpd": (8, 8),
+           "pgatherdd": (4, 4), "pgatherqd": (8, 4), "pgatherdq": (4, 8), "pgatherqq": (8, 8)}
+K_BITS = {"b": 8, "w": 16, "d": 32, "q": 64}
 APPROX = {"rcpss", "rsqrtss", "rcpps", "rsqrtps"}
 NOPS = {"nop", "endbr64", "pause", "lfence", "mfence", "sfence", "prefetch", "prefetchw", "prefetchnta",
         "prefetcht0", "prefetcht1", "prefetcht2", "emms", "fnop", "wait"}
@@ -315,20 +330,6 @@ class Lifter:
     def is_xmm(self, op):
         return op.type == X86_OP_REG and self.reg(op.reg)[0] == "xmm"
 
-    def is_ymm(self, op):
-        return (op.type == X86_OP_REG and self.reg(op.reg)[0] == "ymm") or (op.type == X86_OP_MEM and op.size == 32)
-
-    def y256(self, op):
-        """(low half, high half) of a 256-bit source: ymm register or memory at `ea`."""
-        if op.type == X86_OP_REG:
-            r = self.reg(op.reg)
-            if r[0] != "ymm":
-                raise Unsupported("ymm operand expected")
-            return "c->x[%d]" % r[1], "c->xh[%d]" % r[1]
-        if op.type == X86_OP_MEM and op.size == 32:
-            return "LDX(ea)", "LDX(ea+16)"
-        raise Unsupported("ymm source")
-
     @staticmethod
     def reg_rd(r):
         idx, size, hi = r
@@ -461,6 +462,8 @@ class Lifter:
         if h is None:
             if mn[0] == "v" and len(mn) > 3:
                 h = self.vex
+            elif mn[0] == "k" and len(mn) > 3 and mn[-1] in K_BITS:
+                h = lambda m, ops: self.kop(m, m, list(ops))
             else:
                 h = self.generic(mn)
         lines = h(mn, o)
@@ -471,6 +474,9 @@ class Lifter:
         if mn.startswith("vf") and mn[-2:] in ("sd", "ss", "pd", "ps") and mn[-5:-2] in ("132", "213", "231"):
             return self.fma(mn, o)
         base = mn[1:]
+        self.cmpmask = 31
+        if self.is_wide(o) or base in ("blendvps", "blendvpd", "pblendvb"):      # the VEX blends name their mask register
+            return self.vec(mn, base, o)
         if base.startswith("cmp") and base[-2:] in ("ss", "sd", "ps", "pd") and base[3:-2] in CMP_PRED_VEX:
             h = self.x_cmpalias
         else:
@@ -479,17 +485,15 @@ class Lifter:
                 try:
                     h = self.generic(base)
                 except Unsupported:
-                    raise Unsupported(mn)
+                    return self.vec(mn, base, o)      # AVX instructions that have no SSE form (broadcasts, permutes, ...)
         if h in (self.i_jcc, self.i_setcc, self.i_cmovcc) or base in NOPS:
             raise Unsupported(mn)
         self.cmpmask = 31
-        if any(self.is_ymm(x) for x in o):
-            return self.vex256(mn, base, o)
         if not o or not self.is_xmm(o[0]) or base in VEX_NOWRITE:
             # stores, moves to an integer register, compares: nothing above bit 127 changes
             lines = h(base, o)
             if base in ("pcmpistrm", "pcmpestrm"):
-                lines = lines + ["c->xh[0]=x_zero();"]
+                lines = lines + ["rt_zup(c,0);"]
             return lines
         d = self.xmm(o[0])
         nreg = sum(1 for x in o if x.type != X86_OP_IMM)
@@ -508,59 +512,362 @@ class Lifter:
         if "c->x[%d]" % X_DST not in body:
             raise Unsupported(mn)
         # the sources are read before the destination is written, so dst may be the same register as a source
-        return ["XMM vd=%s;{%s}c->x[%d]=vd;c->xh[%d]=x_zero();" % (first, body.replace("c->x[%d]" % X_DST, "vd"), d, d)]
-
-    def vex256(self, mn, base, o):
-        """The 256-bit forms that work on each 128-bit half by itself."""
-        pre = ""
-        for x in o:
-            if x.type == X86_OP_MEM:
-                pre = "uint64_t ea=%s;" % self.ea(x)
-        def dst():
-            r = self.reg(o[0].reg) if o[0].type == X86_OP_REG else None
-            if not r or r[0] != "ymm":
-                raise Unsupported(mn)
-            return r[1]
-        if base in FULL_MOVES and len(o) == 2:
-            if o[0].type == X86_OP_MEM:
-                lo, hi = self.y256(o[1])
-                if o[0].mem.base == X86_REG_RIP:
-                    self.flags.add("ripwrite")
-                return [pre + "STX(ea,%s);STX(ea+16,%s);" % (lo, hi)]
-            lo, hi = self.y256(o[1])
-            return [pre + "XMM vl=%s,vh=%s;c->x[%d]=vl;c->xh[%d]=vh;" % (lo, hi, dst(), dst())]
-        if base in PACKED_BIN and len(o) == 3 and base not in APPROX:
-            alo, ahi = self.y256(o[1])
-            blo, bhi = self.y256(o[2])
-            fn = PACKED_BIN[base]
-            return [pre + "XMM vl=%s(%s,%s),vh=%s(%s,%s);c->x[%d]=vl;c->xh[%d]=vh;" % (fn, alo, blo, fn, ahi, bhi, dst(), dst())]
-        if base in PACKED_SHIFT and len(o) == 3 and o[2].type == X86_OP_IMM:
-            alo, ahi = self.y256(o[1])
-            n = o[2].imm & 0xFF
-            return [pre + "XMM vl=x_%s(%s,%dull),vh=x_%s(%s,%dull);c->x[%d]=vl;c->xh[%d]=vh;" % (base, alo, n, base, ahi, n, dst(), dst())]
-        if base in PACKED_IMM1 and len(o) == 3:
-            alo, ahi = self.y256(o[1])
-            fn, n = PACKED_IMM1[base], o[2].imm & 0xFF
-            return [pre + "XMM vl=%s(%s,%d),vh=%s(%s,%d);c->x[%d]=vl;c->xh[%d]=vh;" % (fn, alo, n, fn, ahi, n, dst(), dst())]
-        if base in ("pmovmskb", "movmskps", "movmskpd") and len(o) == 2:
-            lo, hi = self.y256(o[1])
-            sh = {"pmovmskb": 16, "movmskps": 4, "movmskpd": 2}[base]
-            return [self.wr(o[0], "(uint32_t)(x_%s(%s)|(x_%s(%s)<<%d))" % (base, lo, base, hi, sh))]
-        raise Unsupported(mn)
+        return ["XMM vd=%s;{%s}c->x[%d]=vd;rt_zup(c,%d);" % (first, body.replace("c->x[%d]" % X_DST, "vd"), d, d)]
 
     def i_vzeroupper(self, mn, o):
-        return ["for(int i=0;i<16;i++)c->xh[i]=x_zero();"]
+        return ["for(int i=0;i<16;i++)rt_zup(c,i);"]
 
     def i_vzeroall(self, mn, o):
-        return ["for(int i=0;i<16;i++){c->x[i]=x_zero();c->xh[i]=x_zero();}"]
+        return ["for(int i=0;i<16;i++){c->x[i]=x_zero();rt_zup(c,i);}"]
+
+    # ---- BMI2 shifts: no flags, the count is taken modulo the operand size
+    def bmi_shift(self, mn, o):
+        sz = o[0].size
+        cnt = "(%s&%d)" % (self.rd(o[2], sz), 8 * sz - 1)
+        a = self.rd(o[1], sz)
+        if mn == "shlx":
+            v = "(%s)(%s<<%s)" % (UT[sz], a, cnt)
+        elif mn == "shrx":
+            v = "(%s)(%s>>%s)" % (UT[sz], a, cnt)
+        else:
+            v = "(%s)((%s)%s>>%s)" % (UT[sz], ST[sz], a, cnt)
+        return ["%s v=%s;" % (UT[sz], v), self.wr(o[0], "v")]
+
+    i_shlx = i_shrx = i_sarx = bmi_shift
+
+    # ---- 256- and 512-bit vectors, write masks, and the AVX instructions without an SSE form (see VEC in rt.h)
+    def vreg(self, op):
+        if op.type != X86_OP_REG:
+            return None
+        return VREG.get(self.md.reg_name(op.reg))
+
+    def is_wide(self, o):
+        for x in o:
+            if x.type == X86_OP_REG:
+                v = self.vreg(x)
+                if v and (v[0] in ("ymm", "zmm", "k") or v[1] >= 16):
+                    return True
+            elif x.type == X86_OP_MEM:
+                if x.size >= 32 or (x.mem.index and VREG.get(self.md.reg_name(x.mem.index))):
+                    return True
+        return False
+
+    def vsrc(self, op):
+        """A source as a VEC expression; `ea` holds the address of a memory operand."""
+        if op.type == X86_OP_REG:
+            v = self.vreg(op)
+            if not v or v[0] == "k":
+                raise Unsupported("vector operand expected")
+            return "v_get(c,%d)" % v[1]
+        if op.type == X86_OP_MEM:
+            if "{1to" in self.I.op_str:
+                if op.size == 4:
+                    return "v_bc32(LD32(ea))"
+                if op.size == 8:
+                    return "v_bc64(LD64(ea))"
+                raise Unsupported("broadcast size")
+            if op.size in (16, 32, 64):
+                return "LDV(ea,%d)" % (op.size // 16)
+        raise Unsupported("vector source")
+
+    def vea(self, op):
+        """Address of a memory operand whose index is a vector register: (base expression, index register, scale)."""
+        m = op.mem
+        parts = []
+        if m.segment in (X86_REG_GS, X86_REG_FS):
+            raise Unsupported("segment with a vector index")
+        disp = m.disp
+        if m.base == X86_REG_RIP:
+            disp = (self.I.address + self.I.size + disp) & M64
+            self.rip_ref = disp
+        elif m.base:
+            parts.append(self.reg_rd(self.gpr(m.base)))
+        if disp or not parts:
+            parts.append("%#xull" % (disp & M64))
+        idx = VREG.get(self.md.reg_name(m.index))
+        return "+".join(parts), idx, m.scale
+
+    @staticmethod
+    def vesz(base):
+        """Element size in bytes, for the write mask of an AVX-512 form."""
+        fixed = {"cvttpd2dq": 4, "cvtpd2dq": 4, "cvtps2dq": 4, "cvttps2dq": 4, "broadcastsd": 8, "punpckldq": 4, "punpckhdq": 4,
+                 "packssdw": 2, "packusdw": 2, "pmaddwd": 4, "psadbw": 8, "pshufb": 1, "palignr": 1, "pmulhw": 2, "pmulhuw": 2}
+        if base in fixed:
+            return fixed[base]
+        m = re.search(r"(8|16|32|64)(x\d)?$", base)
+        if m:
+            return int(m.group(1)) // 8
+        if base.endswith("pd") or base.endswith("q"):
+            return 8
+        if base.endswith("ps") or base.endswith("d"):
+            return 4
+        if base.endswith("w"):
+            return 2
+        if base.endswith("b"):
+            return 1
+        return 4
+
+    def vec(self, mn, base, o):
+        I = self.I
+        if "{sae}" in I.op_str or "{rn-" in I.op_str or "{rd-" in I.op_str or "{ru-" in I.op_str or "{rz-" in I.op_str:
+            raise Unsupported(mn)
+        ops = list(o)
+        if not ops:
+            raise Unsupported(mn)
+        kinds = [self.vreg(x) for x in ops]
+        if base[0] == "k" and base[-1] in K_BITS and kinds[0] and kinds[0][0] == "k" or base.startswith(("kmov", "kortest")):
+            return self.kop(mn, base, ops)
+        mask, zero = None, 0
+        if len(ops) > 1 and kinds[1] and kinds[1][0] == "k":
+            mask, zero = kinds[1][1], 1 if ops[1].avx_zero_opmask else 0
+            del ops[1]
+            del kinds[1]
+            if mask == 0:
+                raise Unsupported(mn)
+        mem = [x for x in ops if x.type == X86_OP_MEM]
+        if len(mem) > 1:
+            raise Unsupported(mn)
+        vecidx = bool(mem and mem[0].mem.index and VREG.get(self.md.reg_name(mem[0].mem.index)))
+        pre = "uint64_t ea=%s;" % self.ea(mem[0]) if mem and not vecidx else ""
+        if mem and ops[0].type == X86_OP_MEM and mem[0].mem.base == X86_REG_RIP:
+            self.flags.add("ripwrite")
+        def lanes_of(x, k):
+            if k and k[0] in LANES:
+                return LANES[k[0]]
+            if x.type == X86_OP_MEM and x.size in (16, 32, 64) and "{1to" not in I.op_str:
+                return x.size // 16
+            return 0
+        L = max([lanes_of(x, k) for x, k in zip(ops, kinds)] + [1])
+        d = kinds[0]
+        esz = self.vesz(base)
+        imm = ops[-1].imm & 0xFF if ops[-1].type == X86_OP_IMM else None
+        nops = len(ops) - (1 if imm is not None else 0)
+        V = self.vsrc
+        body = None            # statements that define `VEC r`, the new value of a vector destination
+        done = None            # or: complete statements (stores, results in integer or mask registers)
+
+        def kres(expr):
+            if not d or d[0] != "k":
+                raise Unsupported(mn)
+            return pre + "c->k[%d]=(%s)%s;" % (d[1], expr, "&c->k[%d]" % mask if mask is not None else "")
+
+        m_mov = re.match(r"movdq[au](8|16|32|64)$", base)
+        if (base in FULL_MOVES or m_mov) and nops == 2 and imm is None:
+            if ops[0].type == X86_OP_MEM:
+                if mask is not None:
+                    raise Unsupported(mn)
+                done = pre + "STV(ea,%s,%d);" % (V(ops[1]), ops[0].size // 16)
+            else:
+                body = "VEC r=%s;" % V(ops[1])
+        elif base in PACKED_BIN or base in VEC_BIN_ALIAS:
+            fn = PACKED_BIN.get(base) or VEC_BIN_ALIAS[base]
+            if base in APPROX:
+                self.flags.add("approx")
+            if d and d[0] == "k" and base.startswith(("pcmpeq", "pcmpgt")) and nops == 3:
+                done = kres("v_pcmp_k(%s,%s,%d,%d,1,%d)" % (V(ops[1]), V(ops[2]), 0 if base.startswith("pcmpeq") else 6, esz, L * 16 // esz))
+            elif nops == 3 and imm is None:
+                body = "VEC a=%s,b=%s,r=v_zero();V_LANES(r,%d,%s(a.p[l_],b.p[l_]));" % (V(ops[1]), V(ops[2]), L, fn)
+            elif nops == 2 and imm is None and base in ("sqrtps", "sqrtpd", "rcpps", "rsqrtps"):
+                body = "VEC a=%s,r=v_zero();V_LANES(r,%d,%s(a.p[l_],a.p[l_]));" % (V(ops[1]), L, fn)
+        elif base in ("cvtdq2ps", "cvttps2dq", "cvtps2dq") and nops == 2:
+            body = "VEC a=%s,r=v_zero();V_LANES(r,%d,x_%s(a.p[l_]));" % (V(ops[1]), L, base)
+        elif base in ("cvtdq2pd", "cvtps2pd") and nops == 2 and d and d[0] in LANES:
+            dl = LANES[d[0]]
+            src = V(ops[1]) if ops[1].type == X86_OP_REG or ops[1].size >= 16 else None
+            if src is None:
+                if ops[1].size != 8:
+                    raise Unsupported(mn)
+                src = "v_q(LD64(ea))"
+            body = "VEC a=%s,r=v_zero();V_LANES(r,%d,x_%s(x_psrldq(a.p[l_>>1],(l_&1)*8)));" % (src, dl, base)
+        elif base in ("cvtpd2ps", "cvttpd2dq", "cvtpd2dq") and nops == 2:
+            ls = lanes_of(ops[1], kinds[1])
+            if not ls:
+                raise Unsupported(mn)
+            body = "VEC a=%s,r=v_zero();for(int l_=0;l_<%d;l_++)r.q[l_]=x_%s(a.p[l_]).q[0];" % (V(ops[1]), ls, base)
+        elif base in PACKED_SHIFT and nops >= 2:
+            if imm is not None and nops == 2:
+                body = "VEC a=%s,r=v_zero();V_LANES(r,%d,x_%s(a.p[l_],%dull));" % (V(ops[1]), L, base, imm)
+            elif imm is None and nops == 3:
+                cnt = "v_get(c,%d).q[0]" % kinds[2][1] if kinds[2] else "LDX(ea).q[0]"
+                if ops[2].type == X86_OP_MEM and ops[2].size != 16:
+                    raise Unsupported(mn)
+                body = "VEC a=%s,r=v_zero();uint64_t n=%s;V_LANES(r,%d,x_%s(a.p[l_],n));" % (V(ops[1]), cnt, L, base)
+        elif base in ("pslldq", "psrldq") and imm is not None and nops == 2:
+            body = "VEC a=%s,r=v_zero();V_LANES(r,%d,x_%s(a.p[l_],%d));" % (V(ops[1]), L, base, imm)
+        elif base in PACKED_IMM1 and imm is not None and nops == 2:
+            body = "VEC a=%s,r=v_zero();V_LANES(r,%d,%s(a.p[l_],%d));" % (V(ops[1]), L, PACKED_IMM1[base], imm)
+        elif base in ("shufps", "palignr", "dpps") and imm is not None and nops == 3:
+            body = "VEC a=%s,b=%s,r=v_zero();V_LANES(r,%d,x_%s(a.p[l_],b.p[l_],%d));" % (V(ops[1]), V(ops[2]), L, base, imm)
+        elif base == "dppd" and imm is not None and nops == 3 and L == 1:
+            body = "VEC a=%s,b=%s,r=v_zero();r.p[0]=x_dppd(a.p[0],b.p[0],%d);" % (V(ops[1]), V(ops[2]), imm)
+        elif base == "shufpd" and imm is not None and nops == 3:
+            body = "VEC a=%s,b=%s,r=v_zero();V_LANES(r,%d,x_shufpd(a.p[l_],b.p[l_],(%d>>(2*l_))&3));" % (V(ops[1]), V(ops[2]), L, imm)
+        elif base.startswith("cmp") and base[-2:] in ("ps", "pd") and nops == 3 and (base[3:-2] in CMP_PRED_VEX or (base in ("cmpps", "cmppd") and imm is not None)):
+            kind = base[-2:]
+            pred = imm & 31 if base in ("cmpps", "cmppd") else CMP_PRED_VEX.index(base[3:-2])
+            if d and d[0] == "k":
+                done = kres("v_cmp%s_k(%s,%s,%d,%d)" % (kind, V(ops[1]), V(ops[2]), pred, L * 16 // (4 if kind == "ps" else 8)))
+            else:
+                body = "VEC a=%s,b=%s,r=v_zero();V_LANES(r,%d,x_cmp%s(a.p[l_],b.p[l_],%d));" % (V(ops[1]), V(ops[2]), L, kind, pred)
+        elif re.match(r"pcmp(eq|lt|le|neq|nlt|nle|false|true)u?[bwdq]$", base) and imm is None and nops == 3 and d and d[0] == "k":
+            m = re.match(r"pcmp(eq|lt|le|neq|nlt|nle|false|true)(u?)([bwdq])$", base)
+            pred = ["eq", "lt", "le", "false", "neq", "nlt", "nle", "true"].index(m.group(1))
+            done = kres("v_pcmp_k(%s,%s,%d,%d,%d,%d)" % (V(ops[1]), V(ops[2]), pred, esz, 0 if m.group(2) else 1, L * 16 // esz))
+        elif re.match(r"pcmpu?[bwdq]$", base) and imm is not None and nops == 3 and d and d[0] == "k":
+            done = kres("v_pcmp_k(%s,%s,%d,%d,%d,%d)" % (V(ops[1]), V(ops[2]), imm & 7, esz, 0 if "u" in base[4:5] else 1, L * 16 // esz))
+        elif base in ("broadcastss", "broadcastsd", "pbroadcastb", "pbroadcastw", "pbroadcastd", "pbroadcastq") and nops == 2:
+            bits = {"broadcastss": 32, "broadcastsd": 64, "pbroadcastb": 8, "pbroadcastw": 16, "pbroadcastd": 32, "pbroadcastq": 64}[base]
+            fld = {8: "b", 16: "w", 32: "d", 64: "q"}[bits]
+            if kinds[1]:
+                x = "v_get(c,%d).%s[0]" % (kinds[1][1], fld)
+            elif ops[1].type == X86_OP_MEM:
+                x = "LD%d(ea)" % bits
+            else:
+                x = "(%s)%s" % (UT[bits // 8], self.rd(ops[1], 8 if bits == 64 else 4))
+            body = "VEC r=v_bc%d(%s);" % (bits, x)
+        elif re.match(r"broadcast[fi](128|32x4|64x2)$", base) and nops == 2 and ops[1].type == X86_OP_MEM:
+            body = "VEC r=v_bc128(LDX(ea));"
+        elif re.match(r"broadcast[fi](64x4|32x8)$", base) and nops == 2 and ops[1].type == X86_OP_MEM:
+            body = "VEC r=v_bc256(LDV(ea,2));"
+        elif base in ("perm2f128", "perm2i128") and imm is not None and nops == 3:
+            body = "VEC r=v_perm2x128(%s,%s,%d);" % (V(ops[1]), V(ops[2]), imm)
+        elif re.match(r"insert[fi](128|32x4|64x2)$", base) and imm is not None and nops == 3:
+            x = "v_get(c,%d).p[0]" % kinds[2][1] if kinds[2] else "LDX(ea)"
+            body = "VEC r=%s;r.p[%d]=%s;" % (V(ops[1]), imm & (L - 1), x)
+        elif re.match(r"insert[fi](64x4|32x8)$", base) and imm is not None and nops == 3:
+            x = V(ops[2]) if kinds[2] else "LDV(ea,2)"
+            body = "VEC r=%s,b=%s;r.p[%d]=b.p[0];r.p[%d]=b.p[1];" % (V(ops[1]), x, 2 * (imm & 1), 2 * (imm & 1) + 1)
+        elif re.match(r"extract[fi](128|32x4|64x2)$", base) and imm is not None and nops == 2 and kinds[1]:
+            t = "v_get(c,%d).p[%d]" % (kinds[1][1], imm & (LANES[kinds[1][0]] - 1))
+            if ops[0].type == X86_OP_MEM:
+                if mask is not None:
+                    raise Unsupported(mn)
+                done = pre + "STX(ea,%s);" % t
+            else:
+                body = "VEC r=v_x(%s);" % t
+        elif re.match(r"extract[fi](64x4|32x8)$", base) and imm is not None and nops == 2 and kinds[1]:
+            calc = "VEC a=v_get(c,%d),r=v_zero();r.p[0]=a.p[%d];r.p[1]=a.p[%d];" % (kinds[1][1], 2 * (imm & 1), 2 * (imm & 1) + 1)
+            if ops[0].type == X86_OP_MEM:
+                if mask is not None:
+                    raise Unsupported(mn)
+                done = pre + calc + "STV(ea,r,2);"
+            else:
+                body = calc
+        elif base in ("permps", "permd") and nops == 3 and imm is None:
+            body = "VEC r=v_permvar(%s,%s,4,%d);" % (V(ops[1]), V(ops[2]), 4 * L)
+        elif base in ("permq", "permpd") and nops == 2 and imm is not None:
+            body = "VEC r=v_permq_imm(%s,%d,%d);" % (V(ops[1]), imm, L)
+        elif base in ("permq", "permpd") and nops == 3 and imm is None and L > 1:
+            body = "VEC r=v_permvar(%s,%s,8,%d);" % (V(ops[1]), V(ops[2]), 2 * L)
+        elif base == "permilps" and nops == 2 and imm is not None:
+            body = "VEC a=%s,r=v_zero();V_LANES(r,%d,x_pshufd(a.p[l_],%d));" % (V(ops[1]), L, imm)
+        elif base == "permilps" and nops == 3:
+            body = "VEC r=v_permilps(%s,%s,%d);" % (V(ops[1]), V(ops[2]), L)
+        elif base == "permilpd" and nops == 2 and imm is not None:
+            body = "VEC r=v_permilpd_imm(%s,%d,%d);" % (V(ops[1]), imm, L)
+        elif base == "permilpd" and nops == 3:
+            body = "VEC r=v_permilpd(%s,%s,%d);" % (V(ops[1]), V(ops[2]), L)
+        elif re.match(r"pmov[sz]x(bw|bd|bq|wd|wq|dq)$", base) and nops == 2 and d and d[0] in LANES:
+            ssz = {"b": 1, "w": 2, "d": 4}[base[-2]]
+            dsz = {"w": 2, "d": 4, "q": 8}[base[-1]]
+            n = LANES[d[0]] * 16 // dsz
+            if kinds[1]:
+                src = V(ops[1])
+            else:
+                nb = n * ssz
+                if ops[1].size != nb:
+                    raise Unsupported(mn)
+                src = "LDV(ea,%d)" % (nb // 16) if nb >= 16 else "v_q(LD%d(ea))" % (8 * nb)
+            body = "VEC r=v_widen(%s,%d,%d,%d,%d);" % (src, ssz, dsz, 1 if base[4] == "s" else 0, n)
+            L = LANES[d[0]]
+        elif base in ("blendps", "blendpd", "pblendd", "pblendw") and imm is not None and nops == 3:
+            bsz = {"blendps": 4, "blendpd": 8, "pblendd": 4, "pblendw": 2}[base]
+            m = imm
+            if base == "pblendw":
+                m = sum(imm << (8 * l) for l in range(L))
+            body = "VEC r=v_blend(%s,%s,%#xull,%d,%d);" % (V(ops[1]), V(ops[2]), m, bsz, L * 16 // bsz)
+        elif base in ("blendvps", "blendvpd", "pblendvb") and nops == 4 and imm is None:
+            bsz = {"blendvps": 4, "blendvpd": 8, "pblendvb": 1}[base]
+            body = "VEC r=v_blendv(%s,%s,%s,%d,%d);" % (V(ops[1]), V(ops[2]), V(ops[3]), bsz, L * 16 // bsz)
+        elif base in GATHERS and vecidx and d and d[0] in LANES:
+            isz, gsz = GATHERS[base]
+            bexpr, idx, scale = self.vea(mem[0])
+            dl = LANES[d[0]]
+            n = min(dl * 16 // gsz, LANES[idx[0]] * 16 // isz)
+            if mask is not None and nops == 2:          # AVX-512: the mask register says which elements, and ends up empty
+                done = "VEC r=v_gather_k(v_get(c,%d),%s,v_get(c,%d),%d,c->k[%d],%d,%d,%d);v_set(c,%d,r,%d);c->k[%d]=0;" % (
+                    d[1], bexpr, idx[1], scale, mask, isz, gsz, n, d[1], dl, mask)
+                mask = None
+            elif mask is None and nops == 3 and kinds[2]:
+                done = "VEC m=v_get(c,%d),r=v_gather(v_get(c,%d),%s,v_get(c,%d),%d,m,%d,%d,%d);v_set(c,%d,r,%d);v_set(c,%d,v_zero(),1);" % (
+                    kinds[2][1], d[1], bexpr, idx[1], scale, isz, gsz, n, d[1], dl, kinds[2][1])
+        elif base in ("maskmovps", "maskmovpd", "pmaskmovd", "pmaskmovq") and nops == 3 and mem and mask is None:
+            n = L * 16 // esz
+            if ops[0].type == X86_OP_MEM:
+                done = pre + "v_maskstore(ea,%s,%s,%d,%d);" % (V(ops[1]), V(ops[2]), esz, n)
+            else:
+                body = "VEC r=v_maskload(ea,%s,%d,%d);" % (V(ops[1]), esz, n)
+        elif base in ("pmovmskb", "movmskps", "movmskpd") and nops == 2 and kinds[1] and kinds[1][0] == "ymm" and mask is None:
+            sh = {"pmovmskb": 16, "movmskps": 4, "movmskpd": 2}[base]
+            done = "VEC a=%s;%s" % (V(ops[1]), self.wr(ops[0], "(uint32_t)(x_%s(a.p[0])|(x_%s(a.p[1])<<%d))" % (base, base, sh)))
+        if done is not None:
+            if mask is not None and not done.startswith(pre + "c->k["):
+                raise Unsupported(mn)
+            return [done]
+        if body is None or not d or d[0] not in LANES:
+            raise Unsupported(mn)
+        tail = ""
+        if mask is not None:
+            tail = "r=v_mask(r,v_get(c,%d),c->k[%d],%d,%d);" % (d[1], mask, esz, zero)
+        return [pre + body + tail + "v_set(c,%d,r,%d);" % (d[1], LANES[d[0]])]
+
+    def kop(self, mn, base, ops):
+        """Mask registers: kand/kandn/kor/kxor/kxnor/knot/kmov/kortest, with the width as the last letter."""
+        bits = K_BITS.get(base[-1])
+        if not bits:
+            raise Unsupported(mn)
+        op = base[1:-1]
+        msk = "%#xull" % ((1 << bits) - 1)
+        def k(x):
+            v = self.vreg(x)
+            if not v or v[0] != "k":
+                raise Unsupported(mn)
+            return "c->k[%d]" % v[1]
+        if op in ("and", "andn", "or", "xor", "xnor") and len(ops) == 3:
+            a, b = k(ops[1]), k(ops[2])
+            e = {"and": "%s&%s", "andn": "~%s&%s", "or": "%s|%s", "xor": "%s^%s", "xnor": "~(%s^%s)"}[op] % (a, b)
+            return ["%s=(%s)&%s;" % (k(ops[0]), e, msk)]
+        if op == "not" and len(ops) == 2:
+            return ["%s=~%s&%s;" % (k(ops[0]), k(ops[1]), msk)]
+        if op == "ortest" and len(ops) == 2:
+            return ["uint64_t t=(%s|%s)&%s;zf=(t==0);cf=(t==%s);of=0;sf=0;af=0;pf=0;" % (k(ops[0]), k(ops[1]), msk, msk)]
+        if op == "mov" and len(ops) == 2:
+            v0, v1 = self.vreg(ops[0]), self.vreg(ops[1])
+            if v0 and v0[0] == "k":
+                if v1 and v1[0] == "k":
+                    src = k(ops[1])
+                elif ops[1].type == X86_OP_MEM:
+                    src = "LD%d(%s)" % (bits, self.ea(ops[1]))
+                else:
+                    src = self.rd(ops[1], 8 if bits == 64 else 4)
+                return ["%s=(uint64_t)(%s)&%s;" % (k(ops[0]), src, msk)]
+            if v1 and v1[0] == "k":
+                if ops[0].type == X86_OP_MEM:
+                    return ["ST%d(%s,(%s)(%s&%s));" % (bits, self.ea(ops[0]), UT[bits // 8], k(ops[1]), msk)]
+                r = self.gpr(ops[0].reg)
+                r = (r[0], 8 if bits == 64 else 4, False)
+                return [self.reg_wr(r, "%s&%s" % (k(ops[1]), msk))]
+        raise Unsupported(mn)
 
     def fma(self, mn, o):
         """vf[n]m{add,sub}{132,213,231}{sd,ss,pd,ps}: one rounding for a*b+c."""
         kind, form, op = mn[-2:], mn[-5:-2], mn[2:-5]
-        if op not in ("madd", "msub", "nmadd", "nmsub") or len(o) != 3:
+        if op not in ("madd", "msub", "nmadd", "nmsub"):
             raise Unsupported(mn)
         mode = (1 if op[0] == "n" else 0) | (2 if op.endswith("sub") else 0)
-        if any(self.is_ymm(x) for x in o):
+        if self.is_wide(o):
+            return self.vec_fma(mn, kind, form, mode, o)
+        if len(o) != 3:
             raise Unsupported(mn)
         d, s1 = self.xmm(o[0]), self.xmm(o[1])
         if kind in ("sd", "ss"):
@@ -572,7 +879,27 @@ class Lifter:
         a, b, cc = {"132": (0, 2, 1), "213": (1, 0, 2), "231": (1, 2, 0)}[form]
         res = "%s(v%d,v%d,v%d,%d)" % (fn, a, b, cc, mode)
         store = "c->x[%d].%s[0]=%s;" % (d, fld, res) if kind in ("sd", "ss") else "c->x[%d]=%s;" % (d, res)
-        return ["%s v0=%s,v1=%s,v2=%s;%sc->xh[%d]=x_zero();" % (ty, x[0], x[1], x[2], store, d)]
+        return ["%s v0=%s,v1=%s,v2=%s;%srt_zup(c,%d);" % (ty, x[0], x[1], x[2], store, d)]
+
+    def vec_fma(self, mn, kind, form, mode, o):
+        ops = list(o)
+        kinds = [self.vreg(x) for x in ops]
+        mask, zero = None, 0
+        if len(ops) > 1 and kinds[1] and kinds[1][0] == "k":
+            mask, zero = kinds[1][1], 1 if ops[1].avx_zero_opmask else 0
+            del ops[1]
+            del kinds[1]
+        if kind not in ("ps", "pd") or len(ops) != 3 or not kinds[0] or kinds[0][0] not in LANES or not kinds[1] or "{" in self.I.op_str.replace("{k", "").replace("{z}", "").replace("{1to", ""):
+            raise Unsupported(mn)
+        d = kinds[0]
+        L = LANES[d[0]]
+        pre = "uint64_t ea=%s;" % self.ea(ops[2]) if ops[2].type == X86_OP_MEM else ""
+        a, b, cc = {"132": (0, 2, 1), "213": (1, 0, 2), "231": (1, 2, 0)}[form]
+        body = "VEC v0=%s,v1=%s,v2=%s,r=v_zero();V_LANES(r,%d,x_fma%s(v%d.p[l_],v%d.p[l_],v%d.p[l_],%d));" % (
+            self.vsrc(ops[0]), self.vsrc(ops[1]), self.vsrc(ops[2]), L, kind, a, b, cc, mode)
+        if mask is not None:
+            body += "r=v_mask(r,v0,c->k[%d],%d,%d);" % (mask, 4 if kind == "ps" else 8, zero)
+        return [pre + body + "v_set(c,%d,r,%d);" % (d[1], L)]
 
     # ---- SSE4.2 string compares
     def pcmpstr(self, mn, o):

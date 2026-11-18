@@ -3,7 +3,7 @@
  * values (NaNs with payloads, infinities, zeros, denormals), random bits and short strings. Printed after each
  * run: ymm0 (all 256 bits: the VEX forms must clear the top half, the SSE forms must keep it), a fold of ymm1
  * (a source must not change), the memory operand, r8, ecx and the arithmetic flags.
- * Needs a processor with AVX2 and FMA to produce the reference output. */
+ * needs-cpu: avx2 fma sse4_2 */
 #include "mini.h"
 
 typedef struct { uint64_t q[4]; } V;
@@ -62,7 +62,7 @@ static uint64_t g[6];                          /* in: r8, -, -, rax, rdx; out: [
   /* packed integers */ \
   S3(T, vpand) S3(T, vpandn) S3(T, vpor) S3(T, vpxor) S3(T, vpaddb) S3(T, vpaddw) S3(T, vpaddd) S3(T, vpaddq) \
   S3(T, vpsubb) S3(T, vpsubw) S3(T, vpsubd) S3(T, vpsubq) S3(T, vpcmpeqb) S3(T, vpcmpeqw) S3(T, vpcmpeqd) S3(T, vpcmpeqq) \
-  S3(T, vpcmpgtb) S3(T, vpcmpgtw) S3(T, vpcmpgtd) S3(T, vpunpcklbw) S3(T, vpunpckhbw) S3(T, vpunpcklwd) S3(T, vpunpckhwd) \
+  S3(T, vpcmpgtb) S3(T, vpcmpgtw) S3(T, vpcmpgtd) S3(T, vpcmpgtq) T(pcmpgtq_sse, "pcmpgtq " X2 "," X0) S3(T, vpunpcklbw) S3(T, vpunpckhbw) S3(T, vpunpcklwd) S3(T, vpunpckhwd) \
   S3(T, vpunpckldq) S3(T, vpunpckhdq) S3(T, vpunpcklqdq) S3(T, vpunpckhqdq) S3(T, vpmullw) S3(T, vpmulld) S3(T, vpmuludq) \
   S3(T, vpminub) S3(T, vpmaxub) S3(T, vpshufb) S3(T, vpacksswb) S3(T, vpackuswb) S3(T, vpsadbw) S3(T, vpmaddwd) S3(T, vpavgb) \
   S3(T, vpsllq) S3(T, vpsrld) S3(T, vpsraw) \

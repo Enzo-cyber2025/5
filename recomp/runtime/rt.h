@@ -42,6 +42,10 @@ typedef struct CPU {
   /* AVX: bits 128..255 of ymm0..ymm15. Instructions in the VEX encoding clear them when they write an xmm
    * register; the older SSE encodings leave them alone. */
   XMM xh[16];
+  /* AVX-512: bits 256..511 of zmm0..zmm15, all of zmm16..zmm31, the mask registers k0..k7 */
+  XMM zh[16][2];
+  XMM zx[16][4];
+  uint64_t k[8];
 } CPU;
 
 typedef void (*rt_fn)(CPU *);
@@ -408,7 +412,7 @@ X_BIN(x_pmulld, 4, d, A(d) * B(d))
 X_BIN(x_pcmpeqb, 16, b, A(b) == B(b) ? 0xFF : 0)  X_BIN(x_pcmpeqw, 8, w, A(w) == B(w) ? 0xFFFF : 0)
 X_BIN(x_pcmpeqd, 4, d, A(d) == B(d) ? 0xFFFFFFFFu : 0)  X_BIN(x_pcmpeqq, 2, q, A(q) == B(q) ? ~0ull : 0)
 X_BIN(x_pcmpgtb, 16, b, A(sb) > B(sb) ? 0xFF : 0)  X_BIN(x_pcmpgtw, 8, w, A(sw) > B(sw) ? 0xFFFF : 0)
-X_BIN(x_pcmpgtd, 4, d, A(sd) > B(sd) ? 0xFFFFFFFFu : 0)
+X_BIN(x_pcmpgtd, 4, d, A(sd) > B(sd) ? 0xFFFFFFFFu : 0)  X_BIN(x_pcmpgtq, 2, q, A(sq) > B(sq) ? ~0ull : 0)
 X_BIN(x_pminub, 16, b, A(b) < B(b) ? A(b) : B(b))  X_BIN(x_pmaxub, 16, b, A(b) > B(b) ? A(b) : B(b))
 X_BIN(x_pminsw, 8, sw, A(sw) < B(sw) ? A(sw) : B(sw))  X_BIN(x_pmaxsw, 8, sw, A(sw) > B(sw) ? A(sw) : B(sw))
 X_BIN(x_pminsd, 4, sd, A(sd) < B(sd) ? A(sd) : B(sd))  X_BIN(x_pmaxsd, 4, sd, A(sd) > B(sd) ? A(sd) : B(sd))
@@ -509,6 +513,121 @@ RT_INLINE float f32_fma(float a, float b, float c, int mode) {
 }
 RT_INLINE XMM x_fmapd(XMM a, XMM b, XMM c, int mode) { XMM r; XLOOP(2) r.pd[i] = f64_fma(a.pd[i], b.pd[i], c.pd[i], mode); return r; }
 RT_INLINE XMM x_fmaps(XMM a, XMM b, XMM c, int mode) { XMM r; XLOOP(4) r.f[i] = f32_fma(a.f[i], b.f[i], c.f[i], mode); return r; }
+
+/* ---- SSE4.1 dot products. With more than one NaN among the products, which one reaches which element of the
+ * result is implementation dependent by the manual; here it is the first one in the order of the sum. ---- */
+RT_INLINE XMM x_dpps(XMM a, XMM b, int imm) {
+  float t[4];
+  XLOOP(4) t[i] = (imm >> (4 + i)) & 1 ? f32_mul(a.f[i], b.f[i]) : 0.0f;
+  float sum = f32_add(f32_add(t[0], t[1]), f32_add(t[2], t[3]));
+  XMM r; XLOOP(4) r.f[i] = (imm >> i) & 1 ? sum : 0.0f;
+  return r;
+}
+RT_INLINE XMM x_dppd(XMM a, XMM b, int imm) {
+  double t0 = (imm >> 4) & 1 ? f64_mul(a.pd[0], b.pd[0]) : 0.0, t1 = (imm >> 5) & 1 ? f64_mul(a.pd[1], b.pd[1]) : 0.0;
+  double sum = f64_add(t0, t1);
+  XMM r; r.pd[0] = imm & 1 ? sum : 0.0; r.pd[1] = imm & 2 ? sum : 0.0;
+  return r;
+}
+
+/* ---- vectors of up to 512 bits (AVX2, AVX-512): four 128-bit lanes; a write to a register clears what is above it ---- */
+typedef union {
+  XMM p[4];
+  uint8_t b[64]; uint16_t w[32]; uint32_t d[16]; uint64_t q[8];
+  int8_t sb[64]; int16_t sw[32]; int32_t sd[16]; int64_t sq[8];
+  float f[16]; double pd[8];
+} VEC;
+RT_INLINE VEC v_zero(void) { VEC v; for (int i = 0; i < 8; i++) v.q[i] = 0; return v; }
+RT_INLINE VEC v_get(CPU *c, int n) {
+  VEC v;
+  if (n < 16) { v.p[0] = c->x[n]; v.p[1] = c->xh[n]; v.p[2] = c->zh[n][0]; v.p[3] = c->zh[n][1]; }
+  else { for (int i = 0; i < 4; i++) v.p[i] = c->zx[n - 16][i]; }
+  return v;
+}
+RT_INLINE void v_set(CPU *c, int n, VEC v, int lanes) {
+  for (int i = lanes; i < 4; i++) v.p[i] = x_zero();
+  if (n < 16) { c->x[n] = v.p[0]; c->xh[n] = v.p[1]; c->zh[n][0] = v.p[2]; c->zh[n][1] = v.p[3]; }
+  else { for (int i = 0; i < 4; i++) c->zx[n - 16][i] = v.p[i]; }
+}
+/* what a VEX-encoded write to xmm0..xmm15 does above bit 127 */
+RT_INLINE void rt_zup(CPU *c, int n) { c->xh[n] = x_zero(); c->zh[n][0] = x_zero(); c->zh[n][1] = x_zero(); }
+RT_INLINE VEC LDV(uint64_t a, int lanes) { VEC v = v_zero(); for (int i = 0; i < lanes; i++) v.p[i] = LDX(a + 16 * (uint64_t)i); return v; }
+RT_INLINE void STV(uint64_t a, VEC v, int lanes) { for (int i = 0; i < lanes; i++) STX(a + 16 * (uint64_t)i, v.p[i]); }
+RT_INLINE VEC v_x(XMM x) { VEC v = v_zero(); v.p[0] = x; return v; }
+RT_INLINE VEC v_q(uint64_t x) { VEC v = v_zero(); v.q[0] = x; return v; }
+RT_INLINE VEC v_bc8(uint8_t x) { VEC v; for (int i = 0; i < 64; i++) v.b[i] = x; return v; }
+RT_INLINE VEC v_bc16(uint16_t x) { VEC v; for (int i = 0; i < 32; i++) v.w[i] = x; return v; }
+RT_INLINE VEC v_bc32(uint32_t x) { VEC v; for (int i = 0; i < 16; i++) v.d[i] = x; return v; }
+RT_INLINE VEC v_bc64(uint64_t x) { VEC v; for (int i = 0; i < 8; i++) v.q[i] = x; return v; }
+RT_INLINE VEC v_bc128(XMM x) { VEC v; for (int i = 0; i < 4; i++) v.p[i] = x; return v; }
+RT_INLINE VEC v_bc256(VEC x) { x.p[2] = x.p[0]; x.p[3] = x.p[1]; return x; }
+RT_INLINE uint64_t v_elem(const VEC *v, int esz, int i) { return esz == 1 ? v->b[i] : esz == 2 ? v->w[i] : esz == 4 ? v->d[i] : v->q[i]; }
+RT_INLINE void v_put(VEC *v, int esz, int i, uint64_t x) { if (esz == 1) v->b[i] = (uint8_t)x; else if (esz == 2) v->w[i] = (uint16_t)x; else if (esz == 4) v->d[i] = (uint32_t)x; else v->q[i] = x; }
+RT_INLINE int v_top(const VEC *v, int esz, int i) { return (int)((v_elem(v, esz, i) >> (8 * esz - 1)) & 1); }
+/* AVX-512 write mask: elements whose bit in k is clear keep the old value, or become zero */
+RT_INLINE VEC v_mask(VEC r, VEC old, uint64_t k, int esz, int zero) {
+  for (int i = 0; i < 64 / esz; i++) if (!((k >> i) & 1)) v_put(&r, esz, i, zero ? 0 : v_elem(&old, esz, i));
+  return r;
+}
+/* pmovzx / pmovsx: n elements of ssz bytes become elements of dsz bytes */
+RT_INLINE VEC v_widen(VEC a, int ssz, int dsz, int sign, int n) {
+  VEC r = v_zero();
+  for (int i = 0; i < n; i++) {
+    uint64_t x = v_elem(&a, ssz, i);
+    if (sign && ssz < 8 && ((x >> (8 * ssz - 1)) & 1)) x |= ~0ull << (8 * ssz);
+    v_put(&r, dsz, i, x);
+  }
+  return r;
+}
+/* blends: bit i of m picks element i of b */
+RT_INLINE VEC v_blend(VEC a, VEC b, uint64_t m, int esz, int n) { for (int i = 0; i < n; i++) if ((m >> i) & 1) v_put(&a, esz, i, v_elem(&b, esz, i)); return a; }
+RT_INLINE VEC v_blendv(VEC a, VEC b, VEC m, int esz, int n) { for (int i = 0; i < n; i++) if (v_top(&m, esz, i)) v_put(&a, esz, i, v_elem(&b, esz, i)); return a; }
+/* permutes */
+RT_INLINE VEC v_perm2x128(VEC a, VEC b, int imm) {
+  VEC r = v_zero();
+  for (int l = 0; l < 2; l++) { int s = (imm >> (4 * l)) & 15; if (!(s & 8)) r.p[l] = (s & 2) ? b.p[s & 1] : a.p[s & 1]; }
+  return r;
+}
+RT_INLINE VEC v_permvar(VEC idx, VEC src, int esz, int n) { VEC r = v_zero(); for (int i = 0; i < n; i++) v_put(&r, esz, i, v_elem(&src, esz, (int)(v_elem(&idx, esz, i) & (uint64_t)(n - 1)))); return r; }
+RT_INLINE VEC v_permq_imm(VEC src, int imm, int lanes) { VEC r = v_zero(); for (int i = 0; i < 2 * lanes; i++) r.q[i] = src.q[(i & ~3) + ((imm >> (2 * (i & 3))) & 3)]; return r; }
+RT_INLINE VEC v_permilps(VEC a, VEC ctl, int lanes) { VEC r = v_zero(); for (int i = 0; i < 4 * lanes; i++) r.d[i] = a.d[(i & ~3) + (ctl.d[i] & 3)]; return r; }
+RT_INLINE VEC v_permilpd(VEC a, VEC ctl, int lanes) { VEC r = v_zero(); for (int i = 0; i < 2 * lanes; i++) r.q[i] = a.q[(i & ~1) + ((ctl.q[i] >> 1) & 1)]; return r; }
+RT_INLINE VEC v_permilpd_imm(VEC a, int imm, int lanes) { VEC r = v_zero(); for (int i = 0; i < 2 * lanes; i++) r.q[i] = a.q[(i & ~1) + ((imm >> i) & 1)]; return r; }
+/* comparisons into a mask register */
+RT_INLINE uint64_t v_cmpps_k(VEC a, VEC b, int pred, int n) { uint64_t k = 0; for (int i = 0; i < n; i++) if (f32_cmp(a.f[i], b.f[i], pred)) k |= 1ull << i; return k; }
+RT_INLINE uint64_t v_cmppd_k(VEC a, VEC b, int pred, int n) { uint64_t k = 0; for (int i = 0; i < n; i++) if (f64_cmp(a.pd[i], b.pd[i], pred)) k |= 1ull << i; return k; }
+RT_INLINE uint64_t v_pcmp_k(VEC a, VEC b, int pred, int esz, int sign, int n) {
+  uint64_t k = 0;
+  for (int i = 0; i < n; i++) {
+    uint64_t x = v_elem(&a, esz, i), y = v_elem(&b, esz, i);
+    if (sign) { uint64_t bias = 1ull << (8 * esz - 1); x ^= bias; y ^= bias; }
+    int lt = x < y, eq = x == y, t;
+    switch (pred & 7) { case 0: t = eq; break; case 1: t = lt; break; case 2: t = lt || eq; break; case 3: t = 0; break;
+                        case 4: t = !eq; break; case 5: t = !lt; break; case 6: t = !lt && !eq; break; default: t = 1; break; }
+    if (t) k |= 1ull << i;
+  }
+  return k;
+}
+/* masked loads and stores, gathers: memory is touched only for the selected elements */
+RT_INLINE uint64_t v_ldelem(uint64_t a, int esz) { return esz == 4 ? (uint64_t)LD32(a) : LD64(a); }
+RT_INLINE VEC v_maskload(uint64_t a, VEC m, int esz, int n) { VEC r = v_zero(); for (int i = 0; i < n; i++) if (v_top(&m, esz, i)) v_put(&r, esz, i, v_ldelem(a + (uint64_t)(i * esz), esz)); return r; }
+RT_INLINE void v_maskstore(uint64_t a, VEC m, VEC v, int esz, int n) {
+  for (int i = 0; i < n; i++) if (v_top(&m, esz, i)) { if (esz == 4) ST32(a + (uint64_t)(i * 4), v.d[i]); else ST64(a + (uint64_t)(i * 8), v.q[i]); }
+}
+RT_INLINE int64_t v_index(const VEC *idx, int isz, int i) { return isz == 4 ? (int64_t)idx->sd[i] : idx->sq[i]; }
+/* VEX gather: the mask is a vector (top bit of each element) */
+RT_INLINE VEC v_gather(VEC old, uint64_t base, VEC idx, int scale, VEC m, int isz, int esz, int n) {
+  VEC r = v_zero();
+  for (int i = 0; i < n; i++) v_put(&r, esz, i, v_top(&m, esz, i) ? v_ldelem(base + (uint64_t)(v_index(&idx, isz, i) * scale), esz) : v_elem(&old, esz, i));
+  return r;
+}
+/* EVEX gather: the mask is a k register */
+RT_INLINE VEC v_gather_k(VEC old, uint64_t base, VEC idx, int scale, uint64_t k, int isz, int esz, int n) {
+  VEC r = v_zero();
+  for (int i = 0; i < n; i++) v_put(&r, esz, i, (k >> i) & 1 ? v_ldelem(base + (uint64_t)(v_index(&idx, isz, i) * scale), esz) : v_elem(&old, esz, i));
+  return r;
+}
+#define V_LANES(r, n, expr) do { for (int l_ = 0; l_ < (n); l_++) (r).p[l_] = (expr); } while (0)
 
 /* ---- SSE4.2 string compares (pcmpistri, pcmpistrm, pcmpestri, pcmpestrm).
  * a is the first operand, b the second; la and lb are the lengths in elements, or -1 to stop at the first zero.
