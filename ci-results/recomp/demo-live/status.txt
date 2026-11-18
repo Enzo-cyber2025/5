@@ -1,4 +1,4 @@
-ANDROID session second: 685 of 960; app running: yes; screenshots published: 32
+ANDROID session second: 707 of 960; app running: yes; screenshots published: 33
 commands taken so far: 74
 stops of the game kept so far: 0
 --- last input commands
@@ -85,18 +85,18 @@ second 663: done: hold 1040 637 6000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 3000: sampled pixels that are not black: 219 of 256 in the OSMesa buffer, 219 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x502 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
-[gl] frames presented: 2900 (3.3 per second over the last 100; the program's clock runs at 0.25 of real time)
 [gl] frames presented: 3000 (2.0 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 3100 (1.5 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-76.0 dev.recomp.ets2
-28.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+64.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.122 : Sector force finished.
 00:03:16.175 : [actor] Initialized at [2657.0;44.0;-1730.7]
@@ -111,9 +111,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:55.695 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:55.695 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-[audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0005 (1.0 is full scale), played through AAudio
 [audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3000 (2.0 per second over the last 100; the program's clock runs at 0.15 of real time)
@@ -125,5 +122,8 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 660 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.109, average level 0.0123 (1.0 is full scale), played through AAudio
 [audio] 670 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.160, average level 0.0353 (1.0 is full scale), played through AAudio
 [audio] 680 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.214, average level 0.0630 (1.0 is full scale), played through AAudio
+[audio] 690 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.331, average level 0.0753 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3100 (1.5 per second over the last 100; the program's clock runs at 0.14 of real time)
+[audio] 700 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.299, average level 0.0591 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
