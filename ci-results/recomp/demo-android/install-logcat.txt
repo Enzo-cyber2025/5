@@ -1,0 +1,16 @@
+11-18 20:12:06.921   223   690 W system_server: Long monitor contention with owner PackageInstaller (284) at void com.android.server.pm.PackageInstallerSession.parseApkAndExtractNativeLibraries()(PackageInstallerSession.java:2705) waiters=0 in int com.android.server.pm.PackageInstallerSession.getInstallerUid() for 1.860s
+11-18 20:12:06.925   223   272 E PackageManager: No required verifiers
+11-18 20:12:06.930   223   272 I PackageManager: Integrity check passed for file:///data/app/vmdl1178217967.tmp
+11-18 20:12:06.975   223   272 E ResilientAtomicFile: 	at com.android.server.pm.PackageManagerService.writeSettingsLPrTEMP(PackageManagerService.java:7347)
+11-18 20:12:06.975   223   272 E ResilientAtomicFile: 	at com.android.server.pm.PackageManagerService.writeSettingsLPrTEMP(PackageManagerService.java:7352)
+11-18 20:12:06.976   223   272 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-18 20:12:06.976   223   272 D PackageManager: Clear ephemeral installer activity
+11-18 20:12:06.978   223   267 E ResilientAtomicFile: 	at com.android.server.pm.PackageManagerService$2.handleMessage(PackageManagerService.java:1513)
+11-18 20:12:06.981   223   272 V BackupManagerService: [UserID:0] restoreAtInstall pkg=dev.recomp.ets2 token=1 restoreSet=0
+11-18 20:12:06.984   223   272 D PackageInstallerSession: Marking session 1178217967 as applied
+11-18 20:12:06.995   813   813 D CarrierSvcBindHelper: onPackageAdded: dev.recomp.ets2
+11-18 20:12:06.995   223   565 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10087, mPackageName='dev.recomp.ets2, mAppProcessToken='null'}
+11-18 20:12:06.995   847   896 D SessionCommitReceiver: Removing PromiseIcon for package: dev.recomp.ets2, install reason: 0, alreadyAddedPromiseIcon: false
+11-18 20:12:07.004   223   251 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
+11-18 20:12:07.010   813   813 D CarrierSvcBindHelper: onPackageModified: dev.recomp.ets2
+11-18 20:12:07.010   601   601 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: dev.recomp.ets2, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
