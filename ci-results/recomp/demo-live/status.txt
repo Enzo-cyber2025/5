@@ -1,4 +1,4 @@
-ANDROID session second: 730 of 960; app running: yes; screenshots published: 34
+ANDROID session second: 752 of 960; app running: yes; screenshots published: 35
 commands taken so far: 74
 stops of the game kept so far: 0
 --- last input commands
@@ -91,11 +91,11 @@ second 663: done: hold 1040 637 6000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-62.9 dev.recomp.ets2
-11.1 dev.recomp.ets2
-11.1 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+68.0 dev.recomp.ets2
+52.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.122 : Sector force finished.
@@ -111,9 +111,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:55.695 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:55.695 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 3000 (2.0 per second over the last 100; the program's clock runs at 0.15 of real time)
-[gl] frame 3000: sampled pixels that are not black: 219 of 256 in the OSMesa buffer, 219 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
-[vk] so far: pipelines created 478, pipeline binds 155343, render passes begun 43894, draws issued 498725, failed calls 0
 [audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
 [audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
 [audio] 650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0112 (1.0 is full scale), played through AAudio
@@ -125,6 +122,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 700 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.299, average level 0.0591 (1.0 is full scale), played through AAudio
 [audio] 710 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.165, average level 0.0245 (1.0 is full scale), played through AAudio
 [audio] 720 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.077, average level 0.0144 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 730 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.144, average level 0.0184 (1.0 is full scale), played through AAudio
+[audio] 740 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.180, average level 0.0252 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 --- crashes reported by Android
