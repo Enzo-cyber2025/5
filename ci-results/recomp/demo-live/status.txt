@@ -1,17 +1,17 @@
-ANDROID session second: 272 of 1440; app running: yes; screenshots published: 13
+ANDROID session second: 294 of 1440; app running: yes; screenshots published: 14
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 240: done: wait 4
-second 240: done: tap 858 310
-second 244: done: wait 4
-second 244: done: tap 526 382
 second 248: done: wait 4
 second 248: done: tap 626 499
 second 268: done: wait 20
 second 268: done: pad 106
+second 276: done: wait 8
+second 277: done: tap 421 419
+second 287: done: wait 10
+second 287: done: tap 421 211
 --- app (logcat)
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_PAD input devices: 1, controller attached: no
@@ -95,36 +95,32 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 251 of 256 in the OSMesa buffer, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 1600 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.45 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+11.1 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:22.803 : [inp] Applying input.look.xinput.gamepad
-00:02:22.804 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:22.804 : [inp] Applying input.gearbox.drive.default
-00:02:22.804 : [inp] Applying input.gearbox.hshifter.default
-00:02:22.804 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:22.804 : [inp] Applying input.menu.xinput.gamepad
-00:02:22.805 : [inp] Applying input.misc.xinput.gamepad
-00:02:22.806 : [inp] Applying input.info.xinput.gamepad
-00:02:23.375 : [inp] Looking for new devices
-00:02:26.435 : [inp] Looking for new devices
-00:02:29.491 : [inp] Looking for new devices
-00:02:32.554 : [inp] Looking for new devices
+00:02:34.988 : [inp] Applying input.steer.xinput.gamepad
+00:02:34.989 : [inp] Applying input.pedals.xinput.gamepad
+00:02:34.989 : [inp] Applying input.clutch.default
+00:02:34.989 : [inp] Applying input.look.xinput.gamepad
+00:02:34.989 : [inp] Applying input.gearbox.updown.xinput.gamepad
+00:02:34.990 : [inp] Applying input.gearbox.drive.default
+00:02:34.990 : [inp] Applying input.gearbox.hshifter.default
+00:02:34.990 : [inp] Applying input.gearbox.hshifter.switch.default
+00:02:34.990 : [inp] Applying input.menu.xinput.gamepad
+00:02:34.991 : [inp] Applying input.misc.xinput.gamepad
+00:02:34.992 : [inp] Applying input.info.xinput.gamepad
+00:02:34.992 : H-shifter HW not detected
 --- runtime, last lines
-[gl] frames presented: 1300 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0522 (1.0 is full scale), played through AAudio
-[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0718 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1400 (5.3 per second over the last 100; the program's clock runs at 0.56 of real time)
 [audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1500 (6.6 per second over the last 100; the program's clock runs at 0.55 of real time)
 [gl] frame 1500: sampled pixels that are not black: 251 of 256 in the OSMesa buffer, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
@@ -135,6 +131,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.399, average level 0.0648 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
 [audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0967 (1.0 is full scale), played through AAudio
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1031 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0942 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.45 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
