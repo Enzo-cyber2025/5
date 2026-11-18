@@ -63,6 +63,39 @@ com som. A 27 é da sessão feita depois da correção da parada (cabine, 12 km/
   mostra `[recomp] library fmod: recompiled, 4272 functions` e
   `calls into recompiled libraries: 181 functions bound, 0 not found`.
 
+### Quanto do código está traduzido (18/11/2026)
+
+Contagem feita pelo `lifter/lift.py` no build (`ci-results/recomp/demo/lift-x64.log`,
+`lift-fmod.log`, `lift-fmodstudio.log`):
+
+| arquivo | funções | instruções x86-64 | traduzidas | sem tradução |
+|---|---|---|---|---|
+| `eurotrucks2.exe` | 91.794 | 4.245.096 | 4.245.096 (100%) | 0 |
+| `fmod.dll` | 4.272 | 305.146 | 305.146 (100%) | 0 |
+| `fmodstudio.dll` | 4.999 | 293.257 | 293.257 (100%) | 0 |
+
+As últimas a entrar foram as instruções vetoriais largas (AVX, AVX2, FMA, AVX-512 com registradores
+de máscara, BMI2): 932 no jogo, 454 no `fmodstudio.dll` e 3.024 no `fmod.dll`. São caminhos que os
+programas escolhem quando o processador anuncia essas extensões. O `cpuid` deste runtime não as
+anuncia, então esses caminhos normalmente não são executados; agora, se forem, existe código ARM
+para eles em vez de uma parada.
+
+"Traduzida" quer dizer que existe código C para a instrução. Que esse código faz o mesmo que o
+original é o que os testes medem: `t13_avx`, `t14_avx2` e `t15_avx512` (2.033 casos, cada um com
+48 ou 68 entradas, incluindo NaN, infinitos e denormais) executam cada forma no processador e
+comparam com o recompilado. Esses três são programas de teste, não o jogo. Como poucas máquinas têm
+AVX-512, a saída do processador fica gravada em `tests/ref/` e é usada quando a máquina não tem as
+instruções. Um ponto fica fora da comparação: quando um produto escalar (`dpps`) recebe mais de um
+NaN, qual deles aparece no resultado depende do processador; os testes tiram os NaN dessas entradas.
+
+### Arquivos do jogo: por que não vão dentro do APK
+
+Os dados do demo têm 6,2 GB (só o `base.scs` tem 6.143.823.061 bytes); o instalador oficial, já
+comprimido com LZMA2, tem 5.965.775.665 bytes. Um APK é um arquivo ZIP e o Android recusa APK em
+ZIP64 (`ApkSigningBlockUtils`: "ZIP64 APK not supported"), o que limita um APK a 4 GiB. Não cabe.
+Por isso o app baixa o instalador do servidor da SCS na primeira abertura e extrai sozinho; depois
+disso não usa rede. Nada precisa ser copiado à mão.
+
 ### Driver do sistema e Xclipse
 
 O app não leva driver de vídeo. `runtime/gl_host.c` abre o `libvulkan.so` do aparelho e o zink escolhe
