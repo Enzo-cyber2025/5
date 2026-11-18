@@ -33,13 +33,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tools
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq glslang-tools mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb wine wine64 imagemagick >/dev/null
-          pip install --quiet capstone==5.0.6 ziglang==0.13.0
+          # every part has a time limit and is tried again: on 2026-11-18 this step stood still until the job was cancelled
+          for n in 1 2 3; do sudo timeout 240 apt-get update -qq && break; sleep 10; done
+          for n in 1 2 3; do sudo timeout 600 apt-get install -y -qq glslang-tools mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb wine wine64 imagemagick >/dev/null && break; sleep 10; done
+          timeout 600 pip install --quiet capstone==5.0.6 ziglang==0.13.0
           ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -1)"
           echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"; echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
           VK_ICD_FILENAMES="$ICD" vulkaninfo --summary 2>/dev/null | grep -E "deviceName|driverInfo|apiVersion" | head -4 || true
-          WINEDEBUG=-all wineboot -i >/dev/null 2>&1 || true
+          WINEDEBUG=-all timeout 300 wineboot -i >/dev/null 2>&1 || true
+          timeout 60 wineserver -k >/dev/null 2>&1 || true
       - name: Build the Windows program
         run: bash recomp/tests/gfx/build_guest.sh "$RUNNER_TEMP/gfx"
       - name: Run the ORIGINAL (x86 machine code natively, and under Wine)
