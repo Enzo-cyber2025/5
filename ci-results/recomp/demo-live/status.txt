@@ -1,17 +1,17 @@
-ANDROID session second: 705 of 1440; app running: yes; screenshots published: 32
-commands taken so far: 58
+ANDROID session second: 727 of 1440; app running: yes; screenshots published: 33
+commands taken so far: 69
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 510: done: wait 12
-second 510: done: tap 646 685
-second 522: done: wait 12
 second 522: done: tap 640 683
 second 534: done: wait 12
 second 534: done: tap 646 685
 second 546: done: wait 12
 second 607: done: wait 60
+second 720: done: tap 56 34
+second 724: done: wait 4
+second 724: done: tap 1236 518
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -101,11 +101,11 @@ RECOMP_FRAMES 3000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-56.0 dev.recomp.ets2
-52.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+66.6 dev.recomp.ets2
+48.1 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.556 : Sector force finished.
@@ -121,8 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:58.871 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:58.871 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3000 (2.8 per second over the last 100; the program's clock runs at 0.19 of real time)
 [gl] frame 3000: sampled pixels that are not black: 126 of 256 in the OSMesa buffer, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 565, pipeline binds 151267, render passes begun 44884, draws issued 457199, failed calls 0
 [audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
@@ -135,6 +133,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 680 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
 [audio] 690 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0008 (1.0 is full scale), played through AAudio
 [audio] 700 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 710 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[audio] 720 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      24 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
