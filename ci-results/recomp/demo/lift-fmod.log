@@ -1,13 +1,10 @@
 {
  "functions": 4272,
- "functions_fully_translated": 4244,
+ "functions_fully_translated": 4272,
  "instructions": 305146,
- "instructions_translated": 304563,
- "translated_pct": 99.8089,
+ "instructions_translated": 305146,
+ "translated_pct": 100.0,
  "jump_tables_recovered": 122,
  "indirect_jumps_unresolved": 60
 }
-unsupported: {'vshufps': 72, 'vbroadcastss': 50, 'vcvtdq2ps': 50, 'vfmadd231ps': 49, 'vblendps': 46, 'vpermps': 36, 'vperm2f128': 32, 'vextractf128': 27, 'vinsertf128': 26, 'vpbroadcastq': 22, 'vpmovsxwd': 22, 'vpermd': 21, 'vpbroadcastd': 17, 'vdpps': 16, 'vfmsub231ps': 12, 'vpermilps': 8, 'vmaskmovps': 8, 'vgatherdps': 7, 'vpblendd': 7, 'vinserti128': 6, 'vmovups': 6, 'vcmpgtps': 4, 'vinserti64x4': 4, 'vpaddq': 4, 'kandw': 4}
-unsupported, with operands: {'vshufps ymm,ymm,ymm,imm': 72, 'vbroadcastss ymm,m32': 49, 'vcvtdq2ps ymm,ymm': 49, 'vblendps ymm,ymm,ymm,imm': 46, 'vfmadd231ps ymm,ymm,ymm': 37, 'vperm2f128 ymm,ymm,ymm,imm': 30, 'vinsertf128 ymm,ymm,xmm,imm': 25, 'vpermps ymm,ymm,m256': 24, 'vpmovsxwd ymm,xmm': 22, 'vpermd ymm,ymm,ymm': 18, 'vdpps ymm,ymm,ymm,imm': 16, 'vextractf128 xmm,ymm,imm': 15, 'vextractf128 m128,ymm,imm': 12, 'vpermps ymm,ymm,ymm': 12, 'vpbroadcastq ymm,xmm': 12, 'vfmadd231ps ymm,ymm,m256': 11, 'vpbroadcastd ymm,xmm': 9, 'vpbroadcastq ymm,m64': 8, 'vfmsub231ps ymm,ymm,m256': 7, 'vpermilps ymm,ymm,ymm': 6, 'vinserti128 ymm,ymm,xmm,imm': 6, 'vpbroadcastd ymm,m32': 6, 'vpblendd xmm,xmm,xmm,imm': 6, 'vgatherdps ymm,m256,ymm': 5, 'vfmsub231ps ymm,ymm,ymm': 5, 'vmaskmovps ymm,ymm,m256': 4, 'vmaskmovps m256,ymm,ymm': 4, 'vinserti64x4 zmm,zmm,ymm,imm': 4, 'vpaddq zmm,zmm,zmm': 4, 'kandw k,k,k': 4, 'vgatherdpd ymm,m256,ymm': 3, 'vmovups m512,zmm': 3, 'vcmpgtps ymm,ymm,ymm': 2, 'vpermilps ymm,ymm,m256': 2, 'vcvtps2dq ymm,ymm': 2, 'vpbroadcastq zmm,rax': 2, 'vpbroadcastd zmm,eax': 2, 'vpaddd zmm,zmm,zmm': 2, 'vpermd zmm,zmm,zmm': 2, 'kxnorw k,k,k': 2, 'vgatherdps zmm,k,m512': 2, 'vperm2f128 ymm,ymm,m256,imm': 2, 'vmovups zmm,m512': 2, 'vcmpgtps k,zmm,zmm': 2, 'vcmpleps k,zmm,zmm': 2, 'vaddps zmm,k,zmm,zmm': 2, 'vsubps zmm,k,zmm,zmm': 2, 'vextracti128 xmm,ymm,imm': 1, 'shlx r14d,eax,edx': 1, 'sarx r,rax,rcx': 1, 'sarx rsi,rax,rcx': 1, 'vmovdqu32 zmm,m512': 1, 'vbroadcastss zmm,xmm': 1, 'vextracti64x4 ymm,zmm,imm': 1, 'vpsrld zmm,zmm,imm': 1, 'vcvtdq2ps zmm,zmm': 1, 'vmulps zmm,zmm,zmm': 1, 'vsubps zmm,zmm,zmm': 1, 'vfmadd231ps zmm,zmm,zmm': 1, 'vextracti32x4 xmm,zmm,imm': 1, 'vinsertf128 ymm,ymm,m128,imm': 1, 'vpermd ymm,ymm,m256': 1, 'vperm2i128 ymm,ymm,ymm,imm': 1, 'vpblendd ymm,ymm,ymm,imm': 1, 'vpgatherdd ymm,m256,ymm': 1, 'vmovups zmm,zmm': 1}
-functions with an unsupported instruction: ['180006c10:65', '180007580:7', '180007770:21', '1800087f0:4', '180009ba0:2', '180009c20:17', '18000a540:25', '18000a8a0:27', '18000aa30:8', '18000ac20:43', '18005c550:20', '18005ca90:28', '18005cc90:6', '18005cd90:36', '18005cf60:7', '180065070:35', '1800657a0:3', '1800814b0:36', '1801175a0:18', '180117b20:21', '180117e40:14', '180118120:14', '1801184f0:8', '180118790:30', '180118e40:43', '180119190:15', '1801194f0:18', '1801199e0:12']
 lift exit 0
