@@ -37,4 +37,13 @@ for arch in x64; do
   cp "$RUNNER_TEMP/lift-${arch}/report.json" "$OUT/report-${arch}.json" 2>/dev/null || true
   head -c 4000 "$OUT/report-${arch}.json" 2>/dev/null
 done
+# The game's own libraries that are recompiled into the same binary (see demo_libs.sh): the same count, with the
+# full list of what is not translated (the build log keeps only the first twelve names).
+for lib in fmod fmodstudio; do
+  f="demo-exe/$lib.dll"
+  [ -f "$f" ] || { echo "library $lib.dll: not among the extracted files" > "$OUT/lift-$lib.log"; continue; }
+  python3 recomp/lifter/lift.py "$f" --out "$RUNNER_TEMP/lift-$lib" --stats-only > "$OUT/lift-$lib.log" 2> "$OUT/lift-$lib.err"
+  echo "lift exit $?" | tee -a "$OUT/lift-$lib.log"
+  grep -E '"(functions|instructions|instructions_translated|translated_pct)"|^unsupported' "$OUT/lift-$lib.log" | cut -c1-3000
+done
 exit 0

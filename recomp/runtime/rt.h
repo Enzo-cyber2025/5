@@ -39,6 +39,9 @@ typedef struct CPU {
   double st[8];
   uint16_t fcw, fsw;
   uint8_t ftop;
+  /* AVX: bits 128..255 of ymm0..ymm15. Instructions in the VEX encoding clear them when they write an xmm
+   * register; the older SSE encodings leave them alone. */
+  XMM xh[16];
 } CPU;
 
 typedef void (*rt_fn)(CPU *);
@@ -329,7 +332,15 @@ RT_INLINE int64_t f32_to_i64_rne(float a) { return f64_to_i64_rne((double)a); }
 
 RT_INLINE int f32_cmp(float a, float b, int pred) {
   int un = (a != a) || (b != b);
-  switch (pred & 7) {
+  switch (pred & 15) {
+    case 8: return un || a == b;
+    case 9: return un || a < b;
+    case 10: return un || a <= b;
+    case 11: return 0;
+    case 12: return !un && a != b;
+    case 13: return !un && a >= b;
+    case 14: return !un && a > b;
+    case 15: return 1;
     case 0: return !un && a == b;
     case 1: return !un && a < b;
     case 2: return !un && a <= b;
@@ -337,12 +348,21 @@ RT_INLINE int f32_cmp(float a, float b, int pred) {
     case 4: return un || a != b;
     case 5: return un || !(a < b);
     case 6: return un || !(a <= b);
-    default: return !un;
+    case 7: return !un;
+    default: return 0;
   }
 }
 RT_INLINE int f64_cmp(double a, double b, int pred) {
   int un = (a != a) || (b != b);
-  switch (pred & 7) {
+  switch (pred & 15) {
+    case 8: return un || a == b;
+    case 9: return un || a < b;
+    case 10: return un || a <= b;
+    case 11: return 0;
+    case 12: return !un && a != b;
+    case 13: return !un && a >= b;
+    case 14: return !un && a > b;
+    case 15: return 1;
     case 0: return !un && a == b;
     case 1: return !un && a < b;
     case 2: return !un && a <= b;
@@ -350,7 +370,8 @@ RT_INLINE int f64_cmp(double a, double b, int pred) {
     case 4: return un || a != b;
     case 5: return un || !(a < b);
     case 6: return un || !(a <= b);
-    default: return !un;
+    case 7: return !un;
+    default: return 0;
   }
 }
 
@@ -464,5 +485,84 @@ RT_INLINE uint32_t x_movmskps(XMM b) { return (b.d[0] >> 31) | ((b.d[1] >> 31) <
 RT_INLINE uint32_t x_movmskpd(XMM b) { return (uint32_t)(b.q[0] >> 63) | ((uint32_t)(b.q[1] >> 63) << 1); }
 RT_INLINE uint32_t x_pmovmskb(XMM b) { uint32_t m = 0; XLOOP(16) m |= (uint32_t)(b.b[i] >> 7) << i; return m; }
 RT_INLINE XMM x_zero(void) { XMM r; r.q[0] = 0; r.q[1] = 0; return r; }
+
+/* ---- FMA3: a*b+c rounded once. mode bit 0: the product is negated; bit 1: c is subtracted.
+ * NaN operands: the first NaN in the order a, b, c comes back quieted (also for infinity times zero plus a quiet
+ * NaN, where ARM's own instruction would give the default NaN); an invalid operation gives the default NaN. */
+RT_INLINE double f64_fma(double a, double b, double c, int mode) {
+  if (__builtin_expect(f64_isnan(a) || f64_isnan(b) || f64_isnan(c), 0)) {
+    if (f64_isnan(a)) return u2d(d2u(a) | F64_QNAN_BIT);
+    if (f64_isnan(b)) return u2d(d2u(b) | F64_QNAN_BIT);
+    return u2d(d2u(c) | F64_QNAN_BIT);
+  }
+  double r = __builtin_fma((mode & 1) ? -a : a, b, (mode & 2) ? -c : c);
+  return f64_isnan(r) ? u2d(F64_DEFNAN) : r;
+}
+RT_INLINE float f32_fma(float a, float b, float c, int mode) {
+  if (__builtin_expect(f32_isnan(a) || f32_isnan(b) || f32_isnan(c), 0)) {
+    if (f32_isnan(a)) return u2f(f2u(a) | F32_QNAN_BIT);
+    if (f32_isnan(b)) return u2f(f2u(b) | F32_QNAN_BIT);
+    return u2f(f2u(c) | F32_QNAN_BIT);
+  }
+  float r = __builtin_fmaf((mode & 1) ? -a : a, b, (mode & 2) ? -c : c);
+  return f32_isnan(r) ? u2f(F32_DEFNAN) : r;
+}
+RT_INLINE XMM x_fmapd(XMM a, XMM b, XMM c, int mode) { XMM r; XLOOP(2) r.pd[i] = f64_fma(a.pd[i], b.pd[i], c.pd[i], mode); return r; }
+RT_INLINE XMM x_fmaps(XMM a, XMM b, XMM c, int mode) { XMM r; XLOOP(4) r.f[i] = f32_fma(a.f[i], b.f[i], c.f[i], mode); return r; }
+
+/* ---- SSE4.2 string compares (pcmpistri, pcmpistrm, pcmpestri, pcmpestrm).
+ * a is the first operand, b the second; la and lb are the lengths in elements, or -1 to stop at the first zero.
+ * Returns the result mask ("IntRes2"); *fl gets cf (bit 0), zf (1), sf (2), of (3). */
+RT_INLINE int rt_pcmplen(int64_t v, int imm) { int n = (imm & 1) ? 8 : 16; if (v < 0) v = -v; return v > n || v < 0 ? n : (int)v; }
+RT_INLINE uint32_t rt_pcmpstr(XMM a, XMM b, int la, int lb, int imm, uint32_t *fl) {
+  int wide = imm & 1, n = wide ? 8 : 16;
+  int32_t ea[16], eb[16];
+  for (int i = 0; i < n; i++) {
+    if (wide) { ea[i] = (imm & 2) ? (int32_t)a.sw[i] : (int32_t)a.w[i]; eb[i] = (imm & 2) ? (int32_t)b.sw[i] : (int32_t)b.w[i]; }
+    else { ea[i] = (imm & 2) ? (int32_t)a.sb[i] : (int32_t)a.b[i]; eb[i] = (imm & 2) ? (int32_t)b.sb[i] : (int32_t)b.b[i]; }
+  }
+  if (la < 0) { for (la = 0; la < n && ea[la]; la++) {} }
+  if (lb < 0) { for (lb = 0; lb < n && eb[lb]; lb++) {} }
+  uint32_t r = 0;
+  switch ((imm >> 2) & 3) {
+    case 0:                                             /* equal any: is b[i] one of the elements of a */
+      for (int i = 0; i < lb; i++) for (int j = 0; j < la; j++) if (ea[j] == eb[i]) { r |= 1u << i; break; }
+      break;
+    case 1:                                             /* ranges: is b[i] inside one of the pairs of a */
+      for (int i = 0; i < lb; i++) for (int j = 0; j + 1 < la; j += 2) if (eb[i] >= ea[j] && eb[i] <= ea[j + 1]) { r |= 1u << i; break; }
+      break;
+    case 2:                                             /* equal each: same position; past both ends counts as equal */
+      for (int i = 0; i < n; i++) {
+        int va = i < la, vb = i < lb;
+        if ((va && vb) ? (ea[i] == eb[i]) : (!va && !vb)) r |= 1u << i;
+      }
+      break;
+    default:                                            /* equal ordered: does a start at b[i] */
+      for (int i = 0; i < n; i++) {
+        int ok = 1;
+        for (int j = 0; j < n - i && ok; j++) {
+          if (j >= la) break;                           /* the rest of a is past its end: matches */
+          if (i + j >= lb || ea[j] != eb[i + j]) ok = 0;
+        }
+        if (ok) r |= 1u << i;
+      }
+      break;
+  }
+  uint32_t all = n == 16 ? 0xFFFFu : 0xFFu;
+  if ((imm & 0x30) == 0x10) r ^= all;
+  else if ((imm & 0x30) == 0x30) r ^= lb >= n ? all : ((1u << lb) - 1);
+  *fl = (r != 0) | ((uint32_t)(lb < n) << 1) | ((uint32_t)(la < n) << 2) | ((r & 1) << 3);
+  return r;
+}
+RT_INLINE uint32_t rt_pcmpidx(uint32_t r, int imm) {
+  if (!r) return (imm & 1) ? 8 : 16;
+  return (imm & 0x40) ? 31u - (uint32_t)__builtin_clz(r) : (uint32_t)__builtin_ctz(r);
+}
+RT_INLINE XMM rt_pcmpmask(uint32_t r, int imm) {
+  XMM m; m.q[0] = 0; m.q[1] = 0;
+  if (!(imm & 0x40)) { m.q[0] = r; return m; }
+  if (imm & 1) { XLOOP(8) m.w[i] = (r >> i) & 1 ? 0xFFFF : 0; } else { XLOOP(16) m.b[i] = (r >> i) & 1 ? 0xFF : 0; }
+  return m;
+}
 
 #endif

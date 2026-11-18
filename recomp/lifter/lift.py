@@ -38,6 +38,7 @@ for _i in range(16):
 for _i, _n in enumerate(["ah", "ch", "dh", "bh"]):
     REGS[_n] = (_i, 1, True)
 XMMS = {"xmm%d" % i: i for i in range(16)}
+YMMS = {"ymm%d" % i: i for i in range(16)}
 
 CC = {
     "o": "of", "no": "!of", "b": "cf", "ae": "!cf", "e": "zf", "ne": "!zf",
@@ -78,6 +79,14 @@ for _op in ("add", "sub", "mul", "div", "min", "max"):
 SCALAR_UN = {"sqrtss": ("f", "LDF32", "f32_sqrt"), "sqrtsd": ("pd", "LDF64", "f64_sqrt"),
              "rcpss": ("f", "LDF32", "f32_rcp"), "rsqrtss": ("f", "LDF32", "f32_rsqrt")}
 CMP_PRED = ["eq", "lt", "le", "unord", "neq", "nlt", "nle", "ord"]
+# the VEX encodings take 32 predicates; 16..31 differ from 0..15 only in which NaNs raise an exception flag
+CMP_PRED_VEX = CMP_PRED + ["eq_uq", "nge", "ngt", "false", "neq_oq", "ge", "gt", "true",
+                           "eq_os", "lt_oq", "le_oq", "unord_s", "neq_us", "nlt_uq", "nle_uq", "ord_s",
+                           "eq_us", "nge_uq", "ngt_uq", "false_os", "neq_os", "ge_oq", "gt_oq", "true_us"]
+# VEX forms whose first operand is an xmm register that is only read
+VEX_NOWRITE = {"comiss", "ucomiss", "comisd", "ucomisd", "pcmpistri", "pcmpestri", "pcmpistrm", "pcmpestrm"}
+FULL_MOVES = {"movaps", "movups", "movapd", "movupd", "movdqa", "movdqu", "lddqu", "movntdq", "movntps", "movntpd"}
+X_DST = 99          # stand-in register number: the local variable `vd` of a VEX form
 APPROX = {"rcpss", "rsqrtss", "rcpps", "rsqrtps"}
 NOPS = {"nop", "endbr64", "pause", "lfence", "mfence", "sfence", "prefetch", "prefetchw", "prefetchnta",
         "prefetcht0", "prefetcht1", "prefetcht2", "emms", "fnop", "wait"}
@@ -85,6 +94,13 @@ NOPS = {"nop", "endbr64", "pause", "lfence", "mfence", "sfence", "prefetch", "pr
 
 class Unsupported(Exception):
     pass
+
+
+class FakeDst:
+    """Stands for the destination of a VEX form while the handler of the two-operand SSE form writes it."""
+    type = X86_OP_REG
+    size = 16
+    reg = -1
 
 
 class Lifter:
@@ -256,18 +272,20 @@ class Lifter:
 
     # ---------------------------------------------------------------- operands
     def reg(self, rid):
+        if rid == -1:
+            return ("xmm", X_DST)
         r = self._regcache.get(rid)
         if r is None:
             name = self.md.reg_name(rid)
             r = REGS.get(name)
             if r is None:
-                r = ("xmm", XMMS[name]) if name in XMMS else ("?", name)
+                r = ("xmm", XMMS[name]) if name in XMMS else (("ymm", YMMS[name]) if name in YMMS else ("?", name))
             self._regcache[rid] = r
         return r
 
     def gpr(self, rid):
         r = self.reg(rid)
-        if r[0] in ("xmm", "?"):
+        if r[0] in ("xmm", "ymm", "?"):
             raise Unsupported("register %s" % (r[1],))
         return r
 
@@ -296,6 +314,20 @@ class Lifter:
 
     def is_xmm(self, op):
         return op.type == X86_OP_REG and self.reg(op.reg)[0] == "xmm"
+
+    def is_ymm(self, op):
+        return (op.type == X86_OP_REG and self.reg(op.reg)[0] == "ymm") or (op.type == X86_OP_MEM and op.size == 32)
+
+    def y256(self, op):
+        """(low half, high half) of a 256-bit source: ymm register or memory at `ea`."""
+        if op.type == X86_OP_REG:
+            r = self.reg(op.reg)
+            if r[0] != "ymm":
+                raise Unsupported("ymm operand expected")
+            return "c->x[%d]" % r[1], "c->xh[%d]" % r[1]
+        if op.type == X86_OP_MEM and op.size == 32:
+            return "LDX(ea)", "LDX(ea+16)"
+        raise Unsupported("ymm source")
 
     @staticmethod
     def reg_rd(r):
@@ -424,11 +456,139 @@ class Lifter:
         o = I.operands
         self.targets = []
         self.falls = True
+        self.cmpmask = 7
         h = getattr(self, "i_" + mn, None)
         if h is None:
-            h = self.generic(mn)
+            if mn[0] == "v" and len(mn) > 3:
+                h = self.vex
+            else:
+                h = self.generic(mn)
         lines = h(mn, o)
         return lines, self.falls, self.targets
+
+    # ---- AVX: the VEX encodings of the SSE instructions, and FMA3
+    def vex(self, mn, o):
+        if mn.startswith("vf") and mn[-2:] in ("sd", "ss", "pd", "ps") and mn[-5:-2] in ("132", "213", "231"):
+            return self.fma(mn, o)
+        base = mn[1:]
+        if base.startswith("cmp") and base[-2:] in ("ss", "sd", "ps", "pd") and base[3:-2] in CMP_PRED_VEX:
+            h = self.x_cmpalias
+        else:
+            h = getattr(self, "i_" + base, None)
+            if h is None:
+                try:
+                    h = self.generic(base)
+                except Unsupported:
+                    raise Unsupported(mn)
+        if h in (self.i_jcc, self.i_setcc, self.i_cmovcc) or base in NOPS:
+            raise Unsupported(mn)
+        self.cmpmask = 31
+        if any(self.is_ymm(x) for x in o):
+            return self.vex256(mn, base, o)
+        if not o or not self.is_xmm(o[0]) or base in VEX_NOWRITE:
+            # stores, moves to an integer register, compares: nothing above bit 127 changes
+            lines = h(base, o)
+            if base in ("pcmpistrm", "pcmpestrm"):
+                lines = lines + ["c->xh[0]=x_zero();"]
+            return lines
+        d = self.xmm(o[0])
+        nreg = sum(1 for x in o if x.type != X86_OP_IMM)
+        fake = FakeDst()
+        if (base in PACKED_SHIFT or base in ("pslldq", "psrldq")) and o[-1].type == X86_OP_IMM:
+            if len(o) != 3:
+                raise Unsupported(mn)
+            first, ops = "c->x[%d]" % self.xmm(o[1]), [fake, o[2]]            # vpsrlq dst, src, count
+        elif nreg == 3:
+            first, ops = "c->x[%d]" % self.xmm(o[1]), [fake] + list(o[2:])    # vaddsd dst, src1, src2
+        elif nreg == 2:
+            first, ops = "c->x[%d]" % d, [fake] + list(o[1:])                 # vmovaps dst, src
+        else:
+            raise Unsupported(mn)
+        body = "".join(h(base, ops))
+        if "c->x[%d]" % X_DST not in body:
+            raise Unsupported(mn)
+        # the sources are read before the destination is written, so dst may be the same register as a source
+        return ["XMM vd=%s;{%s}c->x[%d]=vd;c->xh[%d]=x_zero();" % (first, body.replace("c->x[%d]" % X_DST, "vd"), d, d)]
+
+    def vex256(self, mn, base, o):
+        """The 256-bit forms that work on each 128-bit half by itself."""
+        pre = ""
+        for x in o:
+            if x.type == X86_OP_MEM:
+                pre = "uint64_t ea=%s;" % self.ea(x)
+        def dst():
+            r = self.reg(o[0].reg) if o[0].type == X86_OP_REG else None
+            if not r or r[0] != "ymm":
+                raise Unsupported(mn)
+            return r[1]
+        if base in FULL_MOVES and len(o) == 2:
+            if o[0].type == X86_OP_MEM:
+                lo, hi = self.y256(o[1])
+                if o[0].mem.base == X86_REG_RIP:
+                    self.flags.add("ripwrite")
+                return [pre + "STX(ea,%s);STX(ea+16,%s);" % (lo, hi)]
+            lo, hi = self.y256(o[1])
+            return [pre + "XMM vl=%s,vh=%s;c->x[%d]=vl;c->xh[%d]=vh;" % (lo, hi, dst(), dst())]
+        if base in PACKED_BIN and len(o) == 3 and base not in APPROX:
+            alo, ahi = self.y256(o[1])
+            blo, bhi = self.y256(o[2])
+            fn = PACKED_BIN[base]
+            return [pre + "XMM vl=%s(%s,%s),vh=%s(%s,%s);c->x[%d]=vl;c->xh[%d]=vh;" % (fn, alo, blo, fn, ahi, bhi, dst(), dst())]
+        if base in PACKED_SHIFT and len(o) == 3 and o[2].type == X86_OP_IMM:
+            alo, ahi = self.y256(o[1])
+            n = o[2].imm & 0xFF
+            return [pre + "XMM vl=x_%s(%s,%dull),vh=x_%s(%s,%dull);c->x[%d]=vl;c->xh[%d]=vh;" % (base, alo, n, base, ahi, n, dst(), dst())]
+        if base in PACKED_IMM1 and len(o) == 3:
+            alo, ahi = self.y256(o[1])
+            fn, n = PACKED_IMM1[base], o[2].imm & 0xFF
+            return [pre + "XMM vl=%s(%s,%d),vh=%s(%s,%d);c->x[%d]=vl;c->xh[%d]=vh;" % (fn, alo, n, fn, ahi, n, dst(), dst())]
+        if base in ("pmovmskb", "movmskps", "movmskpd") and len(o) == 2:
+            lo, hi = self.y256(o[1])
+            sh = {"pmovmskb": 16, "movmskps": 4, "movmskpd": 2}[base]
+            return [self.wr(o[0], "(uint32_t)(x_%s(%s)|(x_%s(%s)<<%d))" % (base, lo, base, hi, sh))]
+        raise Unsupported(mn)
+
+    def i_vzeroupper(self, mn, o):
+        return ["for(int i=0;i<16;i++)c->xh[i]=x_zero();"]
+
+    def i_vzeroall(self, mn, o):
+        return ["for(int i=0;i<16;i++){c->x[i]=x_zero();c->xh[i]=x_zero();}"]
+
+    def fma(self, mn, o):
+        """vf[n]m{add,sub}{132,213,231}{sd,ss,pd,ps}: one rounding for a*b+c."""
+        kind, form, op = mn[-2:], mn[-5:-2], mn[2:-5]
+        if op not in ("madd", "msub", "nmadd", "nmsub") or len(o) != 3:
+            raise Unsupported(mn)
+        mode = (1 if op[0] == "n" else 0) | (2 if op.endswith("sub") else 0)
+        if any(self.is_ymm(x) for x in o):
+            raise Unsupported(mn)
+        d, s1 = self.xmm(o[0]), self.xmm(o[1])
+        if kind in ("sd", "ss"):
+            fld, ld, ty, fn = ("pd", "LDF64", "double", "f64_fma") if kind == "sd" else ("f", "LDF32", "float", "f32_fma")
+            x = ["c->x[%d].%s[0]" % (d, fld), "c->x[%d].%s[0]" % (s1, fld), self.xscalar(o[2], fld, ld)]
+        else:
+            ty, fn = "XMM", "x_fma" + kind
+            x = ["c->x[%d]" % d, "c->x[%d]" % s1, self.x128(o[2])]
+        a, b, cc = {"132": (0, 2, 1), "213": (1, 0, 2), "231": (1, 2, 0)}[form]
+        res = "%s(v%d,v%d,v%d,%d)" % (fn, a, b, cc, mode)
+        store = "c->x[%d].%s[0]=%s;" % (d, fld, res) if kind in ("sd", "ss") else "c->x[%d]=%s;" % (d, res)
+        return ["%s v0=%s,v1=%s,v2=%s;%sc->xh[%d]=x_zero();" % (ty, x[0], x[1], x[2], store, d)]
+
+    # ---- SSE4.2 string compares
+    def pcmpstr(self, mn, o):
+        imm = o[2].imm & 0xFF
+        a, b = "c->x[%d]" % self.xmm(o[0]), self.x128(o[1])
+        if mn[4] == "e":
+            w = 8 if (self.I.rex & 8) else 4
+            la = "rt_pcmplen((%s)c->r[0],%d)" % (ST[w], imm)
+            lb = "rt_pcmplen((%s)c->r[2],%d)" % (ST[w], imm)
+        else:
+            la = lb = "-1"
+        out = "c->r[1]=rt_pcmpidx(m,%d);" % imm if mn[-1] == "i" else "c->x[0]=rt_pcmpmask(m,%d);" % imm
+        return ["uint32_t fl;XMM va=%s,vb=%s;uint32_t m=rt_pcmpstr(va,vb,%s,%s,%d,&fl);%s"
+                "cf=fl&1;zf=(fl>>1)&1;sf=(fl>>2)&1;of=(fl>>3)&1;af=0;pf=0;" % (a, b, la, lb, imm, out)]
+
+    i_pcmpistri = i_pcmpistrm = i_pcmpestri = i_pcmpestrm = pcmpstr
 
     def generic(self, mn):
         if mn in NOPS:
@@ -984,7 +1144,10 @@ class Lifter:
 
     def x_imm2(self, mn, o):
         d = self.xmm(o[0])
-        return ["c->x[%d]=%s(c->x[%d],%s,%d);" % (d, PACKED_IMM2[mn], d, self.x128(o[1]), o[2].imm & 0xFF)]
+        imm = o[2].imm & 0xFF
+        if mn in ("cmpps", "cmppd"):
+            imm &= self.cmpmask
+        return ["c->x[%d]=%s(c->x[%d],%s,%d);" % (d, PACKED_IMM2[mn], d, self.x128(o[1]), imm)]
 
     def x_shift(self, mn, o):
         d = self.xmm(o[0])
@@ -1015,19 +1178,19 @@ class Lifter:
         return ["double b=%s;c->x[%d].q[0]=f64_cmp(c->x[%d].pd[0],b,%d)?~0ull:0;" % (self.xscalar(o[1], "pd", "LDF64"), d, d, pred)]
 
     def x_cmpalias(self, mn, o):
-        kind, pred = mn[-2:], CMP_PRED.index(mn[3:-2])
+        kind, pred = mn[-2:], CMP_PRED_VEX.index(mn[3:-2])
         if kind in ("ss", "sd"):
             return self.cmp_scalar(o, kind, pred)
         d = self.xmm(o[0])
         return ["c->x[%d]=x_cmp%s(c->x[%d],%s,%d);" % (d, kind, d, self.x128(o[1]), pred)]
 
     def i_cmpss(self, mn, o):
-        return self.cmp_scalar(o, "ss", o[2].imm & 7)
+        return self.cmp_scalar(o, "ss", o[2].imm & self.cmpmask)
 
     def i_cmpsd(self, mn, o):
         if not self.is_xmm(o[0]):
             return self.string(mn, o)
-        return self.cmp_scalar(o, "sd", o[2].imm & 7)
+        return self.cmp_scalar(o, "sd", o[2].imm & self.cmpmask)
 
     def movfull(self, mn, o):
         if self.is_xmm(o[0]):
