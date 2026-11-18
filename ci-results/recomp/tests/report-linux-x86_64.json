@@ -1,10 +1,10 @@
 {
  "tag": "linux-x86_64",
  "machine": "x86_64",
- "programs": 72,
- "identical": 72,
- "output_bytes_compared": 246306,
- "instructions_translated": 475026,
+ "programs": 78,
+ "identical": 78,
+ "output_bytes_compared": 370548,
+ "instructions_translated": 606682,
  "references": [
   "native",
   "wine"
@@ -323,6 +323,32 @@
    }
   },
   {
+   "variant": "clang-O0",
+   "test": "t13_avx",
+   "ok": true,
+   "functions": 727,
+   "instructions": 22527,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 20707,
+    "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    }
+   }
+  },
+  {
    "variant": "clang-O2",
    "test": "t01_int",
    "ok": true,
@@ -631,6 +657,32 @@
      "identical": true,
      "bytes": 49,
      "sha256": "e6e64593cde70758d6964c57e61b4b737b6f81e46918d313ca2fac30eec91977"
+    }
+   }
+  },
+  {
+   "variant": "clang-O2",
+   "test": "t13_avx",
+   "ok": true,
+   "functions": 706,
+   "instructions": 23787,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 20707,
+    "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
     }
    }
   },
@@ -947,6 +999,32 @@
    }
   },
   {
+   "variant": "clang-Os",
+   "test": "t13_avx",
+   "ok": true,
+   "functions": 709,
+   "instructions": 19825,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 20707,
+    "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    }
+   }
+  },
+  {
    "variant": "gcc-O0",
    "test": "t01_int",
    "ok": true,
@@ -1255,6 +1333,32 @@
      "identical": true,
      "bytes": 49,
      "sha256": "e6e64593cde70758d6964c57e61b4b737b6f81e46918d313ca2fac30eec91977"
+    }
+   }
+  },
+  {
+   "variant": "gcc-O0",
+   "test": "t13_avx",
+   "ok": true,
+   "functions": 727,
+   "instructions": 24077,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 20707,
+    "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
     }
    }
   },
@@ -1571,6 +1675,32 @@
    }
   },
   {
+   "variant": "gcc-O2",
+   "test": "t13_avx",
+   "ok": true,
+   "functions": 725,
+   "instructions": 20207,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 20707,
+    "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    }
+   }
+  },
+  {
    "variant": "gcc-O3",
    "test": "t01_int",
    "ok": true,
@@ -1879,6 +2009,32 @@
      "identical": true,
      "bytes": 49,
      "sha256": "e6e64593cde70758d6964c57e61b4b737b6f81e46918d313ca2fac30eec91977"
+    }
+   }
+  },
+  {
+   "variant": "gcc-O3",
+   "test": "t13_avx",
+   "ok": true,
+   "functions": 725,
+   "instructions": 21233,
+   "unsupported": 0,
+   "unsupported_by_mnemonic": {},
+   "recompiled": {
+    "exit": 0,
+    "bytes": 20707,
+    "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+   },
+   "compare": {
+    "native": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
+    },
+    "wine": {
+     "identical": true,
+     "bytes": 20707,
+     "sha256": "22e34b8b1530008e81e8c95e89ed43f4e21825c20319ccdbc4c19e066c40d1ce"
     }
    }
   }
