@@ -8,11 +8,10 @@
  *  - Touch screen: in MENU mode a touch moves the game's pointer there and clicks; in DRIVE
  *    mode on-screen buttons hold the game's keys (steer, throttle, brake...) and a drag on
  *    free screen moves the view. A keyboard or controller connected to the device works too.
- *  - The game's own data files (the .scs archives of the official demo, 6.2 GB) are NOT in the
- *    package. On the first start the app fetches the official demo installer from the
- *    publisher's server and unpacks the data files from it as they arrive (recomp/data/);
- *    nothing has to be installed or copied by hand. A game folder copied to the device is
- *    still accepted (see find_data below for the places).
+ *  - The game's own data files (the .scs archives of the official demo, 6.2 GB) are inside the
+ *    package, stored without compression (assets/game/...). They are not unpacked: the game
+ *    reads them where they are, inside the installed package (runtime/win32_ext8.c). The app
+ *    has no network code and asks for no permission.
  */
 #include <android/input.h>
 #include <android/keycodes.h>
@@ -31,13 +30,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
 #include "rt_host.h"
 #include "font.h"
-#include "inno_data.h"
-#include "http_jni.h"
+#include "win32_ext.h"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "RECOMP", __VA_ARGS__)
 extern const unsigned char pe_blob[], pe_blob_end[];
@@ -61,7 +58,10 @@ static pthread_cond_t g_wc = PTHREAD_COND_INITIALIZER;
 static pthread_t g_thread;
 static int g_started, g_fw = 1280, g_fh = 720;   /* frame size the game renders at */
 static int g_ww, g_wh;                       /* window size in screen pixels */
-static char g_int[512], g_ext[512], g_data[600], g_msg[2000];
+static char g_int[512], g_ext[512], g_data[900], g_msg[2000];
+static char g_apk[700];                      /* this app's own package file */
+static int g_embedded;                       /* game data files found inside the package */
+static uint64_t g_embedded_bytes;
 static volatile unsigned long g_presented;
 static char g_banner[400];
 static unsigned long g_banner_until;
@@ -227,11 +227,27 @@ static void mkdirs(const char *path) {
   for (char *s = p + 1; *s; s++) if (*s == '/') { *s = 0; mkdir(p, 0755); *s = '/'; }
   mkdir(p, 0755);
 }
-/* The demo's data: the folder that holds base.scs (the whole installed game folder can be copied as it is). */
+/* The demo's data. It travels inside the package itself (assets/game/..., stored without compression):
+ * nothing is unpacked or copied, the game reads the bytes where they are, inside the installed package
+ * (runtime/win32_ext8.c). C:\game then holds one empty stand-in file per data file, which only gives each
+ * its name and length. A package built without the data can still use a folder copied by hand. */
 static int find_data(void) {
+  if (g_embedded) return 1;
+  if (g_apk[0]) {
+    char dir[900], why[300] = "";
+    uint64_t total = 0;
+    snprintf(dir, sizeof dir, "%s/root/c/game", g_int);
+    int n = x_embed_mount(g_apk, "assets/game/", dir, &total, why, sizeof why);
+    LOGI("RECOMP_EMBED %d data files, %llu bytes, inside %s%s%s", n, (unsigned long long)total, g_apk, why[0] ? ": " : "", why);
+    if (n > 0 && readable(dir, "base.scs")) {
+      g_embedded = n; g_embedded_bytes = total;
+      snprintf(g_data, sizeof g_data, "%s!/assets/game", g_apk);
+      return 1;
+    }
+  }
   char a[600];
   snprintf(a, sizeof a, "%s/game", g_ext);
-  const char *places[] = {a, "/sdcard/ETS2Demo", "/storage/emulated/0/ETS2Demo", "/sdcard/Download/ETS2Demo", "/data/local/tmp/ets2demo", 0};
+  const char *places[] = {a, "/data/local/tmp/ets2demo", 0};      /* the app's own folder, and one that test machines use */
   for (int i = 0; places[i]; i++)
     if (readable(places[i], "base.scs")) { snprintf(g_data, sizeof g_data, "%s", places[i]); return 1; }
   return 0;
@@ -244,7 +260,7 @@ static void make_root(char *root, size_t n) {
   snprintf(p, sizeof p, "%s/c/game/bin/win_x64", root); mkdirs(p);
   snprintf(p, sizeof p, "%s/c/Users/player/Documents/Euro Truck Simulator 2", root); mkdirs(p);
   snprintf(p, sizeof p, "%s/c/game", root);
-  DIR *d = opendir(p);                                   /* drop links of an earlier run */
+  DIR *d = g_embedded ? 0 : opendir(p);                  /* drop links of an earlier run */
   if (d) {
     for (struct dirent *e; (e = readdir(d));) {
       struct stat st;
@@ -253,7 +269,7 @@ static void make_root(char *root, size_t n) {
     }
     closedir(d);
   }
-  d = opendir(g_data);
+  d = g_embedded ? 0 : opendir(g_data);                  /* data inside the package: C:\\game is already filled */
   int links = 0;
   if (d) {
     for (struct dirent *e; (e = readdir(d));) {
@@ -274,7 +290,7 @@ static void make_root(char *root, size_t n) {
     FILE *f = fopen(p, "wb");
     if (f) { fwrite(pe_blob, 1, size, f); fclose(f); }
   }
-  LOGI("RECOMP_ROOT %s, data %s, %d data entries linked", root, g_data, links);
+  LOGI("RECOMP_ROOT %s, data %s, %d data entries linked, %d read inside the package", root, g_data, links, g_embedded);
   /* first start: graphics settings that suit a phone (the game rewrites this file with all its settings) */
   snprintf(p, sizeof p, "%s/c/Users/player/Documents/Euro Truck Simulator 2/config.cfg", root);
   if (access(p, F_OK) != 0) {
@@ -339,6 +355,7 @@ static void *worker(void *arg) {
   rt_present_hook = present;
   if (rt_diag_install) rt_diag_install();
   fprintf(stderr, "[app] frame %dx%d, window %dx%d, data %s\n", g_fw, g_fh, g_ww, g_wh, g_data);
+  if (g_embedded) fprintf(stderr, "[app] game data: %d files, %llu bytes, read inside the package; nothing unpacked, nothing downloaded\n", g_embedded, (unsigned long long)g_embedded_bytes);
   int code = rt_run(pe_blob, (size_t)(pe_blob_end - pe_blob), out, 0, "eurotrucks2.exe");
   fprintf(stderr, "[app] the game ended with code %d\n", code);
   LOGI("RECOMP_EXIT %d", code);
@@ -346,171 +363,20 @@ static void *worker(void *arg) {
   ANativeActivity_finish(g_act);
   return 0;
 }
-/* ---------- the game's data: fetched by the app itself ----------
- * The official demo installer on the publisher's server is a zip whose parts are stored as they
- * are, so every data file can be unpacked while the zip arrives (recomp/data/inno_data.c). Only
- * the game files are stored (6.2 GB), each checked against the SHA-1 the installer carries. */
-#define DATA_URL "https://download.eurotrucksimulator2.com/EuroTruckSimulator2_1_40_4_8_setup.zip"
-static void start_game(void);
-static void fetch_begin(void);
-static InnoLayout g_layout;
-static HttpJni g_http;
-static volatile int g_fetch;                  /* 0 offer on screen, 1 running, 2 failed, 3 done */
-static volatile int g_fetch_stop;
-static volatile uint64_t g_fetch_done, g_fetch_total;
-static char g_fetch_file[48], g_fetch_err[400];
-static double g_fetch_speed;                  /* bytes of the installer per second, smoothed */
-
-static void data_dir(char *p, size_t n) { snprintf(p, n, "%s/game", g_ext[0] ? g_ext : g_int); }
-static double free_bytes(const char *dir) {
-  struct statvfs v;
-  if (statvfs(dir, &v)) return -1;
-  return (double)v.f_bavail * (double)v.f_frsize;
-}
-/* bytes still to be written to the device */
-static double fetch_need(const char *dir) {
-  double need = 0;
-  for (int i = 0; i < g_layout.nfiles; i++) {
-    const InnoFile *f = &g_layout.files[i];
-    char p[900];
-    struct stat st;
-    snprintf(p, sizeof p, "%s/%s", dir, f->name);
-    if (stat(p, &st) == 0 && (uint64_t)st.st_size == f->size) continue;
-    snprintf(p, sizeof p, "%s/%s.part", dir, f->name);
-    double have = stat(p, &st) == 0 ? (double)st.st_size : 0;
-    if (have < (double)f->size) need += (double)f->size - have;
-  }
-  return need + 300e6;                          /* the saved state of the unpacker and some air */
-}
-static pthread_mutex_t g_fetch_draw = PTHREAD_MUTEX_INITIALIZER;     /* the download task and the main thread both draw this screen */
-static void fetch_screen(void) {
-  char dir[700], bar[44];
-  data_dir(dir, sizeof dir);
-  pthread_mutex_lock(&g_fetch_draw);
-  int st = g_fetch;
-  if (st == 1) {
-    uint64_t done = g_fetch_done, total = g_fetch_total ? g_fetch_total : 1;
-    int pct = (int)(done * 100 / total), fill = (int)(done * 40 / total);
-    for (int i = 0; i < 40; i++) bar[i] = i < fill ? '#' : '.';
-    bar[40] = 0;
-    char rate[96] = "calculando...";
-    if (g_http.waiting > 0) snprintf(rate, sizeof rate, "sem rede; nova tentativa em %d s", g_http.waiting);
-    else if (g_fetch_speed > 1000) {
-      double left = (double)(total - done) / g_fetch_speed / 60.0;
-      snprintf(rate, sizeof rate, "%.1f MB/s  -  faltam uns %d min", g_fetch_speed / 1e6, (int)(left + 1));
-    }
-    snprintf(g_msg, sizeof g_msg,
-      "ETS 2 Demo R  -  baixando os dados do jogo\n\n"
-      "Origem: site da SCS Software (demo oficial 1.40.4.8)\n"
-      "Arquivo: %s\n\n"
-      "[%s] %d%%\n"
-      "%llu de %llu MB\n"
-      "%s\n\n"
-      "Cada arquivo e conferido com o SHA-1 do instalador.\n"
-      "Pode fechar o app: ao abrir de novo ele continua\n"
-      "de onde parou. Use Wi-Fi e deixe na tomada.",
-      g_fetch_file, bar, pct, (unsigned long long)(done / 1000000), (unsigned long long)(total / 1000000), rate);
-  } else {
-    double fr = free_bytes(dir), need = fetch_need(dir);
-    char space[160], tail[500];
-    if (fr < 0) snprintf(space, sizeof space, "Precisa de %.1f GB livres.", need / 1e9);
-    else snprintf(space, sizeof space, "Espaco livre: %.1f GB (precisa de %.1f GB).", fr / 1e9, need / 1e9);
-    if (st == 2) snprintf(tail, sizeof tail, "NAO DEU CERTO: %.300s\n\nTOQUE NA TELA PARA CONTINUAR DE ONDE PAROU", g_fetch_err);
-    else if (fr >= 0 && fr < need) snprintf(tail, sizeof tail, "FALTA ESPACO: libere %.1f GB e toque na tela.", (need - fr) / 1e9);
-    else snprintf(tail, sizeof tail, "TOQUE NA TELA PARA BAIXAR");
-    snprintf(g_msg, sizeof g_msg,
-      "ETS 2 Demo R\n"
-      "Euro Truck Simulator 2 (demo 1.40.4.8) para ARM64\n\n"
-      "Os dados do jogo nao cabem no APK (6,2 GB).\n"
-      "O app baixa a demo oficial do site da SCS Software\n"
-      "e tira os arquivos sozinho. Nao precisa de PC nem\n"
-      "de instalar o jogo.\n\n"
-      "Download: 5,9 GB (use Wi-Fi).\n"
-      "%s\n\n"
-      "%s", space, tail);
-  }
+/* ---------- no game data ----------
+ * Only a package built without the data gets here. The app has no network code and no network permission. */
+static void nodata_screen(void) {
+  snprintf(g_msg, sizeof g_msg,
+    "ETS 2 Demo R\n"
+    "Euro Truck Simulator 2 (demo 1.40.4.8) para ARM64\n\n"
+    "ESTE PACOTE FOI MONTADO SEM OS DADOS DO JOGO.\n\n"
+    "O pacote completo traz os dados dentro do proprio APK\n"
+    "(assets/game). Este aqui nao traz e o app nao baixa nada.\n\n"
+    "Pacote: %.200s\n\n"
+    "Para testar mesmo assim: copie os arquivos do jogo (base.scs\n"
+    "e os outros) para Android/data/dev.recomp.ets2/files/game\n"
+    "e toque na tela.", g_apk[0] ? g_apk : "(caminho desconhecido)");
   show(0, g_fw, g_fh, g_msg);
-  pthread_mutex_unlock(&g_fetch_draw);
-}
-static void fetch_log(const char *line) { LOGI("RECOMP_FETCH %s", line); fprintf(stderr, "[app] %s\n", line); }
-static int fetch_progress(void *ctx, const char *file, uint64_t done, uint64_t total) {
-  (void)ctx;
-  static struct timespec last, logged;
-  static uint64_t last_done;
-  struct timespec now;
-  clock_gettime(CLOCK_MONOTONIC, &now);
-  double dt = (double)(now.tv_sec - last.tv_sec) + (double)(now.tv_nsec - last.tv_nsec) / 1e9;
-  g_fetch_done = done; g_fetch_total = total;
-  if (strcmp(g_fetch_file, file)) snprintf(g_fetch_file, sizeof g_fetch_file, "%s", file);
-  if (dt >= 1.0 || !last.tv_sec) {
-    if (last.tv_sec && done >= last_done) {
-      double v = (double)(done - last_done) / dt;
-      g_fetch_speed = g_fetch_speed > 0 ? g_fetch_speed * 0.8 + v * 0.2 : v;
-    }
-    last = now; last_done = done;
-    fetch_screen();
-    if (now.tv_sec - logged.tv_sec >= 30) {
-      logged = now;
-      LOGI("RECOMP_FETCH %s %llu of %llu MB, %.1f MB/s, %llu connections, %llu failures", file, (unsigned long long)(done / 1000000), (unsigned long long)(total / 1000000),
-           g_fetch_speed / 1e6, (unsigned long long)g_http.connections, (unsigned long long)g_http.failures);
-    }
-  }
-  return g_fetch_stop;
-}
-static void *fetch_main(void *arg) {
-  (void)arg;
-  char dir[700], err[256] = "";
-  data_dir(dir, sizeof dir);
-  mkdirs(dir);
-  http_jni_init(&g_http, g_act->vm, DATA_URL, &g_fetch_stop, fetch_log);
-  InnoSrc src = {http_jni_read_at, &g_http};
-  int rc = inno_extract(&src, &g_layout, dir, fetch_progress, 0, err, sizeof err);
-  http_jni_close(&g_http);
-  LOGI("RECOMP_FETCH result %d %s; %llu bytes over %llu connections, %llu failures", rc, err, (unsigned long long)g_http.bytes, (unsigned long long)g_http.connections, (unsigned long long)g_http.failures);
-  if (rc == 0) {
-    g_fetch = 3;
-    start_game();
-  } else {
-    snprintf(g_fetch_err, sizeof g_fetch_err, "%s%s%s", err, g_http.last_error[0] ? "\n" : "", g_http.last_error);
-    g_fetch = 2;
-    fetch_screen();
-  }
-  (*g_act->vm)->DetachCurrentThread(g_act->vm);
-  return 0;
-}
-/* a download that was started on an earlier run of the app left a part file behind */
-static int fetch_started_before(void) {
-  char dir[700], p[900];
-  struct stat st;
-  data_dir(dir, sizeof dir);
-  for (int i = 0; i < g_layout.nfiles; i++) {
-    snprintf(p, sizeof p, "%s/%s.part", dir, g_layout.files[i].name);
-    if (stat(p, &st) == 0) return 1;
-    snprintf(p, sizeof p, "%s/%s.ok", dir, g_layout.files[i].name);
-    if (stat(p, &st) == 0) return 1;
-  }
-  return 0;
-}
-static void fetch_begin(void) {
-  if (g_fetch == 1 || g_fetch == 3) return;
-  char dir[700];
-  data_dir(dir, sizeof dir);
-  mkdirs(dir);
-  double fr = free_bytes(dir);
-  if (fr >= 0 && fr < fetch_need(dir)) { g_fetch = 0; fetch_screen(); return; }
-  g_fetch_stop = 0; g_fetch_err[0] = 0; g_fetch_speed = 0;
-  g_fetch_done = 0; g_fetch_total = inno_total_bytes(&g_layout);
-  snprintf(g_fetch_file, sizeof g_fetch_file, "...");
-  g_fetch = 1;
-  LOGI("RECOMP_FETCH start, %.1f GB free in %s", fr / 1e9, dir);
-  fetch_screen();
-  pthread_t t;
-  pthread_attr_t at;
-  pthread_attr_init(&at);
-  pthread_attr_setstacksize(&at, 4u << 20);
-  if (pthread_create(&t, &at, fetch_main, 0) == 0) pthread_detach(t);
-  else { g_fetch = 2; snprintf(g_fetch_err, sizeof g_fetch_err, "o aparelho nao deixou abrir a tarefa de download"); fetch_screen(); }
-  pthread_attr_destroy(&at);
 }
 
 static pthread_mutex_t g_start_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -520,8 +386,7 @@ static void start_game(void) {
   if (!find_data()) {
     pthread_mutex_unlock(&g_start_lock);
     LOGI("RECOMP_NODATA");
-    if (g_fetch == 0 && fetch_started_before()) fetch_begin();      /* the player already asked for it: go on by itself */
-    else fetch_screen();
+    nodata_screen();
     return;
   }
   g_started = 1;
@@ -548,6 +413,21 @@ static void hide_system_bars(ANativeActivity *a) {
     if (m) (*env)->CallVoidMethod(env, decor, m, 0x1706);
   }
   if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+/* The path of this app's own package file (Context.getPackageCodePath()): the game data is inside it. */
+static void find_package(ANativeActivity *a) {
+  JNIEnv *env = a->env;
+  jstring js = 0;
+  jmethodID m = (*env)->GetMethodID(env, (*env)->GetObjectClass(env, a->clazz), "getPackageCodePath", "()Ljava/lang/String;");
+  if (m) js = (jstring)(*env)->CallObjectMethod(env, a->clazz, m);
+  if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); js = 0; }
+  if (js) {
+    const char *c = (*env)->GetStringUTFChars(env, js, 0);
+    if (c) { snprintf(g_apk, sizeof g_apk, "%s", c); (*env)->ReleaseStringUTFChars(env, js, c); }
+  }
+  struct stat st;
+  if (g_apk[0] && stat(g_apk, &st) == 0) LOGI("RECOMP_PACKAGE %s, %lld bytes", g_apk, (long long)st.st_size);
+  else LOGI("RECOMP_PACKAGE path not known (%s)", g_apk);
 }
 /* Is a controller attached? (android.view.InputDevice: any device whose sources include gamepad or joystick.)
  * The game looks for its controller when it starts, before the controller has sent anything. */
@@ -738,8 +618,7 @@ static int on_event(AInputEvent *ev) {
   }
   if (!g_started) {                                      /* the "game data" screen */
     if ((AMotionEvent_getAction(ev) & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_UP) {
-      if (find_data()) start_game();
-      else fetch_begin();                                /* first touch: fetch the official demo's data; later: try again */
+      start_game();                                      /* looks again; shows the same screen when there is still no data */
     }
     return 1;
   }
@@ -828,7 +707,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
   ANativeActivity_setWindowFlags(a, AWINDOW_FLAG_FULLSCREEN | AWINDOW_FLAG_KEEP_SCREEN_ON, 0);
   hide_system_bars(a);
   find_controller(a);
+  find_package(a);
   layout();
-  if (inno_layout_parse(inno_demo_layout_text, &g_layout)) LOGI("RECOMP_FETCH bad built-in layout");
   LOGI("RECOMP_HOST arm64, %zu bytes of the original image embedded as data, files in %s and %s", (size_t)(pe_blob_end - pe_blob), g_int, g_ext);
 }

@@ -3,22 +3,19 @@
     package="dev.recomp.ets2"
     android:versionCode="1"
     android:versionName="0.1">
-    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+    <!-- targetSdkVersion 29: the package carries the game's data (6.2 GB) and is therefore a ZIP64 file. Android does not
+         look for its newer signatures (v2/v3) in a ZIP64 file, and accepts a package with the JAR signature alone only
+         when the app targets an SDK below 30. The app runs on Android 10 and newer, Android 14 included. -->
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <!-- the game's data files are fetched by the app itself from the publisher's download server (INTERNET).
-         Files the player copied by hand are accepted too; /sdcard/ETS2Demo is one of the places looked at, and reading
-         it needs "all files access", granted by the player in the system settings. -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- no permissions: the game data is inside the package, the app has no network code and reads no shared storage -->
     <application
         android:label="ETS 2 Demo R"
         android:icon="@mipmap/ic_launcher"
         android:hasCode="false"
         android:isGame="true"
         android:extractNativeLibs="true"
-        android:requestLegacyExternalStorage="true"
         android:debuggable="true">
         <activity
             android:name="android.app.NativeActivity"

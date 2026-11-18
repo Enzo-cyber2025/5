@@ -7,9 +7,11 @@
 #       text words | key ANDROID_KEY | pad ANDROID_KEY | padstate B LX LY RX RY LT RT | wait SECONDS | shot | restart | wipe | quit
 #   - the device's screen (one JPEG) and a status text are published.
 # Only screenshots and text leave the runner.
-# usage: demo_android.sh <apk> <game data dir> <minutes> <report dir>
+# usage: demo_android.sh <apk> <game data dir, or - > <minutes> <report dir>
+#   "-": the device gets no game data folder at all; the data must be inside the package.
 set -uo pipefail
-APK="$1"; DATA="$(realpath "$2")"; MINUTES="$3"; OUT="$4"; PKG=dev.recomp.ets2
+APK="$(realpath "$1")"; DATA="$2"; MINUTES="$3"; OUT="$4"; PKG=dev.recomp.ets2
+[ "$DATA" = "-" ] || DATA="$(realpath "$DATA")"
 R="ci-results/recomp/demo-live"; BRANCH="${BRANCH:?}"; W="$RUNNER_TEMP/android-run"
 mkdir -p "$OUT" "$R" "$W"; LOG="$OUT/android.log"
 git config user.name 'recomp CI'
@@ -18,17 +20,22 @@ python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packag
 {
   echo "host: $(uname -m), $(nproc) cores, $(free -g | awk 'NR==2 {print $2}') GiB"
   echo "package: $(stat -c %s "$APK") bytes"
-  echo "game data: $(find "$DATA" -maxdepth 1 -type f | wc -l) files, $(du -sm "$DATA" | cut -f1) MiB"
-  ls "$DATA" | head -30 | tr '\n' ' '; echo
+  if [ "$DATA" = "-" ]; then echo "game data: no folder is given to the device; only the package is installed"
+  else echo "game data: $(find "$DATA" -maxdepth 1 -type f | wc -l) files, $(du -sm "$DATA" | cut -f1) MiB"; ls "$DATA" | head -30 | tr '\n' ' '; echo; fi
+  echo "free space on the runner: $(df -BM --output=avail / | tail -1 | tr -d ' ')"
 } > "$LOG" 2>&1
-chmod -R a+rX "$DATA"
+# What the container gets from the runner: the game data folder (older way), or nothing but the folder that holds
+# the package file, read-only, used only if `adb install` itself cannot carry a file this large.
+MOUNT=()
+if [ "$DATA" = "-" ]; then chmod a+rx "$(dirname "$APK")"; chmod a+r "$APK"; MOUNT=(-v "$(dirname "$APK"):/data/local/tmp/pkg:ro")
+else chmod -R a+rX "$DATA"; MOUNT=(-v "$DATA:/data/local/tmp/ets2demo:ro"); fi
 sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null 2>&1 || true
 sudo apt-get install -y -qq adb > /dev/null 2>&1 || sudo apt-get install -y -qq android-tools-adb > /dev/null 2>&1
 sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" >> "$LOG" 2>&1 || sudo modprobe binder_linux >> "$LOG" 2>&1
 booted=0
 for IMAGE in redroid/redroid:14.0.0_64only-latest redroid/redroid:13.0.0_64only-latest; do
   docker rm -f redroid > /dev/null 2>&1
-  docker run -d --name redroid --privileged -p 5555:5555 -v "$DATA:/data/local/tmp/ets2demo:ro" "$IMAGE" \
+  docker run -d --name redroid --privileged -p 5555:5555 "${MOUNT[@]}" "$IMAGE" \
     androidboot.redroid_gpu_mode=guest androidboot.redroid_width=1280 androidboot.redroid_height=720 androidboot.redroid_dpi=160 > "$W/docker.out" 2>&1 || { tail -2 "$W/docker.out" >> "$LOG"; continue; }
   for i in $(seq 1 90); do
     sleep 2
@@ -45,7 +52,8 @@ A() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
 {
   echo "android $(A getprop ro.build.version.release), abi $(A getprop ro.product.cpu.abilist), display $(A wm size)"
   echo "vulkan driver on this Android: $(A cmd gpu vkjson | grep -m1 -o '"driverName" : "[^"]*"') $(A cmd gpu vkjson | grep -m1 -o '"deviceName" : "[^"]*"')"
-  echo "data as the device sees it: $(A ls /data/local/tmp/ets2demo | head -20 | tr '\n' ' ')"
+  echo "game data folders on the device before the install: /data/local/tmp/ets2demo: $(A ls /data/local/tmp/ets2demo 2>&1 | head -20 | tr '\n' ' '); /sdcard/ETS2Demo: $(A ls /sdcard/ETS2Demo 2>&1 | head -3 | tr '\n' ' ')"
+  echo "free space on the device: $(A df -h /data | tail -1)"
 } >> "$LOG" 2>&1
 A cmd gpu vkjson | head -c 400000 > "$OUT/vulkan-device.json.txt" 2>/dev/null   # the device's Vulkan features, limits and extensions
 A settings put global hide_error_dialogs 1; A settings put secure immersive_mode_confirmations confirmed
@@ -56,9 +64,36 @@ printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "MESA_DEBUG=1" "RECOMP_VK_LOG=${RECOMP_V
 adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1; A chmod 644 /data/local/tmp/ets2-env.txt
 adb shell "echo '0 0 0 0 0 0 0' > /data/local/tmp/ets2-pad.txt; chmod 644 /data/local/tmp/ets2-pad.txt" < /dev/null > /dev/null 2>&1
 adb logcat -c
+# The install, as a person does it with a computer: adb install. Everything it and Android's package manager say is kept.
 t0=$(date +%s)
-adb install -r "$APK" 2>&1 | tail -1 | sed 's/^/install: /' >> "$LOG"
-echo "install took $(( $(date +%s) - t0 )) s" >> "$LOG"
+timeout 3000 adb install -r "$APK" > "$OUT/install.txt" 2>&1; rc=$?
+{
+  echo "install: adb install -r of $(stat -c %s "$APK") bytes, exit $rc after $(( $(date +%s) - t0 )) s"
+  tail -n 6 "$OUT/install.txt" | cut -c1-600 | sed 's/^/install: /'
+} >> "$LOG"
+if ! grep -q '^Success' "$OUT/install.txt" && [ "$DATA" = "-" ] && ! grep -q 'Failure \[' "$OUT/install.txt"; then
+  # adb itself gave up (not Android's package manager): let the package manager read the file directly
+  t0=$(date +%s)
+  adb shell "pm install -r /data/local/tmp/pkg/$(basename "$APK")" < /dev/null > "$OUT/install.txt" 2>&1; rc=$?
+  { echo "install: second way, pm install -r of the same file from a read-only folder, exit $rc after $(( $(date +%s) - t0 )) s"; tail -n 6 "$OUT/install.txt" | cut -c1-600 | sed 's/^/install: /'; } >> "$LOG"
+fi
+adb logcat -d 2>/dev/null | grep -iE "PackageManager|PackageInstaller|installd|ziparchive|StrictJar|ApkSignature|INSTALL_|SignatureScheme|$PKG" | grep -v "RECOMP *:" | tail -n 80 | cut -c1-400 > "$OUT/install-logcat.txt"
+if grep -q '^Success' "$OUT/install.txt"; then
+  {
+    echo "RESULT install: Android accepted the package"
+    [ -n "${GITHUB_OUTPUT:-}" ] && echo "installed=1" >> "$GITHUB_OUTPUT"
+    echo "installed package file: $(A pm path "$PKG" | head -1), $(A stat -c %s "$(A pm path "$PKG" | head -1 | sed 's/^package://')") bytes"
+    A dumpsys package "$PKG" | grep -E "apkSigningVersion|targetSdk|versionName|primaryCpuAbi|requested permissions|install permissions" | sed 's/^ */  /' | head -8
+    echo "free space on the device after the install: $(A df -h /data | tail -1)"
+  } >> "$LOG" 2>&1
+else
+  {
+    echo "RESULT install: Android did NOT accept the package; its words are above, the package manager's log lines follow"
+    tail -n 40 "$OUT/install-logcat.txt"
+  } >> "$LOG" 2>&1
+  docker rm -f redroid > /dev/null 2>&1
+  exit 0
+fi
 A am start -n "$PKG/android.app.NativeActivity" | tail -1 >> "$LOG"
 
 start=$(date +%s); consumed=0; shots=0; last_pub=0; last_sum=""; due=$((start + 25)); : > "$W/input.txt"; : > "$W/input.log"
@@ -68,6 +103,9 @@ applog() { adb exec-out cat "/sdcard/Android/data/$PKG/files/recomp.log" 2>/dev/
 # Names for host addresses in a stop report: the symbol table of the library inside the package (it stays on the runner).
 ( cd "$W" && unzip -o -q "$APK" 'lib/arm64-v8a/libets2.so' -d apk 2>/dev/null && nm -n --defined-only apk/lib/arm64-v8a/libets2.so 2>/dev/null | grep -E ' [TtWw] ' > syms.txt; rm -rf apk )
 echo "symbols for stop reports: $(wc -l < "$W/syms.txt" 2>/dev/null || echo 0)" >> "$LOG"
+( sleep 45; { echo "--- where the app found the game's data (45 s after the start)"; adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | grep -E "^RECOMP_(PACKAGE|EMBED|ROOT|NODATA)" | head -6 | cut -c1-300
+    echo "the app's files on the device (KiB really used): $(adb shell run-as "$PKG" du -sk files 2>/dev/null < /dev/null | tr -d '\r' | tr '\n' ' ')"
+    echo "C:\\game as the game sees it: $(adb shell run-as "$PKG" ls -l files/root/c/game 2>/dev/null < /dev/null | tr -d '\r' | awk 'NR>1 {printf "%s=%s ", $NF, $5}')"; } >> "$LOG" 2>&1 ) &
 LOOP="$(sed -n 's/^android_loop=//p' "$(dirname "$0")/demo_live.conf" 2>/dev/null | tail -n 1)"   # 1: a stop of the game does not end the session (the input goes on with "wipe")
 : > "$W/crashes.txt"; : > "$W/crash-sums.txt"
 # The game stopped by itself: keep its report (the app starts a new log the next time it runs).
@@ -129,6 +167,8 @@ PY
     echo "ANDROID session second: $((now - start)) of $((MINUTES * 60)); app running: $(alive && echo yes || echo no); screenshots published: $shots"
     echo "commands taken so far: $consumed"
     echo "stops of the game kept so far: $(wc -l < "$W/crash-sums.txt")"
+    echo "install: $(grep -m1 '^RESULT install' "$LOG" | cut -c1-200)"
+    echo "game data: $(grep -m1 -E '^\[app\] game data' "$W/recomp.log" 2>/dev/null || echo 'no line about data inside the package in the log yet')"
     echo "--- last input commands"
     tail -n 8 "$W/input.log"
     echo "--- app (logcat)"
@@ -201,6 +241,8 @@ publish
 kill "$EXEC" 2>/dev/null
 {
   echo "--- end of the session: second $(( $(date +%s) - start )), app running: $(alive && echo yes || echo no)"
+  echo "--- game data: $(grep -m1 -E '^\[app\] game data' "$W/recomp.log" 2>/dev/null || echo 'no line about data inside the package in the log')"
+  echo "--- files of the game opened inside the package: $(grep -c 'inside the package' "$W/recomp.log" 2>/dev/null)"; grep -m4 'CreateFile.*inside the package' "$W/recomp.log" 2>/dev/null | cut -c1-260
   echo "--- app (logcat)"; adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 40 | cut -c1-220
   echo "--- Mesa, zink and Vulkan driver messages in Android's log (count, message)"
   adb logcat -d 2>/dev/null | grep -iE "mesa|zink|swiftshader|vulkan|SPIR" | grep -vE "RECOMP *:" | sed -E 's/^[0-9-]+ +[0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -80 | cut -c1-400

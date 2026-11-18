@@ -649,6 +649,7 @@ typedef struct XObj {
   long sem, sem_max;                          /* semaphore */
   uint64_t fn, arg; uint32_t code, tid; int done, suspended;   /* thread */
   int fd; char *path;                         /* file */
+  const XEmbed *emb; uint64_t pos;           /* file kept inside another file (win32_ext8.c): which one, and this handle's position in it */
   DIR *dir; char mask[300], dirpath[1100];    /* find */
   uint64_t map_size;                          /* mapping */
   struct XObj *port; uint64_t key;            /* file bound to a completion port */
@@ -946,6 +947,18 @@ static uint64_t create_file(const char *name, uint64_t access, uint64_t disp) {
   int existed = stat(host, &st) == 0;
   switch (disp) { case 1: fl |= O_CREAT | O_EXCL; break; case 2: fl |= O_CREAT | O_TRUNC; break; case 4: fl |= O_CREAT; break; case 5: fl |= O_TRUNC; break; }
   if (existed && S_ISDIR(st.st_mode)) fl = O_RDONLY;
+  const XEmbed *emb = existed && S_ISREG(st.st_mode) ? x_embed_find((uint64_t)st.st_dev, (uint64_t)st.st_ino) : 0;
+  if (emb) {
+    /* the file on disk only stands for a file kept inside the package: read-only, and the bytes come from there */
+    if ((fl & O_ACCMODE) != O_RDONLY || disp == 1 || disp == 2 || disp == 5) { x_seterr(5); x_log("CreateFile %s (access %#x, disposition %u) -> refused, the file is inside the package and read-only", win, (unsigned)access, (unsigned)disp); return INVALID_HANDLE; }
+    int bfd = open(emb->box, O_RDONLY | O_CLOEXEC);
+    if (bfd < 0) { int e = errno; x_seterr(errno_to_win(e)); x_log("CreateFile %s -> the package %s could not be opened (%s)", win, emb->box, strerror(e)); return INVALID_HANDLE; }
+    x_seterr(disp == 4 ? 183 : 0);
+    XObj *o = obj_new(K_FILE);
+    o->fd = bfd; o->path = strdup(host); o->emb = emb; o->pos = 0;
+    x_log("CreateFile %s -> ok (read, %llu bytes inside the package, %d piece%s, first at offset %llu)", win, (unsigned long long)emb->size, emb->n, emb->n == 1 ? "" : "s", (unsigned long long)(emb->n ? emb->ext[0].off : 0));
+    return o->h;
+  }
   int fd = open(host, fl | O_CLOEXEC, 0644);
   if (fd < 0) { int e = errno; x_seterr(errno_to_win(e)); x_log("CreateFile %s (access %#x, disposition %u) -> not opened (%s)", win, (unsigned)access, (unsigned)disp, strerror(e)); return INVALID_HANDLE; }
   x_seterr(existed && (disp == 2 || disp == 4) ? 183 : 0);
@@ -954,6 +967,24 @@ static uint64_t create_file(const char *name, uint64_t access, uint64_t disp) {
   x_log("CreateFile %s -> ok (%s)", win, (fl & O_ACCMODE) == O_RDONLY ? "read" : "write");
   return o->h;
 }
+/* what fstat says of a file handle; for a file kept inside the package, its own length and identity */
+static int file_stat(XObj *o, struct stat *st) {
+  if (o->emb) {
+    if (fstat(o->fd, st)) return -1;                           /* times and device of the package */
+    st->st_size = (off_t)o->emb->size; st->st_ino = (ino_t)o->emb->ino; st->st_dev = (dev_t)o->emb->dev;
+    return 0;
+  }
+  return fstat(o->fd, st);
+}
+/* position of a handle inside its file */
+static int64_t file_tell(XObj *o) { if (o->emb) return (int64_t)o->pos; off_t r = lseek(o->fd, 0, SEEK_CUR); return r < 0 ? -1 : (int64_t)r; }
+static int64_t file_seek(XObj *o, int64_t d, uint32_t method) {
+  if (!o->emb) return (int64_t)lseek(o->fd, (off_t)d, method == 0 ? SEEK_SET : method == 1 ? SEEK_CUR : SEEK_END);
+  int64_t base = method == 0 ? 0 : method == 1 ? (int64_t)o->pos : (int64_t)o->emb->size;
+  if (d < -base) { errno = EINVAL; return -1; }
+  o->pos = (uint64_t)(base + d);
+  return base + d;
+}
 API(KERNEL32, CreateFileW) { RET(create_file(x_wtmp(A0), (uint32_t)A1, (uint32_t)A4)); }
 API(KERNEL32, CreateFileA) { RET(create_file(P(A0), (uint32_t)A1, (uint32_t)A4)); }
 API(KERNEL32, ReadFile) {
@@ -961,7 +992,12 @@ API(KERNEL32, ReadFile) {
   if (A3) *(u32u *)P(A3) = 0;
   if (!o || o->kind != K_FILE) { x_vlog("ReadFile: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
   ssize_t n;
-  if (A4) { uint64_t off = *(u64u *)((char *)P(A4) + 16); n = pread(o->fd, P(A1), (uint32_t)A2, (off_t)off); }
+  if (o->emb) {                                               /* the bytes are inside the package, possibly in several pieces */
+    uint64_t at = A4 ? *(u64u *)((char *)P(A4) + 16) : o->pos;
+    n = (ssize_t)x_embed_pread(o->emb, o->fd, P(A1), (uint32_t)A2, at);
+    if (n > 0 && !A4) o->pos = at + (uint64_t)n;
+  }
+  else if (A4) { uint64_t off = *(u64u *)((char *)P(A4) + 16); n = pread(o->fd, P(A1), (uint32_t)A2, (off_t)off); }
   else n = read(o->fd, P(A1), (uint32_t)A2);
   if (n < 0) { x_seterr(errno_to_win(errno)); RET(0); }
   x_vlog("ReadFile %s: %u bytes asked, %ld read%s%s", o->path ? strrchr(o->path, '/') + 1 : "?", (uint32_t)A2, (long)n, A4 ? ", at a given offset" : "", o->port ? ", reported through a completion port" : "");
@@ -979,6 +1015,7 @@ API(KERNEL32, CancelIo) { RET(1); }
 API(KERNEL32, WriteFile) {
   XObj *o = obj(A0);
   if (!o) RET(w32_WriteFile(A0, A1, A2, A3, A4));
+  if (o->emb) { x_seterr(5); if (A3) *(u32u *)P(A3) = 0; RET(0); }
   ssize_t n;
   if (A4) { uint64_t off = *(u64u *)((char *)P(A4) + 16); n = pwrite(o->fd, P(A1), (uint32_t)A2, (off_t)off); }
   else n = write(o->fd, P(A1), (uint32_t)A2);
@@ -995,7 +1032,7 @@ API(KERNEL32, FlushFileBuffers) { RET(1); }
 API(KERNEL32, SetFilePointerEx) {
   XObj *o = obj(A0);
   if (!o || o->kind != K_FILE) { x_seterr(6); RET(0); }
-  off_t r = lseek(o->fd, (off_t)(int64_t)A1, (uint32_t)A3 == 0 ? SEEK_SET : (uint32_t)A3 == 1 ? SEEK_CUR : SEEK_END);
+  int64_t r = file_seek(o, (int64_t)A1, (uint32_t)A3);
   x_vlog("SetFilePointerEx %lld method %u -> %lld", (long long)A1, (uint32_t)A3, (long long)r);
   if (r < 0) { x_seterr(131); RET(0); }
   if (A2) *(u64u *)P(A2) = (uint64_t)r;
@@ -1005,7 +1042,7 @@ API(KERNEL32, SetFilePointer) {
   XObj *o = obj(A0);
   if (!o || o->kind != K_FILE) { x_seterr(6); RET(0xFFFFFFFFu); }
   int64_t d = A2 ? (int64_t)(((uint64_t)*(u32u *)P(A2) << 32) | (uint32_t)A1) : (int64_t)(int32_t)A1;
-  off_t r = lseek(o->fd, (off_t)d, (uint32_t)A3 == 0 ? SEEK_SET : (uint32_t)A3 == 1 ? SEEK_CUR : SEEK_END);
+  int64_t r = file_seek(o, d, (uint32_t)A3);
   if (r < 0) { x_seterr(131); RET(0xFFFFFFFFu); }
   if (A2) *(u32u *)P(A2) = (uint32_t)((uint64_t)r >> 32);
   x_seterr(0);
@@ -1013,24 +1050,24 @@ API(KERNEL32, SetFilePointer) {
 }
 API(KERNEL32, GetFileSizeEx) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_vlog("GetFileSizeEx: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
+  if (!o || o->kind != K_FILE || file_stat(o, &st)) { x_vlog("GetFileSizeEx: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
   *(u64u *)P(A1) = (uint64_t)st.st_size;
   x_vlog("GetFileSizeEx -> %lld", (long long)st.st_size);
   RET(1);
 }
 API(KERNEL32, GetFileSize) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || o->kind != K_FILE || fstat(o->fd, &st)) { x_vlog("GetFileSize: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0xFFFFFFFFu); }
+  if (!o || o->kind != K_FILE || file_stat(o, &st)) { x_vlog("GetFileSize: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0xFFFFFFFFu); }
   x_vlog("GetFileSize -> %lld", (long long)st.st_size);
   if (A1) *(u32u *)P(A1) = (uint32_t)((uint64_t)st.st_size >> 32);
   RET((uint32_t)st.st_size);
 }
-API(KERNEL32, SetEndOfFile) { XObj *o = obj(A0); if (!o) RET(0); RET(ftruncate(o->fd, lseek(o->fd, 0, SEEK_CUR)) == 0); }
+API(KERNEL32, SetEndOfFile) { XObj *o = obj(A0); if (!o) RET(0); if (o->emb) { x_seterr(5); RET(0); } RET(ftruncate(o->fd, lseek(o->fd, 0, SEEK_CUR)) == 0); }
 API(KERNEL32, GetFileType) { if (obj(A0)) RET(1); RET(A0 >= 0x101 && A0 <= 0x103 ? 2 : 0); }
 API(KERNEL32, SetFileTime) { RET(1); }
 API(KERNEL32, GetFileTime) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || fstat(o->fd, &st)) RET(0);
+  if (!o || file_stat(o, &st)) RET(0);
   uint64_t t = x_unix_to_filetime(st.st_mtime, 0);
   if (A1) *(u64u *)P(A1) = t;
   if (A2) *(u64u *)P(A2) = t;
@@ -1045,7 +1082,7 @@ API(KERNEL32, DeviceIoControl) { x_seterr(50); RET(0); }
 API(KERNEL32, SetHandleInformation) { RET(1); }
 API(KERNEL32, GetFileInformationByHandle) {
   XObj *o = obj(A0); struct stat st;
-  if (!o || fstat(o->fd, &st)) { x_vlog("GetFileInformationByHandle: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
+  if (!o || file_stat(o, &st)) { x_vlog("GetFileInformationByHandle: %#llx is not a file", (unsigned long long)A0); x_seterr(6); RET(0); }
   x_vlog("GetFileInformationByHandle -> size %lld", (long long)st.st_size);
   u32u *d = P(A1);
   uint64_t t = x_unix_to_filetime(st.st_mtime, 0);
@@ -1190,7 +1227,11 @@ API(KERNEL32, CreateFileMappingW) {
   XObj *f = obj(A0);
   XObj *o = obj_new(K_MAPPING);
   o->map_size = ((uint64_t)(uint32_t)A3 << 32) | (uint32_t)A4;
-  if (f && f->kind == K_FILE) { o->fd = dup(f->fd); if (!o->map_size) { struct stat st; fstat(f->fd, &st); o->map_size = (uint64_t)st.st_size; } }
+  if (f && f->kind == K_FILE) {
+    o->fd = dup(f->fd); o->emb = f->emb;
+    if (!o->map_size) { struct stat st; file_stat(f, &st); o->map_size = (uint64_t)st.st_size; }
+    if (o->emb && o->map_size > o->emb->size) o->map_size = o->emb->size;
+  }
   RET(o->h);
 }
 API(KERNEL32, CreateFileMappingA) { imp_KERNEL32_CreateFileMappingW(c); }
@@ -1199,6 +1240,17 @@ API(KERNEL32, MapViewOfFile) {
   if (!o || o->kind != K_MAPPING) { x_seterr(6); RET(0); }
   uint64_t off = ((uint64_t)(uint32_t)A2 << 32) | (uint32_t)A3, n = A4 ? A4 : o->map_size - off;
   int wr = (A1 & 2) != 0;
+  if (o->emb) {                                               /* a view of a file kept inside the package */
+    if (wr || off > o->map_size) { x_seterr(5); RET(0); }
+    if (n > o->map_size - off) n = o->map_size - off;
+    void *v = n ? x_embed_map(o->emb, o->fd, off, n) : MAP_FAILED;
+    if (v == MAP_FAILED) { x_seterr(8); x_log("MapViewOfFile of a file inside the package failed (offset %llu, %llu bytes): %s", (unsigned long long)off, (unsigned long long)n, strerror(errno)); RET(0); }
+    x_vlog("MapViewOfFile offset %llu size %llu (inside the package)", (unsigned long long)off, (unsigned long long)n);
+    pthread_mutex_lock(&g_vl);
+    region_add((uint64_t)v, n);
+    pthread_mutex_unlock(&g_vl);
+    RET(v);
+  }
   void *p = o->fd >= 0 ? mmap(0, n, PROT_READ | (wr ? PROT_WRITE : 0), wr ? MAP_SHARED : MAP_PRIVATE, o->fd, (off_t)off)
                        : mmap(0, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   if (p == MAP_FAILED) { x_seterr(8); x_log("MapViewOfFile failed: %s", strerror(errno)); RET(0); }

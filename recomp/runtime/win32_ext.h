@@ -64,6 +64,23 @@ uint64_t x_size(void *p);
 void *x_realloc(void *p, uint64_t size, int zero, int in_place);
 uint64_t x_fake_module(const char *name_utf8);          /* 0 when the DLL is not provided */
 uint64_t x_proc_address(const char *name);              /* guest-callable address of a provided function, or 0 */
+/* Files kept inside another file (the game's data inside the Android package), win32_ext8.c.
+ * A file can be there in several pieces (no entry of the package may reach 4 GiB): `len` bytes of the file,
+ * starting at its position `at`, are found at `off` of the package.
+ * x_embed_add: the file at `standin` (an empty file of the right length) stands for these pieces of `box`.
+ * x_embed_find: is the file with this device and inode numbers such a stand-in?
+ * x_embed_pread: up to `n` bytes at position `at` of such a file, through `fd` (the package, open); bytes read, -1 on error.
+ * x_embed_map: `n` bytes at position `at` as read-only memory (mapped where the package allows it, copied otherwise); MAP_FAILED on error.
+ * x_embed_mount: every entry of the ZIP file `box` whose name starts with `prefix` and that is stored without
+ *   compression gets a stand-in under `dir` (entries <name>.piece000, .piece001, ... make one file <name>);
+ *   returns how many files (negative: the ZIP could not be used), `total` their bytes. */
+typedef struct { uint64_t at, off, len; } XExtent;
+typedef struct XEmbed { uint64_t dev, ino, size; char *box; int n; XExtent *ext; } XEmbed;
+int x_embed_add(const char *standin, const char *box, const XExtent *ext, int n);
+const XEmbed *x_embed_find(uint64_t dev, uint64_t ino);
+int64_t x_embed_pread(const XEmbed *e, int fd, void *buf, uint64_t n, uint64_t at);
+void *x_embed_map(const XEmbed *e, int fd, uint64_t at, uint64_t n);
+int x_embed_mount(const char *box, const char *prefix, const char *dir, uint64_t *total, char *msg, size_t msgn);
 uint64_t x_new_event(int manual, int initial);
 void x_set_event(uint64_t h, int v);
 #endif

@@ -59,9 +59,9 @@ if [ "${KEEP_CODE:-0}" != 1 ] && [ -f "$L/code_ranges.txt" ]; then
 fi
 LIBOBJS="$(libs_link_objects "$W" "$CF")"
 echo "recompiled libraries linked in: $(echo "$LIBOBJS" | grep -c 'table_')" | tee -a "$LOG"
-$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -I "$TOP/recomp/data" -DPE_PATH="\"$BLOB\"" $LIBOBJS \
+$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$BLOB\"" $LIBOBJS \
   "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
-  "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c "$TOP"/recomp/data/inno_data.c "$TOP"/recomp/data/http_jni.c \
+  "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c \
   -Wl,-u,ANativeActivity_onCreate -Wl,-z,max-page-size=16384 -landroid -llog -lm -ldl \
   -o "$W/lib/arm64-v8a/libets2.so" > "$W/link.err" 2>&1
 rc=$?
@@ -97,7 +97,33 @@ if [ ! -f "$KS" ]; then
 else
   echo "signing key: the one kept from earlier builds" | tee -a "$LOG"
 fi
+# Two results:
+#  - <out>.apk: the package WITHOUT the game data, signed the usual way. It only serves to check the build; started
+#    on a phone it says that it has no data.
+#  - next to it, what recomp/android/game/embed_data.py needs to make the package WITH the data inside
+#    (ets2-nodata-unsigned.apk and the signing key and certificate as PEM files). That package is larger than
+#    4 GiB, which zipalign and apksigner refuse, so embed_data.py writes and signs it (JAR signature) itself.
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$APK" "$W/aligned.apk" 2>&1 | tee -a "$LOG"
 "$BT/apksigner" verify "$APK" 2>&1 | head -3 | tee -a "$LOG"
-echo "package: $(stat -c %s "$APK") bytes" | tee -a "$LOG"
+echo "package without the game data: $(stat -c %s "$APK") bytes" | tee -a "$LOG"
+OUTD="$(dirname "$APK")"
+cp "$W/aligned.apk" "$OUTD/ets2-nodata-unsigned.apk"
+keytool -importkeystore -noprompt -srckeystore "$KS" -srcstorepass android -srckeypass android -srcalias recomp \
+  -destkeystore "$W/key.p12" -deststoretype PKCS12 -deststorepass android -destkeypass android > "$W/p12.log" 2>&1 || head -3 "$W/p12.log" | tee -a "$LOG"
+for legacy in "" "-legacy"; do
+  openssl pkcs12 $legacy -in "$W/key.p12" -passin pass:android -nodes -nocerts 2> /dev/null | openssl pkey -out "$OUTD/sign-key.pem" 2> /dev/null
+  openssl pkcs12 $legacy -in "$W/key.p12" -passin pass:android -nokeys -clcerts 2> /dev/null | openssl x509 -out "$OUTD/sign-cert.pem" 2> /dev/null
+  [ -s "$OUTD/sign-key.pem" ] && [ -s "$OUTD/sign-cert.pem" ] && break
+done
+if [ -s "$OUTD/sign-key.pem" ] && [ -s "$OUTD/sign-cert.pem" ]; then
+  chmod 600 "$OUTD/sign-key.pem"
+  echo "signing certificate: $(openssl x509 -in "$OUTD/sign-cert.pem" -noout -fingerprint -sha256 | cut -d= -f2), $(openssl x509 -in "$OUTD/sign-cert.pem" -noout -text | grep -m1 'Signature Algorithm' | sed 's/^ *//')" | tee -a "$LOG"
+else   # the kept key could not be read by openssl: the package with the data gets a key of its own (kept with the other one)
+  head -3 "$W/p12.log" 2> /dev/null | tee -a "$LOG"
+  if [ ! -s "$(dirname "$KS")/full-key.pem" ]; then
+    openssl req -x509 -newkey rsa:2048 -nodes -keyout "$(dirname "$KS")/full-key.pem" -out "$(dirname "$KS")/full-cert.pem" -days 10000 -subj "/CN=recomp" > /dev/null 2>&1
+  fi
+  cp "$(dirname "$KS")/full-key.pem" "$OUTD/sign-key.pem"; cp "$(dirname "$KS")/full-cert.pem" "$OUTD/sign-cert.pem"; chmod 600 "$OUTD/sign-key.pem"
+  echo "signing certificate of the package with the data (its own key): $(openssl x509 -in "$OUTD/sign-cert.pem" -noout -fingerprint -sha256 | cut -d= -f2)" | tee -a "$LOG"
+fi
 rm -rf "$W"
