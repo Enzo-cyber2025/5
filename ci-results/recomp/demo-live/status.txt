@@ -1,17 +1,17 @@
-ANDROID session second: 436 of 1440; app running: yes; screenshots published: 20
+ANDROID session second: 458 of 1440; app running: yes; screenshots published: 21
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 355: done: wait 60
-second 355: done: tap 640 467
 second 360: done: wait 5
 second 360: done: tap 817 365
 second 364: done: wait 4
 second 364: done: tap 640 682
 second 370: done: wait 6
 second 370: done: tap 700 467
+second 450: done: wait 80
+second 450: done: tap 640 683
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -101,12 +101,12 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-44.0 dev.recomp.ets2
-36.0 dev.recomp.ets2
-36.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+80.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:02:49.729 : Road network navigation caching started.
 00:02:50.584 : Garage update started.
@@ -121,11 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:16.619 : Sector force started.
 00:03:16.886 : Sector force finished.
 --- runtime, last lines
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0670 (1.0 is full scale), played through AAudio
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1087 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (3.9 per second over the last 100; the program's clock runs at 0.37 of real time)
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1036 (1.0 is full scale), played through AAudio
-[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1007 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2400 (4.8 per second over the last 100; the program's clock runs at 0.38 of real time)
 [audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0882 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
@@ -135,10 +130,19 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [vk] so far: pipelines created 58, pipeline binds 57063, render passes begun 31296, draws issued 97944, failed calls 0
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0155 (1.0 is full scale), played through AAudio
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0219 (1.0 is full scale), played through AAudio
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0716 (1.0 is full scale), played through AAudio
+Mesa: 30 similar GL_INVALID_ENUM errors
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      3 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+      1 E Mesa    : 30 similar GL_INVALID_ENUM errors
       1 D vulkan  : searching for layers in '/data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
