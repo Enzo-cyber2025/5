@@ -1,19 +1,7 @@
 machine: x86_64, 4 cores, NDK 30.0.16248370, Android (16134705, +pgo, +bolt, +lto, +mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)
-lift exit: 0 in 137 s; generated C files: 306
-compile time: 506 s at -O1; files that fell back to -O0: 0
-objects: 306; files that failed to compile: 0
-library fmod.dll: 1826304 bytes, sha256 abe848823afbe26d651e47874982033b809ad68ff99a7e7af97eb489ced5b47c
-rebase: 0x180000000 -> 0x190000000, 2817 addresses moved
-library fmod.dll: lift exit 0 in 10 s; 4272 functions, 305146 instructions, 0 without translation {}, 1093 exports, thread-local data: True; without translation and not AVX: {}
-library fmod.dll: strip: 165 tables that the program reads from inside its code sections are kept (10245 bytes)
-library fmod.dll: strip: 1258910 instruction bytes blanked out of 1299174 bytes of code sections; 38118 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
-library fmod.dll: compiled in 47 s, 15 objects
-library fmodstudio.dll: 1436672 bytes, sha256 9555602ba900dd45c207833b0947b8eaadb3b2055cf1ce70dc7739477c9eff16
-rebase: 0x180000000 -> 0x1a0000000, 3689 addresses moved
-library fmodstudio.dll: lift exit 0 in 9 s; 4999 functions, 293257 instructions, 0 without translation {}, 357 exports, thread-local data: True; without translation and not AVX: {}
-library fmodstudio.dll: strip: 35 tables that the program reads from inside its code sections are kept (1476 bytes)
-library fmodstudio.dll: strip: 1066499 instruction bytes blanked out of 1104156 bytes of code sections; 36764 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
-library fmodstudio.dll: compiled in 27 s, 17 objects
+translated C already compiled for Android (cache): 306 objects
+library fmod.dll: already compiled (cache), 15 objects
+library fmodstudio.dll: already compiled (cache), 17 objects
 machine: x86_64, 4 cores, NDK 30.0.16248370, Android (16134705, +pgo, +bolt, +lto, +mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)
 translated C already compiled for Android (cache): 306 objects
 library fmod.dll: already compiled (cache), 15 objects
@@ -21,7 +9,7 @@ library fmodstudio.dll: already compiled (cache), 17 objects
 eurotrucks2.exe: strip: 1094 tables that the program reads from inside its code sections are kept (64878 bytes)
 eurotrucks2.exe: strip: 17811603 instruction bytes blanked out of 18589572 bytes of code sections; 762920 non-zero bytes stay there (tables, padding, bytes never reached as instructions)
 recompiled libraries linked in: 2
-link exit: 0 in 13 s
+link exit: 0 in 30 s
 libets2.so: 156801792 bytes
 libOSMesa.so: 13322080 bytes, checksum as expected
 name and icon: application-label:'ETS 2 Demo R' application-icon-640:'res/mipmap-xxxhdpi-v4/ic_launcher.png' 
