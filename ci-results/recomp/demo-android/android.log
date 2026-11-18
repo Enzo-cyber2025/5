@@ -1,19 +1,19 @@
 host: aarch64, 4 cores, 15 GiB
 package: 6254827049 bytes
 game data: no folder is given to the device; only the package is installed
-free space on the runner: 115964M
-Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
+free space on the runner: 115926M
+Android image redroid/redroid:14.0.0_64only-latest booted after 6 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
 tr: write error: Broken pipe
 tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
-free space on the device: overlay         144G  33G  112G  23% /storage/emulated/0/Android/obb
-install: adb install -r of 6254827049 bytes, exit 0 after 30 s
+free space on the device: overlay         144G  33G  112G  23% /data/user/0
+install: adb install -r of 6254827049 bytes, exit 0 after 29 s
 install: Performing Streamed Install
 install: Success
 RESULT install: Android accepted the package
-installed package file: package:/data/app/~~ngMyXbo1udikIcWRwfRRXg==/dev.recomp.ets2-6lcllgXJ09WgYV0ApXhM1Q==/base.apk, 6254827049 bytes
+installed package file: package:/data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk, 6254827049 bytes
   primaryCpuAbi=arm64-v8a
   versionCode=1 minSdk=29 targetSdk=29
   versionName=0.1
@@ -23,18 +23,50 @@ free space on the device after the install: overlay         144G  39G  106G  27%
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
 symbols for stop reports: 109086
 --- where the app found the game's data (45 s after the start)
-RECOMP_PACKAGE /data/app/~~ngMyXbo1udikIcWRwfRRXg==/dev.recomp.ets2-6lcllgXJ09WgYV0ApXhM1Q==/base.apk, 6254827049 bytes
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~ngMyXbo1udikIcWRwfRRXg==/dev.recomp.ets2-6lcllgXJ09WgYV0ApXhM1Q==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~ngMyXbo1udikIcWRwfRRXg==/dev.recomp.ets2-6lcllgXJ09WgYV0ApXhM1Q==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+RECOMP_PACKAGE /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk, 6254827049 bytes
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
 the app's files on the device (KiB really used): 25744	files 
 C:\game as the game sees it: base.scs=6143823061 base_cfg.scs=12016 bin=4096 core.scs=12940 def.scs=9248281 effect.scs=18448870 licenses=4096 locale.scs=31708085 manual.pdf=1962885 readme.rtf=5355 
 live session: time is up
---- end of the session: second 1086, app running: yes
+--- end of the session: second 1449, app running: yes
 --- game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- files of the game opened inside the package: 1
 --- app (logcat)
 --------- beginning of main
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_PACKAGE /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk, 6254827049 bytes
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
+RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
+RECOMP_ENV MESA_DEBUG=1
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_FRAMES 1
+RECOMP_FRAMES 500
+RECOMP_FRAMES 1000
+RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
 RECOMP_FRAMES 3000
+RECOMP_FRAMES 3500
+RECOMP_FRAMES 4000
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     24 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      6 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      4 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+      1 E Mesa    : 30 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 20 similar GL_INVALID_ENUM errors
+      1 D vulkan  : searching for layers in '/data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android

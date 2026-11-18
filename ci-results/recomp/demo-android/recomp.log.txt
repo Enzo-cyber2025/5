@@ -1,4 +1,4 @@
-[app] frame 1280x720, window 1280x720, data /data/app/~~ngMyXbo1udikIcWRwfRRXg==/dev.recomp.ets2-6lcllgXJ09WgYV0ApXhM1Q==/base.apk!/assets/game
+[app] frame 1280x720, window 1280x720, data /data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/base.apk!/assets/game
 [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 [recomp] library fmod: recompiled, 4272 functions, image at 0x190000000
 [recomp] library fmodstudio: recompiled, 4999 functions, image at 0x1a0000000
@@ -32,11 +32,11 @@ You can also choose [Cancel] to suppress further warnings.
 [vk] vkext: EXT_image_robustness EXT_4444_formats EXT_blend_operation_advanced EXT_primitive_topology_list_restart EXT_pipeline_robustness EXT_rasterization_order_attachment_access 
 [vk] hidden from Mesa: VK_EXT_extended_dynamic_state
 WARNING: Some incorrect rendering might occur because the selected Vulkan device (SwiftShader Device (LLVM 10.0.0)) doesn't support base Zink requirements: feats.features.logicOp 
-[vk] vkCmdBeginRendering(0xd9805e48, 0x2, 0x400, 0, 0xe3781b44)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x2, 0x400, 0, 0x48aeb57c)
 [gl] wglCreateContext -> ok
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
-[vk] vkCmdBeginRendering(0xd9805e48, 0x2, 0x400, 0, 0xe3781bc4)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x2, 0x400, 0, 0x48af031c)
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] OpenGL on the host: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
 [gl] extensions: 188
@@ -57,39 +57,39 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [gl] ext: EXT_texture_sRGB EXT_texture_sRGB_R8 EXT_texture_sRGB_RG8 EXT_texture_sRGB_decode EXT_texture_shared_exponent EXT_texture_snorm EXT_texture_swizzle EXT_timer_query EXT_vertex_array_bgra EXT_vertex_attrib_64bit IBM_multimode_draw_arrays KHR_blend_equation_advanced 
 [gl] ext: KHR_blend_equation_advanced_coherent KHR_context_flush_control KHR_debug KHR_no_error KHR_parallel_shader_compile KHR_robust_buffer_access_behavior KHR_robustness KHR_texture_compression_astc_ldr KHR_texture_compression_astc_sliced_3d MESA_pack_invert 
 [gl] ext: MESA_shader_integer_functions MESA_texture_signed_rgba NVX_gpu_memory_info NV_conditional_render NV_copy_image NV_depth_clamp NV_packed_depth_stencil NV_texture_barrier OES_EGL_image S3_s3tc 
-[vk] vkCmdBeginRendering(0xd9805e48, 0x4, 0x300, 0x20, 0x4)
-[vk] vkCmdBeginRendering(0xd9805e48, 0x4, 0x300, 0x8, 0xe3782a04)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x4, 0x300, 0x20, 0x4)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x4, 0x300, 0x8, 0x25)
 [vk] pipeline 1 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x66a60b30, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x88a612d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xdfbf41c8)
-[vk] vkCmdBeginRendering(0xd9805e48, 0x4, 0x300, 0x8, 0x25)
-[vk] vkCmdBindPipeline(0, 0x66a60b30, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xbe6fc1c8)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBindPipeline(0, 0x88a612d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDrawIndexed(0x3, 0x1, 0, 0x1, 0)
-[vk] vkCmdBeginRendering(0xd9805e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x4, 0x300, 0, 0x25)
 [vk] pipeline 2 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x66a5b5e0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x88a606a0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xdfbf41c8)
-[vk] vkCmdBeginRendering(0xd9805e48, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x66a5b5e0, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xbe6fc1c8)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x88a606a0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xdfbf41c8)
-[vk] vkCmdBeginRendering(0xd9805e48, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x66a5b5e0, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xbe6fc1c8)
+[vk] vkCmdBeginRendering(0xbc999e48, 0x4, 0x300, 0, 0xc39608c4)
+[vk] vkCmdBindPipeline(0, 0x88a606a0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xdfbf41c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xbe6fc1c8)
 [vk] pipeline 3 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x66a62390, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x88a67450, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xdfbf41c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0xbe6fc1c8)
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 [vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
 [gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
@@ -100,16 +100,16 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 [vk] pipeline 4 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x66a62fc0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x88a68cb0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 64.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 256 64
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x991fa128)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x78bfa128)
 [vk] pipeline 5 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x66a6a9a0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x88a6d5d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 256.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 256 256
-[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0x991f98b8)
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x991f9e48)
+[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0x78bf98b8)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x78bf9e48)
 [vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 97 depth 130 stencil 130] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
@@ -121,162 +121,215 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0390 (1.0 is full scale), played through AAudio
-[gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.54 of real time)
+[gl] frames presented: 100 (5.9 per second over the last 100; the program's clock runs at 0.57 of real time)
 [audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.359, average level 0.0503 (1.0 is full scale), played through AAudio
-[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0639 (1.0 is full scale), played through AAudio
-[gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0736 (1.0 is full scale), played through AAudio
-[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0620 (1.0 is full scale), played through AAudio
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0638 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0734 (1.0 is full scale), played through AAudio
+[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.53 of real time)
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0623 (1.0 is full scale), played through AAudio
 [audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
-[gl] frames presented: 400 (6.7 per second over the last 100; the program's clock runs at 0.58 of real time)
-[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0683 (1.0 is full scale), played through AAudio
-[gl] frames presented: 500 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 400 (6.9 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0682 (1.0 is full scale), played through AAudio
+[gl] frames presented: 500 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5613, draws issued 12290, failed calls 0
+[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5615, draws issued 12292, failed calls 0
 [audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0804 (1.0 is full scale), played through AAudio
 [audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0749 (1.0 is full scale), played through AAudio
-[gl] frames presented: 600 (6.8 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 600 (6.7 per second over the last 100; the program's clock runs at 0.51 of real time)
 [audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0604 (1.0 is full scale), played through AAudio
-[gl] frames presented: 700 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0598 (1.0 is full scale), played through AAudio
+[gl] frames presented: 700 (6.9 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0597 (1.0 is full scale), played through AAudio
 [audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0788 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0763 (1.0 is full scale), played through AAudio
-[gl] frames presented: 900 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0650 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0620 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1000 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 800 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0762 (1.0 is full scale), played through AAudio
+[gl] frames presented: 900 (6.7 per second over the last 100; the program's clock runs at 0.51 of real time)
+[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0652 (1.0 is full scale), played through AAudio
+[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0619 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1000 (6.9 per second over the last 100; the program's clock runs at 0.55 of real time)
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11363, draws issued 25040, failed calls 0
 [audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0784 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1100 (6.7 per second over the last 100; the program's clock runs at 0.55 of real time)
+[gl] frames presented: 1100 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
 [audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0825 (1.0 is full scale), played through AAudio
-[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0495 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1200 (6.7 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 1200 (6.8 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0496 (1.0 is full scale), played through AAudio
 [audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0376 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0523 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0522 (1.0 is full scale), played through AAudio
 [audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0718 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1400 (5.3 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0804 (1.0 is full scale), played through AAudio
+[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1500 (6.6 per second over the last 100; the program's clock runs at 0.55 of real time)
 [gl] frame 1500: sampled pixels that are not black: 251 of 256 in the OSMesa buffer, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[vk] so far: pipelines created 15, pipeline binds 29012, render passes begun 17450, draws issued 43987, failed calls 0
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0743 (1.0 is full scale), played through AAudio
+[vk] so far: pipelines created 15, pipeline binds 28903, render passes begun 17448, draws issued 43716, failed calls 0
+[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0745 (1.0 is full scale), played through AAudio
 [audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0806 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1600 (6.7 per second over the last 100; the program's clock runs at 0.29 of real time)
+[gl] frames presented: 1600 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
 [audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.399, average level 0.0648 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.55 of real time)
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0968 (1.0 is full scale), played through AAudio
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1030 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1800 (6.5 per second over the last 100; the program's clock runs at 0.54 of real time)
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0946 (1.0 is full scale), played through AAudio
-[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0993 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.51 of real time)
-[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.394, average level 0.0533 (1.0 is full scale), played through AAudio
-[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1115 (1.0 is full scale), played through AAudio
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1060 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (3.3 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0967 (1.0 is full scale), played through AAudio
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1031 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0942 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.45 of real time)
+[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.416, average level 0.0996 (1.0 is full scale), played through AAudio
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.394, average level 0.0534 (1.0 is full scale), played through AAudio
+[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1114 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2000 (3.4 per second over the last 100; the program's clock runs at 0.46 of real time)
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 230 of 256
-[vk] so far: pipelines created 18, pipeline binds 40169, render passes begun 22840, draws issued 62185, failed calls 0
+[vk] so far: pipelines created 18, pipeline binds 40147, render passes begun 22854, draws issued 62011, failed calls 0
+[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1060 (1.0 is full scale), played through AAudio
 [audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1020 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (5.4 per second over the last 100; the program's clock runs at 0.45 of real time)
+[gl] frames presented: 2100 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
 [audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1033 (1.0 is full scale), played through AAudio
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0360 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2200 (5.5 per second over the last 100; the program's clock runs at 0.44 of real time)
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0287 (1.0 is full scale), played through AAudio
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0674 (1.0 is full scale), played through AAudio
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1086 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (3.9 per second over the last 100; the program's clock runs at 0.40 of real time)
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1037 (1.0 is full scale), played through AAudio
-[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1010 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2400 (4.7 per second over the last 100; the program's clock runs at 0.39 of real time)
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0876 (1.0 is full scale), played through AAudio
+[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0362 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2200 (5.6 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0288 (1.0 is full scale), played through AAudio
+[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0670 (1.0 is full scale), played through AAudio
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1087 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2300 (3.9 per second over the last 100; the program's clock runs at 0.37 of real time)
+[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1036 (1.0 is full scale), played through AAudio
+[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1007 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2400 (4.8 per second over the last 100; the program's clock runs at 0.38 of real time)
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0882 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.290, average level 0.0209 (1.0 is full scale), played through AAudio
+[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.290, average level 0.0210 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2500 (4.3 per second over the last 100; the program's clock runs at 0.32 of real time)
+[gl] frame 2500: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
+[vk] so far: pipelines created 58, pipeline binds 57063, render passes begun 31296, draws issued 97944, failed calls 0
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0155 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2500 (3.2 per second over the last 100; the program's clock runs at 0.24 of real time)
-[gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 254 of 256
-[vk] so far: pipelines created 226, pipeline binds 60055, render passes begun 31591, draws issued 114416, failed calls 0
-Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0219 (1.0 is full scale), played through AAudio
-Mesa: 4 similar GL_INVALID_ENUM errors
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0716 (1.0 is full scale), played through AAudio
+Mesa: 30 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0717 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0742 (1.0 is full scale), played through AAudio
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.164, average level 0.0242 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (2.4 per second over the last 100; the program's clock runs at 0.21 of real time)
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0322 (1.0 is full scale), played through AAudio
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.143, average level 0.0275 (1.0 is full scale), played through AAudio
-[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.331, average level 0.0324 (1.0 is full scale), played through AAudio
-[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.227, average level 0.0443 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (2.5 per second over the last 100; the program's clock runs at 0.19 of real time)
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.199, average level 0.0448 (1.0 is full scale), played through AAudio
-[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0349 (1.0 is full scale), played through AAudio
-Mesa: 19 similar GL_INVALID_ENUM errors
+[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0769 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2600 (2.4 per second over the last 100; the program's clock runs at 0.19 of real time)
+[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0269 (1.0 is full scale), played through AAudio
+[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0315 (1.0 is full scale), played through AAudio
+[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.145, average level 0.0288 (1.0 is full scale), played through AAudio
+[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0292 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2700 (2.4 per second over the last 100; the program's clock runs at 0.21 of real time)
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.255, average level 0.0442 (1.0 is full scale), played through AAudio
+[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.238, average level 0.0449 (1.0 is full scale), played through AAudio
+[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0368 (1.0 is full scale), played through AAudio
+Mesa: 20 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.217, average level 0.0136 (1.0 is full scale), played through AAudio
-[audio] 550 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.005, average level 0.0005 (1.0 is full scale), played through AAudio
-[audio] 560 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 570 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2800 (1.6 per second over the last 100; the program's clock runs at 0.16 of real time)
-[audio] 580 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 590 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 600 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 610 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 620 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 630 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 640 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 650 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 660 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 670 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 680 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 690 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2900 (0.8 per second over the last 100; the program's clock runs at 0.04 of real time)
-[audio] 700 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 710 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 719 s of sound from the program so far, 0.7 s of gaps; last 10 s: peak level 0.021, average level 0.0022 (1.0 is full scale), played through AAudio
-[audio] 729 s of sound from the program so far, 1.3 s of gaps; last 10 s: peak level 0.018, average level 0.0039 (1.0 is full scale), played through AAudio
-[audio] 738 s of sound from the program so far, 1.8 s of gaps; last 10 s: peak level 0.026, average level 0.0057 (1.0 is full scale), played through AAudio
-[audio] 748 s of sound from the program so far, 2.1 s of gaps; last 10 s: peak level 0.029, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 757 s of sound from the program so far, 2.7 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 767 s of sound from the program so far, 3.2 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 776 s of sound from the program so far, 3.9 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 786 s of sound from the program so far, 4.5 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 795 s of sound from the program so far, 4.9 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 804 s of sound from the program so far, 5.5 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 814 s of sound from the program so far, 6.1 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 824 s of sound from the program so far, 6.4 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 833 s of sound from the program so far, 6.9 s of gaps; last 10 s: peak level 0.030, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 843 s of sound from the program so far, 7.5 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 852 s of sound from the program so far, 8.0 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 862 s of sound from the program so far, 8.0 s of gaps; last 10 s: peak level 0.026, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 872 s of sound from the program so far, 8.1 s of gaps; last 10 s: peak level 0.028, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 882 s of sound from the program so far, 8.2 s of gaps; last 10 s: peak level 0.027, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 892 s of sound from the program so far, 8.3 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3000 (0.5 per second over the last 100; the program's clock runs at 0.06 of real time)
-[gl] frame 3000: sampled pixels that are not black: 218 of 256 in the OSMesa buffer, 218 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 204 of 256
-[vk] so far: pipelines created 536, pipeline binds 171085, render passes begun 45430, draws issued 543476, failed calls 0
-[audio] 902 s of sound from the program so far, 8.4 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 912 s of sound from the program so far, 8.5 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 921 s of sound from the program so far, 8.7 s of gaps; last 10 s: peak level 0.031, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 931 s of sound from the program so far, 8.8 s of gaps; last 10 s: peak level 0.030, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 941 s of sound from the program so far, 9.0 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 951 s of sound from the program so far, 9.0 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 961 s of sound from the program so far, 9.1 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 971 s of sound from the program so far, 9.3 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 981 s of sound from the program so far, 9.3 s of gaps; last 10 s: peak level 0.028, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 991 s of sound from the program so far, 9.4 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1000 s of sound from the program so far, 9.5 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1010 s of sound from the program so far, 9.6 s of gaps; last 10 s: peak level 0.029, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 1020 s of sound from the program so far, 9.7 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (0.8 per second over the last 100; the program's clock runs at 0.06 of real time)
-[audio] 1030 s of sound from the program so far, 9.8 s of gaps; last 10 s: peak level 0.028, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 1040 s of sound from the program so far, 10.0 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1050 s of sound from the program so far, 10.0 s of gaps; last 10 s: peak level 0.026, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1060 s of sound from the program so far, 10.1 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1070 s of sound from the program so far, 10.2 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
+[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0117 (1.0 is full scale), played through AAudio
+[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0004 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2800 (2.4 per second over the last 100; the program's clock runs at 0.29 of real time)
+[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2900 (3.5 per second over the last 100; the program's clock runs at 0.28 of real time)
+[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3000 (2.8 per second over the last 100; the program's clock runs at 0.19 of real time)
+[gl] frame 3000: sampled pixels that are not black: 126 of 256 in the OSMesa buffer, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 255 of 256
+[vk] so far: pipelines created 565, pipeline binds 151267, render passes begun 44884, draws issued 457199, failed calls 0
+[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
+[audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
+[audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[audio] 650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0008 (1.0 is full scale), played through AAudio
+[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3100 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
+[audio] 680 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[audio] 690 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0008 (1.0 is full scale), played through AAudio
+[audio] 700 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 710 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[audio] 720 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.003, average level 0.0007 (1.0 is full scale), played through AAudio
+[audio] 730 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.150, average level 0.0123 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3200 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
+[audio] 740 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.099, average level 0.0072 (1.0 is full scale), played through AAudio
+[audio] 750 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.154, average level 0.0286 (1.0 is full scale), played through AAudio
+[audio] 760 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.191, average level 0.0686 (1.0 is full scale), played through AAudio
+[audio] 770 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.203, average level 0.0724 (1.0 is full scale), played through AAudio
+[audio] 780 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.204, average level 0.0721 (1.0 is full scale), played through AAudio
+[audio] 790 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.193, average level 0.0714 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3300 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[audio] 800 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.202, average level 0.0728 (1.0 is full scale), played through AAudio
+[audio] 810 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.200, average level 0.0525 (1.0 is full scale), played through AAudio
+[audio] 820 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.046, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 830 s of sound from the program so far, 0.4 s of gaps; last 10 s: peak level 0.108, average level 0.0076 (1.0 is full scale), played through AAudio
+[audio] 840 s of sound from the program so far, 0.4 s of gaps; last 10 s: peak level 0.029, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 850 s of sound from the program so far, 0.4 s of gaps; last 10 s: peak level 0.221, average level 0.0553 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3400 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[audio] 860 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.358, average level 0.0821 (1.0 is full scale), played through AAudio
+[audio] 870 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.322, average level 0.0775 (1.0 is full scale), played through AAudio
+[audio] 880 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.290, average level 0.0575 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 889 s of sound from the program so far, 0.6 s of gaps; last 10 s: peak level 0.365, average level 0.1022 (1.0 is full scale), played through AAudio
+[audio] 899 s of sound from the program so far, 0.7 s of gaps; last 10 s: peak level 0.313, average level 0.0617 (1.0 is full scale), played through AAudio
+[audio] 909 s of sound from the program so far, 0.8 s of gaps; last 10 s: peak level 0.359, average level 0.0976 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3500 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[gl] frame 3500: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 205 of 256
+[vk] so far: pipelines created 606, pipeline binds 318493, render passes begun 59895, draws issued 1082584, failed calls 0
+[audio] 919 s of sound from the program so far, 0.9 s of gaps; last 10 s: peak level 0.312, average level 0.0619 (1.0 is full scale), played through AAudio
+[audio] 929 s of sound from the program so far, 0.9 s of gaps; last 10 s: peak level 0.058, average level 0.0122 (1.0 is full scale), played through AAudio
+[audio] 939 s of sound from the program so far, 1.1 s of gaps; last 10 s: peak level 0.251, average level 0.0234 (1.0 is full scale), played through AAudio
+[audio] 949 s of sound from the program so far, 1.1 s of gaps; last 10 s: peak level 0.006, average level 0.0014 (1.0 is full scale), played through AAudio
+[audio] 959 s of sound from the program so far, 1.1 s of gaps; last 10 s: peak level 0.150, average level 0.0111 (1.0 is full scale), played through AAudio
+[audio] 969 s of sound from the program so far, 1.3 s of gaps; last 10 s: peak level 0.103, average level 0.0091 (1.0 is full scale), played through AAudio
+[audio] 979 s of sound from the program so far, 1.3 s of gaps; last 10 s: peak level 0.153, average level 0.0411 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3600 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[audio] 988 s of sound from the program so far, 1.5 s of gaps; last 10 s: peak level 0.047, average level 0.0119 (1.0 is full scale), played through AAudio
+[audio] 998 s of sound from the program so far, 1.6 s of gaps; last 10 s: peak level 0.045, average level 0.0097 (1.0 is full scale), played through AAudio
+[audio] 1008 s of sound from the program so far, 1.7 s of gaps; last 10 s: peak level 0.046, average level 0.0091 (1.0 is full scale), played through AAudio
+[audio] 1018 s of sound from the program so far, 1.8 s of gaps; last 10 s: peak level 0.044, average level 0.0095 (1.0 is full scale), played through AAudio
+[audio] 1028 s of sound from the program so far, 1.9 s of gaps; last 10 s: peak level 0.046, average level 0.0097 (1.0 is full scale), played through AAudio
+[audio] 1038 s of sound from the program so far, 2.0 s of gaps; last 10 s: peak level 0.049, average level 0.0099 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3700 (1.6 per second over the last 100; the program's clock runs at 0.14 of real time)
+[audio] 1048 s of sound from the program so far, 2.0 s of gaps; last 10 s: peak level 0.055, average level 0.0114 (1.0 is full scale), played through AAudio
+[audio] 1058 s of sound from the program so far, 2.2 s of gaps; last 10 s: peak level 0.054, average level 0.0115 (1.0 is full scale), played through AAudio
+[audio] 1068 s of sound from the program so far, 2.3 s of gaps; last 10 s: peak level 0.049, average level 0.0098 (1.0 is full scale), played through AAudio
+[audio] 1078 s of sound from the program so far, 2.4 s of gaps; last 10 s: peak level 0.045, average level 0.0094 (1.0 is full scale), played through AAudio
+[audio] 1088 s of sound from the program so far, 2.4 s of gaps; last 10 s: peak level 0.045, average level 0.0090 (1.0 is full scale), played through AAudio
+[audio] 1098 s of sound from the program so far, 2.5 s of gaps; last 10 s: peak level 0.043, average level 0.0086 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3800 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[audio] 1107 s of sound from the program so far, 2.5 s of gaps; last 10 s: peak level 0.044, average level 0.0086 (1.0 is full scale), played through AAudio
+[audio] 1117 s of sound from the program so far, 2.7 s of gaps; last 10 s: peak level 0.041, average level 0.0082 (1.0 is full scale), played through AAudio
+[audio] 1127 s of sound from the program so far, 2.7 s of gaps; last 10 s: peak level 0.038, average level 0.0079 (1.0 is full scale), played through AAudio
+[audio] 1137 s of sound from the program so far, 2.8 s of gaps; last 10 s: peak level 0.041, average level 0.0093 (1.0 is full scale), played through AAudio
+[audio] 1147 s of sound from the program so far, 3.0 s of gaps; last 10 s: peak level 0.044, average level 0.0097 (1.0 is full scale), played through AAudio
+[audio] 1157 s of sound from the program so far, 3.0 s of gaps; last 10 s: peak level 0.045, average level 0.0092 (1.0 is full scale), played through AAudio
+[audio] 1167 s of sound from the program so far, 3.2 s of gaps; last 10 s: peak level 0.038, average level 0.0087 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3900 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
+[audio] 1177 s of sound from the program so far, 3.4 s of gaps; last 10 s: peak level 0.036, average level 0.0077 (1.0 is full scale), played through AAudio
+[audio] 1186 s of sound from the program so far, 3.5 s of gaps; last 10 s: peak level 0.034, average level 0.0074 (1.0 is full scale), played through AAudio
+[audio] 1196 s of sound from the program so far, 3.8 s of gaps; last 10 s: peak level 0.035, average level 0.0074 (1.0 is full scale), played through AAudio
+[audio] 1206 s of sound from the program so far, 3.9 s of gaps; last 10 s: peak level 0.033, average level 0.0074 (1.0 is full scale), played through AAudio
+[audio] 1216 s of sound from the program so far, 4.1 s of gaps; last 10 s: peak level 0.034, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 1226 s of sound from the program so far, 4.1 s of gaps; last 10 s: peak level 0.033, average level 0.0075 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4000 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
+[gl] frame 4000: sampled pixels that are not black: 220 of 256 in the OSMesa buffer, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 205 of 256
+[vk] so far: pipelines created 635, pipeline binds 476752, render passes begun 75435, draws issued 1634396, failed calls 0
+[audio] 1236 s of sound from the program so far, 4.4 s of gaps; last 10 s: peak level 0.034, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 1246 s of sound from the program so far, 4.5 s of gaps; last 10 s: peak level 0.035, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 1255 s of sound from the program so far, 4.7 s of gaps; last 10 s: peak level 0.032, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 1265 s of sound from the program so far, 4.8 s of gaps; last 10 s: peak level 0.034, average level 0.0076 (1.0 is full scale), played through AAudio
+[audio] 1275 s of sound from the program so far, 5.0 s of gaps; last 10 s: peak level 0.037, average level 0.0078 (1.0 is full scale), played through AAudio
+[audio] 1285 s of sound from the program so far, 5.0 s of gaps; last 10 s: peak level 0.038, average level 0.0083 (1.0 is full scale), played through AAudio
+[audio] 1295 s of sound from the program so far, 5.2 s of gaps; last 10 s: peak level 0.043, average level 0.0087 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4100 (1.5 per second over the last 100; the program's clock runs at 0.12 of real time)
+[audio] 1305 s of sound from the program so far, 5.3 s of gaps; last 10 s: peak level 0.046, average level 0.0094 (1.0 is full scale), played through AAudio
+[audio] 1315 s of sound from the program so far, 5.5 s of gaps; last 10 s: peak level 0.044, average level 0.0093 (1.0 is full scale), played through AAudio
+[audio] 1324 s of sound from the program so far, 5.6 s of gaps; last 10 s: peak level 0.040, average level 0.0087 (1.0 is full scale), played through AAudio
+[audio] 1334 s of sound from the program so far, 5.8 s of gaps; last 10 s: peak level 0.041, average level 0.0088 (1.0 is full scale), played through AAudio
+[audio] 1344 s of sound from the program so far, 6.0 s of gaps; last 10 s: peak level 0.047, average level 0.0088 (1.0 is full scale), played through AAudio
+[audio] 1354 s of sound from the program so far, 6.1 s of gaps; last 10 s: peak level 0.047, average level 0.0089 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4200 (1.6 per second over the last 100; the program's clock runs at 0.11 of real time)
+[audio] 1364 s of sound from the program so far, 6.3 s of gaps; last 10 s: peak level 0.053, average level 0.0091 (1.0 is full scale), played through AAudio
+[audio] 1374 s of sound from the program so far, 6.5 s of gaps; last 10 s: peak level 0.049, average level 0.0091 (1.0 is full scale), played through AAudio
+[audio] 1383 s of sound from the program so far, 6.6 s of gaps; last 10 s: peak level 0.048, average level 0.0092 (1.0 is full scale), played through AAudio
+[audio] 1393 s of sound from the program so far, 6.7 s of gaps; last 10 s: peak level 0.052, average level 0.0093 (1.0 is full scale), played through AAudio
+[audio] 1403 s of sound from the program so far, 6.7 s of gaps; last 10 s: peak level 0.042, average level 0.0094 (1.0 is full scale), played through AAudio
+[audio] 1413 s of sound from the program so far, 6.9 s of gaps; last 10 s: peak level 0.043, average level 0.0093 (1.0 is full scale), played through AAudio
+[audio] 1423 s of sound from the program so far, 6.9 s of gaps; last 10 s: peak level 0.043, average level 0.0090 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4300 (1.5 per second over the last 100; the program's clock runs at 0.13 of real time)
+[audio] 1433 s of sound from the program so far, 7.1 s of gaps; last 10 s: peak level 0.046, average level 0.0086 (1.0 is full scale), played through AAudio
 --- last Windows calls recorded at a stop (newest last)
