@@ -18,6 +18,7 @@ clang-O0__t11_x87             287          5          268            0
       calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
         invalid memory access                  -> processor trap (division, int3, ud2)   57
 clang-O0__t12_icall         65745          0          143            0
+clang-O0__t13_avx           11482          0          150            0
 clang-O2__t01_int             116          0           44            0
 clang-O2__t02_hash             55          0           89            0
 clang-O2__t03_sort             59          0          101            0
@@ -40,6 +41,7 @@ clang-O2__t11_x87             109          8          139            0
       calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
         invalid memory access                  -> processor trap (division, int3, ud2)   36
 clang-O2__t12_icall         65556          0           44            0
+clang-O2__t13_avx           11273          0           23            0
 clang-Os__t01_int             132          0           60            0
 clang-Os__t02_hash             66          0           94            0
 clang-Os__t03_sort             78          0          114            0
@@ -67,7 +69,8 @@ clang-Os__t11_x87             138         12          138            0
         invalid memory access                  -> processor trap (division, int3, ud2)   43
         processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
 clang-Os__t12_icall         65577          0           55            0
-TOTAL (36 programs)        203394         25         4194            0
+clang-Os__t13_avx           11305          0           39            0
+TOTAL (39 programs)        237454         25         4406            0
 build: cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w -DRT_STRICT_LOADS
 processor of this run: x86_64. identical = the original returned and so did the recompiled code, with every compared bit equal;
 both stop = neither returned normally from that starting state; the two capital columns are disagreements.
