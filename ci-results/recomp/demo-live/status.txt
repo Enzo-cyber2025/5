@@ -1,9 +1,11 @@
-ANDROID session second: 184 of 1440; app running: yes; screenshots published: 9
+ANDROID session second: 206 of 1440; app running: yes; screenshots published: 10
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
+second 202: done: wait 200
+second 202: done: tap 787 533
 --- app (logcat)
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
@@ -87,37 +89,32 @@ RECOMP_FRAMES 1000
 --- OpenGL frames
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 1000 (6.9 per second over the last 100; the program's clock runs at 0.55 of real time)
-[gl] frames presented: 1100 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 1200 (6.8 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 1300 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+76.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:00:04.600 : [disp] Detected color modes:
-00:00:04.600 : [disp] Mode 0 - SDR
-00:00:04.600 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
-00:00:04.600 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
-00:00:05.140 : [sound] Available drivers: #1
-00:00:05.140 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
 00:00:05.430 : [sound] Selecting default audio driver (0).
 00:00:05.460 : [Tobii] Tobii GameIntegration API unavailable
 00:00:05.691 : <ERROR> Unable to create readme.rtf link in the documents folder
 00:00:05.763 : dispatch
 00:00:06.906 : exit
 00:00:07.717 : [bullet] Starting physics server: Bullet
+00:01:55.857 : mm_flush_repeatedly
+00:01:55.871 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:55.871 : Local profiles backup complete
+00:01:55.871 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:55.871 : Steam profiles backup complete
+00:01:55.871 : Profiles backup complete
 --- runtime, last lines
-[gl] frames presented: 700 (6.9 per second over the last 100; the program's clock runs at 0.57 of real time)
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0597 (1.0 is full scale), played through AAudio
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0788 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0762 (1.0 is full scale), played through AAudio
 [gl] frames presented: 900 (6.7 per second over the last 100; the program's clock runs at 0.51 of real time)
 [audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0652 (1.0 is full scale), played through AAudio
 [audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0619 (1.0 is full scale), played through AAudio
@@ -127,6 +124,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0784 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1100 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
 [audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0825 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1200 (6.8 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0496 (1.0 is full scale), played through AAudio
+[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0376 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0522 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
