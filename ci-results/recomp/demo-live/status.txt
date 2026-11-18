@@ -1,17 +1,17 @@
-ANDROID session second: 294 of 1440; app running: yes; screenshots published: 14
+ANDROID session second: 317 of 1440; app running: yes; screenshots published: 15
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 248: done: wait 4
-second 248: done: tap 626 499
 second 268: done: wait 20
 second 268: done: pad 106
 second 276: done: wait 8
 second 277: done: tap 421 419
 second 287: done: wait 10
 second 287: done: tap 421 211
+second 295: done: wait 8
+second 295: done: tap 892 660
 --- app (logcat)
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_PAD input devices: 1, controller attached: no
@@ -101,29 +101,26 @@ RECOMP_FRAMES 1500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-11.1 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
-00:02:34.988 : [inp] Applying input.steer.xinput.gamepad
-00:02:34.989 : [inp] Applying input.pedals.xinput.gamepad
-00:02:34.989 : [inp] Applying input.clutch.default
-00:02:34.989 : [inp] Applying input.look.xinput.gamepad
-00:02:34.989 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:34.990 : [inp] Applying input.gearbox.drive.default
-00:02:34.990 : [inp] Applying input.gearbox.hshifter.default
-00:02:34.990 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:34.990 : [inp] Applying input.menu.xinput.gamepad
-00:02:34.991 : [inp] Applying input.misc.xinput.gamepad
-00:02:34.992 : [inp] Applying input.info.xinput.gamepad
-00:02:34.992 : H-shifter HW not detected
+00:02:49.386 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
+00:02:49.673 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
+00:02:49.680 : Map base sectors successfully loaded.
+00:02:49.688 : Map loaded
+00:02:49.699 : <ERROR> Game state load failed. Game state will be restored from the initial save.
+00:02:49.700 : Route data generation started.
+00:02:49.726 : Route data generation finished.
+00:02:49.726 : Economy reset - company mismatch
+00:02:49.729 : Road network navigation caching started.
+00:02:50.584 : Garage update started.
+00:02:50.588 : Garage update finished.
+00:02:50.590 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1500 (6.6 per second over the last 100; the program's clock runs at 0.55 of real time)
-[gl] frame 1500: sampled pixels that are not black: 251 of 256 in the OSMesa buffer, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 15, pipeline binds 28903, render passes begun 17448, draws issued 43716, failed calls 0
 [audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0745 (1.0 is full scale), played through AAudio
 [audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0806 (1.0 is full scale), played through AAudio
@@ -135,6 +132,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
 [audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0942 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.45 of real time)
+[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.416, average level 0.0996 (1.0 is full scale), played through AAudio
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.394, average level 0.0534 (1.0 is full scale), played through AAudio
+[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1114 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
