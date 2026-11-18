@@ -1,11 +1,17 @@
-ANDROID session second: 205 of 1080; app running: yes; screenshots published: 10
+ANDROID session second: 228 of 1080; app running: yes; screenshots published: 11
 commands taken so far: 74
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 202: done: wait 200
-second 202: done: tap 787 533
+second 217: done: wait 15
+second 217: done: text Enzo
+second 219: done: wait 2
+second 219: done: tap 722 361
+second 222: done: wait 3
+second 222: done: text Enzo Transportes
+second 224: done: wait 2
+second 224: done: tap 472 310
 --- app (logcat)
 RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
@@ -89,16 +95,16 @@ RECOMP_FRAMES 1000
 --- OpenGL frames
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 1200 (6.7 per second over the last 100; the program's clock runs at 0.50 of real time)
 [gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 1400 (5.3 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+11.1 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -115,9 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:01:55.470 : Steam profiles backup complete
 00:01:55.471 : Profiles backup complete
 --- runtime, last lines
-[gl] frames presented: 900 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0650 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0620 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1000 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11363, draws issued 25040, failed calls 0
@@ -129,6 +132,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0376 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
 [audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0523 (1.0 is full scale), played through AAudio
+[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0718 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1400 (5.3 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0804 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
