@@ -126,6 +126,7 @@ class Lifter:
         self.seen = bytearray(nbytes)        # 1 = instruction start lifted, 2 = start but unsupported
         self.covered = bytearray(nbytes)     # code bytes covered by lifted instructions
         self.unsupported = collections.Counter()
+        self.unsupported_shapes = collections.Counter()   # the same, with the kinds of operands
         self.mnemonics = collections.Counter()
         self.n_tables = 0
         self.n_ijmp_unresolved = 0
@@ -269,6 +270,21 @@ class Lifter:
         if r[0] in ("xmm", "?"):
             raise Unsupported("register %s" % (r[1],))
         return r
+
+    def shape(self, I, short):
+        """Mnemonic plus the kind of each operand ("vmovdqa ymm,m256"): for the list of what is not translated."""
+        try:
+            parts = []
+            for op in I.operands:
+                if op.type == X86_OP_REG:
+                    parts.append(I.reg_name(op.reg).rstrip("0123456789") or "reg")
+                elif op.type == X86_OP_MEM:
+                    parts.append("m%d" % (op.size * 8))
+                else:
+                    parts.append("imm")
+            return (short + " " + ",".join(parts)).strip()
+        except Exception:
+            return short
 
     def xmm(self, op):
         if op.type != X86_OP_REG:
@@ -1504,6 +1520,7 @@ class Lifter:
                             if self.seen[o_] == 0:
                                 self.seen[o_] = 2
                                 self.unsupported[key] += 1
+                                self.unsupported_shapes[self.shape(I, short)] += 1
                             n_uns[0] += 1
                             self.flags.add("unsupported")
                             lines = ['rt_unsupported(c,%#xull,"%s");' % (ia, I.mnemonic)]
@@ -1789,6 +1806,7 @@ def main():
         "instructions_unsupported": n_bad,
         "translated_pct": round(100.0 * n_ok / max(1, n_ok + n_bad), 4),
         "unsupported_by_mnemonic": dict(L.unsupported.most_common(80)),
+        "unsupported_by_shape": dict(L.unsupported_shapes.most_common(400)),
         "distinct_mnemonics_translated": len(L.mnemonics),
         "top_mnemonics": dict(L.mnemonics.most_common(40)),
         "jump_tables_recovered": L.n_tables,
@@ -1812,6 +1830,8 @@ def main():
                                                  "jump_tables_recovered", "indirect_jumps_unresolved")}, indent=1))
         if report["unsupported_by_mnemonic"]:
             print("unsupported:", dict(list(report["unsupported_by_mnemonic"].items())[:25]))
+            print("unsupported, with operands:", report["unsupported_by_shape"])
+            print("functions with an unsupported instruction:", sorted("%x:%d" % (e, m["unsupported"]) for e, m in L.fn_meta.items() if m["unsupported"]))
 
 
 if __name__ == "__main__":
