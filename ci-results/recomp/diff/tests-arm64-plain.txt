@@ -9,7 +9,14 @@ clang-O0__t07_rec             233          0          277            0
 clang-O0__t08_simd            235          0          229            0
 clang-O0__t09_thr             182          0          138            0
 clang-O0__t10_bits            515          0          157            0
-clang-O0__t11_x87             292          0          268            0
+clang-O0__t11_x87             287          5          268            0
+      0x140001d60 state 0: memory
+      0x140001d60 state 2: memory
+      0x140001d60 state 5: memory
+      0x140001d60 state 9: memory
+      0x140001d60 state 14: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   5
 clang-O0__t12_icall         65745          0          143            0
 clang-O0__t13_avx           11532          0          148            0
 clang-O0__t14_avx2          10185          0          151            0
@@ -24,7 +31,16 @@ clang-O2__t07_rec              70          0          147            0
 clang-O2__t08_simd            133          0           43            0
 clang-O2__t09_thr               9          0           39            0
 clang-O2__t10_bits            336          0           64            0
-clang-O2__t11_x87             117          0          139            0
+clang-O2__t11_x87             109          8          139            0
+      0x140001f50 state 0: memory
+      0x140001f50 state 1: memory
+      0x140001f50 state 4: memory
+      0x140001f50 state 5: memory
+      0x140001f50 state 6: memory
+      0x140001f50 state 9: memory
+      0x140001f50 state 10: memory
+      0x140001f50 state 14: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
 clang-O2__t12_icall         65556          0           44            0
 clang-O2__t13_avx           11321          0           23            0
 clang-O2__t14_avx2           9978          0           22            0
@@ -39,15 +55,29 @@ clang-Os__t07_rec              78          0          171            0
 clang-Os__t08_simd            145          0           63            0
 clang-Os__t09_thr              31          0           49            0
 clang-Os__t10_bits            346          0           86            0
-clang-Os__t11_x87             150          0          138            0
+clang-Os__t11_x87             138         12          138            0
+      0x140001650 state 0: memory
+      0x140001650 state 1: memory
+      0x140001650 state 2: memory
+      0x140001650 state 3: memory
+      0x140001650 state 4: memory
+      0x140001650 state 8: memory
+      0x140001650 state 9: memory
+      0x140001650 state 10: memory
+      0x140001650 state 11: memory
+      0x140001650 state 12: memory
+      0x140001650 state 13: memory
+      0x140001650 state 14: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
 clang-Os__t12_icall         65577          0           55            0
 clang-Os__t13_avx           11353          0           39            0
 clang-Os__t14_avx2          10013          0           35            0
 clang-Os__t15_avx512        11293          0           35            0
-TOTAL (45 programs)        301823          0         4814            0
+TOTAL (45 programs)        301798         25         4814            0
 build: cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w 
 processor of this run: aarch64. identical = the original returned and so did the recompiled code, with every compared bit equal;
 both stop = neither returned normally from that starting state; the two capital columns are disagreements.
 calls where a function overwrote its own return address (original dies at its ret, recompiled returns; inherent, counted apart): 0
 this build lets the C compiler drop loads whose value is unused: ONLY ORIG. (a stack probe that faults in the original) is expected here and not counted as a failure; DIFFERENT is
-programs with a disagreement or that could not be compared: 0
+programs with a disagreement or that could not be compared: 3

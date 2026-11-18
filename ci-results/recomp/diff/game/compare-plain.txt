@@ -1,7 +1,7 @@
 build (plain): cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w 
-recompiled code: 306 objects compiled in 439 s by cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 for aarch64
+recompiled code: 306 objects compiled in 444 s by cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 for aarch64
 processor: Neoverse-N2, 4 cores
-recompiled code on this ARM64 processor against the record of the original: 91794 functions, 8 starting states each, 27.1 s
+recompiled code on this ARM64 processor against the record of the original: 91794 functions, 8 starting states each, 27.7 s
 calls compared: 734099
   original returned, recompiled returned, every compared bit equal:   347222
   original returned, recompiled DIFFERENT:                            15
@@ -22,4 +22,4 @@ outcomes, original -> recompiled:
   call into the operating system         -> call into the operating system         157615
   processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   605
 RESULT same=347222 differ=15 stop_agree=386841 stop_differ=21 smashed=0 env=41 skipped=212
-comparison time: 27 s
+comparison time: 28 s
