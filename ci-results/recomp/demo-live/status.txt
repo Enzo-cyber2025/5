@@ -1,4 +1,4 @@
-ANDROID session second: 886 of 1440; app running: yes; screenshots published: 40
+ANDROID session second: 909 of 1440; app running: yes; screenshots published: 41
 commands taken so far: 76
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -101,11 +101,11 @@ RECOMP_FRAMES 3000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-96.0 dev.recomp.ets2
-56.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+82.1 dev.recomp.ets2
+17.8 dev.recomp.ets2
+10.7 dev.recomp.ets2
+10.7 dev.recomp.ets2
+ 3.5 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
 00:03:16.556 : Sector force finished.
@@ -121,9 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:58.871 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:58.871 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 770 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.203, average level 0.0724 (1.0 is full scale), played through AAudio
-[audio] 780 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.204, average level 0.0721 (1.0 is full scale), played through AAudio
-[audio] 790 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.193, average level 0.0714 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3300 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
 [audio] 800 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.202, average level 0.0728 (1.0 is full scale), played through AAudio
 [audio] 810 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.200, average level 0.0525 (1.0 is full scale), played through AAudio
@@ -135,13 +132,16 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 860 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.358, average level 0.0821 (1.0 is full scale), played through AAudio
 [audio] 870 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.322, average level 0.0775 (1.0 is full scale), played through AAudio
 [audio] 880 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.290, average level 0.0575 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 889 s of sound from the program so far, 0.6 s of gaps; last 10 s: peak level 0.365, average level 0.1022 (1.0 is full scale), played through AAudio
+[audio] 899 s of sound from the program so far, 0.7 s of gaps; last 10 s: peak level 0.313, average level 0.0617 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      24 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      4 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 30 similar GL_INVALID_ENUM errors
       1 E Mesa    : 20 similar GL_INVALID_ENUM errors
       1 D vulkan  : searching for layers in '/data/app/~~Bg-bW8MwGsy5JAE2Xw2kAg==/dev.recomp.ets2-JnQrnmACVJMYzGII-TeSlQ==/lib/arm64'
