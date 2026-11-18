@@ -1,4 +1,4 @@
-ANDROID session second: 818 of 960; app running: yes; screenshots published: 38
+ANDROID session second: 840 of 960; app running: yes; screenshots published: 39
 commands taken so far: 74
 stops of the game kept so far: 0
 --- last input commands
@@ -85,15 +85,15 @@ second 663: done: hold 1040 637 6000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 3000: sampled pixels that are not black: 219 of 256 in the OSMesa buffer, 219 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x502 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
-[gl] frames presented: 3100 (1.5 per second over the last 100; the program's clock runs at 0.14 of real time)
 [gl] frames presented: 3200 (1.6 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] frames presented: 3300 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-76.0 dev.recomp.ets2
-44.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+68.0 dev.recomp.ets2
+48.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -111,9 +111,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:55.695 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:55.695 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 700 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.299, average level 0.0591 (1.0 is full scale), played through AAudio
-[audio] 710 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.165, average level 0.0245 (1.0 is full scale), played through AAudio
-[audio] 720 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.077, average level 0.0144 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 730 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.144, average level 0.0184 (1.0 is full scale), played through AAudio
 [audio] 740 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.180, average level 0.0252 (1.0 is full scale), played through AAudio
@@ -125,6 +122,10 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 790 s of sound from the program so far, 0.4 s of gaps; last 10 s: peak level 0.026, average level 0.0064 (1.0 is full scale), played through AAudio
 [audio] 800 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.028, average level 0.0064 (1.0 is full scale), played through AAudio
 [audio] 809 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3300 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[audio] 819 s of sound from the program so far, 0.5 s of gaps; last 10 s: peak level 0.027, average level 0.0064 (1.0 is full scale), played through AAudio
+[audio] 829 s of sound from the program so far, 0.6 s of gaps; last 10 s: peak level 0.030, average level 0.0064 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
       1 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 --- crashes reported by Android
