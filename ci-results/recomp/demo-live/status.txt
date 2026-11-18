@@ -1,4 +1,4 @@
-ANDROID session second: 598 of 960; app running: yes; screenshots published: 28
+ANDROID session second: 619 of 960; app running: yes; screenshots published: 29
 commands taken so far: 74
 stops of the game kept so far: 0
 --- last input commands
@@ -99,9 +99,9 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
+56.0 dev.recomp.ets2
+48.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -119,8 +119,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:55.695 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:55.695 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.006, average level 0.0009 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.002, average level 0.0002 (1.0 is full scale), played through AAudio
@@ -133,12 +131,14 @@ Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0005 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      21 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-     19 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     20 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      3 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       1 E Mesa    : 1 similar GL_INVALID_OPERATION errors
       1 D vulkan  : searching for layers in '/data/app/~~7tfLpGu20SpBql6JzhPJ8w==/dev.recomp.ets2-Hy02RXPnXoF2XxsFax5b9w==/lib/arm64'
