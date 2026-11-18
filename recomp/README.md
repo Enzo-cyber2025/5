@@ -17,11 +17,12 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Item | Medido |
 |---|---|
 | Executável | `eurotrucks2.exe` 26,2 MB, 91.794 funções, 4.245.096 instruções |
-| Instruções sem tradução | cerca de 940, quase todas AVX/FMA em caminhos que o jogo não usa (o `cpuid` informado não anuncia AVX) |
+| Instruções sem tradução | 0 (tabela em "Quanto do código está traduzido") |
 | Tradução + compilação | 103 s + 440 s (`-O1`), binário ARM64 de 149 MB |
 | Funções do Windows | 718 importadas pelo jogo: 181 são das DLLs do FMOD (recompiladas), 408 reescritas nativas |
-| `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 3.188 sem tradução (AVX, SSE3 `haddps`, SSE4.1 `pmuldq`: caminhos que o `cpuid` informado desliga) |
-| `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 454 sem tradução (AVX/FMA, `pcmpistri`) |
+| `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 0 sem tradução |
+| `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 0 sem tradução |
+| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.254.827.049 bytes), lidos no lugar; instalado e jogado no Android 14 do CI (sessão 32) |
 | Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
 | Controle (sessões 23 a 25, Android) | o jogo usa `XInput 1.4`, reconhece `xinput.xinput_gamepad_1`, o assistente configura "Joy X Axis / Joy RT / Joy LT"; com o gatilho direito em 255 e nenhuma tecla o caminhão foi a 13 km/h, e o analógico virou o volante |
 | Som com o mundo 3D a menos de 1,5 quadro por segundo (sessão 25) | falhas de cerca de 1 s a cada 10 s enquanto o caminhão anda (17,5 s em 1.122 s); nos menus, 0 |
@@ -98,14 +99,62 @@ Resultados de 18/11/2026 com esse código:
   as 11 que antes paravam em instrução sem tradução sumiram.
 - APK desse build no Android 14 ARM64 do CI (sessão 30, 16 minutos, Vulkan por software): 0 paradas,
   cabine em Erfurt, caminhão andando, som pelo AAudio, 1,7 quadro por segundo.
+- O mesmo código com os dados dentro do APK (sessão 32, 24 minutos): 0 paradas, caminhão a 29 km/h,
+  1,5 a 1,6 quadro por segundo na cabine.
 
-### Arquivos do jogo: por que não vão dentro do APK
+### Arquivos do jogo: dentro do APK, lidos no lugar (18/11/2026)
 
-Os dados do demo têm 6,2 GB (só o `base.scs` tem 6.143.823.061 bytes); o instalador oficial, já
-comprimido com LZMA2, tem 5.965.775.665 bytes. Um APK é um arquivo ZIP e o Android recusa APK em
-ZIP64 (`ApkSigningBlockUtils`: "ZIP64 APK not supported"), o que limita um APK a 4 GiB. Não cabe.
-Por isso o app baixa o instalador do servidor da SCS na primeira abertura e extrai sozinho; depois
-disso não usa rede. Nada precisa ser copiado à mão.
+**Correção.** Este texto dizia que os dados não cabiam no APK porque "o Android recusa APK acima de
+4 GiB". Isso nunca tinha sido testado e está errado. O que o código do Android mostra é mais estreito:
+as assinaturas novas (v2/v3) não são procuradas num arquivo ZIP64 (`ApkSigningBlockUtils`: "ZIP64 APK
+not supported"). A assinatura antiga (v1, a do JAR) continua valendo, desde que o app declare
+`targetSdkVersion` 29 ou menor. Foi esse o caminho feito e medido:
+
+- **Um APK só, com os 6,2 GB dentro.** `android/game/embed_data.py` pega o APK sem dados e grava os 13
+  arquivos do jogo como entradas `assets/game/...`, sem compressão, cada uma começando num múltiplo de
+  16.384 bytes. O resultado é um ZIP64 de **6.254.827.049 bytes** com 31 entradas, assinado só com v1.
+  `zipalign` e `apksigner` recusam ZIP64, então o ZIP e a assinatura (`MANIFEST.MF`, `CERT.SF`,
+  `CERT.RSA`) são escritos pelo próprio script.
+- **Nenhuma entrada chega a 4 GiB.** Pela leitura do código com que o Android confere a assinatura v1
+  (`android_util_jar_StrictJarFile.cpp`), o tamanho de cada entrada é guardado em 32 bits. Por isso o
+  `base.scs` (6.143.823.061 bytes) vai em 6 pedaços de até 1 GiB (`base.scs.piece000` ...); para o
+  jogo continua sendo um arquivo só. O que foi instalado e medido é esta forma, em pedaços.
+- **Nada é extraído nem baixado.** `runtime/win32_ext8.c` lê o diretório do ZIP64 e cria, na pasta do
+  app, um arquivo vazio do mesmo tamanho para cada arquivo do jogo (só nome e tamanho, sem ocupar o
+  espaço: a pasta do app inteira usava 25.744 KiB 45 s depois de abrir, quase tudo a imagem do
+  executável, de 26.243.648 bytes). Quando o jogo abre um deles, o runtime abre o próprio
+  APK instalado e lê ou mapeia os bytes na posição da entrada. Só leitura: escrever num arquivo desses
+  devolve o erro 5 do Windows.
+- **O app não tem mais código de rede nem permissão nenhuma** (`requested permissions:` vazio no
+  `dumpsys`). A tela de download foi removida.
+
+O que foi medido (`ci-results/recomp/demo-android/`, execuções `44386581196` e `44418008809`):
+
+| Verificação | Resultado |
+|---|---|
+| Leitura de volta com o leitor ZIP do Python, cada entrada contra a assinatura | "every entry signed and intact" |
+| `unzip -t` | sem erros |
+| `jarsigner -verify` (Java) | `jar verified` |
+| `adb install` no Android 14 ARM64 **sem nenhuma pasta de dados** | `Success`, 29 s (`install.txt`); `targetSdk=29`, `apkSigningVersion=1` |
+| O que o jogo vê em `C:\game` | `base.scs=6143823061` e os outros, com os tamanhos certos |
+| Conferência do próprio jogo (`[hashfs] ... Created and validated`) | os 6 `.scs` validados, com os mesmos resumos da sessão 30, que usou arquivos comuns |
+| Sessão 32 (24 min, só o APK instalado) | 0 paradas, 79 comandos, 4.300 quadros, cabine em Erfurt, motor ligado, **caminhão a 29 km/h** (`demo-shots/32-…`), 1.433 s de som com 7,1 s de falhas |
+
+Programa de teste, não é o ETS2 (`tests/embed/`, roda em todo `recomp-tests`, x86-64 e ARM64): um
+programa Windows recompilado lista, abre, lê, posiciona e mapeia os mesmos arquivos duas vezes, uma em
+arquivos comuns e outra dentro de um pacote, e as saídas têm de ser iguais. Três rodadas, uma delas com
+um pacote ZIP64 de 4,40 GiB: 72 linhas iguais em cada uma.
+
+Limites, sem enfeite:
+
+- **Só foi instalado no Android 14 do CI** (contêiner redroid, `adb install`). Nunca num celular. Em
+  aparelho real o instalador da tela, o Play Protect (que avisa sobre app feito para Android antigo) e
+  o espaço livre (o Android copia os 6,25 GB) não foram testados.
+- A sessão 31, primeira com este APK, chegou à cabine mas o caminhão ficou parado: o roteiro mandou os
+  toques de dirigir enquanto o mapa ainda carregava. Na sessão 32 os toques foram mandados depois de a
+  cabine aparecer.
+- O APK contém os arquivos da SCS Software. Ele sai só como artefato da execução, guardado por 3 dias,
+  e nunca é commitado.
 
 ### Driver do sistema e Xclipse
 
@@ -140,31 +189,13 @@ chamadas Vulkan do aparelho.
 
 ### App Android (`android/game/`, pacote `dev.recomp.ets2`)
 
-NativeActivity em C, sem Java, Android 10 ou mais novo, só ARM64. Nome na tela inicial: **ETS 2 Demo R**;
-o ícone é um desenho original (caminhão laranja sem marca), não o ícone do jogo.
+NativeActivity em C, sem Java, Android 10 ou mais novo (testado no 14), só ARM64. Nome na tela inicial:
+**ETS 2 Demo R**; o ícone é um desenho original (caminhão laranja sem marca), não o ícone do jogo.
 
-**Não precisa instalar o jogo nem ter PC.** O APK não traz os dados do jogo (6,2 GB não cabem); na
-primeira vez o app mostra uma tela de oferta e, com um toque, baixa o instalador oficial da demo do
-servidor da SCS Software (`download.eurotrucksimulator2.com`, 5,9 GB) e tira os seis arquivos `.scs`
-enquanto o download chega (`data/inno_data.c`: o zip guarda as partes do instalador sem compressão, cada
-arquivo é um bloco LZMA2 próprio; o zip nunca é gravado no aparelho). Cada arquivo é conferido com o
-SHA-1 que o instalador traz. Se o app for fechado, ao abrir de novo ele continua sozinho de onde parou.
-A rede é `java.net.HttpURLConnection` chamada por JNI (`data/http_jni.c`), com pedidos por faixa e
-reconexão. Quem já tem a pasta da demo pode copiá-la para `Android/data/dev.recomp.ets2/files/game`
-e o download é pulado.
-
-O que foi testado disso:
-
-- Num Android 14 ARM64 sem dados (contêiner no CI; `ci-results/recomp/demo-android/fetch.txt` e
-  `fetch-*.jpg`): tela de oferta, toque, download começando, três arquivos pequenos completos e
-  conferidos, parada forçada e continuação sozinha ao reabrir.
-- O mesmo código de rede ligado a um Java de desktop, no link real (`data-probe/extractor.txt`): os cinco
-  arquivos pequenos (59 MB) baixados com uma parada no meio, todos com o SHA-1 certo; `def.scs` e
-  `core.scs` idênticos aos que o innoextract tira.
-- **Não testado até o fim: o arquivo grande (`base.scs`, 6,1 GB).** O servidor entrega cerca de
-  0,25 MB/s por conexão (medido três vezes, sempre igual), o que dá umas 6 horas e meia para os 5,9 GB;
-  o teste do CI com o instalador inteiro bateu no limite de 150 minutos sem terminar. O app usa uma
-  conexão só. Baixar por várias conexões ao mesmo tempo é o próximo passo e ainda não existe.
+**O APK é tudo.** Os dados do jogo vão dentro dele (seção "Arquivos do jogo" acima): instalar e abrir.
+O app não baixa nada, não pede permissão e não lê pasta nenhuma fora da dele. Um APK montado sem os
+dados (o job `apk` faz um, de 57 MB, como etapa intermediária) mostra uma tela dizendo isso; nele ainda
+dá para copiar a pasta da demo para `Android/data/dev.recomp.ets2/files/game`.
 
 - Modo MENU: tocar move o ponteiro e clica. Botões Esc, Enter, ABC (teclado desenhado pelo app) e X.
 - Modo DIRIGIR: `<` `>` volante, ACEL, FREIO, E motor, P freio de mão, T engate, L faróis,
@@ -181,11 +212,13 @@ O que foi testado disso:
 - Registro em `Android/data/dev.recomp.ets2/files/recomp.log`; variáveis extras em `env.txt` na
   mesma pasta.
 
-O APK é montado no CI (`ci-results/recomp/demo-apk/apk-build.log`) e sai como o artefato
-`ets2-recomp-apk` da execução: um `.zip` comum com o `ets2-recomp.apk` dentro, **sem senha e sem
-criptografia** (pedido do dono do repositório), guardado por 30 dias. Como o repositório é público,
-qualquer pessoa logada no GitHub consegue baixar. Para instalar: baixar o artefato na página da
-execução, abrir o `.zip` e instalar o `.apk`.
+O APK é montado no CI em duas etapas: o job `apk` compila e gera o pacote sem dados
+(`ci-results/recomp/demo-apk/apk-build.log`); o job `android` junta os dados (`ci/demo_fullapk.sh`,
+`demo-android/full-apk.log`), instala, joga a sessão e publica o artefato `ets2-demo-full-apk`: um
+`.zip` comum com o `ets2-demo-full.apk` dentro, **sem senha, sem criptografia e sem compressão**,
+guardado por 3 dias (ele contém os arquivos do jogo). Para instalar: baixar o artefato na página da
+execução (precisa estar logado no GitHub), abrir o `.zip` e instalar o `.apk`. São 6,25 GB para baixar
+e mais 6,25 GB ocupados depois de instalado.
 
 O que falta para ser jogável de verdade: teste em celular com GPU (Xclipse/Adreno/Mali podem pedir
 outras regras em `vk_pass.c`), ouvir o som em um aparelho, um controle físico, e desempenho.
@@ -219,7 +252,7 @@ isso era raro. Agora cada posição é um ponteiro só, lido e escrito de uma ve
   `demo-live/stops.txt`, com nomes de função (`ci/demo_symbolize.py`); `ci/demo_crash_*.txt` são
   relatórios de parada que o job `analyze` cruza com o executável (`demo/crashsite-*.txt`).
 
-Os dados do jogo nunca são publicados.
+Os dados do jogo nunca são commitados; eles só existem dentro do artefato `ets2-demo-full-apk`.
 
 ## Partes
 
@@ -230,7 +263,7 @@ Os dados do jogo nunca são publicados.
 | `tests/` | 12 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. Mais três testes pequenos: `dll/` (biblioteca recompilada junto com o programa), `audio/` (som) e `pad/` (controle: o programa carrega `xinput1_4.dll`, `xinput1_3.dll` e `xinput9_1_0.dll` e lê o controle com e sem um ligado). |
 | `android/` | APK sem Java (NativeActivity em C) que roda o programa de teste recompilado na superfície do app; `android/game/` é o app do ETS2. |
 | `diff/` | comparação função por função contra o código de máquina original (`diff_native`, `diff_replay`, `diff_tests.sh`); workflow `recomp-diff`. |
-| `data/` | `inno_data.c`: tira os arquivos do jogo do instalador oficial enquanto ele é baixado; `http_jni.c`: a rede do app. |
+| `data/` | `inno_data.c`: tira os arquivos do jogo do instalador oficial; `http_jni.c`: rede. **O app não usa mais nada disto** (os dados vão dentro do APK); ficou o extrator, com o teste `inno_test.sh`. |
 | `ci/` | scripts dos workflows. |
 
 ## Como a comparação é feita
