@@ -1,0 +1,54 @@
+{
+ "tag": "linux-arm64",
+ "machine": "aarch64",
+ "instructions": 5455,
+ "unsupported": 0,
+ "functions": 78,
+ "import_dlls": {
+  "vulkan-1.dll": 62,
+  "user32.dll": 7,
+  "kernel32.dll": 8
+ },
+ "recompiled": {
+  "exit": 0,
+  "stdout_bytes": 4013,
+  "stdout_sha256": "4435f9940dbada76fe618332bb85005cd306a0de3beab5df017cfb5a9d1f043e",
+  "frames": {
+   "frame_000.bmp": {
+    "bytes": 691254,
+    "sha256": "181a5e153a961317608083312a42f7a4cd2dc81225bb526437194e9b2777e62d"
+   },
+   "frame_045.bmp": {
+    "bytes": 691254,
+    "sha256": "45f6210019331711174ed76a8d3f175c0e81e17278809d9332e584959ebefc5b"
+   },
+   "frame_089.bmp": {
+    "bytes": 691254,
+    "sha256": "dd36af7a8f09c71534d93c308699d6313587286fd7054833ae75cd3d1f48fa74"
+   }
+  }
+ },
+ "compare": {
+  "native": {
+   "stdout_identical": true,
+   "stdout_bytes": 4013,
+   "frames": {
+    "frame_000.bmp": true,
+    "frame_045.bmp": true,
+    "frame_089.bmp": true
+   },
+   "identical": true
+  },
+  "wine": {
+   "stdout_identical": true,
+   "stdout_bytes": 4013,
+   "frames": {
+    "frame_000.bmp": true,
+    "frame_045.bmp": true,
+    "frame_089.bmp": true
+   },
+   "identical": true
+  }
+ },
+ "ok": true
+}
