@@ -1,4 +1,4 @@
-ANDROID session second: 31 of 1080; app running: yes; screenshots published: 2
+ANDROID session second: 54 of 1080; app running: yes; screenshots published: 3
 commands taken so far: 74
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -87,14 +87,14 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 1
-[gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.54 of real time)
+[gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-14.8 dev.recomp.ets2
- 3.7 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -113,10 +113,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:06.898 : exit
 00:00:07.679 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x991f9e48)
-[vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 lo
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 lo
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
@@ -127,6 +123,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0390 (1.0 is full scale), played through AAudio
 [gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.54 of real time)
 [audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.359, average level 0.0503 (1.0 is full scale), played through AAudio
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0639 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0736 (1.0 is full scale), played through AAudio
+[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
