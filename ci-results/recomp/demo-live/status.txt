@@ -1,4 +1,4 @@
-ANDROID session second: 54 of 1080; app running: yes; screenshots published: 3
+ANDROID session second: 77 of 1080; app running: yes; screenshots published: 4
 commands taken so far: 74
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -87,16 +87,16 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] frames presented: 400 (6.7 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+15.3 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -116,10 +116,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] pipeline 8 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 lo
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0390 (1.0 is full scale), played through AAudio
 [gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.54 of real time)
 [audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.359, average level 0.0503 (1.0 is full scale), played through AAudio
@@ -127,6 +123,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frames presented: 200 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
 [audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0736 (1.0 is full scale), played through AAudio
 [gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0620 (1.0 is full scale), played through AAudio
+[audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
+[gl] frames presented: 400 (6.7 per second over the last 100; the program's clock runs at 0.58 of real time)
+[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0683 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
