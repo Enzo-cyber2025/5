@@ -1,7 +1,7 @@
 /* AVX (the VEX encodings of the SSE instructions), FMA3, a few 256-bit forms and the SSE4.2 string compares.
  * Every case is ONE instruction written out in assembly, run on the same table of inputs: special floating-point
- * values (NaNs with payloads, infinities, zeros, denormals), random bits and short strings. Printed after each
- * run: ymm0 (all 256 bits: the VEX forms must clear the top half, the SSE forms must keep it), a fold of ymm1
+ * values (NaNs with payloads, infinities, zeros, denormals), random bits and short strings. Each case prints one
+ * line, a digest over all its runs (-DT13_VERBOSE prints every run instead) of: ymm0 (all 256 bits: the VEX forms must clear the top half, the SSE forms must keep it), a fold of ymm1
  * (a source must not change), the memory operand, r8, ecx and the arithmetic flags.
  * needs-cpu: avx2 fma sse4_2 */
 #include "mini.h"
