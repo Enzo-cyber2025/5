@@ -1,0 +1,65 @@
+memory maps of the game's process: 28 samples, seconds 2 to 1747 of the session
+
+executable memory, by where it comes from (largest size seen; in how many samples; bytes writable at the same time)
+A. the translated game (libets2.so, read from the package): 1 entries, 92741632 bytes
+     /data/app/~~GnunlI51MKAgB1yeuEGfiA==/dev.recomp.ets2-Ppvn4gARKet5qmktyEi4dA==/    92741632   28/28  -
+C. libraries of the Android system and of its graphics driver: 277 entries, 65101824 bytes
+     /vendor/lib64/hw/vulkan.pastel.so                                                 13529088   27/28  -
+     /system/lib64/libhwui.so                                                           5697536   28/28  -
+     /vendor/lib64/egl/libGLESv2_angle.so                                               4079616   28/28  -
+     /system/lib64/libcrypto.so                                                         2580480   28/28  -
+     /system/lib64/libpdfium.so                                                         2301952   28/28  -
+     /apex/com.android.i18n/lib64/libicui18n.so                                         1675264   28/28  -
+     ... and 271 more
+D. Android's Java runtime (in every Android app): 28 entries, 91222016 bytes
+     [anon_shmem:dalvik-zygote-jit-code-cache]                                         33554432   28/28  -
+     [anon_shmem:dalvik-jit-code-cache]                                                33554432   28/28  -
+     /system/framework/arm64/boot-framework.oat                                         7172096   28/28  -
+     /apex/com.android.art/lib64/libart.so                                              5574656   28/28  -
+     /apex/com.android.art/lib64/libart-compiler.so                                     3035136   28/28  -
+     [anon:swiftshader_jit]                                                             2768896   27/28  -
+     ... and 22 more
+
+the translated game: 92741632 bytes executable, read from the package file, present in 28 of 28 samples, writable at the same time: NO, never
+executable memory that comes from no file: 0 entries, 0 bytes at most; of the system's Java runtime: 28 entries
+pieces of memory writable and executable at the same time, over all samples: 0
+
+--- what the game's library wrote about executable memory and about where the time goes (first and last lines)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] time of the presenting thread over the last 100 frames (52.3 s): 95.3% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (353732 calls), 4.4% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 52.3 s (4%: the rest of the time it waited), all threads of the process 180.6 s (3.45 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 49.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.8 s): 95.0% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (354148 calls), 4.5% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 52.8 s (4%: the rest of the time it waited), all threads of the process 180.6 s (3.42 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 50.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.4 s): 95.3% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (351794 calls), 4.3% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 52.4 s (4%: the rest of the time it waited), all threads of the process 179.7 s (3.43 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 49.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.2 s): 95.1% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (360759 calls), 4.4% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.3 s of 52.2 s (4%: the rest of the time it waited), all threads of the process 180.4 s (3.46 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 49.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (53.1 s): 95.3% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (348757 calls), 4.3% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 53.1 s (4%: the rest of the time it waited), all threads of the process 180.1 s (3.39 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 50.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.1 s): 95.3% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (346056 calls), 4.4% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 52.1 s (4%: the rest of the time it waited), all threads of the process 179.6 s (3.45 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 49.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.3 s): 95.2% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (347866 calls), 4.4% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 52.3 s (4%: the rest of the time it waited), all threads of the process 179.6 s (3.43 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 49.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.8 s): 95.4% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (357781 calls), 4.3% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 52.8 s (4%: the rest of the time it waited), all threads of the process 179.8 s (3.41 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 50.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (52.6 s): 95.2% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (356230 calls), 4.5% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.3 s of 52.6 s (4%: the rest of the time it waited), all threads of the process 180.8 s (3.44 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 49.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (53.2 s): 95.2% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (365624 calls), 4.5% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.3 s of 53.2 s (4%: the rest of the time it waited), all threads of the process 181.6 s (3.42 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 50.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (53.2 s): 95.2% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (363685 calls), 4.4% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.3 s of 53.2 s (4%: the rest of the time it waited), all threads of the process 182.8 s (3.44 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 50.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (54.0 s): 95.1% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (368525 calls), 4.5% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.3 s of 54.0 s (4%: the rest of the time it waited), all threads of the process 183.5 s (3.40 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 51.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots

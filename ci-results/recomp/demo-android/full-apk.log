@@ -1,4 +1,4 @@
-machine: aarch64, 4 cores; free space for the package: 116038M
+machine: aarch64, 4 cores; free space for the package: 115985M
 game data on the runner: 13 files, 6205230949 bytes
   6143823061 base.scs
   12016 base_cfg.scs
@@ -13,34 +13,65 @@ game data on the runner: 13 files, 6205230949 bytes
   31708085 locale.scs
   1962885 manual.pdf
   5355 readme.rtf
-package without data: 57513239 bytes
-package with the data inside: 6258628137 bytes (5.83 GiB), 31 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 25 s
-  assets/game/licenses/imgui.txt                   1106 bytes at offset 53182464
-  assets/game/licenses/BulletLicense.txt           1199 bytes at offset 53198848
-  assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 53215232
-  assets/game/licenses/wxwidgets.txt               2555 bytes at offset 53231616
-  assets/game/licenses/nvapi.txt                   3102 bytes at offset 53248000
-  assets/game/readme.rtf                           5355 bytes at offset 53264384
-  assets/game/base_cfg.scs                        12016 bytes at offset 53280768
-  assets/game/core.scs                            12940 bytes at offset 53297152
-  assets/game/manual.pdf                        1962885 bytes at offset 53313536
-  assets/game/def.scs                           9248281 bytes at offset 55279616
-  assets/game/effect.scs                       18448870 bytes at offset 64536576
-  assets/game/locale.scs                       31708085 bytes at offset 83001344
-  assets/game/base.scs.piece000              1073741824 bytes at offset 114720768
-  assets/game/base.scs.piece001              1073741824 bytes at offset 1188478976
-  assets/game/base.scs.piece002              1073741824 bytes at offset 2262237184
-  assets/game/base.scs.piece003              1073741824 bytes at offset 3335995392
-  assets/game/base.scs.piece004              1073741824 bytes at offset 4409753600
-  assets/game/base.scs.piece005               775113941 bytes at offset 5483511808
+package without data: 57512063 bytes
+package with the data inside: 6258611753 bytes (5.83 GiB), 31 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 23 s
+  assets/game/licenses/imgui.txt                   1106 bytes at offset 53166080
+  assets/game/licenses/BulletLicense.txt           1199 bytes at offset 53182464
+  assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 53198848
+  assets/game/licenses/wxwidgets.txt               2555 bytes at offset 53215232
+  assets/game/licenses/nvapi.txt                   3102 bytes at offset 53231616
+  assets/game/readme.rtf                           5355 bytes at offset 53248000
+  assets/game/base_cfg.scs                        12016 bytes at offset 53264384
+  assets/game/core.scs                            12940 bytes at offset 53280768
+  assets/game/manual.pdf                        1962885 bytes at offset 53297152
+  assets/game/def.scs                           9248281 bytes at offset 55263232
+  assets/game/effect.scs                       18448870 bytes at offset 64520192
+  assets/game/locale.scs                       31708085 bytes at offset 82984960
+  assets/game/base.scs.piece000              1073741824 bytes at offset 114704384
+  assets/game/base.scs.piece001              1073741824 bytes at offset 1188462592
+  assets/game/base.scs.piece002              1073741824 bytes at offset 2262220800
+  assets/game/base.scs.piece003              1073741824 bytes at offset 3335979008
+  assets/game/base.scs.piece004              1073741824 bytes at offset 4409737216
+  assets/game/base.scs.piece005               775113941 bytes at offset 5483495424
 --- check 1: read back with Python's ZIP reader, every entry against the signature
-verify: 6258628137 bytes, 31 entries (13 data files in 18 entries, 6205230949 bytes; largest entry 1073741824 bytes), ZIP64, read back in 5 s: every entry signed and intact
+verify: 6258611753 bytes, 31 entries (13 data files in 18 entries, 6205230949 bytes; largest entry 1073741824 bytes), ZIP64, read back in 5 s: every entry signed and intact
 --- check 2: unzip -t
 No errors detected in compressed data of /home/runner/work/_temp/full/ets2-demo-full.apk.
 --- check 3: Java's jarsigner (the same kind of signature check Android makes for a JAR-signed package)
 jarsigner exit 0
 jar verified.
+--- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)
+base.scs: 6143823061 bytes; table of contents: 116166 entries (116166 distinct names; 3287 folders, 112879 files), 115259 stored packed
+  every entry read and unpacked in 42 s: 6140101653 bytes stored -> 17147925006 bytes of content
+  entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
+  bytes of the archive that no entry accounts for: 4076 of 6143823061 (padding between files counts here); bytes claimed twice: 0
+  RESULT base.scs: whole: 116166 of 116166 entries are there, unpack and match their CRC-32
+base_cfg.scs: 12016 bytes; table of contents: 2 entries (2 distinct names; 0 folders, 2 files), 1 stored packed
+  every entry read and unpacked in 0 s: 7856 bytes stored -> 8197 bytes of content
+  entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
+  bytes of the archive that no entry accounts for: 4076 of 12016 (padding between files counts here); bytes claimed twice: 0
+  RESULT base_cfg.scs: whole: 2 of 2 entries are there, unpack and match their CRC-32
+core.scs: 12940 bytes; table of contents: 9 entries (9 distinct names; 1 folders, 8 files), 8 stored packed
+  every entry read and unpacked in 0 s: 8556 bytes stored -> 43033 bytes of content
+  entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
+  bytes of the archive that no entry accounts for: 4076 of 12940 (padding between files counts here); bytes claimed twice: 0
+  RESULT core.scs: whole: 9 of 9 entries are there, unpack and match their CRC-32
+def.scs: 9248281 bytes; table of contents: 22872 entries (22872 distinct names; 1661 folders, 21211 files), 21811 stored packed
+  every entry read and unpacked in 0 s: 8512281 bytes stored -> 37387096 bytes of content
+  entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
+  bytes of the archive that no entry accounts for: 4076 of 9248281 (padding between files counts here); bytes claimed twice: 0
+  RESULT def.scs: whole: 22872 of 22872 entries are there, unpack and match their CRC-32
+effect.scs: 18448870 bytes; table of contents: 14066 entries (14066 distinct names; 105 folders, 13961 files), 14013 stored packed
+  every entry read and unpacked in 0 s: 17994662 bytes stored -> 83078183 bytes of content
+  entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
+  bytes of the archive that no entry accounts for: 4076 of 18448870 (padding between files counts here); bytes claimed twice: 0
+  RESULT effect.scs: whole: 14066 of 14066 entries are there, unpack and match their CRC-32
+locale.scs: 31708085 bytes; table of contents: 214 entries (214 distinct names; 43 folders, 171 files), 170 stored packed
+  every entry read and unpacked in 0 s: 31697141 bytes stored -> 37627228 bytes of content
+  entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
+  bytes of the archive that no entry accounts for: 4076 of 31708085 (padding between files counts here); bytes claimed twice: 0
+  RESULT locale.scs: whole: 214 of 214 entries are there, unpack and match their CRC-32
 --- the package
 entries: 31 entries, largest 1073741824 bytes
-made and checked in 75 s
-RESULT: package with the data inside: 6258628137 bytes, sha256 7b8cb9e0b9892aeb4e9554429c921c6dbf17022093e3e17a208d9600aeee06b9
+made and checked in 115 s
+RESULT: package with the data inside: 6258611753 bytes, sha256 7b370c0a76d0d262c499bd8853e4583ce9bb8940d8c19561b9ffc38a95c1cd51
