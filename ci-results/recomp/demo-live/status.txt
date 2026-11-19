@@ -1,124 +1,73 @@
-ANDROID session second: 888 of 1800; app running: yes; screenshots published: 41
+ANDROID session second: 3 of 1800; app running: yes; screenshots published: 0
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 686: done: hold 1197 637 70000
-second 721: done: wait 35
-second 756: done: wait 35
-second 756: done: hold 1197 637 90000
-second 801: done: wait 45
-second 846: done: wait 45
-second 846: done: hold 1040 637 12000
-second 867: done: wait 20
 --- app (logcat)
---------- beginning of main
-RECOMP_FRAMES 5000
+RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
+RECOMP_ENV MESA_DEBUG=1
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
+RECOMP_ENV RECOMP_PROFILE=1
+RECOMP_ENV RECOMP_GFX=gles
+RECOMP_PAD input devices: 1, controller attached: no
 --- OpenGL
-[gl] OpenGL on the host: 3.3.0 (Core Profile) on OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc.
-[gl] wglCreateContext -> ok
-[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
-[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
---- OpenGL ES of the device (when the app draws that way): 36 lines; the first ones
-[gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
-[gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
-[gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
-[gl] OpenGL ES 3.2, 170 extensions; used here: S3TC 1, S3TC sRGB 1, RGTC 1, anisotropic filter 1, clip distances 1, BGRA read 1, depth clamp 1, sRGB write switch 1, 16-bit textures 1, timer queries 1, border clamp 1
-[gl] OpenGL ES: the library's reports about calls it refuses: on (each kind is logged once)
-[gl] OpenGL ES: format census: texture internal 0x8058 format 0x1908 type 0x1401 with data: passed as it is
-[gl] OpenGL ES: format census: compressed texture internal 0x83f1 format 0 type 0 with data: passed as it is
-[gl] OpenGL ES: format census: compressed texture internal 0x83f3 format 0 type 0 with data: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8058 format 0x1908 type 0x1401 empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x881a format 0x1908 type 0x1406 empty -> given internal 0x881a format 0x1908 type 0x140b
-[gl] OpenGL ES: format census: render buffer internal 0x88f0 format 0 type 0 empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x1908 type 0x1401 empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8c3a format 0x1907 type 0x8c3b empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x1907 type 0x1401 empty: passed as it is
-[gl] OpenGL ES: a framebuffer of the program is not usable here (status 0x8cd6): colour 0: texture, bits r8 g8 b8 a0 depth0 stencil0, 0..1 sRGB; depth: render buffer, bits r0 g0 b0 a0 depth24 stencil8, 0..1; stencil: render buffer, bits r0 g0 b0 a0 depth24 stencil8, 0..1; 
-[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x80e1 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
-[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x80e0 type 0x1401 with data -> given internal 0x8c41 format 0x1907 type 0x1401
-[gl] OpenGL ES: format census: compressed texture internal 0x8dbb format 0 type 0 with data: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
-[gl] OpenGL ES: format census: compressed texture internal 0x8c4c format 0 type 0 with data: passed as it is
-[gl] OpenGL ES: shader does not compile (refused so far: 1 of 18; fragment): ERROR: 0:315: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:316: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs|
-[gl] OpenGL ES: shader does not compile (refused so far: 2 of 42; fragment): ERROR: 0:545: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:546: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:547: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:548: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs|
-[gl] OpenGL ES: format census: compressed texture internal 0x8c4f format 0 type 0 with data: passed as it is
-[gl] OpenGL ES: shaders so far: 273 compiled, 227 refused
-[gl] OpenGL ES: shaders so far: 530 compiled, 470 refused
-[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 with data: passed as it is
-[gl] OpenGL ES: format census: texture part internal 0 format 0x1908 type 0x1406 with data: passed as it is
-[gl] OpenGL ES: shaders so far: 788 compiled, 712 refused
-[gl] OpenGL ES: shaders so far: 1071 compiled, 929 refused
-[gl] OpenGL ES: shaders so far: 1321 compiled, 1179 refused
-[gl] OpenGL ES: shaders so far: 1574 compiled, 1426 refused
-[gl] OpenGL ES: shaders so far: 1837 compiled, 1663 refused
-[gl] OpenGL ES: shaders so far: 2087 compiled, 1913 refused
-[gl] OpenGL ES: shaders so far: 2340 compiled, 2160 refused
-[gl] OpenGL ES: shaders so far: 2602 compiled, 2398 refused
-[gl] extensions: 13
-[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
+--- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 4500: sampled pixels that are not black: 93 of 256 in the frame shown before, 93 of 256 read back; bound at the swap: draw framebuffer 0, read 19; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 19 (read buffer 0x8ce0) holds 0 of 256
-[gl] frame 5000: sampled pixels that are not black: 96 of 256 in the frame shown before, 95 of 256 read back; bound at the swap: draw framebuffer 0, read 19; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 19 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 4900 (4.4 per second over the last 100; the program's clock runs at 0.43 of real time)
-[gl] frames presented: 5000 (4.6 per second over the last 100; the program's clock runs at 0.24 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-20.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
 12.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (21.9 s): 90.1% inside the graphics functions (100 calls), 0.9% inside other Windows functions, waiting included (397769 calls), 9.0% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 1.9 s of 21.9 s (9%: the rest of the time it waited), all threads of the process 69.4 s (3.17 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 19.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 6.46 5.61 3.65; memory in MB: total 15941, used 3518, free 157, file cache 12683, available 12422
+--- the whole machine: processors 4, load 3.04 1.54 0.70; memory in MB: total 15941, used 1878, free 289, file cache 14181, available 14063
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:04:30.595 : <ERROR> [gl] Failed to compile shader '/effect/eut2/_shd/f5943b9f8891bc98f38ca6bbe84cc495.glsl.fso', details follow:
-00:04:30.596 : <ERROR> [gl] ERROR: 0:614: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.596 : <ERROR> [gl] ERROR: 0:615: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.596 : <ERROR> [gl] ERROR: 0:616: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.596 : <ERROR> [gl] ERROR: 0:617: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.596 : <ERROR> [gfx] Failed to create pipeline setup for (/automat/d9/d90c568c789e802f.mat - defattr)
-00:04:30.597 : <ERROR> [gl] Failed to compile shader '/effect/eut2/_shd/bc2264769373577e4a40c13b037b2377.glsl.fso', details follow:
-00:04:30.597 : <ERROR> [gl] ERROR: 0:547: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.597 : <ERROR> [gl] ERROR: 0:548: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.597 : <ERROR> [gl] ERROR: 0:549: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs
-00:04:30.597 : <ERROR> [gl] ERROR: 0:550: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
-********** The log file exceeded its limit size, truncated.
+00:00:00.000 : [mem] virtual avail: 134213632M
+00:00:00.000 : [mem] Trying to allocate memory pool (1048576K)
+00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
+00:00:00.001 : [xinput] Using XInput version 1.4.0
+00:00:00.251 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
+00:00:00.251 : [fs] device effect.scs mounted.
+00:00:00.676 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
+00:00:00.676 : [fs] device base.scs mounted.
+00:00:00.679 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
+00:00:00.679 : [fs] device core.scs mounted.
+00:00:02.811 : [hashfs] def.scs: Created and validated, 22872 entries (D23F242E989C9E7B4ECADF1981CA5DDD044297987F2292D8B73E4EF9C19A0FB3)
+00:00:02.811 : [fs] device def.scs mounted.
 --- runtime, last lines
-[audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0590 (1.0 is full scale), played through AAudio
-[gl] frames presented: 4900 (4.4 per second over the last 100; the program's clock runs at 0.43 of real time)
-[gl] time of the presenting thread over the last 100 frames (22.6 s): 92.0% inside the graphics functions (100 calls), 0.8% inside other Windows functions, waiting included (384965 calls), 7.2% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 1.7 s of 22.6 s (7%: the rest of the time it waited), all threads of the process 70.3 s (3.11 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 20.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[audio] 860 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.485, average level 0.0706 (1.0 is full scale), played through AAudio
-[audio] 870 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.061, average level 0.0092 (1.0 is full scale), played through AAudio
-[gl] frames presented: 5000 (4.6 per second over the last 100; the program's clock runs at 0.24 of real time)
-[gl] time of the presenting thread over the last 100 frames (21.9 s): 90.1% inside the graphics functions (100 calls), 0.9% inside other Windows functions, waiting included (397769 calls), 9.0% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 1.9 s of 21.9 s (9%: the rest of the time it waited), all threads of the process 69.4 s (3.17 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 19.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 5000: sampled pixels that are not black: 96 of 256 in the frame shown before, 95 of 256 read back; bound at the swap: draw framebuffer 0, read 19; window draw buffer 0x405 read buffer 0x405 double-buffered 1; 
-[audio] 880 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.041, average level 0.0075 (1.0 is full scale), played through AAudio
+[recomp] calls into recompiled libraries: 181 functions bound, 0 not found
+[recomp] library fmod: start routine answered 1
+[recomp] library fmodstudio: start routine answered 1
+[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+Do you want to stop the program?
+You can also choose [Cancel] to suppress further warnings.
+[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+Do you want to stop the program?
+You can also choose [Cancel] to suppress further warnings.
+[message-box] Message: Warning: Failed to create cursor.
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
