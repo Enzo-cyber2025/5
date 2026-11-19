@@ -67,7 +67,9 @@ uint64_t rt_import_address(const char *name);  /* guest-callable address of an i
 extern void *rt_host_window;           /* ANativeWindow* on Android, else NULL */
 extern const char *rt_host_file_dir;   /* where files created by the guest go */
 void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit);
-int rt_gl_device(char *name, int cap, unsigned *vendor);   /* Vulkan device behind OpenGL: type 1 integrated GPU, 2 discrete, 3 virtual, 4 CPU; -1 unknown */
+int rt_gl_device(char *name, int cap, unsigned *vendor);   /* the device that draws (Vulkan device behind Mesa, or the OpenGL ES renderer): type 1 integrated GPU, 2 discrete, 3 virtual, 4 CPU; -1 unknown */
+int rt_gl_is_es(void);                 /* 1: the device's own OpenGL ES draws (runtime/gl_es.h); 0: Mesa */
+unsigned long rt_gl_es_shaders(unsigned long *failed);   /* shaders given to the OpenGL ES compiler, and how many it refused */
 extern int rt_gl_selftest_wrong;       /* OpenGL self-test at the first modern context: -1 not run, else the number of failed checks */
 
 /* optional hook: when set on a thread, traps longjmp here instead of aborting */

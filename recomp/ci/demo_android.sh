@@ -175,6 +175,8 @@ PY
     adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 8 | cut -c1-200
     echo "--- OpenGL"
     grep -E '^\[gl\] (OpenGL on the host|OSMesa|EGL|context|no |cannot|wgl)' "$W/recomp.log" | sort -u | head -6 | cut -c1-220
+    echo "--- OpenGL ES of the device (when the app draws that way): $(grep -cE '^\[gl\] OpenGL ES' "$W/recomp.log") lines; the first ones"
+    grep -E '^\[gl\] OpenGL ES' "$W/recomp.log" | head -40 | cut -c1-700
     grep -E '^\[gl\] (self-test|extensions)' "$W/recomp.log" | tail -3 | cut -c1-900
     echo "--- Vulkan, as Mesa uses it"
     grep -E '^\[vk\]' "$W/recomp.log" | grep -v '^\[vk\] vkext' | head -60 | cut -c1-700

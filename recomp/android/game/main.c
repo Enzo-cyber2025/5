@@ -94,7 +94,7 @@ static int text_w(const char *s, int scale) { return (int)strlen(s) * FONT_W * s
 
 /* ---------- on-screen controls (positions in frame pixels, computed for the frame size) ---------- */
 enum { M_MENU, M_DRIVE };
-enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_CHAR, B_SHIFT, B_SYSKEYB };
+enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_CHAR, B_SHIFT, B_SYSKEYB, B_GFX };
 typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the app's own keyboard */
 static Btn g_btn[80];
 static char g_keylab[48][2];
@@ -111,6 +111,7 @@ static void layout(void) {
   add_btn("Esc", B_KEY, 0x1B, 3, g + 104, g, 72, 52);
   add_btn("Enter", B_KEY, 0x0D, 3, g + 184, g, 96, 52);
   add_btn("ABC", B_KEYB, 0, 1, g + 288, g, 72, 52);
+  add_btn("GFX", B_GFX, 0, 1, g + 368, g, 72, 52);                      /* which way the picture is drawn at the next start */
   add_btn("X", B_HIDE, 0, 3, W - g - 52, g, 52, 52);
   /* driving */
   add_btn("<", B_KEY, 0x41, 2, g, H - 150 - g, 150, 150);
@@ -184,6 +185,22 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
   }
   pthread_mutex_unlock(&g_wl);
 }
+/* Two ways to draw the game's OpenGL 3.3: "gles" = the device's own OpenGL ES library (runtime/gl_es.h), "mesa" = the
+ * Mesa library inside the package, which draws through Vulkan. The choice for the next start is kept in a small file. */
+static int gfx_choice(void) {                              /* 1 gles (also when nothing was chosen yet), 0 mesa */
+  char p[700], v[16] = "";
+  snprintf(p, sizeof p, "%s/gfx-choice", g_int);
+  FILE *f = fopen(p, "r");
+  if (f) { if (!fgets(v, sizeof v, f)) v[0] = 0; fclose(f); }
+  return strncmp(v, "mesa", 4) != 0;
+}
+static void gfx_choose(int gles) {
+  char p[700];
+  snprintf(p, sizeof p, "%s/gfx-choice", g_int);
+  FILE *f = fopen(p, "w");
+  if (f) { fputs(gles ? "gles\n" : "mesa\n", f); fclose(f); }
+  LOGI("RECOMP_GFX_CHOICE next start: %s", gles ? "gles" : "mesa");
+}
 /* The runtime draws a small test scene before the game draws. When the picture of that test is wrong, the Vulkan
  * driver of this device does not get along with Mesa as it is: the next start hides more of the driver's optional
  * features from Mesa ("safe mode"). */
@@ -195,6 +212,19 @@ static void check_selftest(void) {
   char dev[200] = ""; unsigned vendor = 0;
   int kind = rt_gl_device(dev, sizeof dev, &vendor);
   LOGI("RECOMP_VULKAN_DEVICE kind=%d vendor=0x%04X name=%s", kind, vendor, dev);
+  LOGI("RECOMP_GFX way=%s", rt_gl_is_es() ? "gles" : "mesa");
+  if (rt_gl_is_es()) {                             /* the device's own OpenGL ES draws */
+    if (rt_gl_selftest_wrong <= 0) {
+      snprintf(g_banner, sizeof g_banner, "OpenGL ES do aparelho: %.70s\n%s", dev,
+               kind == 4 ? "Este aparelho desenha por software (CPU): vai ficar lento." : "Biblioteca grafica do proprio sistema (GFX no menu troca).");
+      g_banner_until = g_presented + 150;
+    } else {
+      gfx_choose(0);
+      snprintf(g_banner, sizeof g_banner, "O OpenGL ES deste aparelho nao desenhou o teste inicial.\nFeche o app e abra de novo: ele vai desenhar pelo Mesa (Vulkan).");
+      g_banner_until = g_presented + 600;
+    }
+    return;
+  }
   if (rt_gl_selftest_wrong <= 0) {                 /* say which driver draws: the player sees that it is the phone's own */
     if (kind == 4) snprintf(g_banner, sizeof g_banner, "Vulkan: %s\nEste aparelho so tem Vulkan por software (CPU): vai ficar lento.", dev);
     else if (kind >= 0) snprintf(g_banner, sizeof g_banner, "Vulkan: %s\nDriver do sistema (GPU do aparelho)%s.", dev, safe ? ", modo seguro" : "");
@@ -211,6 +241,16 @@ static void check_selftest(void) {
 static void present(const unsigned char *rgba, int w, int h) {
   if (!g_presented) check_selftest();
   g_presented++;
+  if (g_presented % 300 == 0 && rt_gl_is_es()) {   /* shaders of the game that the device's compiler refused: say it once, the picture may miss things */
+    static unsigned long told;
+    unsigned long bad = 0, all = rt_gl_es_shaders(&bad);
+    if (bad > told) {
+      told = bad;
+      LOGI("RECOMP_ES_SHADERS failed=%lu of=%lu", bad, all);
+      snprintf(g_banner, sizeof g_banner, "OpenGL ES: %lu de %lu shaders do jogo nao compilaram (detalhes em recomp.log).\nSe a imagem estiver errada: MODO > MENU > GFX troca para o Mesa (Vulkan).", bad, all);
+      g_banner_until = g_presented + 300;
+    }
+  }
   if (g_presented == 1 || g_presented % 500 == 0) LOGI("RECOMP_FRAMES %lu", g_presented);
   show(rgba, w, h, 0);
 }
@@ -326,6 +366,7 @@ static void *worker(void *arg) {
   setenv("RECOMP_TOLERANT", "1", 1);
   setenv("RECOMP_LOG", "1", 1);
   setenv("RECOMP_MIN_FPS", "10", 1);
+  setenv("RECOMP_GFX", gfx_choice() ? "gles" : "mesa", 1);   /* gles: the device's own OpenGL ES; where it cannot be used the runtime goes on with Mesa */
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
   setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
   /* the game asks for OpenGL 3.3; where the Vulkan driver lacks something Mesa wants for that version,
@@ -503,6 +544,14 @@ static void btn_press(int i) {
       }
       break;
     case B_HIDE: g_hidden = !g_hidden; break;
+    case B_GFX: {
+      int next = !gfx_choice();
+      gfx_choose(next);
+      snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)", next ? "OpenGL ES do aparelho" : "Mesa sobre Vulkan",
+               rt_gl_is_es() ? "OpenGL ES" : "Mesa");
+      g_banner_until = g_presented + 300;
+      break;
+    }
   }
 }
 static void btn_release(int i) {

@@ -20,7 +20,7 @@
  *    application shows in its window (rt_present_hook). */
 typedef void *EGLDisplay, *EGLConfig, *EGLSurface, *EGLContext;
 static struct {
-  int tried, ok, w, h, osmesa;
+  int tried, ok, w, h, osmesa, gles;
   void *lib_egl, *lib_gl;
   EGLDisplay (*GetDisplay)(void *);
   EGLDisplay (*GetPlatformDisplay)(unsigned, void *, const intptr_t *);
@@ -75,10 +75,26 @@ static void os_DrawBuffers(int n, const unsigned *b) {
   E.DrawBuffers(n, t);
 }
 
+void *gl_sym(const char *name);
+#include "gl_es.h"
+
 static void (*g_vk_report)(const char *);
 static int (*g_vk_device)(char *, int, unsigned *);
-/* The Vulkan device behind OpenGL: its name, and its type (1 integrated GPU, 2 discrete, 3 virtual, 4 CPU); -1 unknown. */
-int rt_gl_device(char *name, int cap, unsigned *vendor) { return g_vk_device ? g_vk_device(name, cap, vendor) : -1; }
+/* The device that draws: its name, and its type (1 integrated GPU, 2 discrete, 3 virtual, 4 CPU); -1 unknown.
+ * With Mesa it is the Vulkan device behind OpenGL; with the device's own OpenGL ES it is what that library calls itself. */
+int rt_gl_device(char *name, int cap, unsigned *vendor) {
+  if (E.gles) {
+    if (!G.ready) return -1;
+    snprintf(name, (size_t)cap, "%s", G.renderer);
+    if (vendor) *vendor = 0;
+    return strstr(G.renderer, "SwiftShader") || strstr(G.renderer, "llvmpipe") || strstr(G.renderer, "softpipe") ? 4 : 1;
+  }
+  return g_vk_device ? g_vk_device(name, cap, vendor) : -1;
+}
+/* which of the two ways draws: 1 the device's own OpenGL ES, 0 Mesa (OpenGL on Vulkan, or desktop OpenGL) */
+int rt_gl_is_es(void) { return E.gles; }
+/* shaders of the program the device's OpenGL ES compiler refused, and how many it was given */
+unsigned long rt_gl_es_shaders(unsigned long *failed) { if (failed) *failed = G.shader_fail; return G.shaders; }
 static int osmesa_init(void) {
   const char *lib = getenv("RECOMP_OSMESA");
   if (!lib || !*lib) return 0;
@@ -112,11 +128,69 @@ static int osmesa_init(void) {
   return 1;
 }
 
+/* An OpenGL ES context: 3.2, else 3.1, else 3.0; with the library's messages about refused calls when it offers them. */
+static EGLContext gles_ctx(EGLContext share) {
+  static const int tries[][2] = {{2, 1}, {2, 0}, {1, 1}, {1, 0}, {0, 1}, {0, 0}, {-1, 0}};
+  EGLContext c = 0;
+  for (unsigned i = 0; i < sizeof tries / sizeof tries[0] && !c; i++) {
+    int at[8], k = 0;
+    at[k++] = 0x3098; at[k++] = 3;                                      /* EGL_CONTEXT_CLIENT_VERSION / major version */
+    if (tries[i][0] >= 0) { at[k++] = 0x30FB; at[k++] = tries[i][0]; }  /* minor version */
+    if (tries[i][1]) { at[k++] = 0x30FC; at[k++] = 1; }                 /* EGL_CONTEXT_FLAGS_KHR: debug */
+    at[k] = 0x3038;
+    c = E.CreateContext(E.dpy, E.cfg, share, at);
+  }
+  return c;
+}
+/* The device's own OpenGL ES 3 (gl_es.h): EGL with an off-screen surface, as below, but the ES library. */
+static int gles_init(void) {
+  const char *egls[] = {"libEGL.so", "libEGL.so.1", 0}, *gls[] = {"libGLESv3.so", "libGLESv2.so.2", "libGLESv2.so", 0};
+  void *egl = 0, *gl = 0;
+  for (int i = 0; egls[i] && !egl; i++) egl = dlopen(egls[i], RTLD_NOW | RTLD_GLOBAL);
+  for (int i = 0; gls[i] && !gl; i++) gl = dlopen(gls[i], RTLD_NOW | RTLD_GLOBAL);
+  if (!egl || !gl) { glog("OpenGL ES: no %s library on this device: %s", egl ? "OpenGL ES" : "EGL", dlerror()); return 0; }
+  E.lib_egl = egl;
+#define S(n) E.n = dlsym(E.lib_egl, "egl" #n)
+  S(GetDisplay); S(GetPlatformDisplay); S(Initialize); S(BindAPI); S(ChooseConfig); S(CreatePbufferSurface);
+  S(CreateContext); S(MakeCurrent); S(DestroyContext); S(SwapBuffers); S(GetProcAddress); S(GetError);
+#undef S
+#ifndef __ANDROID__
+  if (E.GetPlatformDisplay && !getenv("RECOMP_EGL_DEFAULT")) E.dpy = E.GetPlatformDisplay(0x31DD, 0, 0);   /* a machine without a screen: EGL_PLATFORM_SURFACELESS_MESA */
+#endif
+  if (!E.dpy) E.dpy = E.GetDisplay(0);
+  int major = 0, minor = 0;
+  if (!E.dpy || !E.Initialize(E.dpy, &major, &minor)) { glog("OpenGL ES: EGL did not initialize (error %#x)", E.GetError()); return 0; }
+  if (!E.BindAPI(0x30A0)) { glog("OpenGL ES: EGL refuses the ES interface (error %#x)", E.GetError()); return 0; }     /* EGL_OPENGL_ES_API */
+  /* off-screen, OpenGL ES 3, RGBA8; depth 24 + stencil 8, else depth 16, else none (the program draws its 3D into its own framebuffers) */
+  static const int depth[][2] = {{24, 8}, {24, 0}, {16, 0}, {0, 0}};
+  int n = 0;
+  for (unsigned i = 0; i < 4 && n < 1; i++) {
+    const int want[] = {0x3033, 1, 0x3040, 0x40, 0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3021, 8, 0x3025, depth[i][0], 0x3026, depth[i][1], 0x3038};
+    if (!E.ChooseConfig(E.dpy, want, &E.cfg, 1, &n)) n = 0;
+    if (n >= 1 && i) glog("OpenGL ES: the off-screen surface has depth %d, stencil %d bits", depth[i][0], depth[i][1]);
+  }
+  if (n < 1) { glog("OpenGL ES: no usable EGL config for OpenGL ES 3 (error %#x)", E.GetError()); return 0; }
+  E.lib_gl = gl;
+  E.Finish = dlsym(gl, "glFinish"); E.ReadBuffer = dlsym(gl, "glReadBuffer"); E.DrawBuffers = dlsym(gl, "glDrawBuffers");
+  if (!E.Finish || !E.ReadBuffer) { glog("OpenGL ES: the library is older than OpenGL ES 3"); E.lib_gl = 0; return 0; }
+  EGLContext probe = gles_ctx(0);                        /* can this device make an OpenGL ES 3 context at all? */
+  if (!probe) { glog("OpenGL ES: no OpenGL ES 3 context on this device (EGL error %#x)", E.GetError()); E.lib_gl = 0; return 0; }
+  E.DestroyContext(E.dpy, probe);
+  E.gles = 1;
+  glog("OpenGL ES ready (the device's own library, no Mesa), EGL %d.%d, frame %dx%d", major, minor, E.w, E.h);
+  return 1;
+}
+
 static int egl_init(void) {
   if (E.tried) return E.ok;
   E.tried = 1;
   E.w = getenv("RECOMP_WIDTH") ? atoi(getenv("RECOMP_WIDTH")) : 1280;
   E.h = getenv("RECOMP_HEIGHT") ? atoi(getenv("RECOMP_HEIGHT")) : 720;
+  const char *gfx = getenv("RECOMP_GFX");                /* "gles": the device's own OpenGL ES; anything else: Mesa */
+  if (gfx && !strcmp(gfx, "gles")) {
+    if (gles_init()) { E.ok = 1; return 1; }
+    glog("OpenGL ES is not usable here: going on with Mesa");
+  }
   if (getenv("RECOMP_OSMESA")) { E.ok = osmesa_init(); return E.ok; }
   const char *names[] = {"libEGL.so.1", "libEGL.so", 0};
   for (int i = 0; names[i] && !E.lib_egl; i++) E.lib_egl = dlopen(names[i], RTLD_NOW | RTLD_GLOBAL);
@@ -140,9 +214,24 @@ static int egl_init(void) {
   return 1;
 }
 
+/* does the library under the program have this function? (what wglGetProcAddress answers) */
+static int gl_has(const char *name) {
+  if (!egl_init()) return 0;
+  if (E.gles) return es_sym(name) != 0 || !es_vendor_name(name);     /* every OpenGL 3.3 name gets an answer; extension names only when the device has them */
+  return gl_sym(name) != 0;
+}
 void *gl_sym(const char *name) {
   void *p = 0;
   if (!egl_init()) return 0;
+  if (E.gles) {
+    p = es_sym(name);
+    if (!p) {
+      G.ignored++;
+      if (es_once(name)) glog("OpenGL ES: %s has no counterpart: calls to it do nothing", name);
+      p = (void *)es_nop0;
+    }
+    return p;
+  }
   if (E.osmesa) {
     if (!strcmp(name, "glDrawBuffer")) return (void *)os_DrawBuffer;
     if (!strcmp(name, "glReadBuffer")) return (void *)os_ReadBuffer;
@@ -290,6 +379,15 @@ static GCtx *ctx_new(GCtx *share, int major, int minor, int core, int debug) {
     g->px = calloc((size_t)E.w * (size_t)E.h, 4);
     return g;
   }
+  if (E.gles) {
+    g->ctx = gles_ctx(share ? share->ctx : 0);
+    if (!g->ctx) { glog("context creation failed (OpenGL ES 3, EGL error %#x)", E.GetError()); free(g); return 0; }
+    const int sa[] = {0x3057, E.w, 0x3056, E.h, 0x3038};
+    g->surf = E.CreatePbufferSurface(E.dpy, E.cfg, sa);
+    if (!g->surf) { glog("off-screen surface creation failed (EGL error %#x)", E.GetError()); free(g); return 0; }
+    g->px = calloc((size_t)E.w * (size_t)E.h, 4);
+    return g;
+  }
   int attrs[12], n = 0;
   if (major) {
     attrs[n++] = 0x3098; attrs[n++] = major; attrs[n++] = 0x30FB; attrs[n++] = minor;
@@ -345,6 +443,7 @@ API(OPENGL32, wglMakeCurrent) {
   t_cur = g; t_dc = A0;
   if (!g->announced) {
     g->announced = 1;
+    if (E.gles) es_setup();
     const char *(*gs)(unsigned) = gl_sym("glGetString");
     if (gs) glog("OpenGL on the host: %s | %s | %s", gs(0x1F02), gs(0x1F01), gs(0x1F00));   /* version, renderer, vendor */
     if (g->modern && !g_selftested && !getenv("RECOMP_NO_SELFTEST")) { g_selftested = 1; gl_selftest(); }
@@ -365,7 +464,7 @@ API(OPENGL32, wglShareLists) { RET(1); }
 API(OPENGL32, wglGetProcAddress) {
   const char *name = P(A0);
   uint64_t r = 0;
-  if (!strncmp(name, "wgl", 3) || gl_sym(name)) r = x_proc_address(name);
+  if (!strncmp(name, "wgl", 3) || gl_has(name)) r = x_proc_address(name);
   if (!r) glog("wglGetProcAddress: %s is not available", name);
   RET(r);
 }
@@ -420,7 +519,7 @@ static void save_frame(void) {
   last = now;
   unsigned char *px = 0;
   int flip = 1;
-  if (E.osmesa) { px = t_cur->px; flip = 0; goto write; }
+  if (E.osmesa || E.gles) { px = t_cur->px; flip = 0; goto write; }
   void (*GetIntegerv)(unsigned, int *) = gl_sym("glGetIntegerv");
   void (*BindFramebuffer)(unsigned, unsigned) = gl_sym("glBindFramebuffer");
   void (*BindBuffer)(unsigned, unsigned) = gl_sym("glBindBuffer");
@@ -452,11 +551,12 @@ write:;
     fclose(f);
     rename(tmp, path);                           /* readers never see a half-written frame */
   }
-  if (!E.osmesa) free(px);
+  if (!E.osmesa && !E.gles) free(px);
 }
 API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
-  if (E.osmesa) {
+  const unsigned winbuf = E.gles ? 0x0405 : 0x0404;     /* the window's buffer to read: BACK with OpenGL ES, FRONT with OSMesa (it has one buffer) */
+  if (E.osmesa || E.gles) {
     /* The finished image is read back from the window's framebuffer into the context's pixel buffer
      * (rows top to bottom). The program's own bindings are put back afterwards. */
     static void (*GetIntegerv)(unsigned, int *); static void (*BindFramebuffer)(unsigned, unsigned); static void (*BindBuffer)(unsigned, unsigned);
@@ -496,12 +596,12 @@ API(GDI32, SwapBuffers) {
     if (diag) SAMPLE(t_cur->px, lit_os)
     if (pbo) BindBuffer(0x88EB, 0);
     PixelStorei(0x0D05, 1); PixelStorei(0x0D02, 0); PixelStorei(0x0D03, 0); PixelStorei(0x0D04, 0);
-    if (rbuf != 0x0404) E.ReadBuffer(0x0404);
+    if ((unsigned)rbuf != winbuf) E.ReadBuffer(winbuf);
     t0 = rt_prof_on > 0 ? swap_now() : 0;
     ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, tmp);
     if (rt_prof_on > 0) g_swap_s[1] += swap_now() - t0;
     unsigned rerr = diag ? GetError() : 0;
-    if (rbuf != 0x0404 && rbuf) E.ReadBuffer((unsigned)rbuf);
+    if ((unsigned)rbuf != winbuf && rbuf) E.ReadBuffer((unsigned)rbuf);
     PixelStorei(0x0D05, align); PixelStorei(0x0D02, rowlen); PixelStorei(0x0D03, skipr); PixelStorei(0x0D04, skipp);
     if (pbo) BindBuffer(0x88EB, (unsigned)pbo);
     if (rfb) BindFramebuffer(0x8CA8, (unsigned)rfb);
@@ -510,7 +610,7 @@ API(GDI32, SwapBuffers) {
     #undef SAMPLE
     for (int y = 0; y < E.h; y++) memcpy(t_cur->px + (size_t)y * (size_t)E.w * 4, tmp + (size_t)(E.h - 1 - y) * (size_t)E.w * 4, (size_t)E.w * 4);
     if (diag)
-      glog("frame %lu: sampled pixels that are not black: %d of 256 in the OSMesa buffer, %d of 256 read back; bound at the swap: draw framebuffer %d, read %d; "
+      glog("frame %lu: sampled pixels that are not black: %d of 256 in the frame shown before, %d of 256 read back; bound at the swap: draw framebuffer %d, read %d; "
            "window draw buffer %#x read buffer %#x double-buffered %d; OpenGL errors before the swap %#x %#x %#x, reading back %#x; "
            "framebuffer %d (read buffer %#x) holds %d of 256",
            g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr, rfb, src_buf, lit_src);
@@ -555,7 +655,7 @@ API(GDI32, SwapBuffers) {
     prev = now;
   }
   double t1 = rt_prof_on > 0 ? swap_now() : 0;
-  if (E.osmesa) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }
+  if (E.osmesa || E.gles) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }
   else E.SwapBuffers(E.dpy, t_cur->surf);
   if (rt_prof_on > 0) g_swap_s[2] += swap_now() - t1;
   RET(1);
