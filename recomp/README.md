@@ -22,13 +22,14 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Funções do Windows | 718 importadas pelo jogo: 181 são das DLLs do FMOD (recompiladas), 408 reescritas nativas |
 | `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 0 sem tradução |
 | `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 0 sem tradução |
-| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.611.753 bytes), lidos no lugar; instalado e jogado no Android 14 do CI (sessão 34) |
+| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.611.753 bytes; só o app são 57.512.063), lidos no lugar; 153.329 entradas dos `.scs` conferidas uma a uma; instalado e jogado no Android 14 do CI (sessão 37) |
 | Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
 | Controle (sessões 23 a 25, Android) | o jogo usa `XInput 1.4`, reconhece `xinput.xinput_gamepad_1`, o assistente configura "Joy X Axis / Joy RT / Joy LT"; com o gatilho direito em 255 e nenhuma tecla o caminhão foi a 13 km/h, e o analógico virou o volante |
 | Som com o mundo 3D a menos de 1,5 quadro por segundo (sessão 25) | falhas de cerca de 1 s a cada 10 s enquanto o caminhão anda (17,5 s em 1.122 s); nos menus, 0 |
 | Linux ARM64, Mesa llvmpipe (sem Vulkan) | menus 15 a 25 quadros por segundo; mundo 3D 5,5 a 8,5 |
 | Linux ARM64, Mesa zink sobre Vulkan lavapipe | menus 26 a 28; mundo 3D 6,2 a 6,3 |
 | Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 6,7 a 6,9; mundo 3D na cabine 1,8 a 1,9 (sessão 34, 19/11/2026; era 1,5 a 1,6 na sessão 32); caminhão a 39 km/h |
+| Android 14 ARM64 (redroid), **OpenGL ES do aparelho** (ANGLE sobre Vulkan SwiftShader), sem Mesa | menus 7,0 a 7,4; mundo 3D na cabine 1,7 a 1,9 (sessão 37, 19/11/2026); 0 shaders recusados, 1.800 s de som sem falhas |
 
 Todos os números acima são de máquinas **sem placa de vídeo** (runner `ubuntu-24.04-arm`, 4 núcleos):
 o Vulkan é calculado pela CPU. Não há medição em aparelho com GPU.
@@ -193,7 +194,43 @@ not supported"). A assinatura antiga (v1, a do JAR) continua valendo, desde que 
 - **O app não tem mais código de rede nem permissão nenhuma** (`requested permissions:` vazio no
   `dumpsys`). A tela de download foi removida.
 
-O que foi medido (`ci-results/recomp/demo-android/`, execuções `44386581196` e `44418008809`):
+**Tamanhos e se está completo (19/11/2026, execução `44632943555`, `demo-android/full-apk.log`).**
+
+| O quê | Bytes |
+|---|---|
+| Instalador oficial (`EuroTruckSimulator2_1_40_4_8_setup.zip`) | 5.965.775.665 |
+| Jogo instalado no Windows: 24 arquivos | cerca de 6.265.000.000 (5.975 MiB) |
+| Desses, os 13 arquivos de dados que vão no APK | 6.205.230.949 |
+| APK só com o app (código do jogo recompilado, runtime, bibliotecas) | 57.512.063 |
+| APK completo | 6.258.611.753 |
+| Conteúdo dos 6 arquivos `.scs` depois de descomprimido | 17.306.068.743 |
+
+Os 11 arquivos que não vão no APK são só do Windows: os dois `eurotrucks2.exe` (32 e 64 bits; o de 64
+é o que foi recompilado), `fmod.dll` e `fmodstudio.dll` (recompiladas), as DLLs do Tobii e três
+`.cmd`. O código cresce (26,2 MB de x86-64 viram 136,8 MB de ARM64), mas isso já está nos 57 MB do
+app, comprimido. Não existe uma versão de 13 GB desta demo: os dados são os mesmos arquivos, byte a
+byte, porque não são código e não mudam com o processador.
+
+`ci/scs_check.py` abre cada `.scs`, lê o índice do próprio arquivo e confere **cada arquivo de dentro**
+(descomprime, compara tamanho e CRC-32 com o índice) e se sobram bytes que nenhuma entrada explica:
+
+| Arquivo | Entradas | Com defeito | Bytes sem dono |
+|---|---|---|---|
+| `base.scs` | 116.166 | 0 | 0 (fora os 4.076 de preenchimento do cabeçalho) |
+| `def.scs` | 22.872 | 0 | 0 |
+| `effect.scs` | 14.066 | 0 | 0 |
+| `locale.scs` | 214 | 0 | 0 |
+| `core.scs` | 9 | 0 | 0 |
+| `base_cfg.scs` | 2 | 0 | 0 |
+
+São 153.329 entradas, todas presentes e com o CRC-32 certo. O jogo, ao abrir, conta as mesmas
+quantidades (`[hashfs] base.scs: Created and validated, 116166 entries`). O que isso não prova: que
+o instalador da SCS traz tudo o que o jogo um dia pede. O registro do jogo tem duas linhas de erro de
+conteúdo desde as primeiras sessões que chegaram ao mapa (`Missing data for ferry item!
+(ferry.portotorres ...)` e `Game state load failed. Game state will be restored from the initial
+save.`); não foi conferido se a demo no Windows escreve as mesmas.
+
+O que foi medido antes (`ci-results/recomp/demo-android/`, execuções `44386581196` e `44418008809`):
 
 | Verificação | Resultado |
 |---|---|
@@ -221,9 +258,62 @@ Limites, sem enfeite:
 - O APK contém os arquivos da SCS Software. Ele sai só como artefato da execução, guardado por 3 dias,
   e nunca é commitado.
 
-### Driver do sistema e Xclipse
+### Gráficos pelo OpenGL ES do aparelho (19/11/2026)
 
-O app não leva driver de vídeo. `runtime/gl_host.c` abre o `libvulkan.so` do aparelho e o zink escolhe
+Desde a sessão 35 o app tem **dois caminhos de gráficos**, e o padrão mudou:
+
+1. **OpenGL ES do aparelho** (padrão; `runtime/gl_es.h`, usado por `runtime/gl_host.c`). O OpenGL 3.3 do
+   jogo é entregue direto à biblioteca OpenGL ES 3.x que o fabricante do celular fornece (`libEGL.so` e
+   `libGLESv3.so`). Não passa pelo Mesa nem pelo Vulkan do app.
+2. **Mesa/zink sobre Vulkan** (o caminho antigo, seção seguinte). Fica como reserva: o botão **GFX** na
+   tela troca de um para o outro (a escolha vale a partir da próxima abertura), e o app troca sozinho
+   se o aparelho não der um contexto OpenGL ES 3 ou se o autoteste do início desenhar errado.
+   `RECOMP_GFX=mesa` ou `gles` em `env.txt` força um deles.
+
+Isto continua sendo conversão feita enquanto o jogo roda, só que menor: o OpenGL ES 3.2 tem quase tudo
+do OpenGL 3.3. O que a camada faz:
+
+- Texto dos shaders: `#version 330` vira `#version 320 es` na primeira linha, entram as precisões que o
+  ES exige, e as saídas de shader de fragmento ganham número (`layout(location = N)`), que o ES exige
+  quando há mais de uma.
+- Formatos de textura que o ES não aceita são reordenados na entrada (BGRA, 16 bits empacotados) ou
+  trocados por um equivalente (SRGB8 vira SRGB8_ALPHA8, porque o jogo desenha em texturas SRGB8 e o ES
+  não deixa). Texturas S3TC/RGTC vão comprimidas quando o aparelho aceita; senão são descomprimidas
+  pela CPU.
+- Funções que o ES não tem (`glPolygonMode`, `glDrawBuffer`, `glMapBuffer`, consultas `SAMPLES_PASSED`
+  ...) são refeitas com as que ele tem ou ignoradas quando não mudam a imagem.
+
+O que foi medido:
+
+| Verificação | Resultado |
+|---|---|
+| **Todos** os shaders do jogo, não só os de uma sessão (`ci/shader_census.py`, workflow `recomp-shaders`, relatório em `ci-results/recomp/shaders/census.txt`) | 2.408 shaders dentro de `effect.scs`. Depois da camada: 2.406 válidos no compilador de referência (glslang) e 2.406 aceitos pelo compilador OpenGL ES do Mesa, com e sem conversão implícita de inteiro. Os 2 recusados são recusados também na forma original, como OpenGL 3.3 (uma `struct` com sampler). 564 shaders de fragmento têm 2 ou 4 saídas; todos saem numerados. |
+| Camada contra uma biblioteca de mentira (`tests/gles/test_es.c`) | 81 verificações, 0 erradas (x86-64 e ARM64). Programa de teste, não é o ETS2. |
+| Camada contra uma biblioteca OpenGL ES de verdade, a do Mesa (`tests/gles/real_es.c`) | 32 verificações, 0 erradas, também com a descompressão por CPU forçada (x86-64 e ARM64). Programa de teste, não é o ETS2. |
+| O jogo no Android 14 do CI, sessão 37 (execução `44632943555`) | 30 min, 0 paradas, 77 comandos. Biblioteca do "aparelho": ANGLE 2.1.1, OpenGL ES 3.2. Menus, assistente de controle, mapa e cabine em Erfurt desenhados (`demo-shots/37-…`). Nenhum shader recusado, nenhum framebuffer recusado, 0 erros de OpenGL. 1.800 s de som, 0,0 s de falhas. |
+
+As sessões 35 e 36 acharam três erros que os testes de mesa não acharam, todos corrigidos: a linha
+`#version` não ficava na primeira linha (tela preta, todos os shaders recusados); o ANGLE exige número
+em cada saída quando há mais de uma (metade dos shaders de fragmento recusada); SRGB8 não serve de alvo
+de desenho no ES.
+
+Limites, sem enfeite:
+
+- **Nunca rodou num celular nem numa GPU.** No CI a biblioteca OpenGL ES é o ANGLE do Google sobre
+  Vulkan calculado pela CPU. O Xclipse do SM-A556E tem o driver OpenGL ES da Samsung, que é outro
+  programa e pode recusar coisas que o ANGLE e o Mesa aceitam.
+- **A velocidade no CI não mudou** (mundo 3D 1,7 a 1,9 quadro por segundo, igual ao caminho Mesa): em
+  100 quadros, 50 de 52 segundos são espera pela biblioteca gráfica, que ali desenha com a CPU (3,4
+  processadores ocupados). O código do jogo traduzido usa 5% do tempo. Num aparelho com GPU essa espera
+  é o trabalho da GPU; quanto ela leva não foi medido.
+- A imagem pronta ainda é lida de volta e copiada para a janela pela CPU (`show()` em
+  `android/game/main.c`): 0,1 s a cada 100 quadros no CI.
+- Faltam na camada: `noperspective`, `glGetTexImage`, `glTexImage1D`. O jogo não usou nenhum na sessão 37.
+- O manifesto do app ainda declara Vulkan 1.3 como obrigatório, embora o caminho padrão não use mais.
+
+### Driver do sistema e Xclipse (caminho Mesa/zink)
+
+Vale para o caminho de reserva. O app não leva driver de vídeo. `runtime/gl_host.c` abre o `libvulkan.so` do aparelho e o zink escolhe
 a GPU dele (Xclipse nos Exynos, Adreno, Mali). No início o app mostra e registra o dispositivo:
 `[vk] Vulkan device in use: <nome>; ... this is the system's own driver`. Se o Android só oferecer
 Vulkan por software, aparece um aviso.
