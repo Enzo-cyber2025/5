@@ -75,11 +75,12 @@ uint64_t x_proc_address(const char *name);              /* guest-callable addres
  *   compression gets a stand-in under `dir` (entries <name>.piece000, .piece001, ... make one file <name>);
  *   returns how many files (negative: the ZIP could not be used), `total` their bytes. */
 typedef struct { uint64_t at, off, len; } XExtent;
-typedef struct XEmbed { uint64_t dev, ino, size; char *box; int n; XExtent *ext; } XEmbed;
+typedef struct XEmbed { uint64_t dev, ino, size; char *box; int n; XExtent *ext; char *name; } XEmbed;
 int x_embed_add(const char *standin, const char *box, const XExtent *ext, int n);
 const XEmbed *x_embed_find(uint64_t dev, uint64_t ino);
 int64_t x_embed_pread(const XEmbed *e, int fd, void *buf, uint64_t n, uint64_t at);
 void *x_embed_map(const XEmbed *e, int fd, uint64_t at, uint64_t n);
+void x_embed_sha256(const XEmbed *e, char out[65], uint64_t *read_bytes);
 int x_embed_mount(const char *box, const char *prefix, const char *dir, uint64_t *total, char *msg, size_t msgn);
 uint64_t x_new_event(int manual, int initial);
 void x_set_event(uint64_t h, int v);

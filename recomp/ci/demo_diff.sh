@@ -34,8 +34,9 @@ if [ "$mode" = replay ]; then
   CF="-O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w"
   rc=0
   # strict: every load of the original is performed (rt.h, RT_STRICT_LOADS). plain: the flags the game itself is built with.
-  for m in strict plain; do
-    X=""; [ "$m" = strict ] && X="-DRT_STRICT_LOADS"
+  # flags: an experiment, not what the game is built with: the MXCSR status bits taken from the processor (rt.h, RT_HOST_FPFLAGS).
+  for m in strict plain flags; do
+    X=""; [ "$m" = strict ] && X="-DRT_STRICT_LOADS"; [ "$m" = flags ] && X="-DRT_STRICT_LOADS -DRT_HOST_FPFLAGS"
     O="$W/o-$m"; mkdir -p "$O"; t0=$(date +%s)
     ( cd "$W/l" && ls lift_*.c | xargs -P "$J" -I{} sh -c "cc $CF $X -I '$RT' -I . -c {} -o '$O'/{}.o 2> '$O'/{}.err || echo {} >> '$O'/fails.txt" )
     R="$OUT/compare-$m.txt"

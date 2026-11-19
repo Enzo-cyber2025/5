@@ -19,6 +19,9 @@ static void d_execute(uint64_t addr, DState *st) {
   c.mxcsr = 0x1F80; c.fcw = 0x027F;
   c.gs_base = D_TEB;
   rt_fn fn = rt_find(addr);
+#ifdef RT_HOST_FPFLAGS
+  rt_hostfl_set(0);                    /* the original starts every call with the six status bits clear */
+#endif
   fn(&c);
   /* The original only counts as returned when its `ret` took the address it was given. Recompiled code returns
    * to its C caller whatever address the `ret` popped, so that is checked here. */

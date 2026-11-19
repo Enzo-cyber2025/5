@@ -461,18 +461,59 @@ jobs:
         env:
           RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
         run: bash recomp/ci/demo_android.sh "$RUNNER_TEMP/full/ets2-demo-full.apk" - "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
-      - name: Upload the package with the data (a plain .zip with the .apk inside, no password)
-        # The repository owner asked for the package without encryption. It holds the publisher's data files, so it
-        # is kept for a few days only. Uploaded only when the Android above installed it.
+      - name: Upload the package with the data as it is (the download is the .apk itself, not a .zip)
+        # The repository owner asked for a link that gives the .apk directly. It holds the publisher's data files, so
+        # it is kept for a few days only and is not put into the repository or a release. Uploaded only when the
+        # Android above installed it.
         if: always() && steps.live.outputs.installed == '1'
         id: up
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/full/ets2-demo-full.apk
+          archive: false
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload the package inside a .zip (only if the upload above did not work)
+        if: always() && steps.live.outputs.installed == '1' && steps.up.outcome != 'success'
+        id: upzip
         uses: actions/upload-artifact@v4
         with:
           name: ets2-demo-full-apk
           path: ${{ runner.temp }}/full/ets2-demo-full.apk
-          retention-days: 3
+          retention-days: 7
           compression-level: 0
           if-no-files-found: warn
+      - name: Download the package back through the link's storage
+        if: always() && steps.up.outcome == 'success'
+        id: back
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ets2-demo-full.apk
+          path: ${{ runner.temp }}/back
+      - name: Is the download byte for byte the package that was built and installed?
+        if: always() && steps.live.outputs.installed == '1'
+        run: |
+          R="$RUNNER_TEMP/android-report"; mkdir -p "$R"
+          {
+            echo "link: ${{ steps.up.outputs.artifact-url }}"
+            echo "upload as a plain .apk: ${{ steps.up.outcome }}; artifact id ${{ steps.up.outputs.artifact-id }}; kept for 7 days"
+            echo "upload inside a .zip (the fallback): ${{ steps.upzip.outcome }} ${{ steps.upzip.outputs.artifact-url }}"
+            A="$RUNNER_TEMP/full/ets2-demo-full.apk"
+            built="$(sha256sum "$A" | cut -d' ' -f1)"
+            echo "package as built and installed: $(stat -c %s "$A") bytes, sha256 $built"
+            echo "sha256 GitHub recorded for the uploaded file: ${{ steps.up.outputs.artifact-digest }}"
+            B="$(find "$RUNNER_TEMP/back" -type f 2>/dev/null | head -1)"
+            if [ -n "$B" ]; then
+              echo "downloaded back: $(basename "$B"), $(stat -c %s "$B") bytes, sha256 $(sha256sum "$B" | cut -d' ' -f1); files in the download: $(find "$RUNNER_TEMP/back" -type f | wc -l)"
+              echo "first bytes of the download: $(head -c 4 "$B" | od -An -c | tr -s ' ') (a .apk starts with P K 003 004; the download is the .apk itself, nothing to unpack)"
+              if cmp -s "$A" "$B"; then echo "RESULT download: byte for byte the package that was built and installed (cmp, $(stat -c %s "$B") bytes)"; else echo "RESULT download: NOT the same as the package that was built"; fi
+            else
+              echo "RESULT download: the package was not downloaded back (download step: ${{ steps.back.outcome }})"
+            fi
+          } 2>&1 | tee "$R/download-proof.txt"
+          rm -rf "$RUNNER_TEMP/back"
       - name: Note the upload
         if: always()
         run: |

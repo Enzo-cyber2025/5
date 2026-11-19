@@ -34,6 +34,9 @@ if [ -n "$JS" ]; then
 else say "jarsigner is not on this machine"; fi
 say "--- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)"
 timeout 900 python3 "$(dirname "$0")/scs_check.py" "$DATA"/*.scs 2>&1 | cut -c1-300 | tee -a "$LOG" || say "the archive check did not finish"
+say "--- check 5: byte for byte. Every data file read out of the package by unzip and compared with the file from the installer by cmp; checksums the installer carries"
+timeout 1500 bash "$(dirname "$0")/data_proof.sh" "$APK" "$DATA" "$OUT" 2>&1 | cut -c1-400 | tee -a "$LOG"
+[ "${PIPESTATUS[0]}" = 0 ] || { say "RESULT: the data inside the package is NOT byte for byte the data of the installer (or the check did not finish)"; exit 1; }
 say "--- the package"
 say "entries: $(python3 -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); i = z.infolist(); print(len(i), "entries, largest", max(x.file_size for x in i), "bytes")' "$APK")"
 say "made and checked in $(( $(date +%s) - t0 )) s"

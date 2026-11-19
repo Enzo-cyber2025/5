@@ -85,6 +85,12 @@ if grep -q '^Success' "$OUT/install.txt"; then
     echo "installed package file: $(A pm path "$PKG" | head -1), $(A stat -c %s "$(A pm path "$PKG" | head -1 | sed 's/^package://')") bytes"
     A dumpsys package "$PKG" | grep -E "apkSigningVersion|targetSdk|versionName|primaryCpuAbi|requested permissions|install permissions" | sed 's/^ */  /' | head -8
     echo "free space on the device after the install: $(A df -h /data | tail -1)"
+    # byte for byte, on the device: the file Android keeps after the install against the file that was built
+    inst="$(A pm path "$PKG" | head -1 | sed 's/^package://')"; t1=$(date +%s)
+    h_dev="$(adb shell "sha256sum '$inst'" < /dev/null 2>/dev/null | tr -d '\r' | cut -d' ' -f1)"; h_built="$(sha256sum "$APK" | cut -d' ' -f1)"
+    echo "sha256 of the package as built:              $h_built"
+    echo "sha256 of the file Android keeps installed:  $h_dev (computed on the device in $(( $(date +%s) - t1 )) s)"
+    if [ -n "$h_dev" ] && [ "$h_dev" = "$h_built" ]; then echo "RESULT installed file: byte for byte the package that was built ($(stat -c %s "$APK") bytes)"; else echo "RESULT installed file: NOT the same as the package that was built"; fi
   } >> "$LOG" 2>&1
 else
   {
@@ -265,6 +271,24 @@ kill "$EXEC" 2>/dev/null
 } >> "$LOG" 2>&1
 applog > "$W/recomp.full.log" 2>/dev/null
 python3 "$(dirname "$0")/nojit_maps.py" "$W/maps.txt" > "$OUT/nojit-runtime.txt" 2>&1 || true
+# Byte for byte, as the game reads: with RECOMP_HASH_DATA=1 the app reads every data file through the function the
+# game's reads go through and logs its SHA-256 (runtime/win32_ext8.c). Compared here with the files of the installer.
+{
+  echo "what the app read on Android through the game's file layer, against the files of the installer (data-sha256.txt)"
+  n=0; ok=0
+  if [ -s "$OUT/data-sha256.txt" ]; then
+    while read -r want size rel; do
+      n=$((n + 1))
+      line="$(grep -E "^\[w32\] proof: .*/$(printf '%s' "$rel" | sed 's/[.[\*^$]/\\&/g'): " "$W/recomp.full.log" 2>/dev/null | tail -1)"
+      got="$(printf '%s' "$line" | sed -n 's/.* sha256 \([0-9a-f]*\).*/\1/p')"; read_b="$(printf '%s' "$line" | sed -n 's/.*: \([0-9]*\) of [0-9]* bytes.*/\1/p')"
+      if [ -n "$got" ] && [ "$got" = "$want" ] && [ "$read_b" = "$size" ]; then ok=$((ok + 1)); echo "$rel | $size bytes | identical | $got"
+      else echo "$rel | $size bytes | ${got:+DIFFERENT: the app read $read_b bytes, sha256 }${got:-not read by the app (no line in its log)}"; fi
+    done < "$OUT/data-sha256.txt"
+  fi
+  grep -E '^\[w32\] proof: done' "$W/recomp.full.log" 2>/dev/null | tail -1
+  echo "RESULT read on Android: $ok of $n files byte for byte the files of the installer"
+} > "$OUT/data-proof-android.txt" 2>&1
+cat "$OUT/data-proof-android.txt" | tail -3 >> "$LOG"
 { echo; echo "--- what the game's library wrote about executable memory and about where the time goes (first and last lines)"
   grep -E "executable memory asked for" "$W/recomp.full.log" | sed -n '1p;$p' | cut -c1-300
   grep -E "time of the presenting thread|processor time over the same|inside the call that presents" "$W/recomp.full.log" | tail -n 36 | cut -c1-400; } >> "$OUT/nojit-runtime.txt" 2>&1

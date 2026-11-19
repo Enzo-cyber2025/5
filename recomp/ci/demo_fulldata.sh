@@ -25,11 +25,18 @@ log "unpack exit ${PIPESTATUS[*]}"
 unset URL
 if [ ! -f "$T/demo-setup.exe" ]; then log "installer not unpacked"; head -3 "$T/tar.err" | cut -c1-200; find "$T" -maxdepth 3 | head -5; exit 0; fi
 log "installer: $(stat -c %s "$T/demo-setup.exe") bytes"
+# Facts about the installer for the byte-for-byte report (ci/data_proof.sh): numbers and checksums only.
+FACTS="${INSTALLER_FACTS:-$RUNNER_TEMP/installer-facts}"; rm -rf "$FACTS"; mkdir -p "$FACTS"
+echo "$(stat -c %s "$T/demo-setup.exe") $(sha256sum "$T/demo-setup.exe" | cut -d' ' -f1)" > "$FACTS/installer.txt"
 ( cd "$T" && 7z x -y -bd demo-setup.exe > 7z.log 2>&1 ); log "7z exit $?"
 rm -f "$T/demo-setup.exe"
 INNER=$(ls -S "$T"/*.exe 2>/dev/null | head -1)
 if [ -z "$INNER" ]; then log "no inner installer"; ls -la "$T" | head; exit 0; fi
-innoextract -e -s -d "$T/out" -I base.scs "$INNER" > "$T/inno.log" 2>&1; log "innoextract exit $?"
+innoextract --version 2>/dev/null | head -1 > "$FACTS/innoextract-version.txt"
+# the checksum the publisher's installer itself carries for every file it holds
+innoextract --list-checksums --list-sizes -s "$INNER" > "$FACTS/installer-list.txt" 2> "$FACTS/installer-list.err" || log "innoextract could not list the checksums: $(head -1 "$FACTS/installer-list.err" | cut -c1-160)"
+innoextract -e -s -d "$T/out" -I base.scs "$INNER" > "$T/inno.log" 2>&1; rc=$?; log "innoextract exit $rc"
+echo "exit $rc; lines of output that speak of a checksum, a warning or an error: $(grep -ciE 'checksum|warning|error' "$T/inno.log")" > "$FACTS/extract-base.txt"
 F=$(find "$T/out" -iname base.scs | head -1)
 if [ -z "$F" ]; then log "base.scs not extracted"; tail -3 "$T/inno.log" | cut -c1-200; exit 0; fi
 mv "$F" "$DEST/base.scs"

@@ -326,8 +326,31 @@ RT_INLINE void rt_f80_store(uint64_t a, double v) {     /* double -> 80-bit exte
  * collected from the arithmetic: a function that reads them right after computing sees them clear, where the
  * original sees e.g. "inexact". (Taking them from the host's floating point unit was tried and is wrong: the
  * x87 arithmetic, which is done with host doubles here, must not touch them.) */
+#ifdef RT_HOST_FPFLAGS
+/* Experiment (built only by the comparison workflow): the six status bits come from the status register of the
+ * processor the code runs on, which collects the same six conditions for the arithmetic the compiler emits.
+ * Known not to be exact: x86 sets "denormal operand" where ARM does not, and an ordered comparison of a quiet NaN
+ * differs between compilers. */
+# if defined(__aarch64__)
+RT_INLINE uint32_t rt_hostfl_get(void) { uint64_t s; __asm__ volatile("mrs %0, fpsr" : "=r"(s)); return (uint32_t)((s & 1) | ((s >> 7 & 1) << 1) | ((s >> 1 & 0xF) << 2)); }
+RT_INLINE void rt_hostfl_set(uint32_t m) {
+  uint64_t s; __asm__ volatile("mrs %0, fpsr" : "=r"(s));
+  s = (s & ~0x9Full) | (m & 1) | ((uint64_t)(m >> 1 & 1) << 7) | ((uint64_t)(m >> 2 & 0xF) << 1);
+  __asm__ volatile("msr fpsr, %0" : : "r"(s));
+}
+# elif defined(__x86_64__)
+RT_INLINE uint32_t rt_hostfl_get(void) { return __builtin_ia32_stmxcsr() & 0x3F; }
+RT_INLINE void rt_hostfl_set(uint32_t m) { __builtin_ia32_ldmxcsr((__builtin_ia32_stmxcsr() & ~0x3Fu) | (m & 0x3F)); }
+# else
+RT_INLINE uint32_t rt_hostfl_get(void) { return 0; }
+RT_INLINE void rt_hostfl_set(uint32_t m) { (void)m; }
+# endif
+RT_INLINE uint32_t rt_mxcsr_get(CPU *c) { return (c->mxcsr & ~0x3Fu) | rt_hostfl_get(); }
+RT_INLINE void rt_mxcsr_set(CPU *c, uint32_t v) { c->mxcsr = v; rt_hostfl_set(v & 0x3F); }
+#else
 RT_INLINE uint32_t rt_mxcsr_get(CPU *c) { return c->mxcsr; }
 RT_INLINE void rt_mxcsr_set(CPU *c, uint32_t v) { c->mxcsr = v; }
+#endif
 RT_INLINE void rt_fxsave(CPU *c, uint64_t a) {
   memset((void *)a, 0, 512);
   ST16(a, c->fcw); ST16(a + 2, rt_fsw(c));
