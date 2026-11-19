@@ -1,4 +1,4 @@
-ANDROID session second: 560 of 1800; app running: yes; screenshots published: 25
+ANDROID session second: 583 of 1800; app running: yes; screenshots published: 26
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -95,16 +95,16 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 40; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 40 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
-[gl] frames presented: 2700 (2.4 per second over the last 100; the program's clock runs at 0.22 of real time)
 [gl] frames presented: 2800 (2.7 per second over the last 100; the program's clock runs at 0.23 of real time)
+[gl] frames presented: 2900 (2.1 per second over the last 100; the program's clock runs at 0.12 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -121,10 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:02.234 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:02.234 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0320 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (2.4 per second over the last 100; the program's clock runs at 0.22 of real time)
-[gl] time of the presenting thread over the last 100 frames (42.1 s): 82.0% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (341985 calls), 17.7% in the program's own tran
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.146, average level 0.0288 (1.0 is full scale), played through AAudio
 [audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.252, average level 0.0280 (1.0 is full scale), played through AAudio
 [audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.229, average level 0.0439 (1.0 is full scale), played through AAudio
 [audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0447 (1.0 is full scale), played through AAudio
@@ -135,6 +131,10 @@ Mesa: 19 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.006, average level 0.0008 (1.0 is full scale), played through AAudio
 [audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
+[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2900 (2.1 per second over the last 100; the program's clock runs at 0.12 of real time)
+[gl] time of the presenting thread over the last 100 frames (48.0 s): 78.7% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (2104247 calls), 20.7% in the program's own tra
+[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      20 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
