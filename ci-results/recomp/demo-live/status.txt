@@ -1,4 +1,4 @@
-ANDROID session second: 42 of 1800; app running: yes; screenshots published: 2
+ANDROID session second: 64 of 1800; app running: yes; screenshots published: 3
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -87,15 +87,15 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 100 (5.9 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frames presented: 200 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 300 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
 16.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -116,10 +116,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] pipeline 8 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 lo
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0396 (1.0 is full scale), played through AAudio
 [gl] frames presented: 100 (5.9 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] time of the presenting thread over the last 100 frames (17.0 s): 81.8% inside the graphics functions (99 calls), 2.7% inside other Windows functions, waiting included (6407778 calls), 15.5% in the program's own tran
@@ -127,6 +123,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0641 (1.0 is full scale), played through AAudio
 [gl] frames presented: 200 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
 [gl] time of the presenting thread over the last 100 frames (14.5 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25570 calls), 0.6% in the program's own transl
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0741 (1.0 is full scale), played through AAudio
+[gl] frames presented: 300 (6.7 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] time of the presenting thread over the last 100 frames (14.9 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25541 calls), 0.6% in the program's own transl
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0618 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
