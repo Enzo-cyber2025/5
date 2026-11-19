@@ -1,19 +1,240 @@
 program                 identical  DIFFERENT    both stop   ONLY ORIG.
-clang-O0__t01_int             293          0          139            0
-clang-O0__t02_hash            232          0          168            0
-clang-O0__t03_sort            226          0          238            0
-clang-O0__t04_vm              361          0          119            0
-clang-O0__t05_float           463          0          161            0
-clang-O0__t06_str             231          0          217            0
-clang-O0__t07_rec             233          0          277            0
-clang-O0__t08_simd            235          0          229            0
-clang-O0__t09_thr             182          0          138            0
-clang-O0__t10_bits            515          0          157            0
-clang-O0__t11_x87             292          0          268            0
-clang-O0__t12_icall         65745          0          143            0
-clang-O0__t13_avx           11532          0          148            0
-clang-O0__t14_avx2          10185          0          151            0
-clang-O0__t15_avx512        11471          0          145            0
+clang-O0__t01_int             277         16          139            0
+      0x140002380 state 0: memory
+      0x140002380 state 1: memory
+      0x140002380 state 2: memory
+      0x140002380 state 3: memory
+      0x140002380 state 4: memory
+      0x140002380 state 5: memory
+      0x140002380 state 6: memory
+      0x140002380 state 7: memory
+      0x140002380 state 8: memory
+      0x140002380 state 9: memory
+      0x140002380 state 10: memory
+      0x140002380 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   26
+clang-O0__t02_hash            216         16          168            0
+      0x140001c10 state 0: memory
+      0x140001c10 state 1: memory
+      0x140001c10 state 2: memory
+      0x140001c10 state 3: memory
+      0x140001c10 state 4: memory
+      0x140001c10 state 5: memory
+      0x140001c10 state 6: memory
+      0x140001c10 state 7: memory
+      0x140001c10 state 8: memory
+      0x140001c10 state 9: memory
+      0x140001c10 state 10: memory
+      0x140001c10 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   30
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
+clang-O0__t03_sort            210         16          238            0
+      0x140002040 state 0: memory
+      0x140002040 state 1: memory
+      0x140002040 state 2: memory
+      0x140002040 state 3: memory
+      0x140002040 state 4: memory
+      0x140002040 state 5: memory
+      0x140002040 state 6: memory
+      0x140002040 state 7: memory
+      0x140002040 state 8: memory
+      0x140002040 state 9: memory
+      0x140002040 state 10: memory
+      0x140002040 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   41
+        invalid memory access                  -> call or jump to a non-function         14
+clang-O0__t04_vm              345         16          119            0
+      0x140002740 state 0: memory
+      0x140002740 state 1: memory
+      0x140002740 state 2: memory
+      0x140002740 state 3: memory
+      0x140002740 state 4: memory
+      0x140002740 state 5: memory
+      0x140002740 state 6: memory
+      0x140002740 state 7: memory
+      0x140002740 state 8: memory
+      0x140002740 state 9: memory
+      0x140002740 state 10: memory
+      0x140002740 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   18
+clang-O0__t05_float           447         16          161            0
+      0x140002640 state 0: memory
+      0x140002640 state 1: memory
+      0x140002640 state 2: memory
+      0x140002640 state 3: memory
+      0x140002640 state 4: memory
+      0x140002640 state 5: memory
+      0x140002640 state 6: memory
+      0x140002640 state 7: memory
+      0x140002640 state 8: memory
+      0x140002640 state 9: memory
+      0x140002640 state 10: memory
+      0x140002640 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   21
+clang-O0__t06_str             215         16          217            0
+      0x140001fa0 state 0: memory
+      0x140001fa0 state 1: memory
+      0x140001fa0 state 2: memory
+      0x140001fa0 state 3: memory
+      0x140001fa0 state 4: memory
+      0x140001fa0 state 5: memory
+      0x140001fa0 state 6: memory
+      0x140001fa0 state 7: memory
+      0x140001fa0 state 8: memory
+      0x140001fa0 state 9: memory
+      0x140001fa0 state 10: memory
+      0x140001fa0 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   34
+clang-O0__t07_rec             217         16          277            0
+      0x140001cb0 state 0: memory
+      0x140001cb0 state 1: memory
+      0x140001cb0 state 2: memory
+      0x140001cb0 state 3: memory
+      0x140001cb0 state 4: memory
+      0x140001cb0 state 5: memory
+      0x140001cb0 state 6: memory
+      0x140001cb0 state 7: memory
+      0x140001cb0 state 8: memory
+      0x140001cb0 state 9: memory
+      0x140001cb0 state 10: memory
+      0x140001cb0 state 11: memory
+      calls left out: 2 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   34
+clang-O0__t08_simd            219         16          229            0
+      0x140003c10 state 0: memory
+      0x140003c10 state 1: memory
+      0x140003c10 state 2: memory
+      0x140003c10 state 3: memory
+      0x140003c10 state 4: memory
+      0x140003c10 state 5: memory
+      0x140003c10 state 6: memory
+      0x140003c10 state 7: memory
+      0x140003c10 state 8: memory
+      0x140003c10 state 9: memory
+      0x140003c10 state 10: memory
+      0x140003c10 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   38
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
+clang-O0__t09_thr             166         16          138            0
+      0x140001640 state 0: memory
+      0x140001640 state 1: memory
+      0x140001640 state 2: memory
+      0x140001640 state 3: memory
+      0x140001640 state 4: memory
+      0x140001640 state 5: memory
+      0x140001640 state 6: memory
+      0x140001640 state 7: memory
+      0x140001640 state 8: memory
+      0x140001640 state 9: memory
+      0x140001640 state 10: memory
+      0x140001640 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   10
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
+clang-O0__t10_bits            499         16          157            0
+      0x140002440 state 0: memory
+      0x140002440 state 1: memory
+      0x140002440 state 2: memory
+      0x140002440 state 3: memory
+      0x140002440 state 4: memory
+      0x140002440 state 5: memory
+      0x140002440 state 6: memory
+      0x140002440 state 7: memory
+      0x140002440 state 8: memory
+      0x140002440 state 9: memory
+      0x140002440 state 10: memory
+      0x140002440 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   23
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
+clang-O0__t11_x87             276         16          268            0
+      0x140002130 state 0: memory
+      0x140002130 state 1: memory
+      0x140002130 state 2: memory
+      0x140002130 state 3: memory
+      0x140002130 state 4: memory
+      0x140002130 state 5: memory
+      0x140002130 state 6: memory
+      0x140002130 state 7: memory
+      0x140002130 state 8: memory
+      0x140002130 state 9: memory
+      0x140002130 state 10: memory
+      0x140002130 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   57
+clang-O0__t12_icall         65729         16          143            0
+      0x14005abb0 state 0: memory
+      0x14005abb0 state 1: memory
+      0x14005abb0 state 2: memory
+      0x14005abb0 state 3: memory
+      0x14005abb0 state 4: memory
+      0x14005abb0 state 5: memory
+      0x14005abb0 state 6: memory
+      0x14005abb0 state 7: memory
+      0x14005abb0 state 8: memory
+      0x14005abb0 state 9: memory
+      0x14005abb0 state 10: memory
+      0x14005abb0 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   18
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   16
+clang-O0__t13_avx           11516         16          148            0
+      0x1400153c0 state 0: memory
+      0x1400153c0 state 1: memory
+      0x1400153c0 state 2: memory
+      0x1400153c0 state 3: memory
+      0x1400153c0 state 4: memory
+      0x1400153c0 state 5: memory
+      0x1400153c0 state 6: memory
+      0x1400153c0 state 7: memory
+      0x1400153c0 state 8: memory
+      0x1400153c0 state 9: memory
+      0x1400153c0 state 10: memory
+      0x1400153c0 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   21
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   1
+clang-O0__t14_avx2          10169         16          151            0
+      0x1400157d0 state 0: memory
+      0x1400157d0 state 1: memory
+      0x1400157d0 state 2: memory
+      0x1400157d0 state 3: memory
+      0x1400157d0 state 4: memory
+      0x1400157d0 state 5: memory
+      0x1400157d0 state 6: memory
+      0x1400157d0 state 7: memory
+      0x1400157d0 state 8: memory
+      0x1400157d0 state 9: memory
+      0x1400157d0 state 10: memory
+      0x1400157d0 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   18
+        invalid memory access                  -> call or jump to a non-function         11
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   4
+clang-O0__t15_avx512        11455         16          145            0
+      0x14001d660 state 0: memory
+      0x14001d660 state 1: memory
+      0x14001d660 state 2: memory
+      0x14001d660 state 3: memory
+      0x14001d660 state 4: memory
+      0x14001d660 state 5: memory
+      0x14001d660 state 6: memory
+      0x14001d660 state 7: memory
+      0x14001d660 state 8: memory
+      0x14001d660 state 9: memory
+      0x14001d660 state 10: memory
+      0x14001d660 state 11: memory
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> processor trap (division, int3, ud2)   11
+        invalid memory access                  -> call or jump to a non-function         11
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   1
 clang-O2__t01_int             116          0           44            0
 clang-O2__t02_hash             55          0           89            0
 clang-O2__t03_sort             59          0          101            0
@@ -44,9 +265,9 @@ clang-Os__t12_icall         65577          0           55            0
 clang-Os__t13_avx           11353          0           39            0
 clang-Os__t14_avx2          10013          0           35            0
 clang-Os__t15_avx512        11293          0           35            0
-TOTAL (45 programs)        301823          0         4814            0
+TOTAL (45 programs)        301583        240         4814            0
 build: cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w -DRT_STRICT_LOADS
 processor of this run: x86_64. identical = the original returned and so did the recompiled code, with every compared bit equal;
 both stop = neither returned normally from that starting state; the two capital columns are disagreements.
 calls where a function overwrote its own return address (original dies at its ret, recompiled returns; inherent, counted apart): 0
-programs with a disagreement or that could not be compared: 0
+programs with a disagreement or that could not be compared: 15
