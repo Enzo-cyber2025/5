@@ -1,0 +1,75 @@
+1. files of the package (13)
+   AndroidManifest.xml                                          3028 bytes  data
+   res/mipmap-mdpi-v4/ic_launcher.png                           4937 bytes  data
+   res/mipmap-hdpi-v4/ic_launcher.png                           9787 bytes  data
+   res/mipmap-xhdpi-v4/ic_launcher.png                         15938 bytes  data
+   res/mipmap-xxhdpi-v4/ic_launcher.png                        31466 bytes  data
+   res/mipmap-xxxhdpi-v4/ic_launcher.png                       50826 bytes  data
+   resources.arsc                                               1176 bytes  data
+   lib/arm64-v8a/libOSMesa.so                               13322080 bytes  library, aarch64
+   lib/arm64-v8a/libvkpass.so                                  38960 bytes  library, aarch64
+   lib/arm64-v8a/libets2.so                                136871176 bytes  library, aarch64
+   META-INF/RECOMP.SF                                           1157 bytes  data
+   META-INF/RECOMP.RSA                                          1107 bytes  data
+   META-INF/MANIFEST.MF                                         1030 bytes  data
+
+2. x86 machine code of the original files, looked for in every file of the package
+   eurotrucks2_x64.exe: 17005631 bytes of translated instructions; 400 windows of 32 bytes taken from them
+      found in the original file itself (the search works when this is all of them): 400 of 400
+      found in AndroidManifest.xml:                         0 of 400
+      found in res/mipmap-mdpi-v4/ic_launcher.png:          0 of 400
+      found in res/mipmap-hdpi-v4/ic_launcher.png:          0 of 400
+      found in res/mipmap-xhdpi-v4/ic_launcher.png:         0 of 400
+      found in res/mipmap-xxhdpi-v4/ic_launcher.png:        0 of 400
+      found in res/mipmap-xxxhdpi-v4/ic_launcher.png:       0 of 400
+      found in resources.arsc:                              0 of 400
+      found in lib/arm64-v8a/libOSMesa.so:                  0 of 400
+      found in lib/arm64-v8a/libvkpass.so:                  0 of 400
+      found in lib/arm64-v8a/libets2.so:                    0 of 400
+      found in META-INF/RECOMP.SF:                          0 of 400
+      found in META-INF/RECOMP.RSA:                         0 of 400
+      found in META-INF/MANIFEST.MF:                        0 of 400
+   moved.dll: 1241819 bytes of translated instructions; 400 windows of 32 bytes taken from them
+      found in the original file itself (the search works when this is all of them): 400 of 400
+      found in AndroidManifest.xml:                         0 of 400
+      found in res/mipmap-mdpi-v4/ic_launcher.png:          0 of 400
+      found in res/mipmap-hdpi-v4/ic_launcher.png:          0 of 400
+      found in res/mipmap-xhdpi-v4/ic_launcher.png:         0 of 400
+      found in res/mipmap-xxhdpi-v4/ic_launcher.png:        0 of 400
+      found in res/mipmap-xxxhdpi-v4/ic_launcher.png:       0 of 400
+      found in resources.arsc:                              0 of 400
+      found in lib/arm64-v8a/libOSMesa.so:                  0 of 400
+      found in lib/arm64-v8a/libvkpass.so:                  0 of 400
+      found in lib/arm64-v8a/libets2.so:                    0 of 400
+      found in META-INF/RECOMP.SF:                          0 of 400
+      found in META-INF/RECOMP.RSA:                         0 of 400
+      found in META-INF/MANIFEST.MF:                        0 of 400
+   moved.dll: 1052992 bytes of translated instructions; 400 windows of 32 bytes taken from them
+      found in the original file itself (the search works when this is all of them): 400 of 400
+      found in AndroidManifest.xml:                         0 of 400
+      found in res/mipmap-mdpi-v4/ic_launcher.png:          0 of 400
+      found in res/mipmap-hdpi-v4/ic_launcher.png:          0 of 400
+      found in res/mipmap-xhdpi-v4/ic_launcher.png:         0 of 400
+      found in res/mipmap-xxhdpi-v4/ic_launcher.png:        0 of 400
+      found in res/mipmap-xxxhdpi-v4/ic_launcher.png:       0 of 400
+      found in resources.arsc:                              0 of 400
+      found in lib/arm64-v8a/libOSMesa.so:                  0 of 400
+      found in lib/arm64-v8a/libvkpass.so:                  0 of 400
+      found in lib/arm64-v8a/libets2.so:                    0 of 400
+      found in META-INF/RECOMP.SF:                          0 of 400
+      found in META-INF/RECOMP.RSA:                         0 of 400
+      found in META-INF/MANIFEST.MF:                        0 of 400
+
+3. the libraries of the package
+   lib/arm64-v8a/libOSMesa.so
+      loaded parts: r--:5364476 r-x:7535696 rw-:400864 rw-:239616; executable: 7535696 bytes, all of them read from the file and never writable: yes
+      stack: rw-; uses of the system functions that hand out or change memory, or load or start code: popen
+   lib/arm64-v8a/libvkpass.so
+      loaded parts: r--:11048 r-x:17640 rw-:4080 rw-:1752; executable: 17640 bytes, all of them read from the file and never writable: yes
+      stack: rw-; uses of the system functions that hand out or change memory, or load or start code: none
+   lib/arm64-v8a/libets2.so   <- the translated game and its Windows functions
+      loaded parts: r--:35204044 r-x:92735200 rw-:1711440 rw-:1605032; executable: 92735200 bytes, all of them read from the file and never writable: yes
+      stack: rw-; uses of the system functions that hand out or change memory, or load or start code: dlopen, memfd_create, mmap, mmap64, mprotect
+      checks of rt.c linked in front of mmap, mmap64 and mprotect (they refuse executable memory): yes
+
+RESULT: no x86 machine code in the package; the game's library has no writable executable part and its memory requests go through the checks
