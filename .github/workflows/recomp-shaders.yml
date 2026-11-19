@@ -1,0 +1,62 @@
+name: recomp - the game's shaders on OpenGL ES (census)
+# The Android app draws the game's OpenGL 3.3 with the device's own OpenGL ES library (recomp/runtime/gl_es.h).
+# The game's shaders are text files inside its archives. This workflow takes every one of them through the
+# layer and into two compilers (the reference compiler glslangValidator, and the compiler of Mesa's OpenGL ES
+# library) and publishes counts and compiler messages. No shader text and no game file leaves the runner.
+# The game data sits in the Actions cache of the pull request, hence the trigger.
+on:
+  pull_request:
+    branches: ['arena/01a0f37d-5']
+    paths:
+      - 'recomp/runtime/gl_es.h'
+      - 'recomp/ci/shader_census.py'
+      - 'recomp/tests/gles/es_tool.c'
+      - '.github/workflows/recomp-shaders.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-shaders
+  cancel-in-progress: true
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  census:
+    name: every shader of the game through the OpenGL ES layer
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Tools
+        run: |
+          for n in 1 2 3; do sudo timeout 240 apt-get update -qq && break; sleep 10; done
+          for n in 1 2 3; do sudo timeout 400 apt-get install -y -qq glslang-tools libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null && break; sleep 10; done
+          glslangValidator --version | head -2 || true
+      - name: Census
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/report" "$RUNNER_TEMP/work"
+          cc -O1 -w -I recomp/runtime -o "$RUNNER_TEMP/es_tool" recomp/tests/gles/es_tool.c -ldl
+          ls -la demo-data | awk '{print $5, $9}' | tail -n +2
+          python3 recomp/ci/shader_census.py "$RUNNER_TEMP/es_tool" "$RUNNER_TEMP/work" demo-data/*.scs 2>&1 | tee "$RUNNER_TEMP/report/census.txt"
+          rm -rf "$RUNNER_TEMP/work"
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/shaders
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): shader census for run ${GITHUB_RUN_ID}"

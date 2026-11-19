@@ -16,7 +16,7 @@
 
 static struct {
   int ready, ver;                       /* 30, 31, 32 */
-  int s3tc, s3tc_srgb, rgtc, aniso, clip, bgra_read, depth_clamp, srgb_ctl, norm16, timer, border;
+  int s3tc, s3tc_srgb, rgtc, aniso, clip, bgra_read, depth_clamp, srgb_ctl, norm16, timer, border, polymode;
   char shader_ext[400];                 /* the "#extension" lines every shader gets on this device */
   const char *ext[48]; int next;
   char version[200], renderer[200];
@@ -38,6 +38,15 @@ static void *es_real_any(const char *name) {
 }
 #define ES_REAL(ret, var, name, args) static ret (*var) args; if (!var) var = (ret (*) args)es_real_any(name)
 
+/* has this text been seen before? Numbers are left out, so that one kind of message counts once. */
+static int es_new_text(const char *msg, uint32_t *seen, int *nseen, int cap) {
+  uint32_t hsh = 2166136261u;
+  for (const char *p = msg; p && *p; p++) if (*p < '0' || *p > '9') hsh = (hsh ^ (unsigned char)*p) * 16777619u;
+  for (int i = 0; i < *nseen; i++) if (seen[i] == hsh) return 0;
+  if (*nseen >= cap) return 0;
+  seen[(*nseen)++] = hsh;
+  return 1;
+}
 /* say something once */
 static int es_once(const char *key) {
   static char seen[160][48]; static int n;
@@ -58,7 +67,7 @@ static int es_line_has(const char *p, size_t n, const char *what) {
  *   + "#extension ... : enable" for each name in exts (blank separated)
  *   + the program's own "#extension" lines, moved up (OpenGL ES wants them before any code); GL_ARB_* ones are dropped
  *   + default precisions (OpenGL ES has none for float in fragment shaders, nor for most sampler types)
- *   + "#line" so that the compiler's messages keep the program's line numbers */
+ *   + "#line 1" so that the compiler's messages keep the program's line numbers */
 static char *es_shader_text(int count, const char *const *strs, const int *lens, int ver, const char *exts) {
   size_t total = 0;
   for (int i = 0; i < count; i++) total += strs[i] ? (lens && lens[i] >= 0 ? (size_t)lens[i] : strlen(strs[i])) : 0;
@@ -80,15 +89,10 @@ static char *es_shader_text(int count, const char *const *strs, const int *lens,
     v = h + 8;
   }
   const char *rest = src;
-  int line = 1;                                           /* number of the line that follows the header */
-  if (v) {
-    for (const char *t = src; t < v; t++) line += *t == '\n';
-    rest = strchr(v, '\n'); rest = rest ? rest + 1 : v + strlen(v);
-    line++;
-  }
+  if (v) { rest = strchr(v, '\n'); rest = rest ? rest + 1 : v + strlen(v); }
   size_t cap = total + 2600 + (exts ? strlen(exts) * 2 : 0);
   char *out = malloc(cap), *o = out;
-  if (v) { memcpy(o, src, (size_t)(v - src)); o += v - src; }
+  /* OpenGL ES wants the version on the very first line; what the program had before its version line (blank lines, comments) follows the header */
   o += sprintf(o, "#version %s es\n", ver >= 32 ? "320" : ver == 31 ? "310" : "300");
   for (const char *e = exts; e && *e;) {
     const char *sp = strchr(e, ' '); int len = sp ? (int)(sp - e) : (int)strlen(e);
@@ -113,7 +117,8 @@ static char *es_shader_text(int count, const char *const *strs, const int *lens,
   if (ver >= 32 || (exts && strstr(exts, "GL_EXT_texture_buffer"))) o += sprintf(o, " precision highp samplerBuffer; precision highp isamplerBuffer; precision highp usamplerBuffer;");
   if (ver >= 32 || (exts && strstr(exts, "GL_EXT_texture_cube_map_array"))) o += sprintf(o, " precision highp samplerCubeArray; precision highp samplerCubeArrayShadow;");
   if (ver >= 32 || (exts && strstr(exts, "GL_OES_texture_storage_multisample_2d_array"))) o += sprintf(o, " precision highp sampler2DMSArray;");
-  o += sprintf(o, "\n#line %d\n", line);
+  o += sprintf(o, "\n#line 1\n");
+  if (v) { memcpy(o, src, (size_t)(v - src)); o += v - src; *o++ = '\n'; }      /* an empty line where the version line was */
   for (const char *p = rest; *p;) {                       /* the body; "#extension" lines blanked, the line count stays */
     const char *nl = strchr(p, '\n'); size_t n = nl ? (size_t)(nl - p) + 1 : strlen(p);
     const char *t = p; while (*t == ' ' || *t == '\t') t++;
@@ -267,6 +272,16 @@ static void es_convert(const EsSrc *s, const unsigned char *src, unsigned char *
     }
 }
 
+/* every distinct layout the program asks textures and render buffers in, once: what it asked, what OpenGL ES was given */
+static void es_census(const char *what, unsigned a_ifmt, unsigned a_fmt, unsigned a_type, int has, unsigned g_ifmt, unsigned g_fmt, unsigned g_type) {
+  static uint32_t seen[160]; static int n;
+  uint32_t k = ((a_ifmt * 2654435761u) ^ (a_fmt * 40503u) ^ (a_type * 9176u) ^ (unsigned)has) + (unsigned char)what[0] * 131u + (unsigned char)what[1];
+  for (int i = 0; i < n; i++) if (seen[i] == k) return;
+  if (n >= 160) return;
+  seen[n++] = k;
+  if (a_ifmt == g_ifmt && a_fmt == g_fmt && a_type == g_type) glog("OpenGL ES: format census: %s internal %#x format %#x type %#x %s: passed as it is", what, a_ifmt, a_fmt, a_type, has ? "with data" : "empty");
+  else glog("OpenGL ES: format census: %s internal %#x format %#x type %#x %s -> given internal %#x format %#x type %#x", what, a_ifmt, a_fmt, a_type, has ? "with data" : "empty", g_ifmt, g_fmt, g_type);
+}
 static void es_swizzle(unsigned target, unsigned pname, int v) {
   ES_REAL(void, f, "glTexParameteri", (unsigned, unsigned, int));
   if (target >= 0x8515 && target <= 0x851A) target = 0x8513;          /* a cube face -> the cube */
@@ -337,8 +352,9 @@ static const void *es_upload_fix(unsigned target, int level, unsigned *ifmt, int
 }
 static void es_TexImage2D(unsigned target, int level, int ifmt, int w, int h, int border, unsigned fmt, unsigned type, const void *data) {
   ES_REAL(void, f, "glTexImage2D", (unsigned, int, int, int, int, int, unsigned, unsigned, const void *));
-  void *fr; EsTight t; unsigned i = (unsigned)ifmt;
+  void *fr; EsTight t; unsigned i = (unsigned)ifmt, a_fmt = fmt, a_type = type; int has = data != 0;
   data = es_upload_fix(target, level, &i, w, h, 1, &fmt, &type, data, &fr, &t);
+  es_census("texture", (unsigned)ifmt, a_fmt, a_type, has, i, fmt, type);
   es_tight(&t, 1);
   f(target, level, (int)i, w, h, border, fmt, type, data);
   es_tight(&t, 0);
@@ -346,8 +362,9 @@ static void es_TexImage2D(unsigned target, int level, int ifmt, int w, int h, in
 }
 static void es_TexSubImage2D(unsigned target, int level, int x, int y, int w, int h, unsigned fmt, unsigned type, const void *data) {
   ES_REAL(void, f, "glTexSubImage2D", (unsigned, int, int, int, int, int, unsigned, unsigned, const void *));
-  void *fr; EsTight t;
+  void *fr; EsTight t; unsigned a_fmt = fmt, a_type = type;
   data = es_upload_fix(target, level, 0, w, h, 1, &fmt, &type, data, &fr, &t);
+  es_census("texture part", 0, a_fmt, a_type, 1, 0, fmt, type);
   es_tight(&t, 1);
   f(target, level, x, y, w, h, fmt, type, data);
   es_tight(&t, 0);
@@ -355,8 +372,9 @@ static void es_TexSubImage2D(unsigned target, int level, int x, int y, int w, in
 }
 static void es_TexImage3D(unsigned target, int level, int ifmt, int w, int h, int d, int border, unsigned fmt, unsigned type, const void *data) {
   ES_REAL(void, f, "glTexImage3D", (unsigned, int, int, int, int, int, int, unsigned, unsigned, const void *));
-  void *fr; EsTight t; unsigned i = (unsigned)ifmt;
+  void *fr; EsTight t; unsigned i = (unsigned)ifmt, a_fmt = fmt, a_type = type; int has = data != 0;
   data = es_upload_fix(target, level, &i, w, h, d, &fmt, &type, data, &fr, &t);
+  es_census("3D/array texture", (unsigned)ifmt, a_fmt, a_type, has, i, fmt, type);
   es_tight(&t, 1);
   f(target, level, (int)i, w, h, d, border, fmt, type, data);
   es_tight(&t, 0);
@@ -392,6 +410,7 @@ static unsigned char *es_bc_pixels(int k, int w, int h, int d, int size, const v
 static void es_CompressedTexImage2D(unsigned target, int level, unsigned ifmt, int w, int h, int border, int size, const void *data) {
   ES_REAL(void, f, "glCompressedTexImage2D", (unsigned, int, unsigned, int, int, int, int, const void *));
   ES_REAL(void, ti, "glTexImage2D", (unsigned, int, int, int, int, int, unsigned, unsigned, const void *));
+  es_census("compressed texture", ifmt, 0, 0, 1, es_bc_soft(ifmt) ? es_bc_ifmt(es_bc_kind(ifmt)) : ifmt, 0, 0);
   if (!es_bc_soft(ifmt)) { f(target, level, ifmt, w, h, border, size, data); return; }
   int k = es_bc_kind(ifmt); EsTight t;
   unsigned char *b = es_bc_pixels(k, w, h, 1, size, data, &t);
@@ -437,6 +456,7 @@ static void es_CompressedTexSubImage3D(unsigned target, int level, int x, int y,
 }
 static void es_TexStorage2D(unsigned target, int levels, unsigned ifmt, int w, int h) {
   ES_REAL(void, f, "glTexStorage2D", (unsigned, int, unsigned, int, int));
+  es_census("texture storage", ifmt, 0, 0, 0, es_ifmt(ifmt, 0), 0, 0);
   if (f) f(target, levels, es_ifmt(ifmt, 0), w, h);
 }
 static void es_TexStorage3D(unsigned target, int levels, unsigned ifmt, int w, int h, int d) {
@@ -445,13 +465,33 @@ static void es_TexStorage3D(unsigned target, int levels, unsigned ifmt, int w, i
 }
 static void es_TexImage2DMultisample(unsigned target, int samples, unsigned ifmt, int w, int h, unsigned char fixed) {
   ES_REAL(void, f, "glTexStorage2DMultisample", (unsigned, int, unsigned, int, int, unsigned char));
+  es_census("multisample texture", ifmt, 0, 0, 0, es_ifmt(ifmt, 0), 0, 0);
   if (f) f(target, samples, es_ifmt(ifmt, 0), w, h, fixed);
 }
 static unsigned es_CheckFramebufferStatus(unsigned target) {
   ES_REAL(unsigned, f, "glCheckFramebufferStatus", (unsigned));
+  ES_REAL(void, ga, "glGetFramebufferAttachmentParameteriv", (unsigned, unsigned, unsigned, int *));
+  ES_REAL(unsigned, ge, "glGetError", (void));
   unsigned st = f(target);
-  static int shown;
-  if (st != 0x8CD5 && st && shown++ < 8) glog("OpenGL ES: a framebuffer of the program is not usable here (status %#x)", st);
+  static uint32_t seen[24]; static int nseen;
+  if (st != 0x8CD5 && st) {
+    /* what is attached: kind of object, bits of each channel, kind of numbers; the same description is logged once */
+    char d[600]; int dn = 0;
+    static const unsigned att[] = {0x8CE0, 0x8CE1, 0x8CE2, 0x8CE3, 0x8D00, 0x8D20};
+    static const char *const an[] = {"colour 0", "colour 1", "colour 2", "colour 3", "depth", "stencil"};
+    for (int i = 0; i < 6; i++) {
+      int ty = 0, r = 0, g = 0, b = 0, a = 0, dp = 0, sn = 0, ct = 0, enc = 0;
+      ga(target, att[i], 0x8CD0, &ty);
+      if (!ty) continue;
+      ga(target, att[i], 0x8212, &r); ga(target, att[i], 0x8213, &g); ga(target, att[i], 0x8214, &b); ga(target, att[i], 0x8215, &a);
+      ga(target, att[i], 0x8216, &dp); ga(target, att[i], 0x8217, &sn); ga(target, att[i], 0x8211, &ct); ga(target, att[i], 0x8210, &enc);
+      dn += snprintf(d + dn, sizeof d - (size_t)dn, "%s: %s, bits r%d g%d b%d a%d depth%d stencil%d, %s%s; ", an[i], ty == 0x1702 ? "texture" : ty == 0x8D41 ? "render buffer" : "window",
+                     r, g, b, a, dp, sn, ct == 0x1406 ? "float" : ct == 0x8C17 ? "0..1" : ct == 0x8F9C ? "-1..1" : ct == 0x1404 ? "int" : ct == 0x1405 ? "unsigned int" : "no numbers", enc == 0x8C40 ? " sRGB" : "");
+    }
+    while (ge()) {}
+    if (!dn) snprintf(d, sizeof d, "nothing attached");
+    if (es_new_text(d, seen, &nseen, 24)) glog("OpenGL ES: a framebuffer of the program is not usable here (status %#x): %s", st, d);
+  }
   return st;
 }
 static unsigned es_rb_fmt(unsigned f) {
@@ -464,10 +504,12 @@ static unsigned es_rb_fmt(unsigned f) {
 }
 static void es_RenderbufferStorage(unsigned target, unsigned ifmt, int w, int h) {
   ES_REAL(void, f, "glRenderbufferStorage", (unsigned, unsigned, int, int));
+  es_census("render buffer", ifmt, 0, 0, 0, es_rb_fmt(ifmt), 0, 0);
   f(target, es_rb_fmt(ifmt), w, h);
 }
 static void es_RenderbufferStorageMultisample(unsigned target, int samples, unsigned ifmt, int w, int h) {
   ES_REAL(void, f, "glRenderbufferStorageMultisample", (unsigned, int, unsigned, int, int));
+  es_census("render buffer, multisample", ifmt, 0, 0, 0, es_rb_fmt(ifmt), 0, 0);
   f(target, samples, es_rb_fmt(ifmt), w, h);
 }
 
@@ -569,8 +611,9 @@ static void es_DrawBuffer(unsigned b) {
 }
 static void es_ReadBuffer(unsigned b) { ES_REAL(void, f, "glReadBuffer", (unsigned)); f(es_winbuf(b)); }
 static void es_PolygonMode(unsigned face, unsigned mode) {
-  ES_REAL(void, f, "glPolygonMode", (unsigned, unsigned));           /* ANGLE and NVIDIA have it as an extension */
-  if (f) f(face, mode);
+  static void (*f)(unsigned, unsigned); static int looked;
+  if (!looked) { looked = 1; f = G.polymode == 1 ? (void (*)(unsigned, unsigned))es_real("glPolygonModeNV") : G.polymode == 2 ? (void (*)(unsigned, unsigned))es_real("glPolygonModeANGLE") : 0; }
+  if (f) f(face, mode);                                                /* wireframe: an extension on some devices */
   else if (mode != 0x1B02 && es_once("polymode")) glog("OpenGL ES: no wireframe drawing on this device; triangles stay filled");
 }
 static void es_Hint(unsigned target, unsigned mode) { ES_REAL(void, f, "glHint", (unsigned, unsigned)); if (target == 0x8192 || target == 0x8B8B) f(target, mode); }
@@ -669,25 +712,28 @@ static void es_CompileShader(unsigned shader) {
   f(shader);
   int ok = 1; gi(shader, 0x8B81, &ok);
   if (!ok) {
+    static uint32_t seen[64]; static int nseen;
     G.shader_fail++;
-    if (G.shader_fail <= 12) {
-      char info[700] = ""; int type = 0; gl(shader, sizeof info, 0, info); gi(shader, 0x8B4F, &type);
-      for (char *p = info; *p; p++) if (*p == '\n' || *p == '\r') *p = '|';
-      glog("OpenGL ES: shader %lu of %lu (%s) does not compile: %.600s", G.shader_fail, G.shaders, type == 0x8B31 ? "vertex" : type == 0x8B30 ? "fragment" : "other", info);
-    }
+    char info[900] = ""; int type = 0; gl(shader, sizeof info, 0, info); gi(shader, 0x8B4F, &type);
+    for (char *p = info; *p; p++) if (*p == '\n' || *p == '\r') *p = '|';
+    if (es_new_text(info, seen, &nseen, 64))               /* each kind of message once */
+      glog("OpenGL ES: shader does not compile (refused so far: %lu of %lu; %s): %.800s", G.shader_fail, G.shaders, type == 0x8B31 ? "vertex" : type == 0x8B30 ? "fragment" : "other", info);
   }
+  if (G.shaders % 500 == 0) glog("OpenGL ES: shaders so far: %lu compiled, %lu refused", G.shaders - G.shader_fail, G.shader_fail);
 }
 static void es_LinkProgram(unsigned prog) {
   ES_REAL(void, f, "glLinkProgram", (unsigned));
   ES_REAL(void, gi, "glGetProgramiv", (unsigned, unsigned, int *));
   ES_REAL(void, gl, "glGetProgramInfoLog", (unsigned, int, int *, char *));
-  static unsigned long fails;
+  static unsigned long fails, links; static uint32_t seen[32]; static int nseen;
   f(prog);
+  links++;
   int ok = 1; gi(prog, 0x8B82, &ok);
-  if (!ok && ++fails <= 12) {
-    char info[700] = ""; gl(prog, sizeof info, 0, info);
+  if (!ok) {
+    char info[900] = ""; gl(prog, sizeof info, 0, info);
     for (char *p = info; *p; p++) if (*p == '\n' || *p == '\r') *p = '|';
-    glog("OpenGL ES: program %lu does not link: %.600s", fails, info);
+    fails++;
+    if (es_new_text(info, seen, &nseen, 32)) glog("OpenGL ES: program does not link (refused so far: %lu of %lu): %.800s", fails, links, info);
   }
 }
 
@@ -770,6 +816,7 @@ static void es_setup(void) {
   G.srgb_ctl = es_has(all, "GL_EXT_sRGB_write_control");
   G.norm16 = es_has(all, "GL_EXT_texture_norm16");
   G.timer = es_has(all, "GL_EXT_disjoint_timer_query");
+  G.polymode = es_has(all, "GL_NV_polygon_mode") ? 1 : es_has(all, "GL_ANGLE_polygon_mode") ? 2 : 0;
   G.border = G.ver >= 32 || es_has(all, "GL_EXT_texture_border_clamp") || es_has(all, "GL_OES_texture_border_clamp");
   if (getenv("RECOMP_ES_NO_BC")) G.s3tc = G.s3tc_srgb = G.rgtc = 0;   /* for testing the decoder of this file */
   /* shader language extensions that bring OpenGL ES nearer to OpenGL 3.3; below 3.2 also what 3.2 has built in */
@@ -808,6 +855,7 @@ static void es_setup(void) {
     void (*cb)(void *, const void *) = (void (*)(void *, const void *))es_real_any("glDebugMessageCallback");
     void (*en)(unsigned) = (void (*)(unsigned))es_real("glEnable");
     if (cb && en) { cb((void *)es_debug_cb, 0); en(0x92E0); en(0x8242); }
+    glog("OpenGL ES: the library's reports about calls it refuses: %s", cb && en ? "on (each kind is logged once)" : "not offered by this device");
   }
 }
 

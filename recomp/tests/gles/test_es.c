@@ -83,7 +83,7 @@ int main(void) {
   { const char *a = "#version 330 core\nin vec2 pos;\nvoid main() { gl_Position = vec4(pos, 0.0, 1.0); }\n";
     char *t = es_shader_text(1, &a, 0, 32, "GL_EXT_clip_cull_distance ");
     CHECK(!strncmp(t, "#version 320 es\n#extension GL_EXT_clip_cull_distance : enable\nprecision highp float;", 82), "header: %.100s", t);
-    CHECK(strstr(t, "\n#line 2\nin vec2 pos;\nvoid main()") != 0, "body after the header: %s", t);
+    CHECK(strstr(t, "\n#line 1\n\nin vec2 pos;\nvoid main()") != 0, "body after the header: %s", t);
     CHECK(!strstr(t, "330"), "the old version line is still there");
     CHECK(strstr(t, "precision highp sampler2DShadow;") && strstr(t, "precision highp samplerBuffer;"), "sampler precisions");
     free(t);
@@ -99,12 +99,17 @@ int main(void) {
     free(t);
     const char *b = "// made by a tool\n/* #version 110 in a comment */\n  #version 330\n#extension GL_ARB_explicit_attrib_location : enable\n#extension GL_EXT_other : require\nfloat x;\n";
     t = es_shader_text(1, &b, 0, 32, "");
-    CHECK(!strncmp(t, "// made by a tool\n/* #version 110 in a comment */\n#version 320 es\n#extension GL_EXT_other : require\nprecision", 107), "text before the version line is kept, the program's extension line moved up: %.120s", t);
-    CHECK(strstr(t, "\n#line 4\n\n\nfloat x;\n") != 0 && !strstr(t, "GL_ARB_"), "extension lines blanked in the body, ARB ones dropped, line numbers kept: %s", strstr(t, "#line"));
+    CHECK(!strncmp(t, "#version 320 es\n#extension GL_EXT_other : require\nprecision", 57), "the version is on the first line, the program's extension line moved up: %.80s", t);
+    CHECK(strstr(t, "\n#line 1\n// made by a tool\n/* #version 110 in a comment */\n\n\n\nfloat x;\n") != 0 && !strstr(t, "GL_ARB_"),
+          "text before the version line follows the header; extension lines blanked, ARB ones dropped, line numbers kept: %s", strstr(t, "#line"));
+    free(t);
+    const char *b2 = "\n\n#version 330\nfloat x;\n";                    /* blank lines first, as the game's shader files have */
+    t = es_shader_text(1, &b2, 0, 32, "");
+    CHECK(!strncmp(t, "#version 320 es\nprecision", 25) && strstr(t, "\n#line 1\n\n\n\nfloat x;\n") && !strstr(t, "330"), "blank lines before the version line: %s", strstr(t, "#line"));
     free(t);
     const char *parts[3] = {"#version 330 core\nuniform ", "float xyzzy_NOT_THIS;", "\nvoid main() {}\n"}; int lens[3] = {-1, 5, -1};
     t = es_shader_text(3, parts, lens, 32, "");
-    CHECK(strstr(t, "#line 2\nuniform float\nvoid main() {}\n") != 0, "several strings with lengths: %s", strstr(t, "#line"));
+    CHECK(strstr(t, "#line 1\n\nuniform float\nvoid main() {}\n") != 0, "several strings with lengths: %s", strstr(t, "#line"));
     free(t);
     const char *c = "void main() {}\n";
     t = es_shader_text(1, &c, 0, 32, "");

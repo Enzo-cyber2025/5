@@ -90,7 +90,7 @@ int main(void) {
   ClearColor(0.2f, 0.4f, 0.6f, 1.0f); ClearDepth(1.0); Clear(0x4100);
   show("window cleared (glClearDepth)", 51, 102, 153);
   /* shaders exactly as an OpenGL 3.3 program has them */
-  static const char *vs = "#version 330 core\n#extension GL_ARB_explicit_attrib_location : enable\nin vec2 pos; out vec2 uv; uniform float depth;\n"
+  static const char *vs = "\n// blank line and comment first, as in the game's shader files\n#version 330 core\n#extension GL_ARB_explicit_attrib_location : enable\nin vec2 pos; out vec2 uv; uniform float depth;\n"
                           "void main() { uv = pos * 0.5 + 0.5; gl_Position = vec4(pos, depth, 1.0); }\n";
   static const char *fs = "#version 330 core\nuniform int mode; uniform vec4 col; uniform sampler2D tex; in vec2 uv; out vec4 o;\n"
                           "void main() { o = mode == 0 ? col : texture(tex, uv) * col; }\n";
@@ -118,6 +118,7 @@ int main(void) {
   int umode = GetUniformLocation(p, "mode"), ucol = GetUniformLocation(p, "col"), udepth = GetUniformLocation(p, "depth");
   Uniform1i(GetUniformLocation(p, "tex"), 0); Uniform1f(udepth, 0.0f);
   Enable(0x809D); Enable(0x884F); PolygonMode(0x0408, 0x1B02);         /* MULTISAMPLE, seamless cube maps, filled polygons: not switches in ES */
+  check("states that OpenGL ES does not have raise no error", GetError() == 0);
   Uniform1i(umode, 0); Uniform4f(ucol, 1.0f, 0.5f, 0.0f, 1.0f);
   DrawArrays(4, 1, 3);
   show("plain colour, vertices from glMapBuffer", 255, 128, 0);
