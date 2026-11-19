@@ -1,4 +1,4 @@
-ANDROID session second: 401 of 1800; app running: yes; screenshots published: 18
+ANDROID session second: 424 of 1800; app running: yes; screenshots published: 19
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -13,7 +13,6 @@ second 373: done: tap 640 682
 second 379: done: wait 6
 second 379: done: tap 700 467
 --- app (logcat)
-RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -21,6 +20,7 @@ RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -91,22 +91,22 @@ RECOMP_FRAMES 2000
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] so far: pipelines created 15, pipeline binds 40186, render passes begun 22903, draws issued 60966, failed calls 0
+[vk] so far: pipelines created 40, pipeline binds 54440, render passes begun 30165, draws issued 92671, failed calls 0
 --- OpenGL frames
-[gl] frame 1500: sampled pixels that are not black: 254 of 256 in the OSMesa buffer, 254 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 242 of 256
 [gl] frame 2000: sampled pixels that are not black: 127 of 256 in the OSMesa buffer, 127 of 256 read back; bound at the swap: draw framebuffer 0, read 40; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 40 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 2300 (5.6 per second over the last 100; the program's clock runs at 0.48 of real time)
+[gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frames presented: 2400 (4.1 per second over the last 100; the program's clock runs at 0.41 of real time)
+[gl] frames presented: 2500 (4.7 per second over the last 100; the program's clock runs at 0.39 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+25.9 dev.recomp.ets2
+11.1 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
 --- the game's log, last lines
 00:02:53.087 : Road network navigation caching started.
 00:02:53.993 : Garage update started.
@@ -121,23 +121,24 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:21.609 : Sector force started.
 00:03:21.830 : Sector force finished.
 --- runtime, last lines
-[gl] frames presented: 2100 (3.9 per second over the last 100; the program's clock runs at 0.45 of real time)
-[gl] time of the presenting thread over the last 100 frames (25.9 s): 62.9% inside the graphics functions (100 calls), 5.7% inside other Windows functions, waiting included (5318827 calls), 31.4% in the program's own tra
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1023 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2200 (5.5 per second over the last 100; the program's clock runs at 0.47 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.1 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (28749 calls), 0.6% in the program's own transl
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0348 (1.0 is full scale), played through AAudio
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0297 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (5.6 per second over the last 100; the program's clock runs at 0.48 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.0 s): 99.4% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (30432 calls), 0.6% in the program's own transl
 [audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0694 (1.0 is full scale), played through AAudio
 [audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1088 (1.0 is full scale), played through AAudio
 [audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1035 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2400 (4.1 per second over the last 100; the program's clock runs at 0.41 of real time)
 [gl] time of the presenting thread over the last 100 frames (24.6 s): 85.3% inside the graphics functions (100 calls), 5.3% inside other Windows functions, waiting included (3721037 calls), 9.4% in the program's own tran
+[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1008 (1.0 is full scale), played through AAudio
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0861 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2500 (4.7 per second over the last 100; the program's clock runs at 0.39 of real time)
+[gl] time of the presenting thread over the last 100 frames (21.1 s): 96.8% inside the graphics functions (100 calls), 0.7% inside other Windows functions, waiting included (169595 calls), 2.5% in the program's own trans
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
+[vk] so far: pipelines created 40, pipeline binds 54440, render passes begun 30165, draws issued 92671, failed calls 0
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0199 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 D vulkan  : searching for layers in '/data/app/~~Q4TBQE-y1cf-QAgEkBi7WQ==/dev.recomp.ets2-yv5JiMDcRlM5UmsaHDLkKg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~Q4TBQE-y1cf-QAgEkBi7WQ==/dev.recomp.ets2-yv5JiMDcRlM5UmsaHDLkKg==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
