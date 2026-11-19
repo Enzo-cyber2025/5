@@ -1,4 +1,4 @@
-ANDROID session second: 762 of 1800; app running: yes; screenshots published: 34
+ANDROID session second: 782 of 1800; app running: yes; screenshots published: 35
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -95,31 +95,31 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 3000: sampled pixels that are not black: 125 of 256 in the OSMesa buffer, 125 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
-[gl] frames presented: 3200 (1.9 per second over the last 100; the program's clock runs at 0.15 of real time)
 [gl] frames presented: 3300 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 3400 (1.8 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+48.0 dev.recomp.ets2
+28.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (54.9 s): 87.4% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (1344272 calls), 12.2% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 3.5 s of 54.9 s (6%: the rest of the time it waited), all threads of the process 173.2 s (3.16 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 47.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.15 4.91 3.10; memory in MB: total 15941, used 5313, free 183, file cache 10861, available 10628
+[gl] time of the presenting thread over the last 100 frames (55.0 s): 87.3% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (489621 calls), 12.4% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 3.2 s of 55.0 s (6%: the rest of the time it waited), all threads of the process 173.1 s (3.15 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 48.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 5.69 5.05 3.19; memory in MB: total 15941, used 5333, free 163, file cache 10861, available 10607
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 3.8 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -138,12 +138,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:02.280 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:02.280 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] inside the call that presents a frame, over the same 100 frames: 45.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0008 (1.0 is full scale), played through AAudio
-[audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0119 (1.0 is full scale), played through AAudio
-[audio] 690 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.079, average level 0.0083 (1.0 is full scale), played through AAudio
-[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.285, average level 0.0685 (1.0 is full scale), played through AAudio
-[audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.364, average level 0.0690 (1.0 is full scale), played through AAudio
 [audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.325, average level 0.0885 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3300 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
 [gl] time of the presenting thread over the last 100 frames (54.9 s): 87.4% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (1344272 calls), 12.2% in the program's own tra
@@ -152,11 +146,17 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.367, average level 0.0742 (1.0 is full scale), played through AAudio
 [audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.391, average level 0.1005 (1.0 is full scale), played through AAudio
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.330, average level 0.0746 (1.0 is full scale), played through AAudio
+[audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0907 (1.0 is full scale), played through AAudio
+[audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.303, average level 0.0568 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3400 (1.8 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] time of the presenting thread over the last 100 frames (55.0 s): 87.3% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (489621 calls), 12.4% in the program's own tran
+[gl] processor time over the same 100 frames: this thread 3.2 s of 55.0 s (6%: the rest of the time it waited), all threads of the process 173.1 s (3.15 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 48.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      22 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
