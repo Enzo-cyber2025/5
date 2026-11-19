@@ -1,4 +1,4 @@
-ANDROID session second: 6 of 1800; app running: yes; screenshots published: 0
+ANDROID session second: 14 of 1800; app running: yes; screenshots published: 1
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -68,6 +68,21 @@ RECOMP_FRAMES 1
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 6, failed calls 0
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 12, draws issued 6, failed calls 0
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
+[vk] pipeline 4 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
+[vk] vkCmdBindPipeline(0, 0x660602d0, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 64.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 256 64
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xd8bf9f78)
+[vk] pipeline 5 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 130 stencil 130] 
+[vk] vkCmdBindPipeline(0, 0x66069510, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 256.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 256 256
+[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0xd8bf9708)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xd8bf9c18)
+[vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 97 depth 130 stencil 130] 
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
@@ -77,18 +92,18 @@ RECOMP_FRAMES 1
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-80.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.48 1.38 0.60; memory in MB: total 15941, used 1961, free 347, file cache 14046, available 13980
+--- the whole machine: processors 4, load 2.81 1.48 0.64; memory in MB: total 15941, used 2072, free 159, file cache 14123, available 13868
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -111,20 +126,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.863 : exit
 00:00:06.392 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[vk] vkCmdBindPipeline(0, 0x66062760, 0, 0, 0)
-[vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
-[vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
-[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,10
-[vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
-[gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
-[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 6, failed calls 0
-[gl] frames presented: 1
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
-[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 12, draws issued 6, failed calls 0
-[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
-[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
+[vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 256.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 256 256
+[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0xd8bf9708)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xd8bf9c18)
+[vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 lo
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 lo
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] pipeline 8 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 lo
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
+[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
