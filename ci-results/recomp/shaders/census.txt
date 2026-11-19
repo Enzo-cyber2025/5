@@ -25,6 +25,14 @@ words of interest:
       9  dFdx|dFdy|fwidth
       1  gl_FragCoord
 
+--- 1b. outputs of the fragment shaders (number of shaders with this set of names)
+    651  cg_FragColor
+    323  cg_FragColor cg_FragData1
+    241  cg_FragColor cg_FragData1 cg_FragData2 cg_FragData3
+     10  (none)
+fragment shaders with two or more outputs that still lack a number of their own after the layer: 0
+RESULT outputs: every fragment shader with several outputs has them numbered
+
 --- 2. reference compiler (glslangValidator) on the shaders as the game has them (OpenGL 3.3)
 shaders: 2408; valid: 2406; with errors: 2
 messages (number of shaders):
