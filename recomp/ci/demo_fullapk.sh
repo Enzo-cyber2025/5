@@ -32,6 +32,8 @@ if [ -n "$JS" ]; then
   "$JS" -verify "$APK" > "$OUT/jarsigner.txt" 2>&1; say "jarsigner exit $?"
   grep -E "^jar verified|^jar is unsigned|[Ee]rror|SecurityException|not signed" "$OUT/jarsigner.txt" | head -5 | cut -c1-300 | tee -a "$LOG"
 else say "jarsigner is not on this machine"; fi
+say "--- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)"
+timeout 900 python3 "$(dirname "$0")/scs_check.py" "$DATA"/*.scs 2>&1 | cut -c1-300 | tee -a "$LOG" || say "the archive check did not finish"
 say "--- the package"
 say "entries: $(python3 -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); i = z.infolist(); print(len(i), "entries, largest", max(x.file_size for x in i), "bytes")' "$APK")"
 say "made and checked in $(( $(date +%s) - t0 )) s"

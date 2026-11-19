@@ -198,6 +198,14 @@ int main(void) {
   show("copied to the window (glBlitFramebuffer)", 25, 50, 100);
   { unsigned char px[4] = {0, 0, 0, 0}; ReadPixels(32, 32, 1, 1, 0x80E1, 0x1401, px);
     check("glReadPixels in BGRA order", abs(px[0] - 100) < 6 && abs(px[1] - 50) < 6 && abs(px[2] - 25) < 6); }
+  /* the game draws into SRGB8 textures (three channels), which OpenGL ES cannot draw into */
+  { unsigned st = 0, sf = 0; static const unsigned char rgb[12] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120};
+    GenTextures(1, &st); BindTexture(0x0DE1, st); TexParameteri(0x0DE1, 0x2801, 0x2600); TexParameteri(0x0DE1, 0x2800, 0x2600);
+    TexImage2D(0x0DE1, 0, 0x8C41, 64, 64, 0, 0x1907, 0x1401, 0);
+    PixelStorei(0x0CF5, 1); TexSubImage2D(0x0DE1, 0, 0, 0, 2, 2, 0x80E0, 0x1401, rgb); PixelStorei(0x0CF5, 4);
+    GenFramebuffers(1, &sf); BindFramebuffer(0x8D40, sf); FramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, st, 0);
+    check("framebuffer with an SRGB8 colour texture is complete", CheckFramebufferStatus(0x8D40) == 0x8CD5);
+    BindFramebuffer(0x8D40, 0); }
   unsigned e2 = GetError();
   check("no OpenGL ES error at the end", e2 == 0);
   if (e2) printf("  error %#x\n", e2);

@@ -62,13 +62,54 @@ static int es_line_has(const char *p, size_t n, const char *what) {
   for (size_t i = 0; i + m <= n; i++) if (!memcmp(p + i, what, m)) return 1;
   return 0;
 }
+/* Is this line "out <type> <name>;" (a shader output declared without a location)? Gives the name.
+ * Parameter lists ("out vec4 x," / "out vec4 x);") and lines that already have "layout(" are not. */
+static int es_out_decl(const char *p, size_t n, char *name, size_t cap) {
+  const char *e = p + n, *t = p;
+  while (t < e && (*t == ' ' || *t == '\t')) t++;
+  if (e - t < 5 || strncmp(t, "out", 3) || (t[3] != ' ' && t[3] != '\t')) return 0;
+  const char *semi = memchr(t, ';', (size_t)(e - t));
+  if (!semi || memchr(t, '(', (size_t)(semi - t)) || memchr(t, ')', (size_t)(semi - t)) || memchr(t, ',', (size_t)(semi - t))) return 0;
+  const char *b = semi;
+  while (b > t && (b[-1] == ' ' || b[-1] == '\t')) b--;
+  if (b > t && b[-1] == ']') { while (b > t && b[-1] != '[') b--; if (b > t) b--; while (b > t && (b[-1] == ' ' || b[-1] == '\t')) b--; }
+  const char *a = b;
+  while (a > t && ((a[-1] >= 'a' && a[-1] <= 'z') || (a[-1] >= 'A' && a[-1] <= 'Z') || (a[-1] >= '0' && a[-1] <= '9') || a[-1] == '_')) a--;
+  if (a == b || a <= t + 4 || (size_t)(b - a) >= cap) return 0;
+  memcpy(name, a, (size_t)(b - a)); name[b - a] = 0;
+  return 1;
+}
+/* The numbers for the outputs of a fragment shader. OpenGL numbers several outputs by itself; OpenGL ES wants
+ * "layout(location = N)" on each as soon as there are two. The game's shaders come out of the Cg compiler, which names
+ * them after what they were: cg_FragColor (output 0) and cg_FragData<N> (output N). Other names get the free numbers
+ * in the order they are declared, which is what OpenGL drivers do. n < 2: nothing to add. */
+#define ES_MAX_OUT 16
+static int es_out_locations(const char *body, int loc[ES_MAX_OUT]) {
+  char names[ES_MAX_OUT][64]; int n = 0; unsigned used = 0;
+  for (const char *p = body; *p && n < ES_MAX_OUT;) {
+    const char *nl = strchr(p, '\n'); size_t len = nl ? (size_t)(nl - p) : strlen(p);
+    if (es_out_decl(p, len, names[n], sizeof names[n])) n++;
+    p += len + (nl ? 1 : 0);
+  }
+  for (int i = 0; i < n; i++) {
+    loc[i] = -1;
+    if (!strcmp(names[i], "cg_FragColor")) loc[i] = 0;
+    else if (!strncmp(names[i], "cg_FragData", 11) && names[i][11] >= '0' && names[i][11] <= '9' && !names[i][12]) loc[i] = names[i][11] - '0';
+    if (loc[i] >= 0) { if (used & (1u << loc[i])) loc[i] = -1; else used |= 1u << loc[i]; }
+  }
+  for (int i = 0; i < n; i++) if (loc[i] < 0) { int k = 0; while (used & (1u << k)) k++; loc[i] = k; used |= 1u << k; }
+  return n;
+}
+
 /* Returns a new text (free it). Pure text work: no OpenGL call.
  *   "#version 330 [core]"  ->  "#version 320 es" (310, 300 on older devices)
  *   + "#extension ... : enable" for each name in exts (blank separated)
  *   + the program's own "#extension" lines, moved up (OpenGL ES wants them before any code); GL_ARB_* ones are dropped
  *   + default precisions (OpenGL ES has none for float in fragment shaders, nor for most sampler types)
- *   + "#line 1" so that the compiler's messages keep the program's line numbers */
-static char *es_shader_text(int count, const char *const *strs, const int *lens, int ver, const char *exts) {
+ *   + "#line 1" so that the compiler's messages keep the program's line numbers
+ *   + in a fragment shader with two or more outputs: "layout(location = N)" before each (see es_out_locations)
+ * frag: 1 fragment shader, 0 another kind, -1 not known (then: a text that never writes gl_Position) */
+static char *es_shader_text_kind(int count, const char *const *strs, const int *lens, int ver, const char *exts, int frag) {
   size_t total = 0;
   for (int i = 0; i < count; i++) total += strs[i] ? (lens && lens[i] >= 0 ? (size_t)lens[i] : strlen(strs[i])) : 0;
   char *src = malloc(total + 1), *q = src;
@@ -90,7 +131,9 @@ static char *es_shader_text(int count, const char *const *strs, const int *lens,
   }
   const char *rest = src;
   if (v) { rest = strchr(v, '\n'); rest = rest ? rest + 1 : v + strlen(v); }
-  size_t cap = total + 2600 + (exts ? strlen(exts) * 2 : 0);
+  size_t cap = total + 2600 + ES_MAX_OUT * 32 + (exts ? strlen(exts) * 2 : 0);
+  if (frag < 0) frag = !strstr(src, "gl_Position");
+  int loc[ES_MAX_OUT], nout = frag ? es_out_locations(rest, loc) : 0, kout = 0;
   char *out = malloc(cap), *o = out;
   /* OpenGL ES wants the version on the very first line; what the program had before its version line (blank lines, comments) follows the header */
   o += sprintf(o, "#version %s es\n", ver >= 32 ? "320" : ver == 31 ? "310" : "300");
@@ -122,7 +165,13 @@ static char *es_shader_text(int count, const char *const *strs, const int *lens,
   for (const char *p = rest; *p;) {                       /* the body; "#extension" lines blanked, the line count stays */
     const char *nl = strchr(p, '\n'); size_t n = nl ? (size_t)(nl - p) + 1 : strlen(p);
     const char *t = p; while (*t == ' ' || *t == '\t') t++;
+    char nm[64];
     if (!strncmp(t, "#extension", 10)) { if (nl) *o++ = '\n'; }
+    else if (nout >= 2 && kout < nout && es_out_decl(p, nl ? n - 1 : n, nm, sizeof nm)) {
+      memcpy(o, p, (size_t)(t - p)); o += t - p;
+      o += sprintf(o, "layout(location = %d) ", loc[kout++]);
+      memcpy(o, t, n - (size_t)(t - p)); o += n - (size_t)(t - p);
+    }
     else { memcpy(o, p, n); o += n; }
     p += n;
   }
@@ -198,7 +247,8 @@ static unsigned es_ifmt(unsigned f, unsigned type) {
     case 0x1902: return type == 0x1406 ? 0x8CAC : type == 0x1403 ? 0x81A5 : 0x81A6;                               /* DEPTH_COMPONENT */
     case 0x81A7: return 0x8CAC;                           /* DEPTH_COMPONENT32 -> 32F */
     case 0x84F9: return 0x88F0;                           /* DEPTH_STENCIL -> DEPTH24_STENCIL8 */
-    case 0x8C40: case 0x8C48: return 0x8C41;              /* SRGB -> SRGB8 */
+    case 0x8C40: case 0x8C41: case 0x8C48: return 0x8C43; /* SRGB, SRGB8 -> SRGB8_ALPHA8: OpenGL ES cannot draw into SRGB8, and the game draws into such textures.
+                                                           * Data given in three channels gets alpha 255 on the way in (es_upload_fix); reading the texture gives the same values. */
     case 0x8C42: case 0x8C49: return 0x8C43;              /* SRGB_ALPHA -> SRGB8_ALPHA8 */
     case 0x8054: return G.norm16 ? f : 0x881B;            /* RGB16 */
     case 0x805B: return G.norm16 ? f : 0x881A;            /* RGBA16 */
@@ -695,10 +745,25 @@ static void es_ReadPixels(int x, int y, int w, int h, unsigned fmt, unsigned typ
   f(x, y, w, h, fmt, type, data);
 }
 
+static char *es_shader_text(int count, const char *const *strs, const int *lens, int ver, const char *exts) { return es_shader_text_kind(count, strs, lens, ver, exts, -1); }
+/* OpenGL lets the program number the outputs of a fragment shader by name before linking. OpenGL ES has no such call:
+ * the numbers are written into the shader text (es_out_locations). A request that asks for another number than the text
+ * got is logged, once per name. */
+static void es_BindFragDataLocation(unsigned prog, unsigned number, const char *name) {
+  (void)prog;
+  int want = -1;
+  if (name && !strcmp(name, "cg_FragColor")) want = 0;
+  else if (name && !strncmp(name, "cg_FragData", 11) && name[11] >= '0' && name[11] <= '9' && !name[12]) want = name[11] - '0';
+  char key[80]; snprintf(key, sizeof key, "fragdata-%.60s-%u", name ? name : "", number);
+  if (want != (int)number && es_once(key)) glog("OpenGL ES: the program asks for fragment output \"%s\" at number %u; the shader text was given %s", name ? name : "", number, want < 0 ? "numbers in the order of declaration" : "another number");
+}
+
 /* ---- shaders ---- */
 static void es_ShaderSource(unsigned shader, int count, const char *const *strs, const int *lens) {
   ES_REAL(void, f, "glShaderSource", (unsigned, int, const char *const *, const int *));
-  char *t = es_shader_text(count, strs, lens, G.ver, G.shader_ext);
+  ES_REAL(void, gi, "glGetShaderiv", (unsigned, unsigned, int *));
+  int kind = 0; if (gi) gi(shader, 0x8B4F, &kind);
+  char *t = es_shader_text_kind(count, strs, lens, G.ver, G.shader_ext, kind == 0x8B30 ? 1 : kind == 0x8B31 ? 0 : -1);
   const char *one = t;
   f(shader, 1, &one, 0);
   free(t);
@@ -875,7 +940,7 @@ static const struct { const char *name; void *fn; } es_table[] = {
   {"glGetQueryObjectui64v", es_GetQueryObjectui64v}, {"glGetQueryObjecti64v", es_GetQueryObjecti64v}, {"glQueryCounter", es_QueryCounter},
   {"glMultiDrawArrays", es_MultiDrawArrays}, {"glMultiDrawElements", es_MultiDrawElements}, {"glMultiDrawElementsBaseVertex", es_MultiDrawElementsBaseVertex},
   {"glVertexAttribPointer", es_VertexAttribPointer}, {"glReadPixels", es_ReadPixels},
-  {"glShaderSource", es_ShaderSource}, {"glCompileShader", es_CompileShader}, {"glLinkProgram", es_LinkProgram},
+  {"glShaderSource", es_ShaderSource}, {"glBindFragDataLocation", es_BindFragDataLocation}, {"glBindFragDataLocationEXT", es_BindFragDataLocation}, {"glCompileShader", es_CompileShader}, {"glLinkProgram", es_LinkProgram},
   {"glGetString", es_GetString}, {"glGetStringi", es_GetStringi}, {"glGetIntegerv", es_GetIntegerv},
   /* the library's messages go to this file's own function (es_setup): the program's function is translated code, the library cannot call it */
   {"glDebugMessageCallback", es_nop0}, {"glDebugMessageCallbackARB", es_nop0}, {"glDebugMessageCallbackKHR", es_nop0},

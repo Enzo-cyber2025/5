@@ -172,6 +172,22 @@ def main():
         open(q, "wb").write(r.stdout)
         conv.append(q)
 
+    # fragment outputs: OpenGL ES wants a number on each as soon as a shader has two (ANGLE checks this, Mesa does not)
+    outs, left = collections.Counter(), 0
+    decl = re.compile(rb"^[ \t]*((?:layout\s*\([^)]*\)\s*)?)out\s+\w+\s+(\w+)\s*(?:\[[^\]]*\])?\s*;", re.M)
+    for n, (stage, t) in enumerate(shaders):
+        if stage != "frag":
+            continue
+        outs[" ".join(sorted(m.group(2).decode("latin1") for m in decl.finditer(t))) or "(none)"] += 1
+        after = [m for m in decl.finditer(open(conv[n], "rb").read())]
+        nums = [re.search(rb"location\s*=\s*(\d+)", m.group(1)) for m in after]
+        if len(after) >= 2 and (not all(nums) or len(set(x.group(1) for x in nums)) != len(nums)):
+            left += 1
+    print("\n--- 1b. outputs of the fragment shaders (number of shaders with this set of names)")
+    print(table(outs, 30))
+    print("fragment shaders with two or more outputs that still lack a number of their own after the layer: %d" % left)
+    print("RESULT outputs: %s" % ("every fragment shader with several outputs has them numbered" if not left else "%d fragment shaders would be refused by a strict OpenGL ES compiler" % left))
+
     have_glslang = subprocess.run(["sh", "-c", "command -v glslangValidator"], capture_output=True).returncode == 0
     if have_glslang:
         print("\n--- 2. reference compiler (glslangValidator) on the shaders as the game has them (OpenGL 3.3)")

@@ -111,6 +111,22 @@ int main(void) {
     t = es_shader_text(3, parts, lens, 32, "");
     CHECK(strstr(t, "#line 1\n\nuniform float\nvoid main() {}\n") != 0, "several strings with lengths: %s", strstr(t, "#line"));
     free(t);
+    { const char *f2 = "#version 330\nuniform sampler2D t;\nin vec2 uv;\nout vec4 cg_FragData1;\n  out vec4 cg_FragColor;\nout vec4 other [2] ;\nvoid f(out vec4 a, out vec4 b);\nvoid g(\n  out vec4 c);\nvoid main() { cg_FragColor = texture(t, uv); }\n";
+      t = es_shader_text(1, &f2, 0, 32, "");
+      CHECK(strstr(t, "\nlayout(location = 1) out vec4 cg_FragData1;\n  layout(location = 0) out vec4 cg_FragColor;\nlayout(location = 2) out vec4 other [2] ;\nvoid f(out vec4 a, out vec4 b);\nvoid g(\n  out vec4 c);\n") != 0,
+            "several fragment outputs get their numbers: %s", strstr(t, "#line"));
+      free(t);
+      const char *f1 = "#version 330\nin vec2 uv;\nout vec4 cg_FragColor;\nvoid main() { cg_FragColor = vec4(uv, 0, 1); }\n";
+      t = es_shader_text(1, &f1, 0, 32, "");
+      CHECK(strstr(t, "\nout vec4 cg_FragColor;\n") && !strstr(t, "layout"), "a single fragment output stays as it is");
+      free(t);
+      const char *v2 = "#version 330\nin vec2 pos;\nout vec4 a;\nout vec4 b;\nvoid main() { gl_Position = vec4(pos, 0, 1); a = b = gl_Position; }\n";
+      t = es_shader_text(1, &v2, 0, 32, "");
+      CHECK(!strstr(t, "layout"), "outputs of a vertex shader stay as they are");
+      free(t);
+      t = es_shader_text_kind(1, &v2, 0, 32, "", 1);
+      CHECK(strstr(t, "layout(location = 0) out vec4 a;\nlayout(location = 1) out vec4 b;") != 0, "other names: numbered in the order of declaration");
+      free(t); }
     const char *c = "void main() {}\n";
     t = es_shader_text(1, &c, 0, 32, "");
     CHECK(!strncmp(t, "#version 320 es\n", 16) && strstr(t, "#line 1\nvoid main() {}\n"), "no version line at all");
@@ -239,6 +255,7 @@ int main(void) {
     CHECK(es_ifmt(0x83F3, 0) == 0x8058 && es_ifmt(0x8C4F, 0) == 0x8C43, "storage for decoded textures");
     G.s3tc = G.s3tc_srgb = 1;
     CHECK(es_ifmt(0x83F3, 0) == 0x83F3, "storage for S3TC the device takes");
+    CHECK(es_ifmt(0x8C41, 0) == 0x8C43 && es_ifmt(0x8C40, 0x1401) == 0x8C43 && es_ifmt_comps(es_ifmt(0x8C41, 0x1401)) == 4, "SRGB8 becomes SRGB8_ALPHA8 (OpenGL ES cannot draw into SRGB8)");
   }
 
   /* ---- states and small differences ---- */
