@@ -1,18 +1,19 @@
 host: aarch64, 4 cores, 15 GiB
 package: 6258628137 bytes
 game data: no folder is given to the device; only the package is installed
-free space on the runner: 115920M
+free space on the runner: 115958M
 Android image redroid/redroid:14.0.0_64only-latest booted after 6 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
+tr: write error: Broken pipe
 tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
 free space on the device: overlay         144G  33G  112G  23% /data/user/0
-install: adb install -r of 6258628137 bytes, exit 0 after 34 s
+install: adb install -r of 6258628137 bytes, exit 0 after 30 s
 install: Performing Streamed Install
 install: Success
 RESULT install: Android accepted the package
-installed package file: package:/data/app/~~mQohN5OKwjNL4qbUD5uu-w==/dev.recomp.ets2-4BOM8UFfZWFAe0GeF3bQQw==/base.apk, 6258628137 bytes
+installed package file: package:/data/app/~~zolduNXeKmO9pjPZdldVsw==/dev.recomp.ets2--mml_0kBUguKA10BJ6JIwA==/base.apk, 6258628137 bytes
   primaryCpuAbi=arm64-v8a
   versionCode=1 minSdk=29 targetSdk=29
   versionName=0.1
@@ -20,11 +21,10 @@ installed package file: package:/data/app/~~mQohN5OKwjNL4qbUD5uu-w==/dev.recomp.
   requested permissions:
 free space on the device after the install: overlay         144G  39G  106G  27% /storage/emulated/0/Android/obb
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
-symbols for stop reports: 109319
+symbols for stop reports: 109312
 --- where the app found the game's data (45 s after the start)
-RECOMP_PACKAGE /data/app/~~mQohN5OKwjNL4qbUD5uu-w==/dev.recomp.ets2-4BOM8UFfZWFAe0GeF3bQQw==/base.apk, 6258628137 bytes
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~mQohN5OKwjNL4qbUD5uu-w==/dev.recomp.ets2-4BOM8UFfZWFAe0GeF3bQQw==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~mQohN5OKwjNL4qbUD5uu-w==/dev.recomp.ets2-4BOM8UFfZWFAe0GeF3bQQw==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
-the app's files on the device (KiB really used): 27064	files 
+RECOMP_PACKAGE /data/app/~~zolduNXeKmO9pjPZdldVsw==/dev.recomp.ets2--mml_0kBUguKA10BJ6JIwA==/base.apk, 6258628137 bytes
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~zolduNXeKmO9pjPZdldVsw==/dev.recomp.ets2--mml_0kBUguKA10BJ6JIwA==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~zolduNXeKmO9pjPZdldVsw==/dev.recomp.ets2--mml_0kBUguKA10BJ6JIwA==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+the app's files on the device (KiB really used): 25744	files 
 C:\game as the game sees it: base.scs=6143823061 base_cfg.scs=12016 bin=4096 core.scs=12940 def.scs=9248281 effect.scs=18448870 licenses=4096 locale.scs=31708085 manual.pdf=1962885 readme.rtf=5355 
-second 978: the app stopped; the session goes on
