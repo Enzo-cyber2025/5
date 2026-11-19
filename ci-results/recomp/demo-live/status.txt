@@ -1,17 +1,17 @@
-ANDROID session second: 291 of 1800; app running: yes; screenshots published: 14
+ANDROID session second: 311 of 1800; app running: yes; screenshots published: 15
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 249: done: wait 4
-second 249: done: tap 626 499
 second 269: done: wait 20
 second 270: done: pad 106
 second 278: done: wait 8
 second 278: done: tap 421 419
 second 288: done: wait 10
 second 288: done: tap 421 211
+second 296: done: wait 8
+second 296: done: tap 892 660
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x0000 name=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)
@@ -26,7 +26,7 @@ RECOMP_FRAMES 2000
 [gl] wglCreateContext -> ok
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
---- OpenGL ES of the device (when the app draws that way): 19 lines; the first ones
+--- OpenGL ES of the device (when the app draws that way): 20 lines; the first ones
 [gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
 [gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
 [gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
@@ -46,19 +46,20 @@ RECOMP_FRAMES 2000
 [gl] OpenGL ES: format census: texture internal 0x8c41 format 0x80e0 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
 [gl] OpenGL ES: format census: compressed texture internal 0x8dbb format 0 type 0 with data: passed as it is
 [gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
+[gl] OpenGL ES: format census: compressed texture internal 0x8c4c format 0 type 0 with data: passed as it is
 [gl] extensions: 13
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 185 of 256 in the frame shown before, 185 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 1900 (7.3 per second over the last 100; the program's clock runs at 0.60 of real time)
 [gl] frames presented: 2000 (7.1 per second over the last 100; the program's clock runs at 0.60 of real time)
+[gl] frames presented: 2100 (6.9 per second over the last 100; the program's clock runs at 0.47 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -69,39 +70,32 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (14.1 s): 98.9% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (49785 calls), 1.0% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.1 s (2%: the rest of the time it waited), all threads of the process 48.0 s (3.42 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 13.8 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.08 3.22 1.67; memory in MB: total 15941, used 2031, free 204, file cache 14121, available 13910
+[gl] time of the presenting thread over the last 100 frames (14.4 s): 92.6% inside the graphics functions (100 calls), 2.8% inside other Windows functions, waiting included (1580496 calls), 4.6% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 1.0 s of 14.4 s (7%: the rest of the time it waited), all threads of the process 47.2 s (3.28 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 13.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 5.02 3.48 1.79; memory in MB: total 15941, used 2446, free 158, file cache 13753, available 13495
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:47.505 : [inp] Applying input.steer.xinput.gamepad
-00:02:47.505 : [inp] Applying input.pedals.xinput.gamepad
-00:02:47.505 : [inp] Applying input.clutch.default
-00:02:47.506 : [inp] Applying input.look.xinput.gamepad
-00:02:47.506 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:47.506 : [inp] Applying input.gearbox.drive.default
-00:02:47.506 : [inp] Applying input.gearbox.hshifter.default
-00:02:47.506 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:47.507 : [inp] Applying input.menu.xinput.gamepad
-00:02:47.508 : [inp] Applying input.misc.xinput.gamepad
-00:02:47.508 : [inp] Applying input.info.xinput.gamepad
-00:02:47.508 : H-shifter HW not detected
+00:03:02.243 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
+00:03:02.575 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
+00:03:02.583 : Map base sectors successfully loaded.
+00:03:02.594 : Map loaded
+00:03:02.604 : <ERROR> Game state load failed. Game state will be restored from the initial save.
+00:03:02.605 : Route data generation started.
+00:03:02.625 : Route data generation finished.
+00:03:02.625 : Economy reset - company mismatch
+00:03:02.628 : Road network navigation caching started.
+00:03:03.414 : Garage update started.
+00:03:03.417 : Garage update finished.
+00:03:03.420 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[gl] inside the call that presents a frame, over the same 100 frames: 13.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.1000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1900 (7.3 per second over the last 100; the program's clock runs at 0.60 of real time)
-[gl] time of the presenting thread over the last 100 frames (13.8 s): 99.0% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (24868 calls), 0.9% in the program's own transl
-[gl] processor time over the same 100 frames: this thread 0.2 s of 13.8 s (2%: the rest of the time it waited), all threads of the process 47.9 s (3.47 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 13.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1018 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2000 (7.1 per second over the last 100; the program's clock runs at 0.60 of real time)
 [gl] time of the presenting thread over the last 100 frames (14.1 s): 98.9% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (49785 calls), 1.0% in the program's own transl
 [gl] processor time over the same 100 frames: this thread 0.2 s of 14.1 s (2%: the rest of the time it waited), all threads of the process 48.0 s (3.42 processors busy on average); pages read back from the disk: 0
@@ -109,6 +103,13 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; O
 [audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0943 (1.0 is full scale), played through AAudio
+[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0987 (1.0 is full scale), played through AAudio
+[gl] OpenGL ES: format census: compressed texture internal 0x8c4c format 0 type 0 with data: passed as it is
+[gl] frames presented: 2100 (6.9 per second over the last 100; the program's clock runs at 0.47 of real time)
+[gl] time of the presenting thread over the last 100 frames (14.4 s): 92.6% inside the graphics functions (100 calls), 2.8% inside other Windows functions, waiting included (1580496 calls), 4.6% in the program's own tran
+[gl] processor time over the same 100 frames: this thread 1.0 s of 14.4 s (7%: the rest of the time it waited), all threads of the process 47.2 s (3.28 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 13.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0540 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
