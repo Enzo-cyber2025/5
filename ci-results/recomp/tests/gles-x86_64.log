@@ -1,5 +1,5 @@
 compiler warnings: 0
-OpenGL 3.3 on OpenGL ES layer: 76 checks, 0 wrong
+OpenGL 3.3 on OpenGL ES layer: 81 checks, 0 wrong
 --- real OpenGL ES library
 [layer] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance GL_EXT_shader_implicit_conversions 
 [layer] OpenGL ES of the device: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 | llvmpipe (LLVM 20.1.2, 256 bits) | Mesa
@@ -65,9 +65,12 @@ occlusion query (SAMPLES_PASSED) says something was drawn  ok
 blended draw into a texture                                ok (25,50,100 wanted 25,50,100)
 copied to the window (glBlitFramebuffer)                   ok (25,50,100 wanted 25,50,100)
 glReadPixels in BGRA order                                 ok
+[layer] OpenGL ES: format census: texture internal 0x8c41 format 0x1907 type 0x1401 empty -> given internal 0x8c43 format 0x1908 type 0x1401
+[layer] OpenGL ES: format census: texture part internal 0 format 0x80e0 type 0x1401 with data -> given internal 0 format 0x1908 type 0x1401
+framebuffer with an SRGB8 colour texture is complete       ok
 no OpenGL ES error at the end                              ok
 shaders given to the library's compiler: 2, refused: 0; OpenGL 3.3 functions with no counterpart called: 0
-OpenGL 3.3 on a real OpenGL ES library: 31 checks, 0 wrong
+OpenGL 3.3 on a real OpenGL ES library: 32 checks, 0 wrong
 --- real OpenGL ES library, compressed textures decoded by the layer
 [layer] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance GL_EXT_shader_implicit_conversions 
 [layer] OpenGL ES of the device: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 | llvmpipe (LLVM 20.1.2, 256 bits) | Mesa
@@ -118,6 +121,9 @@ occlusion query (SAMPLES_PASSED) says something was drawn  ok
 blended draw into a texture                                ok (25,50,100 wanted 25,50,100)
 copied to the window (glBlitFramebuffer)                   ok (25,50,100 wanted 25,50,100)
 glReadPixels in BGRA order                                 ok
+[layer] OpenGL ES: format census: texture internal 0x8c41 format 0x1907 type 0x1401 empty -> given internal 0x8c43 format 0x1908 type 0x1401
+[layer] OpenGL ES: format census: texture part internal 0 format 0x80e0 type 0x1401 with data -> given internal 0 format 0x1908 type 0x1401
+framebuffer with an SRGB8 colour texture is complete       ok
 no OpenGL ES error at the end                              ok
 shaders given to the library's compiler: 2, refused: 0; OpenGL 3.3 functions with no counterpart called: 0
-OpenGL 3.3 on a real OpenGL ES library: 31 checks, 0 wrong
+OpenGL 3.3 on a real OpenGL ES library: 32 checks, 0 wrong

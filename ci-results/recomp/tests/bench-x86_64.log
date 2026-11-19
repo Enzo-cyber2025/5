@@ -5,18 +5,18 @@ check: 16 functions, 16 with the registers in local variables; machine code of t
 
 best of three runs, milliseconds (test program, not the game)
 workload                   original            structure                local                check
-hash                           87.6                 87.4                 87.5                 87.5
-sort                          337.5                410.5                396.9                398.4
-matrix                        111.3                281.5                237.8                239.1
-copy                           35.6                 37.8                 35.6                 35.4
-calls                          21.0                 83.6                 44.1                 50.4
-pointer-calls                  52.5                160.3                150.2                164.5
-list                          316.3                299.9                303.4                304.2
-bodies                         22.6                144.5                 38.5                 38.4
-text                          157.0                178.3                168.5                169.0
-all nine                     1141.3               1683.7               1462.4               1487.0
+hash                           87.0                 87.1                 87.1                 87.1
+sort                          334.1                406.0                397.2                393.5
+matrix                        110.3                278.8                235.8                237.2
+copy                           35.2                 38.0                 34.9                 34.8
+calls                          20.8                 84.2                 44.0                 46.3
+pointer-calls                  52.1                144.4                171.8                159.2
+list                          316.0                310.5                318.3                293.6
+bodies                         22.4                142.7                 38.1                 38.2
+text                          157.0                183.8                172.5                167.7
+all nine                     1134.9               1675.6               1499.7               1457.6
 
-registers in local variables against registers in the structure: hash 1.00x, sort 1.03x, matrix 1.18x, copy 1.06x, calls 1.90x, pointer-calls 1.07x, list 0.99x, bodies 3.75x, text 1.06x
-recompiled (local) against the original x86 machine code:         hash 1.00x, sort 1.18x, matrix 2.14x, copy 1.00x, calls 2.10x, pointer-calls 2.86x, list 0.96x, bodies 1.71x, text 1.07x
+registers in local variables against registers in the structure: hash 1.00x, sort 1.02x, matrix 1.18x, copy 1.09x, calls 1.91x, pointer-calls 0.84x, list 0.98x, bodies 3.74x, text 1.07x
+recompiled (local) against the original x86 machine code:         hash 1.00x, sort 1.19x, matrix 2.14x, copy 0.99x, calls 2.12x, pointer-calls 3.30x, list 1.01x, bodies 1.70x, text 1.10x
 
 RESULT: every run gave the results of the original code (12 runs of 9 workloads)
