@@ -1,17 +1,17 @@
-ANDROID session second: 522 of 1800; app running: yes; screenshots published: 24
+ANDROID session second: 542 of 1800; app running: yes; screenshots published: 25
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 475: done: wait 12
-second 475: done: tap 640 683
-second 487: done: wait 12
-second 487: done: tap 646 685
 second 499: done: wait 12
 second 499: done: tap 640 683
 second 511: done: wait 12
 second 511: done: tap 646 685
+second 523: done: wait 12
+second 523: done: tap 640 683
+second 535: done: wait 12
+second 535: done: tap 646 685
 --- app (logcat)
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
@@ -26,7 +26,7 @@ RECOMP_ES_SHADERS failed=1652 of=3478
 [gl] wglCreateContext -> ok
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
---- OpenGL ES of the device (when the app draws that way): 33 lines; the first ones
+--- OpenGL ES of the device (when the app draws that way): 35 lines; the first ones
 [gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
 [gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
 [gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
@@ -60,6 +60,8 @@ RECOMP_ES_SHADERS failed=1652 of=3478
 [gl] OpenGL ES: shaders so far: 1321 compiled, 1179 refused
 [gl] OpenGL ES: shaders so far: 1574 compiled, 1426 refused
 [gl] OpenGL ES: shaders so far: 1837 compiled, 1663 refused
+[gl] OpenGL ES: shaders so far: 2087 compiled, 1913 refused
+[gl] OpenGL ES: shaders so far: 2340 compiled, 2160 refused
 [gl] extensions: 13
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
@@ -72,9 +74,9 @@ RECOMP_ES_SHADERS failed=1652 of=3478
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-28.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -86,7 +88,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (19.3 s): 94.8% inside the graphics functions (100 calls), 1.0% inside other Windows functions, waiting included (193417 calls), 4.2% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 1.0 s of 19.3 s (5%: the rest of the time it waited), all threads of the process 69.8 s (3.62 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 18.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.16 4.11 2.42; memory in MB: total 15941, used 3140, free 172, file cache 13045, available 12800
+--- the whole machine: processors 4, load 4.91 4.12 2.46; memory in MB: total 15941, used 3242, free 165, file cache 12950, available 12698
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -109,10 +111,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:30.597 : <ERROR> [gl] ERROR: 0:550: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
 ********** The log file exceeded its limit size, truncated.
 --- runtime, last lines
-[gl] OpenGL ES: shaders so far: 1321 compiled, 1179 refused
-[gl] OpenGL ES: shaders so far: 1574 compiled, 1426 refused
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.217, average level 0.0243 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3200 (4.1 per second over the last 100; the program's clock runs at 0.28 of real time)
 [gl] time of the presenting thread over the last 100 frames (24.5 s): 80.1% inside the graphics functions (100 calls), 3.4% inside other Windows functions, waiting included (2385186 calls), 16.5% in the program's own tra
 [gl] processor time over the same 100 frames: this thread 4.3 s of 24.5 s (18%: the rest of the time it waited), all threads of the process 69.3 s (2.82 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 19.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
@@ -123,6 +121,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] processor time over the same 100 frames: this thread 1.0 s of 19.3 s (5%: the rest of the time it waited), all threads of the process 69.8 s (3.62 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 18.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 [gl] OpenGL ES: shaders so far: 1837 compiled, 1663 refused
+[gl] OpenGL ES: shaders so far: 2087 compiled, 1913 refused
+[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] OpenGL ES: shaders so far: 2340 compiled, 2160 refused
+[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
