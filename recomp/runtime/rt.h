@@ -80,7 +80,16 @@ enum { TRAP_DIV = 1, TRAP_INT3 = 2, TRAP_UD = 3, TRAP_HLT = 4, TRAP_INT = 5 };
  * - a C compiler may leave out a load whose value is never used, so an access the original makes only to see
  *   whether the memory is there (a stack probe) does not fault: here every load touches its first and last byte;
  * - x86-64 refuses an address whose top 17 bits are not all equal; ARM64 Linux ignores the top byte of an
- *   address, so a pointer with rubbish there works: here such an address stops the program. */
+ *   address, so a pointer with rubbish there works: here such an address stops the program;
+ * - a C compiler may leave out a store of the value the memory already holds (it has just loaded it): the bytes
+ *   end up the same, but the original did write there, which shows if the page is read-only: here every store
+ *   is performed (RT_PUT). Found by the comparison itself on 19/11/2026: gcc 13 at -O1 dropped
+ *   "mov dword [x],0" after "cmp dword [x],0 / je" in one function of the test programs. */
+#ifdef RT_STRICT_LOADS
+#define RT_PUT(T, a, v) do { struct __attribute__((packed)) { T x; } volatile *p_ = (void *)(a); p_->x = (v); } while (0)
+#else
+#define RT_PUT(T, a, v) do { T t_ = (v); memcpy((void *)(a), &t_, sizeof t_); } while (0)
+#endif
 #ifdef RT_STRICT_LOADS
 #define RT_CANON(a) ((void)(__builtin_expect((uint64_t)(((int64_t)(a)) >> 47) + 1 > 1, 0) ? __builtin_trap() : (void)0))
 #define RT_TOUCH(a, n) (RT_CANON(a), (void)*(const volatile uint8_t *)(a), (void)*(const volatile uint8_t *)((a) + (n) - 1))
@@ -93,19 +102,19 @@ RT_INLINE uint8_t LD8_raw(uint64_t a) { return *(const uint8_t *)a; }
 RT_INLINE uint16_t LD16_raw(uint64_t a) { uint16_t v; memcpy(&v, (const void *)a, 2); return v; }
 RT_INLINE uint32_t LD32_raw(uint64_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
 RT_INLINE uint64_t LD64_raw(uint64_t a) { uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
-RT_INLINE void ST8_raw(uint64_t a, uint8_t v) { *(uint8_t *)a = v; }
-RT_INLINE void ST16_raw(uint64_t a, uint16_t v) { memcpy((void *)a, &v, 2); }
-RT_INLINE void ST32_raw(uint64_t a, uint32_t v) { memcpy((void *)a, &v, 4); }
-RT_INLINE void ST64_raw(uint64_t a, uint64_t v) { memcpy((void *)a, &v, 8); }
+RT_INLINE void ST8_raw(uint64_t a, uint8_t v) { RT_PUT(uint8_t, a, v); }
+RT_INLINE void ST16_raw(uint64_t a, uint16_t v) { RT_PUT(uint16_t, a, v); }
+RT_INLINE void ST32_raw(uint64_t a, uint32_t v) { RT_PUT(uint32_t, a, v); }
+RT_INLINE void ST64_raw(uint64_t a, uint64_t v) { RT_PUT(uint64_t, a, v); }
 RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; memcpy(&v, (const void *)a, 16); return v; }
-RT_INLINE void STX_raw(uint64_t a, XMM v) { memcpy((void *)a, &v, 16); }
+RT_INLINE void STX_raw(uint64_t a, XMM v) { RT_PUT(XMM, a, v); }
 #else
 #define RT_TSO_LD(T, mask) \
   if (__builtin_expect((a & (mask)) == 0, 1)) return __atomic_load_n((const T *)a, __ATOMIC_ACQUIRE); \
   T v; memcpy(&v, (const void *)a, sizeof v); __atomic_thread_fence(__ATOMIC_SEQ_CST); return v;
 #define RT_TSO_ST(T, mask) \
   if (__builtin_expect((a & (mask)) == 0, 1)) { __atomic_store_n((T *)a, v, __ATOMIC_RELEASE); return; } \
-  memcpy((void *)a, &v, sizeof v); __atomic_thread_fence(__ATOMIC_SEQ_CST);
+  RT_PUT(T, a, v); __atomic_thread_fence(__ATOMIC_SEQ_CST);
 RT_INLINE uint8_t LD8_raw(uint64_t a) { return __atomic_load_n((const uint8_t *)a, __ATOMIC_ACQUIRE); }
 RT_INLINE uint16_t LD16_raw(uint64_t a) { RT_TSO_LD(uint16_t, 1) }
 RT_INLINE uint32_t LD32_raw(uint64_t a) { RT_TSO_LD(uint32_t, 3) }
@@ -114,8 +123,14 @@ RT_INLINE void ST8_raw(uint64_t a, uint8_t v) { __atomic_store_n((uint8_t *)a, v
 RT_INLINE void ST16_raw(uint64_t a, uint16_t v) { RT_TSO_ST(uint16_t, 1) }
 RT_INLINE void ST32_raw(uint64_t a, uint32_t v) { RT_TSO_ST(uint32_t, 3) }
 RT_INLINE void ST64_raw(uint64_t a, uint64_t v) { RT_TSO_ST(uint64_t, 7) }
+#define RT_ORDERED 1                 /* this build keeps the x86 order of memory accesses between threads */
+#ifdef RT_VECTOR_ORDERED
 RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; v.q[0] = LD64_raw(a); v.q[1] = LD64_raw(a + 8); return v; }
 RT_INLINE void STX_raw(uint64_t a, XMM v) { ST64_raw(a, v.q[0]); ST64_raw(a + 8, v.q[1]); }
+#else
+RT_INLINE XMM LDX_raw(uint64_t a) { XMM v; memcpy(&v, (const void *)a, 16); return v; }
+RT_INLINE void STX_raw(uint64_t a, XMM v) { RT_PUT(XMM, a, v); }
+#endif
 #endif
 RT_INLINE uint8_t LD8(uint64_t a) { RT_TOUCH(a, 1); return LD8_raw(a); }
 RT_INLINE uint16_t LD16(uint64_t a) { RT_TOUCH(a, 2); return LD16_raw(a); }
@@ -134,11 +149,63 @@ RT_INLINE void STX(uint64_t a, XMM v) { RT_CANON(a); STX_raw(a, v); }
 #define STK64 ST64
 #define LDK64 LD64
 #else
-RT_INLINE void STK64(uint64_t a, uint64_t v) { RT_CANON(a); memcpy((void *)a, &v, 8); }
+RT_INLINE void STK64(uint64_t a, uint64_t v) { RT_CANON(a); RT_PUT(uint64_t, a, v); }
 RT_INLINE uint64_t LDK64(uint64_t a) { RT_TOUCH(a, 8); uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
 #endif
-RT_INLINE float LDF32(uint64_t a) { uint32_t u = LD32(a); float v; memcpy(&v, &u, 4); return v; }
-RT_INLINE double LDF64(uint64_t a) { uint64_t u = LD64(a); double v; memcpy(&v, &u, 8); return v; }
+/* Which accesses keep the x86 order between threads on ARM, and which do not.
+ * Ordered (load-acquire / store-release): every load and store of the general registers: pointers, counters,
+ * flags, everything that code shared between threads without a lock is made of.
+ * Plain:
+ *  - what goes to or comes from an XMM register (floats, vectors): LDX STX LDX32 LDX64 STX32 STX64 LDF32 LDF64.
+ *    RT_VECTOR_ORDERED orders them too.
+ *  - the copies and fills of REP MOVS / REP STOS (LDS* STS*), followed by one full barrier when the instruction
+ *    ends (RT_STR_END), so that everything it wrote is in place before anything that comes after. x86 itself does
+ *    not promise the order of the stores inside one such instruction. RT_STRING_ORDERED orders each element.
+ * The first choice is a trade: a program that passes floats or vectors between threads with no lock and no
+ * barrier, and depends on their order, could see them out of order. The FEX emulator makes the same two choices by
+ * default (its settings VectorTSOEnabled and MemcpySetTSOEnabled are off). */
+RT_INLINE uint8_t LDP8(uint64_t a) { RT_TOUCH(a, 1); return *(const uint8_t *)a; }
+RT_INLINE uint16_t LDP16(uint64_t a) { RT_TOUCH(a, 2); uint16_t v; memcpy(&v, (const void *)a, 2); return v; }
+RT_INLINE uint32_t LDP32(uint64_t a) { RT_TOUCH(a, 4); uint32_t v; memcpy(&v, (const void *)a, 4); return v; }
+RT_INLINE uint64_t LDP64(uint64_t a) { RT_TOUCH(a, 8); uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
+RT_INLINE void STP8(uint64_t a, uint8_t v) { RT_CANON(a); RT_PUT(uint8_t, a, v); }
+RT_INLINE void STP16(uint64_t a, uint16_t v) { RT_CANON(a); RT_PUT(uint16_t, a, v); }
+RT_INLINE void STP32(uint64_t a, uint32_t v) { RT_CANON(a); RT_PUT(uint32_t, a, v); }
+RT_INLINE void STP64(uint64_t a, uint64_t v) { RT_CANON(a); RT_PUT(uint64_t, a, v); }
+#if defined(RT_ORDERED) && !defined(RT_VECTOR_ORDERED)
+#define LDX32 LDP32
+#define LDX64 LDP64
+#define STX32 STP32
+#define STX64 STP64
+#else
+#define LDX32 LD32
+#define LDX64 LD64
+#define STX32 ST32
+#define STX64 ST64
+#endif
+#if defined(RT_ORDERED) && !defined(RT_STRING_ORDERED)
+#define LDS8 LDP8
+#define LDS16 LDP16
+#define LDS32 LDP32
+#define LDS64 LDP64
+#define STS8 STP8
+#define STS16 STP16
+#define STS32 STP32
+#define STS64 STP64
+#define RT_STR_END() __atomic_thread_fence(__ATOMIC_SEQ_CST)
+#else
+#define LDS8 LD8
+#define LDS16 LD16
+#define LDS32 LD32
+#define LDS64 LD64
+#define STS8 ST8
+#define STS16 ST16
+#define STS32 ST32
+#define STS64 ST64
+#define RT_STR_END() ((void)0)
+#endif
+RT_INLINE float LDF32(uint64_t a) { uint32_t u = LDX32(a); float v; memcpy(&v, &u, 4); return v; }
+RT_INLINE double LDF64(uint64_t a) { uint64_t u = LDX64(a); double v; memcpy(&v, &u, 8); return v; }
 
 /* unaligned atomics for LOCK-prefixed instructions */
 typedef uint8_t __attribute__((aligned(1), may_alias)) au8;

@@ -184,7 +184,12 @@ PY
     grep -E '^\[gl\] frames' "$W/recomp.log" | tail -2
     echo "--- settings given to the app"; tr '\n' ' ' < "$W/ets2-env.txt"; echo
     echo "--- processor use per thread"
-    A top -H -b -n 1 -p "$(A pidof "$PKG")" -o %CPU,CMD 2>/dev/null | sed -n '6,12p'
+    A top -H -b -n 1 -p "$(A pidof "$PKG")" -o %CPU,CMD 2>/dev/null | sed -n '6,16p'
+    echo "--- where the time goes (the app's own measurements, last lines)"
+    grep -E '^\[gl\] (time of the presenting thread|processor time over the same|inside the call that presents)' "$W/recomp.log" | tail -n 3 | cut -c1-400
+    echo "--- the whole machine: processors $(nproc), load $(cut -d' ' -f1-3 /proc/loadavg); memory in MB: $(free -m | awk '/^Mem/{print "total " $2 ", used " $3 ", free " $4 ", file cache " $6 ", available " $7}')"
+    echo "--- busiest processes of the Android system (processor use, name)"
+    A top -b -n 1 -o %CPU,CMDLINE 2>/dev/null | sed -n '6,12p' | cut -c1-120
     echo "--- the game's log, last lines"
     gamefile game.log.txt | tail -n 12 | tr -d '\r' | cut -c1-200
     echo "--- runtime, last lines"
@@ -260,7 +265,7 @@ applog > "$W/recomp.full.log" 2>/dev/null
 python3 "$(dirname "$0")/nojit_maps.py" "$W/maps.txt" > "$OUT/nojit-runtime.txt" 2>&1 || true
 { echo; echo "--- what the game's library wrote about executable memory and about where the time goes (first and last lines)"
   grep -E "executable memory asked for" "$W/recomp.full.log" | sed -n '1p;$p' | cut -c1-300
-  grep -E "time of the presenting thread" "$W/recomp.full.log" | tail -n 12 | cut -c1-400; } >> "$OUT/nojit-runtime.txt" 2>&1
+  grep -E "time of the presenting thread|processor time over the same|inside the call that presents" "$W/recomp.full.log" | tail -n 36 | cut -c1-400; } >> "$OUT/nojit-runtime.txt" 2>&1
 grep -vE '^\[api\]|^\[tail\]' "$W/recomp.full.log" | cut -c1-1000 > "$W/recomp.short.log"
 if [ "$(wc -c < "$W/recomp.short.log")" -gt 160000 ]; then      # long session: the start and the end
   { head -c 90000 "$W/recomp.short.log"; printf '\n--- (middle left out) ---\n'; tail -c 70000 "$W/recomp.short.log"; } > "$OUT/recomp.log.txt"

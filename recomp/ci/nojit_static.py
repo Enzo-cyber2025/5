@@ -165,7 +165,7 @@ def main():
                 failed.append("%d windows of x86 code of %s are inside %s" % (hit, os.path.basename(path), name))
 
     say()
-    say("3. the ARM64 libraries")
+    say("3. the libraries of the package")
     for name, d, _size in files:
         if d is None or d[:4] != b"\x7fELF":
             continue

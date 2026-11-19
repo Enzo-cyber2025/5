@@ -3,6 +3,7 @@
  * host's EGL with an off-screen surface, and gl* calls go to the host OpenGL library
  * through the generated thunks in gl_thunks.c. Frames can be saved for inspection:
  * RECOMP_FRAME_DIR=<dir> writes frame_NNNNN.ppm files. */
+#include <sys/resource.h>
 #include "win32_ext.h"
 #include <dlfcn.h>
 #include <stdarg.h>
@@ -402,6 +403,10 @@ API(GDI32, SetPixelFormat) { RET(1); }
 API(GDI32, GetPixelFormat) { RET(1); }
 
 static unsigned long g_frames;
+/* where the time of the call that presents a frame goes (RECOMP_PROFILE): [0] waiting for the graphics library to finish
+ * drawing, [1] reading the finished image back, [2] handing it to the window, [3] saving a screenshot */
+static double g_swap_s[4];
+static double swap_now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec + (double)t.tv_nsec / 1e9; }
 extern unsigned long rt_frames_presented; extern unsigned rt_present_tid;   /* read by the message loop (win32_ext4.c) */
 static void save_frame(void) {
   const char *dir = getenv("RECOMP_FRAME_DIR");
@@ -483,14 +488,18 @@ API(GDI32, SwapBuffers) {
     if (rfb) BindFramebuffer(0x8CA8, 0);
     GetIntegerv(0x0C02, &rbuf);
     if (diag) { GetIntegerv(0x0C01, &dbuf); GetIntegerv(0x0C32, &dbl); }
+    double t0 = rt_prof_on > 0 ? swap_now() : 0;
     E.Finish();
+    if (rt_prof_on > 0) g_swap_s[0] += swap_now() - t0;
     int lit_os = 0, lit_rb = 0;
     #define SAMPLE(buf, lit) for (int i = 0; i < 256; i++) { const unsigned char *q = (buf) + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4; lit += q[0] > 8 || q[1] > 8 || q[2] > 8; }
     if (diag) SAMPLE(t_cur->px, lit_os)
     if (pbo) BindBuffer(0x88EB, 0);
     PixelStorei(0x0D05, 1); PixelStorei(0x0D02, 0); PixelStorei(0x0D03, 0); PixelStorei(0x0D04, 0);
     if (rbuf != 0x0404) E.ReadBuffer(0x0404);
+    t0 = rt_prof_on > 0 ? swap_now() : 0;
     ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, tmp);
+    if (rt_prof_on > 0) g_swap_s[1] += swap_now() - t0;
     unsigned rerr = diag ? GetError() : 0;
     if (rbuf != 0x0404 && rbuf) E.ReadBuffer((unsigned)rbuf);
     PixelStorei(0x0D05, align); PixelStorei(0x0D02, rowlen); PixelStorei(0x0D03, skipr); PixelStorei(0x0D04, skipp);
@@ -507,7 +516,7 @@ API(GDI32, SwapBuffers) {
            g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr, rfb, src_buf, lit_src);
     if (diag && g_vk_report) g_vk_report("so far");
   }
-  save_frame();
+  { double t0 = rt_prof_on > 0 ? swap_now() : 0; save_frame(); if (rt_prof_on > 0) g_swap_s[3] += swap_now() - t0; }
   g_frames++;
   rt_frames_presented = g_frames; rt_present_tid = (unsigned)w32_GetCurrentThreadId();
   double rate = rt_guest_clock_frame();
@@ -524,14 +533,31 @@ API(GDI32, SwapBuffers) {
       glog("time of the presenting thread over the last 100 frames (%.1f s): %.1f%% inside the graphics functions (%lu calls), "
            "%.1f%% inside other Windows functions, waiting included (%lu calls), %.1f%% in the program's own translated code",
            dt, 100.0 * gfx / dt, rt_prof_calls[0], 100.0 * win / dt, rt_prof_calls[1], 100.0 * (own > 0 ? own : 0) / dt);
+      /* was the time spent computing or waiting? Processor time of this thread and of the whole process over the same
+       * frames, and how often the process had to wait for the disk to bring a page of memory back. */
+      static double p_thr, p_all; static long p_flt;
+      struct timespec tt, ta; struct rusage ru;
+      clock_gettime(CLOCK_THREAD_CPUTIME_ID, &tt); clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ta); getrusage(RUSAGE_SELF, &ru);
+      double thr = (double)tt.tv_sec + (double)tt.tv_nsec / 1e9, all = (double)ta.tv_sec + (double)ta.tv_nsec / 1e9;
+      if (p_all > 0)
+        glog("processor time over the same 100 frames: this thread %.1f s of %.1f s (%.0f%%: the rest of the time it waited), all threads of the process %.1f s "
+             "(%.2f processors busy on average); pages read back from the disk: %ld",
+             thr - p_thr, dt, 100.0 * (thr - p_thr) / dt, all - p_all, (all - p_all) / dt, ru.ru_majflt - p_flt);
+      p_thr = thr; p_all = all; p_flt = ru.ru_majflt;
+      glog("inside the call that presents a frame, over the same 100 frames: %.1f s waiting for the graphics library to finish drawing, "
+           "%.1f s reading the image back, %.1f s handing it to the window, %.1f s saving screenshots",
+           g_swap_s[0], g_swap_s[1], g_swap_s[2], g_swap_s[3]);
+      g_swap_s[0] = g_swap_s[1] = g_swap_s[2] = g_swap_s[3] = 0;
     }
     rt_prof_ns[0] = rt_prof_ns[1] = 0; rt_prof_calls[0] = rt_prof_calls[1] = 0;
     if (rt_exec_guard && (g_frames == 1 || g_frames % 500 == 0))
       glog("executable memory asked for by the game's library since the start: %lu requests (each one is refused)", rt_exec_requests);
     prev = now;
   }
+  double t1 = rt_prof_on > 0 ? swap_now() : 0;
   if (E.osmesa) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }
   else E.SwapBuffers(E.dpy, t_cur->surf);
+  if (rt_prof_on > 0) g_swap_s[2] += swap_now() - t1;
   RET(1);
 }
 API(OPENGL32, wglSwapBuffers) { imp_GDI32_SwapBuffers(c); }

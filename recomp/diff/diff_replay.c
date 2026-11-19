@@ -73,7 +73,12 @@ static void job(uint64_t i) {
         if (got.gpr[k] != want->gpr[k]) { g++; if (n < 100) n += snprintf(why + n, sizeof why - (size_t)n, "%s=%#llx ", rn[k], (unsigned long long)st.r[k]); }
       for (int k = 0; k < 16; k++)
         if (got.xmm[k] != want->xmm[k]) { x++; if (n < 100) n += snprintf(why + n, sizeof why - (size_t)n, "xmm%d=%016llx:%016llx ", k, (unsigned long long)st.x[k][1], (unsigned long long)st.x[k][0]); }
-      if (m && n < 120) snprintf(why + n, sizeof why - (size_t)n, "memory");
+      if (m && n < 100) {
+        if (got.dirty_pages != want->dirty_pages)
+          snprintf(why + n, sizeof why - (size_t)n, "memory: pages written %u in the original, %u here%s", want->dirty_pages, got.dirty_pages,
+                   got.hmem == want->hmem ? "; contents equal" : "");
+        else snprintf(why + n, sizeof why - (size_t)n, "memory contents");
+      }
       differs = g || x || m;
     }
     if (differs && rt_env_reads != env0) { INC(S->env); continue; }     /* asked the processor for its identity or clock: not comparable */

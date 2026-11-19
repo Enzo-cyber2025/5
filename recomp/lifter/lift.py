@@ -422,9 +422,9 @@ class Lifter:
             if op.size == 16:
                 return "LDX(%s)" % self.ea(op)
             if op.size == 8:
-                return "((XMM){.q={LD64(%s),0}})" % self.ea(op)
+                return "((XMM){.q={LDX64(%s),0}})" % self.ea(op)
             if op.size == 4:
-                return "((XMM){.d={LD32(%s),0,0,0}})" % self.ea(op)
+                return "((XMM){.d={LDX32(%s),0,0,0}})" % self.ea(op)
         raise Unsupported("xmm source")
 
     def xscalar(self, op, fld, ld):
@@ -1337,6 +1337,10 @@ class Lifter:
         if kind in ("scas", "cmps"):
             stop = "if(%szf)break;" % ("!" if self.rep == "e" else "")
             return [step, "while(c->r[1]){c->r[1]--;{%s}%s}" % (body, stop)]
+        if kind in ("movs", "stos"):
+            # one REP MOVS / REP STOS: plain accesses, then one barrier when it ends (see rt.h)
+            body = body.replace("ST%d(" % W, "STS%d(" % W).replace("LD%d(" % W, "LDS%d(" % W)
+            return [step, "while(c->r[1]){%sc->r[1]--;}RT_STR_END();" % body]
         return [step, "while(c->r[1]){%sc->r[1]--;}" % body]
 
     i_movsb = i_movsw = i_movsq = i_stosb = i_stosw = i_stosd = i_stosq = string
@@ -1537,8 +1541,8 @@ class Lifter:
             d = self.xmm(o[0])
             if self.is_xmm(o[1]):
                 return ["c->x[%d].d[0]=c->x[%d].d[0];" % (d, self.xmm(o[1]))]
-            return ["c->x[%d]=(XMM){.d={LD32(%s),0,0,0}};" % (d, self.ea(o[1]))]
-        return ["ST32(%s,c->x[%d].d[0]);" % (self.ea(o[0]), self.xmm(o[1]))]
+            return ["c->x[%d]=(XMM){.d={LDX32(%s),0,0,0}};" % (d, self.ea(o[1]))]
+        return ["STX32(%s,c->x[%d].d[0]);" % (self.ea(o[0]), self.xmm(o[1]))]
 
     def i_movsd(self, mn, o):
         if not (self.is_xmm(o[0]) or self.is_xmm(o[1])):
@@ -1547,8 +1551,8 @@ class Lifter:
             d = self.xmm(o[0])
             if self.is_xmm(o[1]):
                 return ["c->x[%d].q[0]=c->x[%d].q[0];" % (d, self.xmm(o[1]))]
-            return ["c->x[%d]=(XMM){.q={LD64(%s),0}};" % (d, self.ea(o[1]))]
-        return ["ST64(%s,c->x[%d].q[0]);" % (self.ea(o[0]), self.xmm(o[1]))]
+            return ["c->x[%d]=(XMM){.q={LDX64(%s),0}};" % (d, self.ea(o[1]))]
+        return ["STX64(%s,c->x[%d].q[0]);" % (self.ea(o[0]), self.xmm(o[1]))]
 
     def i_movd(self, mn, o):
         if self.is_xmm(o[0]):
@@ -1566,8 +1570,8 @@ class Lifter:
         if self.is_xmm(o[0]):
             if o[1].type != X86_OP_MEM:
                 raise Unsupported(mn)
-            return ["c->x[%d].q[%d]=LD64(%s);" % (self.xmm(o[0]), h, self.ea(o[1]))]
-        return ["ST64(%s,c->x[%d].q[%d]);" % (self.ea(o[0]), self.xmm(o[1]), h)]
+            return ["c->x[%d].q[%d]=LDX64(%s);" % (self.xmm(o[0]), h, self.ea(o[1]))]
+        return ["STX64(%s,c->x[%d].q[%d]);" % (self.ea(o[0]), self.xmm(o[1]), h)]
 
     i_movlps = i_movlpd = i_movhps = i_movhpd = movhalf
 

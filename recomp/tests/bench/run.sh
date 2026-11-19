@@ -24,11 +24,19 @@ for f in rt.c rt_diag.c win32.c $(cd "$RT" && ls win32_ext*.c) gl_host.c gl_thun
   [ "$(jobs -r | wc -l)" -ge "$(nproc)" ] && wait -n
 done
 wait
-# name : lifter option : extra compiler flags
-VARIANTS="structure:mem: local:local: check:check:"
-[ "$ARCH" != x86_64 ] && VARIANTS="$VARIANTS local-ordered-stack:local:-DRT_STACK_ORDERED local-no-ordering:local:-DRT_NO_TSO"
+# name : lifter option : extra compiler flags (comma separated)
+#   structure   every register use goes to the CPU structure, and on ARM every memory access keeps the x86 order
+#               between threads (how the recompiler worked before 19/11/2026, apart from the cheaper calls and checks)
+#   all-ordered registers in local variables, every memory access ordered (ARM only: on x86 it is the same as local)
+#   local       what the game is built with: registers in local variables; on ARM the stack slots of push/pop/call,
+#               floats, vectors and REP MOVS/STOS are plain accesses, the rest is ordered
+#   check       as local, and the program stops if a register was changed and not written back before a call
+#   no-ordering no ordering at all (ARM only; NOT safe for programs with threads: only shows what the ordering costs)
+ALL="-DRT_STACK_ORDERED,-DRT_VECTOR_ORDERED,-DRT_STRING_ORDERED"
+VARIANTS="structure:mem:$ALL local:local: check:check:"
+[ "$ARCH" != x86_64 ] && VARIANTS="structure:mem:$ALL all-ordered:local:$ALL local:local: check:check: no-ordering:local:-DRT_NO_TSO"
 for v in $VARIANTS; do
-  name=${v%%:*}; rest=${v#*:}; regs=${rest%%:*}; extra=${rest#*:}
+  name=${v%%:*}; rest=${v#*:}; regs=${rest%%:*}; extra=$(echo "${rest#*:}" | tr ',' ' ')
   rm -rf "l-$name"; python3 "$R/lifter/lift.py" bench.exe --out "l-$name" --quiet --regs "$regs"
   mkdir -p "o-$name"
   for f in "l-$name"/*.c; do $LCC $CF $extra -I "$RT" -I "l-$name" -c "$f" -o "o-$name/$(basename "$f").o"; done
