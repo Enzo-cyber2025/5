@@ -1,0 +1,53 @@
+base_cfg.scs: 2 files inside, 0 of them shaders (text with a "#version" line)
+core.scs: 8 files inside, 0 of them shaders (text with a "#version" line)
+def.scs: 21211 files inside, 0 of them shaders (text with a "#version" line)
+effect.scs: 13961 files inside, 2408 of them shaders (text with a "#version" line)
+locale.scs: 171 files inside, 0 of them shaders (text with a "#version" line)
+shaders: 2408 (1183 write gl_Position: vertex; 1225 others: fragment); kept as: text inside a container (binary data before the version line) 2408
+sizes: smallest 1156 bytes, largest 326450 bytes, all together 38683752 bytes
+
+--- 1. what the shaders are (number of shaders)
+version lines:
+   2408  #version 330
+what stands before the version line:
+   2408  nothing
+extension lines:
+    564  #extension GL_ARB_draw_buffers : enable
+    548  #extension GL_EXT_gpu_shader4 : enable
+sampler types:
+   2377  sampler2D
+   1884  samplerCube
+    192  sampler2DShadow
+layout qualifiers:
+    (none)
+words of interest:
+    288  discard
+      9  dFdx|dFdy|fwidth
+      1  gl_FragCoord
+
+--- 2. reference compiler (glslangValidator) on the shaders as the game has them (OpenGL 3.3)
+shaders: 2408; valid: 2406; with errors: 2
+messages (number of shaders):
+      2  'structure' : non-uniform struct contains a sampler or image: _light_eval
+      2  '' : compilation terminated
+
+--- 3. reference compiler on the text the layer makes of them (OpenGL ES 3.2 shaders)
+shaders: 2408; valid OpenGL ES: 2406; with errors: 2
+messages (number of shaders):
+      2  'structure' : non-uniform struct contains a sampler or image: _light_eval
+      2  '' : compilation terminated
+RESULT glslang: 2406 of 2408 shaders valid as OpenGL ES after the layer
+
+--- 4. a real OpenGL ES compiler (Mesa's) through the layer, on every shader
+strict (no whole-number-to-decimal extension, as on ANGLE):
+compiler: 3.3.0 (Core Profile) on OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 | llvmpipe (LLVM 20.1.2, 128 bits); shader extensions switched on by the layer: GL_EXT_clip_cull_distance 
+shaders: 2408; taken: 2406; refused: 2 (vertex 0, fragment 2)
+     2  #:#(#): error: image/sampler variables may only be declared as function parameters or uniform-qualified global variables   [first: s01557.frag]
+     2  #:#(#): error: opaque variables must be declared uniform   [first: s01557.frag]
+RESULT mesa strict: 2406 of 2408 shaders taken
+with the extension GL_EXT_shader_implicit_conversions, where the device has it:
+compiler: 3.3.0 (Core Profile) on OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 | llvmpipe (LLVM 20.1.2, 128 bits); shader extensions switched on by the layer: GL_EXT_clip_cull_distance GL_EXT_shader_implicit_conversions 
+shaders: 2408; taken: 2406; refused: 2 (vertex 0, fragment 2)
+     2  #:#(#): error: image/sampler variables may only be declared as function parameters or uniform-qualified global variables   [first: s01557.frag]
+     2  #:#(#): error: opaque variables must be declared uniform   [first: s01557.frag]
+RESULT mesa with implicit conversions: 2406 of 2408 shaders taken
