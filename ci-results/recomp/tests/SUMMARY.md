@@ -2,8 +2,8 @@
 
 | recompiled for | programs | identical output | bytes compared | x86 instructions translated | originals run by |
 |---|---|---|---|---|---|
-| linux-arm64 (aarch64) | 90 | 90 | 597954 | 868928 | native, wine |
-| linux-x86_64 (x86_64) | 90 | 90 | 597954 | 868928 | native, wine |
+| linux-arm64 (aarch64) | 90 | 90 | 597954 | 868928 | native |
+| linux-x86_64 (x86_64) | 90 | 90 | 597954 | 868928 | native |
 
 ## Matrix
 
