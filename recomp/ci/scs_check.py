@@ -50,7 +50,9 @@ def check(path):
             if flags & 8:                                    # stored encrypted: only the game can read it; here only "it is there"
                 locked += 1
                 continue
-            if flags & 2:
+            if flags & 2 and zsize == 0 and size == 0:        # an empty file or an empty folder listing: nothing stored
+                packed += 1
+            elif flags & 2:
                 packed += 1
                 try:
                     raw = zlib.decompress(raw)
