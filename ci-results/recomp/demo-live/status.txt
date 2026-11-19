@@ -1,10 +1,9 @@
-ANDROID session second: 801 of 1800; app running: yes; screenshots published: 36
+ANDROID session second: 823 of 1800; app running: yes; screenshots published: 37
 commands taken so far: 67
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 543: done: tap 646 685
 second 555: done: wait 12
 second 615: done: wait 60
 second 751: done: tap 56 34
@@ -12,6 +11,7 @@ second 755: done: wait 4
 second 755: done: tap 1236 518
 second 770: done: wait 15
 second 770: done: hold 1197 637 70000
+second 805: done: wait 35
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_FRAMES 1
@@ -101,10 +101,10 @@ RECOMP_FRAMES 3000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-28.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -121,8 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:02.234 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:02.234 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] time of the presenting thread over the last 100 frames (129.2 s): 94.9% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (357737 calls), 4.8% in the program's own tran
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 3000: sampled pixels that are not black: 222 of 256 in the OSMesa buffer, 222 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 517, pipeline binds 144313, render passes begun 42531, draws issued 438881, failed calls 0
 [audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
@@ -135,6 +133,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.030, average level 0.0073 (1.0 is full scale), played through AAudio
 [audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0067 (1.0 is full scale), played through AAudio
 [audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.113, average level 0.0200 (1.0 is full scale), played through AAudio
+[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.176, average level 0.0578 (1.0 is full scale), played through AAudio
+[audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0680 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      21 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
