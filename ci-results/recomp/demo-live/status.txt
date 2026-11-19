@@ -1,17 +1,17 @@
-ANDROID session second: 492 of 1800; app running: yes; screenshots published: 22
+ANDROID session second: 514 of 1800; app running: yes; screenshots published: 23
 commands taken so far: 58
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 379: done: wait 6
-second 379: done: tap 700 467
-second 459: done: wait 80
-second 459: done: tap 640 683
 second 471: done: wait 12
 second 471: done: tap 646 685
 second 483: done: wait 12
 second 483: done: tap 640 683
+second 495: done: wait 12
+second 495: done: tap 646 685
+second 507: done: wait 12
+second 507: done: tap 640 683
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -101,10 +101,10 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-48.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
 12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- the game's log, last lines
@@ -121,9 +121,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:47.233 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:50.887 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0154 (1.0 is full scale), played through AAudio
-[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0229 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (3.5 per second over the last 100; the program's clock runs at 0.18 of real time)
 [gl] time of the presenting thread over the last 100 frames (28.8 s): 93.6% inside the graphics functions (100 calls), 1.0% inside other Windows functions, waiting included (280063 calls), 5.4% in the program's own trans
 [audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0723 (1.0 is full scale), played through AAudio
 Mesa: 39 similar GL_INVALID_ENUM errors
@@ -135,6 +132,9 @@ Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_
 [audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0320 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2700 (2.4 per second over the last 100; the program's clock runs at 0.22 of real time)
 [gl] time of the presenting thread over the last 100 frames (42.1 s): 82.0% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (341985 calls), 17.7% in the program's own tran
+[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.146, average level 0.0288 (1.0 is full scale), played through AAudio
+[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.252, average level 0.0280 (1.0 is full scale), played through AAudio
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.229, average level 0.0439 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
