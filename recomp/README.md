@@ -308,7 +308,8 @@ Limites, sem enfeite:
   é o trabalho da GPU; quanto ela leva não foi medido.
 - A imagem pronta ainda é lida de volta e copiada para a janela pela CPU (`show()` em
   `android/game/main.c`): 0,1 s a cada 100 quadros no CI.
-- Faltam na camada: `noperspective`, `glGetTexImage`, `glTexImage1D`. O jogo não usou nenhum na sessão 37.
+- Faltam na camada: `noperspective`, `glGetTexImage`, `glTexImage1D`. Nenhum dos 2.408 shaders usa
+  `noperspective`; se o jogo chama as outras duas não foi medido.
 - O manifesto do app ainda declara Vulkan 1.3 como obrigatório, embora o caminho padrão não use mais.
 
 ### Driver do sistema e Xclipse (caminho Mesa/zink)
