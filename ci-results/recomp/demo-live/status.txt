@@ -1,4 +1,4 @@
-ANDROID session second: 1295 of 1800; app running: yes; screenshots published: 61
+ANDROID session second: 1317 of 1800; app running: yes; screenshots published: 62
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -57,11 +57,11 @@ RECOMP_FRAMES 4500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
 20.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -71,7 +71,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (52.8 s): 95.0% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (354148 calls), 4.5% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 2.2 s of 52.8 s (4%: the rest of the time it waited), all threads of the process 180.6 s (3.42 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 50.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 7.45 5.89 4.42; memory in MB: total 15941, used 3506, free 179, file cache 12672, available 12435
+--- the whole machine: processors 4, load 6.54 5.78 4.41; memory in MB: total 15941, used 3504, free 182, file cache 12672, available 12437
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -94,8 +94,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:19.195 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:19.195 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0077 (1.0 is full scale), played through AAudio
-[audio] 1230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0077 (1.0 is full scale), played through AAudio
 [audio] 1240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0077 (1.0 is full scale), played through AAudio
 [audio] 1250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0076 (1.0 is full scale), played through AAudio
 [audio] 1260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0076 (1.0 is full scale), played through AAudio
@@ -108,5 +106,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 4500: sampled pixels that are not black: 163 of 256 in the frame shown before, 164 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x405 read buffer 0x405 double-buffered 1;
 [audio] 1280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0076 (1.0 is full scale), played through AAudio
 [audio] 1290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 1300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0076 (1.0 is full scale), played through AAudio
+[audio] 1310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0075 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
