@@ -1,38 +1,66 @@
-ANDROID session second: 3 of 1800; app running: yes; screenshots published: 0
+ANDROID session second: 14 of 1800; app running: yes; screenshots published: 1
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
 --- app (logcat)
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
-RECOMP_ENV MESA_DEBUG=1
-RECOMP_ENV RECOMP_VK_LOG=8
-RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_ENV RECOMP_PROFILE=1
 RECOMP_ENV RECOMP_GFX=gles
 RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x0000 name=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)
+RECOMP_GFX way=gles
+RECOMP_FRAMES 1
 --- OpenGL
---- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
+[gl] OpenGL on the host: 3.3.0 (Core Profile) on OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc.
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+--- OpenGL ES of the device (when the app draws that way): 19 lines; the first ones
+[gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
+[gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
+[gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
+[gl] OpenGL ES 3.2, 170 extensions; used here: S3TC 1, S3TC sRGB 1, RGTC 1, anisotropic filter 1, clip distances 1, BGRA read 1, depth clamp 1, sRGB write switch 1, 16-bit textures 1, timer queries 1, border clamp 1
+[gl] OpenGL ES: a framebuffer of the program is not usable here (status 0x8cd6)
+[gl] OpenGL ES: a framebuffer of the program is not usable here (status 0x8cd6)
+[gl] OpenGL ES: a framebuffer of the program is not usable here (status 0x8cd6)
+[gl] OpenGL ES: shader 1 of 3 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 2 of 4 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 3 of 5 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 4 of 6 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 5 of 7 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 6 of 8 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 7 of 9 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 8 of 10 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 9 of 11 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 10 of 12 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 11 of 13 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] OpenGL ES: shader 12 of 14 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 'sampler3D' : Illegal use of reserved word|ERROR: 0:4: 'sampler3D' : syntax error|
+[gl] extensions: 13
+[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-72.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.44 1.49 0.72; memory in MB: total 15941, used 1842, free 293, file cache 14206, available 14099
+--- the whole machine: processors 4, load 2.22 1.47 0.73; memory in MB: total 15941, used 1961, free 179, file cache 14207, available 13980
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -42,33 +70,33 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:03.637 : Euro Truck Simulator 2 init ver.1.40.4.8 (rev. a1bf31efc68d)
-00:00:03.637 : Render device override: gl
-00:00:03.637 : [gfx] Selected rendering device: gl
-00:00:03.638 : [gfx] NVAPI not detected. (-2)
-00:00:03.638 : [gfx] AGS not detected. (6)
-00:00:03.656 : <ERROR> [gl] Failed to resolve wglGetPixelFormatAttribfvARB
-00:00:03.656 : [gl] WGL extensions: WGL_ARB_extensions_string WGL_EXT_extensions_string WGL_ARB_create_context WGL_ARB_create_context_profile WGL_ARB_pixel_format WGL_EXT_swap_control
-00:00:03.657 : [net]  LOG INFO: Started
-00:00:03.658 : Setting UI reference mode to: 1440x900...
-00:00:03.658 : [gfx] Using the GDI display backend
-00:00:03.661 : [gl] SetPixelFormat: OK (#1, color 32 bits, depth 24 bits).
-00:00:03.661 : [gl] wglCreateContextAttribs: OK
+00:00:13.460 : <ERROR> [gl] ERROR: 0:2: '
+00:00:13.460 : <ERROR> [gl] ' : #version directive must occur on the first line of the shader
+00:00:13.460 : <ERROR> [gl] WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported
+00:00:13.460 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : Illegal use of reserved word
+00:00:13.460 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : syntax error
+00:00:13.460 : <ERROR> [gl] Failed to compile shader '/effect/generic/_shd/05aa497601d7262302912b70530db856.glsl.fso', details follow:
+00:00:13.460 : <ERROR> [gl] ERROR: 0:2: '
+00:00:13.460 : <ERROR> [gl] ' : #version directive must occur on the first line of the shader
+00:00:13.460 : <ERROR> [gl] WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported
+00:00:13.461 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : Illegal use of reserved word
+00:00:13.461 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : syntax error
+00:00:13.461 : <ERROR> [gfx] Failed to create pipeline setup for (/material/ui/cursor_pointer.mat - ui)
 --- runtime, last lines
-[recomp] calls into recompiled libraries: 181 functions bound, 0 not found
-[recomp] library fmod: start routine answered 1
-[recomp] library fmodstudio: start routine answered 1
-[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
-
-[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
-Do you want to stop the program?
-You can also choose [Cancel] to suppress further warnings.
-[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
-
-[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
-Do you want to stop the program?
-You can also choose [Cancel] to suppress further warnings.
-[message-box] Message: Warning: Failed to create cursor.
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
+[gl] OpenGL ES: a framebuffer of the program is not usable here (status 0x8cd6)
+[gl] OpenGL ES: shader 1 of 3 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 
+[gl] OpenGL ES: shader 2 of 4 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4
+[gl] OpenGL ES: shader 3 of 5 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 
+[gl] OpenGL ES: shader 4 of 6 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4
+[gl] OpenGL ES: shader 5 of 7 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 
+[gl] OpenGL ES: shader 6 of 8 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4
+[gl] OpenGL ES: shader 7 of 9 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4: 
+[gl] OpenGL ES: shader 8 of 10 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:
+[gl] OpenGL ES: shader 9 of 11 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4:
+[gl] OpenGL ES: shader 10 of 12 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0
+[gl] OpenGL ES: shader 11 of 13 (vertex) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0:4
+[gl] OpenGL ES: shader 12 of 14 (fragment) does not compile: ERROR: 0:2: '|' : #version directive must occur on the first line of the shader|WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported|ERROR: 0
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
