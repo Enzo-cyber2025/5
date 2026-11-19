@@ -1,20 +1,18 @@
-ANDROID session second: 1806 of 1800; app running: yes; screenshots published: 82
-commands taken so far: 75
+ANDROID session second: 6 of 1800; app running: yes; screenshots published: 0
+commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 770: done: hold 1197 637 70000
-second 805: done: wait 35
-second 840: done: wait 35
-second 931: done: hold 1197 637 90000
-second 976: done: wait 45
-second 1021: done: wait 45
-second 1021: done: hold 1040 637 12000
-second 1041: done: wait 20
 --- app (logcat)
---------- beginning of main
-RECOMP_FRAMES 3500
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
+RECOMP_ENV RECOMP_PROFILE=1
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_FRAMES 1
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -31,116 +29,105 @@ RECOMP_FRAMES 3500
 [vk] pixel format 57 is sent to the driver as 43
 [vk] device extensions: 77
 [vk] hidden from Mesa: VK_EXT_extended_dynamic_state
-[vk] vkCmdBeginRendering(0x4c905e48, 0x2, 0x400, 0, 0xfe0fbbbc)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x2, 0x400, 0, 0xfe0f4fec)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x4, 0x300, 0x20, 0x4)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x2, 0x400, 0x560089fc, 0x3a56c8c4)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x2, 0x400, 0, 0x260e8fec)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x4, 0x300, 0x20, 0x3a56c8c4)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x4, 0x300, 0x8, 0x25)
 [vk] pipeline 1 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x1e0605e0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x6605ea70, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x4f0fc1c8)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x4, 0x300, 0x8, 0x25)
-[vk] vkCmdBindPipeline(0, 0x1e0605e0, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBindPipeline(0, 0x6605ea70, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDrawIndexed(0x3, 0x1, 0, 0x1, 0)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x4, 0x300, 0, 0x25)
 [vk] pipeline 2 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x1e0636a0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x66061b30, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x4f0fc1c8)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x1e0636a0, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x66061b30, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x4f0fc1c8)
-[vk] vkCmdBeginRendering(0x4c905e48, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x1e0636a0, 0, 0, 0)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
+[vk] vkCmdBeginRendering(0x1f908e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x66061b30, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x4f0fc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
 [vk] pipeline 3 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x1e067fc0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x66062760, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x4f0fc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
 [vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 6, failed calls 0
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 12, draws issued 6, failed calls 0
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
-[vk] pipeline 4 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x1e066760, 0, 0, 0)
-[vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 64.0 depth 0.00..1.00
-[vk] vkCmdSetScissor: 1, first 0 0 256 64
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x9df9f18)
-[vk] pipeline 5 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x1e071200, 0, 0, 0)
-[vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 256.0 depth 0.00..1.00
-[vk] vkCmdSetScissor: 1, first 0 0 256 256
-[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0x9df96a8)
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0x9df9c38)
-[vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 97 depth 130 stencil 130] 
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
-[vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
-[vk] so far: pipelines created 541, pipeline binds 302236, render passes begun 56633, draws issued 1079029, failed calls 0
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 --- OpenGL frames
-[gl] frame 3000: sampled pixels that are not black: 222 of 256 in the OSMesa buffer, 222 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 209 of 256
-[gl] frame 3500: sampled pixels that are not black: 222 of 256 in the OSMesa buffer, 222 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 213 of 256
-[gl] frames presented: 3500 (0.7 per second over the last 100; the program's clock runs at 0.06 of real time)
-[gl] frames presented: 3600 (0.7 per second over the last 100; the program's clock runs at 0.06 of real time)
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
-24.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+80.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+--- where the time goes (the app's own measurements, last lines)
+--- the whole machine: processors 4, load 2.48 1.38 0.60; memory in MB: total 15941, used 1961, free 347, file cache 14046, available 13980
+--- busiest processes of the Android system (processor use, name)
+ 0.0 zygote64
+ 0.0 webview_zygote
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 system_server
+ 0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 0.0 media.metrics diametrics
+ 0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:21.536 : Sector force finished.
-00:03:21.603 : [actor] Initialized at [2772.2;43.2;-1293.0]
-00:03:21.609 : Sector force started.
-00:03:21.830 : Sector force finished.
-00:03:45.842 : Incompatible save game loaded.
-00:03:45.870 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
-00:03:47.232 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
-00:03:47.233 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
-00:03:47.233 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:50.887 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
-00:04:02.234 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:04:02.234 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:00:03.755 : [disp] Detected color modes:
+00:00:03.755 : [disp] Mode 0 - SDR
+00:00:03.755 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:03.755 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:04.083 : [sound] Available drivers: #1
+00:00:04.083 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
+00:00:04.372 : [sound] Selecting default audio driver (0).
+00:00:04.394 : [Tobii] Tobii GameIntegration API unavailable
+00:00:04.587 : <ERROR> Unable to create readme.rtf link in the documents folder
+00:00:04.657 : dispatch
+00:00:05.863 : exit
+00:00:06.392 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[audio] 1670 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1680 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1690 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1700 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1710 s of sound from the program so far, 0.2 s of gaps; last 10 s: peak level 0.031, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1720 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1730 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.030, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1740 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1750 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1760 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1770 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.028, average level 0.0065 (1.0 is full scale), played through AAudio
-[audio] 1780 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1790 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 1800 s of sound from the program so far, 0.3 s of gaps; last 10 s: peak level 0.027, average level 0.0067 (1.0 is full scale), played through AAudio
+[vk] vkCmdBindPipeline(0, 0x66062760, 0, 0, 0)
+[vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
+[vk] vkCmdSetScissor: 1, first 0 0 1280 720
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x30bf41c8)
+[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,10
+[vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
+[gl] frame 0: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 11, draws issued 6, failed calls 0
+[gl] frames presented: 1
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 12, draws issued 6, failed calls 0
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the OSMesa buffer, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL err
+[vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-      1 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 D vulkan  : searching for layers in '/data/app/~~fvDIwTMz07ZIB0gyg5G25A==/dev.recomp.ets2-H-BBjZYEOvL9UMT0cdbO6w==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~fvDIwTMz07ZIB0gyg5G25A==/dev.recomp.ets2-H-BBjZYEOvL9UMT0cdbO6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #06 pc 0000000000c2d024  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::start_hidl()+1048) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #07 pc 0000000000c2c098  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::Start()+224) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #08 pc 0000000000c183f8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #09 pc 0000000000c18158  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (Buil
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #10 pc 0000000000c19678  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, s
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #11 pc 0000000000c19998  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(blueto
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #12 pc 0000000000bb8564  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+236) (BuildId: c919fa58d30a78fdb53015f13bd534d
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #13 pc 0000000000c1b588  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+596) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #14 pc 0000000000c1c10c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+176) (BuildId: c919fa58d30a78f
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #15 pc 0000000000c1c294  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_str
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #16 pc 00000000000cb6a8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+208) (BuildId: 8bd98d931a32d13659267d7d53286e73)
-11-19 18:25:38.558  5582  5582 F DEBUG   :       #17 pc 000000000006821c  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: 8bd98d931a32d13659267d7d53286e73)
