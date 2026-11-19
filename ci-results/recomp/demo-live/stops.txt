@@ -1,0 +1,166 @@
+=== stop 1, session second 978
+--- last input commands
+second 756: done: wait 35
+second 756: done: hold 1197 637 90000
+second 801: done: wait 45
+second 846: done: wait 45
+second 846: done: hold 1040 637 12000
+second 866: done: wait 20
+--- the report
+[recomp] fatal: the program raised a Windows exception (code 0xc0000025, 0 parameters, first 0) at 0x1401b0d10: exception unwinding is not implemented
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x1401b0cc0
+[stack] 0x1401a3ef0
+[stack] 0x140267630
+[stack] 0x1402669e0
+[stack] 0x140251900
+[stack] 0x140264d60
+[stack] 0x1403af180
+[stack] 0x1403aaae0
+[stack] 0x14030dc60
+[stack] 0x140127640
+[stack] 0x1410ca654
+[reg] rax=0 rcx=0xc0000025 rdx=0x1 rbx=0x1412e6688
+[reg] rsp=0xf9a16ffff668 rbp=0x1412e6718 rsi=0x1412e6740 rdi=0xb3
+[reg] r8=0 r9=0 r10=0xf9a2b4cc4e80 r11=0xf9a234cb3120
+[reg] r12=0xf9a294b409a0 r13=0xf9a3c4b588e0 r14=0x3 r15=0xf9a3c4bdd060
+[gstack] +0 0x1401b0d10
+[gstack] +0x40 0x1401a4223
+[gstack] +0x70 0x140132f7c
+[gstack] +0x80 0x1401a30d8
+[gstack] +0xc0 0x140267666
+[gstack] +0xd0 0x140132f7c
+[gstack] +0x110 0x1402674bb
+[gstack] +0x290 0x140251cf4
+[gstack] +0x2e0 0x14026d191
+[gstack] +0x3c0 0x140264f22
+[gstack] +0x450 0x1403af5cd
+[gstack] +0x570 0x1403aabb9
+[gstack] +0x5a0 0x14030e1d4
+[gstack] +0x5e0 0x140173f80
+[gstack] +0x5f0 0x140173f31
+[gstack] +0x620 0x140131900
+[gstack] +0x690 0x14012fc73
+[gstack] +0x6d0 0x140cf1310
+[gstack] +0x700 0x140296bf6
+[gstack] +0x760 0x140127765
+[gstack] +0x7b0 0x1410ca75a
+[recomp] Windows API calls so far: 137473713. Last 256:
+
+[recomp] fatal: the program raised a Windows exception (code 0xc0000025, 0 parameters, first 0) at 0x1401b0d10: exception unwinding is not implemented
+[recomp] crash: signal 11 (invalid memory access), bad address 0x14142b8e8, in translated function 0x140d19fc0 (+0x81c host bytes)
+[host] fault code 1 (nothing is mapped at that address)
+[host] pc 0xf9a19962fcd8: libets2.so+0x63decd8 = translated function 0x140d19fc0 +0x81c host bytes   [f_140d19fc0+0x81c]
+[host] return address 0xf9a19962fcb0: libets2.so+0x63decb0 = translated function 0x140d19fc0 +0x7f4 host bytes   [f_140d19fc0+0x7f4]
+[host] x0=0x4071c2040 x1=0xf9a4e3c139d0 x2=0 x3=0 x4=0 x5=0
+[host] instructions around pc: 54000a81 9101414b >c8dffd61< 91090b4b 9100c10c
+[host] caller 0xf9a19613b438: libets2.so+0x2eea438 = translated function 0x1401bf3b0 +0x250 host bytes   [f_1401bf3b0+0x250]
+[host] caller 0xf9a19a789ce0: libets2.so+0x7538ce0 = translated function 0x141151074 +0x164 host bytes   [f_141151074+0x164]
+[host] caller 0xf9a19abaf308: libets2.so+0x795e308   [rt_guest_call+0x104]
+[host] caller 0xf9a19abba9a8: libets2.so+0x79699a8   [xthread_main+0x8c]
+[host] caller 0xf9a4c37116ac: libc.so+0xcb6ac[app] the game ended with code -1073741819
+
+[host] caller 0xf9a4c36ae220: libc.so+0x68220
+[host] caller 0x0: not inside a loaded library
+[recomp] Windows API calls so far: 137473742. Last 256:
+[recomp] call stack, innermost first (addresses in the original executable):
+[stack] 0x140d19fc0
+[stack] 0x1401bf3b0
+[stack] 0x141151074
+[reg] rax=0x102 rcx=0x1 rdx=0xf9a37487cc50 rbx=0xf9a29483eb00
+[reg] rsp=0xf9a0bf9ffd30 rbp=0xf9a2b482c4d0 rsi=0x20c49ba5e353f7cf rdi=0x7fffffffc720e8cc
+[reg] r8=0 r9=0xea60 r10=0x1 r11=0
+[reg] r12=0 r13=0xf9a2b482c4c0 r14=0 r15=0xf9a2b482c530
+[gstack] +0x68 0x1410e028b
+[gstack] +0xc8 0x1401bf412
+[gstack] +0xf8 0x1411510c4
+--- last Windows calls before it (newest last)
+[tail] KERNEL32.dll!ReleaseSRWLockExclusive
+[tail] KERNEL32.dll!HeapFree
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!RaiseException
+[tail] WS2_32.dll!WSAResetEvent
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!AcquireSRWLockExclusive
+[tail] KERNEL32.dll!QueryPerformanceCounter
+[tail] KERNEL32.dll!ReleaseSRWLockExclusive
+[tail] WS2_32.dll!WSAWaitForMultipleEvents
+[tail] WS2_32.dll!WSAResetEvent
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!AcquireSRWLockExclusive
+[tail] KERNEL32.dll!QueryPerformanceCounter
+[tail] KERNEL32.dll!ReleaseSRWLockExclusive
+[tail] WS2_32.dll!WSAWaitForMultipleEvents
+[tail] WS2_32.dll!WSAResetEvent
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!AcquireSRWLockExclusive
+[tail] KERNEL32.dll!QueryPerformanceCounter
+[tail] KERNEL32.dll!ReleaseSRWLockExclusive
+[tail] WS2_32.dll!WSAWaitForMultipleEvents
+[tail] WS2_32.dll!WSAResetEvent
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!AcquireSRWLockExclusive
+[tail] KERNEL32.dll!QueryPerformanceCounter
+[tail] KERNEL32.dll!ReleaseSRWLockExclusive
+[tail] WS2_32.dll!WSAWaitForMultipleEvents
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!Sleep
+[tail] KERNEL32.dll!QueryPerformanceCounter
+[tail] KERNEL32.dll!QueryPerformanceFrequency
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!EnterCriticalSection
+[tail] KERNEL32.dll!LeaveCriticalSection
+[tail] KERNEL32.dll!QueryPerformanceCounter
+[tail] KERNEL32.dll!QueryPerformanceFrequency
+[tail] KERNEL32.dll!Sleep
+--- runtime log right before it
+[gl] processor time over the same 100 frames: this thread 1.9 s of 6.7 s (29%: the rest of the time it waited), all threads of the process 5.6 s (0.84 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 0.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 4.2 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (6.7 s): 72.5% inside the graphics functions (100 calls), 1.7% inside other Windows functions, waiting included (694997 calls), 25.8% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.0 s of 6.7 s (29%: the rest of the time it waited), all threads of the process 5.6 s (0.85 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 0.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 4.2 s handing it to the window, 0.0 s saving screenshots
+[gl] time of the presenting thread over the last 100 frames (6.7 s): 72.5% inside the graphics functions (100 calls), 1.7% inside other Windows functions, waiting included (702860 calls), 25.7% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.0 s of 6.7 s (29%: the rest of the time it waited), all threads of the process 5.7 s (0.85 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 0.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 4.1 s handing it to the window, 0.0 s saving screenshots
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] time of the presenting thread over the last 100 frames (6.7 s): 72.3% inside the graphics functions (100 calls), 1.9% inside other Windows functions, waiting included (708882 calls), 25.8% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.0 s of 6.7 s (29%: the rest of the time it waited), all threads of the process 5.6 s (0.85 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 0.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 4.2 s handing it to the window, 0.0 s saving screenshots
+--- the game's log, last lines
+00:00:47.195 : <ERROR> [gfx] Failed to create pipeline setup for (/material/ui/cursor_pointer.mat - ui)
+00:00:47.259 : <ERROR> [gl] Failed to compile shader '/effect/generic/_shd/15ecadf18c81950bbb0982faaa35c967.glsl.vso', details follow:
+00:00:47.259 : <ERROR> [gl] ERROR: 0:2: '
+00:00:47.259 : <ERROR> [gl] ' : #version directive must occur on the first line of the shader
+00:00:47.259 : <ERROR> [gl] WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported
+00:00:47.259 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : Illegal use of reserved word
+00:00:47.259 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : syntax error
+00:00:47.259 : <ERROR> [gl] Failed to compile shader '/effect/generic/_shd/05aa497601d7262302912b70530db856.glsl.fso', details follow:
+00:00:47.259 : <ERROR> [gl] ERROR: 0:2: '
+00:00:47.259 : <ERROR> [gl] ' : #version directive must occur on the first line of the shader
+00:00:47.259 : <ERROR> [gl] WARNING: 0:3: 'GL_EXT_clip_cull_distance' : extension is not supported
+00:00:47.259 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : Illegal use of reserved word
+00:00:47.259 : <ERROR> [gl] ERROR: 0:4: 'sampler3D' : syntax error
+********** The log file exceeded its limit size, truncated.
+
