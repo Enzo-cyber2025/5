@@ -1,17 +1,17 @@
-ANDROID session second: 441 of 1800; app running: yes; screenshots published: 20
+ANDROID session second: 464 of 1800; app running: yes; screenshots published: 21
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 359: done: wait 60
-second 359: done: tap 640 467
 second 364: done: wait 5
 second 364: done: tap 817 365
 second 368: done: wait 4
 second 368: done: tap 640 682
 second 374: done: wait 6
 second 375: done: tap 700 467
+second 455: done: wait 80
+second 455: done: tap 640 683
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -95,15 +95,15 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the OSMesa buffer, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
-[gl] frames presented: 2400 (4.0 per second over the last 100; the program's clock runs at 0.36 of real time)
 [gl] frames presented: 2500 (4.8 per second over the last 100; the program's clock runs at 0.40 of real time)
+[gl] frames presented: 2600 (3.3 per second over the last 100; the program's clock runs at 0.24 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
 96.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -112,21 +112,19 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (20.8 s): 97.0% inside the graphics functions (100 calls), 0.7% inside other Windows functions, waiting included (168661 calls), 2.3% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.6 s of 20.8 s (3%: the rest of the time it waited), all threads of the process 69.1 s (3.32 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 20.1 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.27 4.11 2.20; memory in MB: total 15941, used 3125, free 131, file cache 13099, available 12815
+[gl] time of the presenting thread over the last 100 frames (30.7 s): 94.1% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (281295 calls), 4.9% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 1.5 s of 30.7 s (5%: the rest of the time it waited), all threads of the process 88.8 s (2.89 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 28.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.58 4.05 2.23; memory in MB: total 15941, used 3527, free 190, file cache 12642, available 12414
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:50.859 : Road network navigation caching started.
-00:02:51.697 : Garage update started.
 00:02:51.700 : Garage update finished.
 00:02:51.703 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 00:03:19.388 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
@@ -137,26 +135,31 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:19.616 : [actor] Initialized at [2657.0;44.0;-1730.7]
 00:03:19.624 : Sector force started.
 00:03:19.822 : Sector force finished.
+00:03:45.770 : Incompatible save game loaded.
+00:03:45.805 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] processor time over the same 100 frames: this thread 2.3 s of 25.1 s (9%: the rest of the time it waited), all threads of the process 74.1 s (2.95 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 21.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1008 (1.0 is full scale), played through AAudio
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0866 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2500 (4.8 per second over the last 100; the program's clock runs at 0.40 of real time)
-[gl] time of the presenting thread over the last 100 frames (20.8 s): 97.0% inside the graphics functions (100 calls), 0.7% inside other Windows functions, waiting included (168661 calls), 2.3% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 0.6 s of 20.8 s (3%: the rest of the time it waited), all threads of the process 69.1 s (3.32 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 20.1 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 2500: sampled pixels that are not black: 128 of 256 in the OSMesa buffer, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Ope
 [vk] so far: pipelines created 40, pipeline binds 55109, render passes begun 30359, draws issued 93974, failed calls 0
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 [audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0202 (1.0 is full scale), played through AAudio
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0154 (1.0 is full scale), played through AAudio
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0228 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2600 (3.3 per second over the last 100; the program's clock runs at 0.24 of real time)
+[gl] time of the presenting thread over the last 100 frames (30.7 s): 94.1% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (281295 calls), 4.9% in the program's own trans
+[gl] processor time over the same 100 frames: this thread 1.5 s of 30.7 s (5%: the rest of the time it waited), all threads of the process 88.8 s (2.89 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 28.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0721 (1.0 is full scale), played through AAudio
+Mesa: 39 similar GL_INVALID_ENUM errors
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-      1 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+      2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+      1 E Mesa    : 39 similar GL_INVALID_ENUM errors
       1 D vulkan  : searching for layers in '/data/app/~~fvDIwTMz07ZIB0gyg5G25A==/dev.recomp.ets2-H-BBjZYEOvL9UMT0cdbO6w==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~fvDIwTMz07ZIB0gyg5G25A==/dev.recomp.ets2-H-BBjZYEOvL9UMT0cdbO6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
