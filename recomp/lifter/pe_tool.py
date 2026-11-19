@@ -71,19 +71,21 @@ def strip(src, ranges, dst):
     pe = struct.unpack_from("<I", d, 0x3C)[0]
     nsec, opt_size = struct.unpack_from("<H", d, pe + 6)[0], struct.unpack_from("<H", d, pe + 20)[0]
     so = pe + 24 + opt_size
-    code = left = 0
+    code = left = pad = 0
     for i in range(nsec):
         vsize, va, raw_size, raw_off = struct.unpack_from("<IIII", d, so + 8)
         if struct.unpack_from("<I", d, so + 36)[0] & 0x20000000:
             m = min(raw_size, vsize) if vsize else raw_size
             code += m
             left += m - d[raw_off:raw_off + m].count(0)
+            pad += d[raw_off:raw_off + m].count(0xCC)
         so += 40
     notes = os.path.join(os.path.dirname(os.path.abspath(ranges)), "tables.txt")
     if os.path.exists(notes):
         print("strip: " + open(notes).read().strip())
     open(dst, "wb").write(d)
     print("strip: %d instruction bytes blanked out of %d bytes of code sections; %d non-zero bytes stay there (tables, padding, bytes never reached as instructions)" % (n, code, left))
+    print("strip: of the %d bytes that stay, %d are the filler byte 0xCC that compilers put between functions; %d are other bytes (tables the program reads, and bytes no path of the program reaches as instructions)" % (left, pad, left - pad))
 
 
 if __name__ == "__main__":

@@ -59,7 +59,9 @@ if [ "${KEEP_CODE:-0}" != 1 ] && [ -f "$L/code_ranges.txt" ]; then
 fi
 LIBOBJS="$(libs_link_objects "$W" "$CF")"
 echo "recompiled libraries linked in: $(echo "$LIBOBJS" | grep -c 'table_')" | tee -a "$LOG"
-$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$BLOB\"" $LIBOBJS \
+# -DRT_WRAP_EXEC with --wrap: every mmap, mmap64 and mprotect call of this library goes through the check in
+# rt.c that refuses and counts requests for executable memory.
+$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$BLOB\"" -DRT_WRAP_EXEC -Wl,--wrap=mmap -Wl,--wrap=mmap64 -Wl,--wrap=mprotect $LIBOBJS \
   "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
   "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c \
   -Wl,-u,ANativeActivity_onCreate -Wl,-z,max-page-size=16384 -landroid -llog -lm -ldl \
@@ -106,6 +108,19 @@ fi
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$APK" "$W/aligned.apk" 2>&1 | tee -a "$LOG"
 "$BT/apksigner" verify "$APK" 2>&1 | head -3 | tee -a "$LOG"
 echo "package without the game data: $(stat -c %s "$APK") bytes" | tee -a "$LOG"
+# The finished package must hold no x86 machine code and nothing that can make code while running
+# (recomp/ci/nojit_static.py explains each check). A package that fails is not handed on.
+if [ "${KEEP_CODE:-0}" != 1 ]; then
+  ORIG="--orig $EXE:$L/code_ranges.txt"
+  for ent in $LIBS_LIST; do
+    d="$L/mods/${ent%%:*}"
+    [ -f "$d/moved.dll" ] && [ -f "$d/code_ranges.txt" ] && ORIG="$ORIG --orig $d/moved.dll:$d/code_ranges.txt"
+  done
+  t0=$(date +%s)
+  python3 "$TOP/recomp/ci/nojit_static.py" --pkg "$APK" $ORIG --out "$OUT/nojit-static.txt" > /dev/null; nj=$?
+  echo "check for x86 code and executable memory in the package: exit $nj in $(( $(date +%s) - t0 )) s; $(tail -n 1 "$OUT/nojit-static.txt" 2>/dev/null | cut -c1-200)" | tee -a "$LOG"
+  if [ "$nj" != 0 ]; then grep -A 12 '^RESULT' "$OUT/nojit-static.txt" | tee -a "$LOG"; rm -f "$APK"; exit 1; fi
+fi
 OUTD="$(dirname "$APK")"
 cp "$W/aligned.apk" "$OUTD/ets2-nodata-unsigned.apk"
 keytool -importkeystore -noprompt -srckeystore "$KS" -srcstorepass android -srckeypass android -srcalias recomp \

@@ -229,6 +229,14 @@ while :; do
       consumed=$avail; due=$((now + 6))
     fi
   fi
+  # every minute: the memory map of the game's process, for the report on executable memory (nojit_maps.py)
+  if [ $((now - ${last_maps:-0})) -ge 60 ] && alive; then
+    last_maps=$now
+    mp=$(A pidof "$PKG" < /dev/null | awk '{print $1}')
+    adb shell "cat /proc/$mp/maps" 2>/dev/null < /dev/null | tr -d '\r' > "$W/maps.one"
+    [ -s "$W/maps.one" ] || adb shell "run-as $PKG cat /proc/$mp/maps" 2>/dev/null < /dev/null | tr -d '\r' > "$W/maps.one"
+    { echo "@sample $((now - start))"; cat "$W/maps.one"; } >> "$W/maps.txt"
+  fi
   now=$(date +%s)
   if [ "$due" -gt 0 ] && [ "$now" -ge "$due" ]; then due=0; publish
   elif [ $((now - last_pub)) -ge 20 ]; then
@@ -249,6 +257,10 @@ kill "$EXEC" 2>/dev/null
   echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
 } >> "$LOG" 2>&1
 applog > "$W/recomp.full.log" 2>/dev/null
+python3 "$(dirname "$0")/nojit_maps.py" "$W/maps.txt" > "$OUT/nojit-runtime.txt" 2>&1 || true
+{ echo; echo "--- what the game's library wrote about executable memory and about where the time goes (first and last lines)"
+  grep -E "executable memory asked for" "$W/recomp.full.log" | sed -n '1p;$p' | cut -c1-300
+  grep -E "time of the presenting thread" "$W/recomp.full.log" | tail -n 12 | cut -c1-400; } >> "$OUT/nojit-runtime.txt" 2>&1
 grep -vE '^\[api\]|^\[tail\]' "$W/recomp.full.log" | cut -c1-1000 > "$W/recomp.short.log"
 if [ "$(wc -c < "$W/recomp.short.log")" -gt 160000 ]; then      # long session: the start and the end
   { head -c 90000 "$W/recomp.short.log"; printf '\n--- (middle left out) ---\n'; tail -c 70000 "$W/recomp.short.log"; } > "$OUT/recomp.log.txt"

@@ -202,7 +202,7 @@ static void mods_bind(void) {
  * table entry), read and written with a single load or store. An earlier version kept the address and the function
  * in two separate fields: a thread could then see the address written by one thread next to the function written by
  * another, and call the wrong function. */
-#define FCACHE 4096
+#define FCACHE 65536                 /* slots; the game has about 100,000 functions, a few thousand of them reached through pointers */
 static const RtFunc *g_fcache[FCACHE];
 static const RtFunc *func_entry(const RtFunc *tab, unsigned n, uint64_t addr) {
   unsigned lo = 0, hi = n;
@@ -213,7 +213,7 @@ static const RtFunc *func_entry(const RtFunc *tab, unsigned n, uint64_t addr) {
   return lo < n && tab[lo].addr == addr ? &tab[lo] : 0;
 }
 rt_fn rt_find(uint64_t addr) {
-  unsigned h = (unsigned)((addr * 0x9E3779B97F4A7C15ull) >> 52) & (FCACHE - 1);
+  unsigned h = (unsigned)((addr * 0x9E3779B97F4A7C15ull) >> 40) & (FCACHE - 1);
   const RtFunc *e = __atomic_load_n(&g_fcache[h], __ATOMIC_ACQUIRE);
   if (e && e->addr == addr) return e->fn;
   e = func_entry(rt_funcs, rt_nfuncs, addr);
@@ -247,6 +247,26 @@ void rt_api_tail(void) {
   }
 }
 
+/* Where the time of a thread goes (RECOMP_PROFILE=1): [0] inside the graphics functions (opengl32, gdi32: the
+ * OpenGL driver and everything under it), [1] inside the other Windows functions (waiting included), measured
+ * around each call the program makes out of its own code. What is left of the wall time is the program's own
+ * translated code. Read and cleared by the frame report in gl_host.c. */
+int rt_prof_on = -1;
+__thread uint64_t rt_prof_ns[2];
+__thread unsigned long rt_prof_calls[2];
+static __thread int t_prof_depth;
+static void prof_call(CPU *c, const RtImport *im, rt_fn fn) {
+  int cls = !(strncasecmp(im->dll, "opengl32", 8) == 0 || strncasecmp(im->dll, "gdi32", 5) == 0);
+  struct timespec a, b;
+  if (t_prof_depth++) { fn(c); t_prof_depth--; return; }          /* a call made from inside another one is already counted */
+  clock_gettime(CLOCK_MONOTONIC, &a);
+  fn(c);
+  clock_gettime(CLOCK_MONOTONIC, &b);
+  t_prof_depth--;
+  rt_prof_ns[cls] += (uint64_t)((int64_t)(b.tv_sec - a.tv_sec) * 1000000000ll + (b.tv_nsec - a.tv_nsec));
+  rt_prof_calls[cls]++;
+}
+
 void rt_import_call(CPU *c, unsigned idx) {
   unsigned m = idx >> 16, i = idx & 0xFFFF;
   if (g_bound[m] && g_bound[m][i]) { g_bound[m][i](c); return; }      /* a function of a recompiled library */
@@ -271,7 +291,37 @@ void rt_import_call(CPU *c, unsigned idx) {
     c->r[RSP] += 8;
     return;
   }
+  if (rt_prof_on) {
+    if (rt_prof_on < 0) rt_prof_on = getenv("RECOMP_PROFILE") != 0;
+    if (rt_prof_on) { prof_call(c, im, fn); return; }
+  }
   fn(c);
+}
+
+_Static_assert(sizeof(struct RtFuncEnt) == sizeof(RtFunc) && __builtin_offsetof(struct RtFuncEnt, fn) == __builtin_offsetof(RtFunc, fn), "RtFuncEnt is RtFunc");
+static const RtFunc *find_entry(uint64_t addr) {
+  const RtFunc *e = func_entry(rt_funcs, rt_nfuncs, addr);
+  for (unsigned m = 1; !e && m < RT_MAX_MODS; m++)
+    if (g_mod[m] && addr - g_mod[m]->base < g_mod[m]->size) e = func_entry(g_mod[m]->funcs, g_mod[m]->nfuncs, addr);
+  return e && e->fn ? e : 0;
+}
+void rt_call_miss(CPU *c, uint64_t target, const struct RtFuncEnt **site) {
+  uint64_t k = target - RT_IMPORT_BASE;
+  if (!(k < ((uint64_t)RT_MAX_MODS << 16) * RT_IMPORT_STEP && imp_at((unsigned)(k / RT_IMPORT_STEP)))) {
+    unsigned h = (unsigned)((target * 0x9E3779B97F4A7C15ull) >> 40) & (FCACHE - 1);
+    const RtFunc *e = __atomic_load_n(&g_fcache[h], __ATOMIC_ACQUIRE);
+    if (!e || e->addr != target) {
+      e = find_entry(target);
+      if (e) __atomic_store_n(&g_fcache[h], e, __ATOMIC_RELEASE);
+    }
+    if (e) { __atomic_store_n(site, (const struct RtFuncEnt *)e, __ATOMIC_RELEASE); e->fn(c); return; }
+  }
+  rt_call(c, target);
+}
+
+void rt_local_check(CPU *c, uint64_t fn, int same) {
+  (void)c;
+  if (!same) rt_fatal("register check: in function %#llx a register kept in a local variable was changed and not written back", (unsigned long long)fn);
 }
 
 void rt_call(CPU *c, uint64_t target) {
@@ -422,9 +472,38 @@ void rt_protect_image_readonly(int exec) {
     if (!(fl & 0x20000000)) continue;
     uint64_t a = (g_map_base + va) & ~(uint64_t)(pg - 1);
     uint64_t e = (g_map_base + va + (vsize > rawsz ? vsize : rawsz) + pg - 1) & ~(uint64_t)(pg - 1);
-    mprotect((void *)a, e - a, PROT_READ | PROT_EXEC);
+#if defined(__x86_64__)
+    mprotect((void *)a, e - a, PROT_READ | PROT_EXEC);     /* comparison tools only: they run the original code on an x86 machine */
+#else
+    rt_fatal("this build cannot make memory executable");
+#endif
   }
 }
+
+/* ---- no executable memory ----
+ * A program that translated code while running would have to ask the system for memory it can execute. The
+ * Android build links this library with --wrap for mmap, mmap64 and mprotect (RT_WRAP_EXEC): every such call
+ * made by any code in the library, the game's translated code and the Windows functions included, comes through
+ * here. A request for executable memory is refused and counted; the count is written to the log with the frame
+ * reports. */
+unsigned long rt_exec_requests;
+#ifdef RT_WRAP_EXEC
+int rt_exec_guard = 1;
+void *__real_mmap(void *, size_t, int, int, int, off_t);
+void *__real_mmap64(void *, size_t, int, int, int, off_t);
+int __real_mprotect(void *, size_t, int);
+static int exec_refused(int prot) {
+  if (!(prot & PROT_EXEC)) return 0;
+  __atomic_add_fetch(&rt_exec_requests, 1, __ATOMIC_RELAXED);
+  errno = EACCES;
+  return 1;
+}
+__attribute__((visibility("default"))) void *__wrap_mmap(void *a, size_t n, int prot, int fl, int fd, off_t off) { return exec_refused(prot) ? MAP_FAILED : __real_mmap(a, n, prot, fl, fd, off); }
+__attribute__((visibility("default"))) void *__wrap_mmap64(void *a, size_t n, int prot, int fl, int fd, off_t off) { return exec_refused(prot) ? MAP_FAILED : __real_mmap64(a, n, prot, fl, fd, off); }
+__attribute__((visibility("default"))) int __wrap_mprotect(void *a, size_t n, int prot) { return exec_refused(prot) ? -1 : __real_mprotect(a, n, prot); }
+#else
+int rt_exec_guard = 0;
+#endif
 
 void rt_unmap_image(void) {
   if (g_map_size) munmap((void *)g_map_base, g_map_size);

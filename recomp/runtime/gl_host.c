@@ -52,6 +52,10 @@ static int g_selftested;
 static __thread GCtx *t_cur;
 static __thread uint64_t t_dc;
 
+extern int rt_prof_on, rt_exec_guard;
+extern unsigned long rt_exec_requests;
+extern __thread uint64_t rt_prof_ns[2];
+extern __thread unsigned long rt_prof_calls[2];
 static void glog(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void glog(const char *fmt, ...) {
   va_list ap; va_start(ap, fmt);
@@ -514,6 +518,16 @@ API(GDI32, SwapBuffers) {
     double dt = (double)(now.tv_sec - prev.tv_sec) + (double)(now.tv_nsec - prev.tv_nsec) / 1e9;
     if (g_frames == 1 || dt <= 0) glog("frames presented: %lu", g_frames);
     else glog("frames presented: %lu (%.1f per second over the last 100; the program's clock runs at %.2f of real time)", g_frames, 100.0 / dt, rate);
+    if (rt_prof_on > 0 && g_frames > 1 && dt > 0) {
+      /* this thread, over those 100 frames. The call that presents the frame is still running: its time lands in the next report. */
+      double gfx = (double)rt_prof_ns[0] / 1e9, win = (double)rt_prof_ns[1] / 1e9, own = dt - gfx - win;
+      glog("time of the presenting thread over the last 100 frames (%.1f s): %.1f%% inside the graphics functions (%lu calls), "
+           "%.1f%% inside other Windows functions, waiting included (%lu calls), %.1f%% in the program's own translated code",
+           dt, 100.0 * gfx / dt, rt_prof_calls[0], 100.0 * win / dt, rt_prof_calls[1], 100.0 * (own > 0 ? own : 0) / dt);
+    }
+    rt_prof_ns[0] = rt_prof_ns[1] = 0; rt_prof_calls[0] = rt_prof_calls[1] = 0;
+    if (rt_exec_guard && (g_frames == 1 || g_frames % 500 == 0))
+      glog("executable memory asked for by the game's library since the start: %lu requests (each one is refused)", rt_exec_requests);
     prev = now;
   }
   if (E.osmesa) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }

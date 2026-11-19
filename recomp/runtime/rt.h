@@ -52,6 +52,14 @@ typedef void (*rt_fn)(CPU *);
 
 /* provided by the runtime */
 void rt_call(CPU *c, uint64_t target);             /* indirect call / tail call dispatch */
+void rt_local_check(CPU *c, uint64_t fn, int same); /* lifter option --regs check */
+/* A call through a pointer, from one place in the program. Most such places reach the same function every
+ * time, so each keeps a pointer to the table entry of the last function it reached (one pointer, read and
+ * written whole; the entry itself never changes). Anything else goes the long way and is remembered. */
+struct RtFuncEnt { uint64_t addr; void (*fn)(CPU *); };
+void rt_call_miss(CPU *c, uint64_t target, const struct RtFuncEnt **site);
+#define RT_ICALL(c, t) ({ static const struct RtFuncEnt *ic_; uint64_t t_ = (t); const struct RtFuncEnt *e_ = __atomic_load_n(&ic_, __ATOMIC_RELAXED); \
+  if (__builtin_expect(e_ && e_->addr == t_, 1)) e_->fn(c); else rt_call_miss((c), t_, &ic_); })
 void rt_trap(CPU *c, uint64_t addr, int kind) __attribute__((noreturn));
 void rt_unsupported(CPU *c, uint64_t addr, const char *what) __attribute__((noreturn));
 void rt_bad_jump(CPU *c, uint64_t addr, uint64_t target) __attribute__((noreturn));
@@ -119,6 +127,16 @@ RT_INLINE void ST16(uint64_t a, uint16_t v) { RT_CANON(a); ST16_raw(a, v); }
 RT_INLINE void ST32(uint64_t a, uint32_t v) { RT_CANON(a); ST32_raw(a, v); }
 RT_INLINE void ST64(uint64_t a, uint64_t v) { RT_CANON(a); ST64_raw(a, v); }
 RT_INLINE void STX(uint64_t a, XMM v) { RT_CANON(a); STX_raw(a, v); }
+/* The slots that push, pop and call write and read (return addresses, saved registers) belong to the thread
+ * that owns the stack: no other thread reads them, so on ARM they need no ordered access. RT_STACK_ORDERED
+ * turns that off. */
+#if defined(RT_STACK_ORDERED) || defined(__x86_64__) || defined(__i386__) || defined(RT_NO_TSO)
+#define STK64 ST64
+#define LDK64 LD64
+#else
+RT_INLINE void STK64(uint64_t a, uint64_t v) { RT_CANON(a); memcpy((void *)a, &v, 8); }
+RT_INLINE uint64_t LDK64(uint64_t a) { RT_TOUCH(a, 8); uint64_t v; memcpy(&v, (const void *)a, 8); return v; }
+#endif
 RT_INLINE float LDF32(uint64_t a) { uint32_t u = LD32(a); float v; memcpy(&v, &u, 4); return v; }
 RT_INLINE double LDF64(uint64_t a) { uint64_t u = LD64(a); double v; memcpy(&v, &u, 8); return v; }
 
@@ -274,7 +292,7 @@ RT_INLINE int f32_isnan(float a) { return (f2u(a) & 0x7FFFFFFFu) > 0x7F800000u; 
 RT_INLINE int f64_isnan(double a) { return (d2u(a) & 0x7FFFFFFFFFFFFFFFull) > 0x7FF0000000000000ull; }
 /* x86 rule for binary ops: first NaN operand wins (quieted); invalid operation gives the default NaN */
 RT_INLINE float f32_res(float r, float a, float b) {
-  if (__builtin_expect(f32_isnan(r), 0)) {
+  if (__builtin_expect(r != r, 0)) {
     if (f32_isnan(a)) return u2f(f2u(a) | F32_QNAN_BIT);
     if (f32_isnan(b)) return u2f(f2u(b) | F32_QNAN_BIT);
     return u2f(F32_DEFNAN);
@@ -282,7 +300,7 @@ RT_INLINE float f32_res(float r, float a, float b) {
   return r;
 }
 RT_INLINE double f64_res(double r, double a, double b) {
-  if (__builtin_expect(f64_isnan(r), 0)) {
+  if (__builtin_expect(r != r, 0)) {
     if (f64_isnan(a)) return u2d(d2u(a) | F64_QNAN_BIT);
     if (f64_isnan(b)) return u2d(d2u(b) | F64_QNAN_BIT);
     return u2d(F64_DEFNAN);
@@ -332,7 +350,9 @@ RT_INLINE int32_t f32_to_i32_rne(float a) { return f64_to_i32_rne((double)a); }
 RT_INLINE int64_t f32_to_i64_rne(float a) { return f64_to_i64_rne((double)a); }
 
 /* (u)comiss/(u)comisd: sets zf pf cf */
-#define FCOMI(a, b) do { __typeof__(a) a_ = (a), b_ = (b); if (a_ != a_ || b_ != b_) { zf = 1; pf = 1; cf = 1; } else if (a_ > b_) { zf = 0; pf = 0; cf = 0; } else if (a_ < b_) { zf = 0; pf = 0; cf = 1; } else { zf = 1; pf = 0; cf = 0; } of = 0; sf = 0; af = 0; } while (0)
+/* unordered: zf pf cf all set; a > b: none; a < b: cf; equal: zf. Written without branches so that the C compiler
+ * sees plain comparisons and joins them with the test of the jump that follows. */
+#define FCOMI(a, b) do { __typeof__(a) a_ = (a), b_ = (b); cf = !(a_ >= b_); zf = !(a_ < b_ || a_ > b_); pf = (a_ != a_) | (b_ != b_); of = 0; sf = 0; af = 0; } while (0)
 
 RT_INLINE int f32_cmp(float a, float b, int pred) {
   int un = (a != a) || (b != b);
@@ -384,11 +404,17 @@ RT_INLINE int f64_cmp(double a, double b, int pred) {
 #define X_BIN(name, n, fld, expr) RT_INLINE XMM name(XMM a, XMM b) { XMM r = a; XLOOP(n) r.fld[i] = (expr); return r; }
 #define A(fld) a.fld[i]
 #define B(fld) b.fld[i]
-X_BIN(x_addps, 4, f, f32_add(A(f), B(f)))  X_BIN(x_subps, 4, f, f32_sub(A(f), B(f)))
-X_BIN(x_mulps, 4, f, f32_mul(A(f), B(f)))  X_BIN(x_divps, 4, f, f32_div(A(f), B(f)))
+/* Packed add, subtract, multiply, divide: all lanes are worked out with the plain operation first (the C compiler
+ * turns that into one vector instruction), and only when some lane came out as a NaN are the lanes done again
+ * one at a time, with the x86 rule for which NaN comes out. The result is the same as doing every lane that way. */
+#define X_FBIN(name, n, fld, op, one) RT_INLINE XMM name(XMM a, XMM b) { XMM r; int bad = 0; \
+  XLOOP(n) r.fld[i] = a.fld[i] op b.fld[i]; XLOOP(n) bad |= r.fld[i] != r.fld[i]; \
+  if (__builtin_expect(bad, 0)) XLOOP(n) r.fld[i] = one(a.fld[i], b.fld[i]); return r; }
+X_FBIN(x_addps, 4, f, +, f32_add)  X_FBIN(x_subps, 4, f, -, f32_sub)
+X_FBIN(x_mulps, 4, f, *, f32_mul)  X_FBIN(x_divps, 4, f, /, f32_div)
 X_BIN(x_minps, 4, f, f32_min(A(f), B(f)))  X_BIN(x_maxps, 4, f, f32_max(A(f), B(f)))
-X_BIN(x_addpd, 2, pd, f64_add(A(pd), B(pd)))  X_BIN(x_subpd, 2, pd, f64_sub(A(pd), B(pd)))
-X_BIN(x_mulpd, 2, pd, f64_mul(A(pd), B(pd)))  X_BIN(x_divpd, 2, pd, f64_div(A(pd), B(pd)))
+X_FBIN(x_addpd, 2, pd, +, f64_add)  X_FBIN(x_subpd, 2, pd, -, f64_sub)
+X_FBIN(x_mulpd, 2, pd, *, f64_mul)  X_FBIN(x_divpd, 2, pd, /, f64_div)
 X_BIN(x_minpd, 2, pd, f64_min(A(pd), B(pd)))  X_BIN(x_maxpd, 2, pd, f64_max(A(pd), B(pd)))
 X_BIN(x_and, 2, q, A(q) & B(q))  X_BIN(x_andn, 2, q, ~A(q) & B(q))
 X_BIN(x_or, 2, q, A(q) | B(q))   X_BIN(x_xor, 2, q, A(q) ^ B(q))

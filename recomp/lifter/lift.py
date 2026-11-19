@@ -160,6 +160,9 @@ class Lifter:
         self.unsupported_shapes = collections.Counter()   # the same, with the kinds of operands
         self.mnemonics = collections.Counter()
         self.n_tables = 0
+        self.local_regs = "local"            # registers as local variables inside each function (see localize)
+        self.n_local = self.n_not_local = 0
+        self.l_macros = collections.Counter()
         self.n_ijmp_unresolved = 0
         self.fn_meta = {}
         self.addr_taken = set()
@@ -971,15 +974,15 @@ class Lifter:
             v = "%#xull" % (o[0].imm & M64)
         else:
             v = self.rd(o[0], 8)
-        return ["uint64_t v=%s;c->r[4]-=8;ST64(c->r[4],v);" % v]
+        return ["uint64_t v=%s;c->r[4]-=8;STK64(c->r[4],v);" % v]
 
     def i_pop(self, mn, o):
         if o[0].size == 2:
             raise Unsupported("pop16")
-        return ["uint64_t v=LD64(c->r[4]);c->r[4]+=8;", self.wr(o[0], "v")]
+        return ["uint64_t v=LDK64(c->r[4]);c->r[4]+=8;", self.wr(o[0], "v")]
 
     def i_leave(self, mn, o):
-        return ["c->r[4]=c->r[5];c->r[5]=LD64(c->r[4]);c->r[4]+=8;"]
+        return ["c->r[4]=c->r[5];c->r[5]=LDK64(c->r[4]);c->r[4]+=8;"]
 
     def i_xchg(self, mn, o):
         sz = o[0].size
@@ -1301,10 +1304,10 @@ class Lifter:
         return ["uint64_t v=(c->r[0]>>8)&0xFF;cf=v&1;pf=(v>>2)&1;af=(v>>4)&1;zf=(v>>6)&1;sf=(v>>7)&1;"]
 
     def i_pushfq(self, mn, o):
-        return ["c->r[4]-=8;ST64(c->r[4],FLAGS_PACK());"]
+        return ["c->r[4]-=8;STK64(c->r[4],FLAGS_PACK());"]
 
     def i_popfq(self, mn, o):
-        return ["FLAGS_UNPACK(LD64(c->r[4]));c->r[4]+=8;"]
+        return ["FLAGS_UNPACK(LDK64(c->r[4]));c->r[4]+=8;"]
 
     # ---- string instructions
     def string(self, mn, o):
@@ -1344,7 +1347,7 @@ class Lifter:
     def i_call(self, mn, o):
         I = self.I
         ret = I.address + I.size
-        push = "c->r[4]-=8;ST64(c->r[4],%#xull);" % ret
+        push = "c->r[4]-=8;STK64(c->r[4],%#xull);" % ret
         if o[0].type == X86_OP_IMM:
             t = o[0].imm & M64
             if t == ret:
@@ -1362,7 +1365,7 @@ class Lifter:
                 self.imports_used.add(idx)
                 return [push + "rt_import_call(c,%d);" % (idx + self.imp_off)]
         self.flags.add("icall")
-        return ["uint64_t t=%s;" % self.rd(o[0], 8), push + "rt_call(c,t);"]
+        return ["uint64_t t=%s;" % self.rd(o[0], 8), push + "RT_ICALL(c,t);"]
 
     def i_ret(self, mn, o):
         self.falls = False
@@ -1963,6 +1966,196 @@ class Lifter:
         return False
 
     # ---------------------------------------------------------------- one function
+    # ---------------------------------------------------------------- registers as local variables
+    # The CPU structure is memory, and the C compiler must assume that any store the program makes may land in
+    # it. With the registers there, every use of a register is a load and every change a store. Here a function
+    # keeps the registers it uses in local variables instead (rr0..rr15, xx0..xx15), which the compiler keeps in
+    # machine registers: they are read from the structure when the function starts and after every call (a load
+    # whose value is never used costs nothing: the compiler drops it), and the ones changed since are written
+    # back before every call and before returning. Which ones were changed is worked out here, over the
+    # function's branches. An instruction whose C text hands `c` to a helper that works on the registers itself
+    # is left as it was, with everything written back before it and read again after it; a function with
+    # anything this pass does not know is left wholly as it was.
+    L_RE_R = re.compile(r"c->r\[(\d+)\]")
+    L_RE_X = re.compile(r"c->x\[(\d+)\]")
+    L_RE_LOC = re.compile(r"\b(rr|xx)(\d+)\b")
+    L_RE_FN = re.compile(r"\b([A-Za-z_][A-Za-z_0-9]*)\(c\b(?!->)")
+    L_RE_BAREC = re.compile(r"(?<![A-Za-z_0-9>.])c\b(?!->)")
+    L_RE_GOTO = re.compile(r"goto L_([0-9a-f]+);")
+    L_RE_LEFT = re.compile(r"c->[rx]\b")                 # a use of the register arrays that is not a plain c->r[3]
+    L_RE_MACRO = re.compile(r"\b([A-Z][A-Z_0-9]*)\(")     # macros used by the text (listed in the report)
+    L_RE_EVENT = re.compile(r"\b(f_[0-9a-f]+|rt_call|RT_ICALL|rt_import_call|rt_trap|rt_unsupported|rt_bad_jump)\(c\b|\breturn;")
+    L_CALLS = ("rt_call", "RT_ICALL", "rt_import_call")
+    L_NORET = ("rt_trap", "rt_unsupported", "rt_bad_jump")
+    L_QUIET = ("rt_zup", "rt_fpush", "rt_fpop", "rt_fprem", "rt_fround", "rt_fsw", "rt_mxcsr_get", "rt_mxcsr_set", "RT_ST")
+    L_ASSIGN = ("+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", "++", "--")
+
+    @classmethod
+    def l_bit(cls, kind, n):
+        return 1 << (int(n) + (16 if kind == "xx" else 0))
+
+    @classmethod
+    def l_scan(cls, t):
+        """(registers named in the text, registers the text may change), as bit sets."""
+        uses = defs = 0
+        for m in cls.L_RE_LOC.finditer(t):
+            b = cls.l_bit(m.group(1), m.group(2))
+            uses |= b
+            i = m.start()
+            j = i - 1
+            while j >= 0 and t[j] in " (":
+                j -= 1
+            if j >= 0 and (t[j] == "&" or t[j - 1:j + 1] in ("++", "--")):
+                defs |= b                                   # address taken (or an "and": counted too), or ++x / --x
+                continue
+            k = m.end()
+            bare_field = False
+            while k < len(t):                               # the rest of the operand: .field and [index]
+                if t[k] == ".":
+                    k += 1
+                    while k < len(t) and (t[k].isalnum() or t[k] == "_"):
+                        k += 1
+                    bare_field = True                       # an array field with no index is a pointer into the register
+                elif t[k] == "[":
+                    bare_field = False
+                    depth = 0
+                    while k < len(t):
+                        if t[k] == "[":
+                            depth += 1
+                        elif t[k] == "]":
+                            depth -= 1
+                            if depth == 0:
+                                k += 1
+                                break
+                        k += 1
+                else:
+                    break
+            while k < len(t) and t[k] == " ":
+                k += 1
+            rest = t[k:k + 3]
+            if bare_field or (rest[:1] == "=" and rest[1:2] != "=") or any(rest.startswith(op) for op in cls.L_ASSIGN):
+                defs |= b
+        return uses, defs
+
+    @staticmethod
+    def l_names(bits):
+        return [("rr%d" % i, "c->r[%d]" % i) for i in range(16) if bits >> i & 1] + \
+               [("xx%d" % i, "c->x[%d]" % i) for i in range(16) if bits >> (16 + i) & 1]
+
+    def localize(self, entry, items):
+        """items: [label or None, C text] in order. Returns the function's body lines, or None to leave it as it is."""
+        n = len(items)
+        mode, text, uses, defs = [0] * n, [None] * n, [0] * n, [0] * n
+        for k, (_lab, t) in enumerate(items):
+            fns = set(self.L_RE_FN.findall(t))
+            known = {f for f in fns if f.startswith("f_") or f in self.L_CALLS or f in self.L_NORET or f in self.L_QUIET}
+            t2 = self.L_RE_X.sub(r"xx\1", self.L_RE_R.sub(r"rr\1", t))
+            bare = len(self.L_RE_BAREC.findall(t))
+            passed = len(self.L_RE_FN.findall(t))
+            self.l_macros.update(self.L_RE_MACRO.findall(t))
+            if self.L_RE_LEFT.search(t2) or fns - known or bare != passed:
+                # works on the registers in the structure itself: stays as it is
+                if "goto " in t or "return" in t or "switch(" in t or self.L_RE_LOC.search(t):
+                    return None
+                mode[k] = 1
+                text[k] = t
+                continue
+            if "ijt" in t or "L_ij" in t:
+                return None
+            text[k] = t2
+            uses[k], defs[k] = self.l_scan(t2)
+        used = 0
+        for k in range(n):
+            used |= uses[k]
+        if not used:
+            return None
+        index = {lab: k for k, (lab, _t) in enumerate(items) if lab is not None}
+        succ, uncond = [None] * n, [False] * n
+        for k in range(n):
+            t = text[k]
+            sk = {k + 1} if k + 1 < n else set()
+            if not mode[k]:
+                for g in self.L_RE_GOTO.findall(t):
+                    if int(g, 16) not in index:
+                        return None
+                    sk.add(index[int(g, 16)])
+                # a plain call instruction: after it everything has been written back and read again
+                m = self.L_RE_EVENT.search(t)
+                if m and m.group(1) and m.group(1) not in self.L_NORET and not re.search(r"\b(if|while|for|switch|do)\b|\?", t[:m.start()]) \
+                        and not self.l_scan(t[m.end():])[1] and "return;" not in t[m.end():] and "goto " not in t:
+                    uncond[k] = True
+            succ[k] = sk
+        dirty_in = [0] * n
+        work = list(range(n))
+        while work:
+            k = work.pop()
+            out = 0 if (mode[k] or uncond[k]) else dirty_in[k] | defs[k]
+            for j in succ[k]:
+                if out & ~dirty_in[j]:
+                    dirty_in[j] |= out
+                    work.append(j)
+        names = self.l_names(used)
+        reload_expr = ",".join("%s=%s" % (loc, mem) for loc, mem in names)
+
+        check = self.local_regs == "check"
+
+        def flush(bits, sep):
+            f = sep.join("%s=%s" % (mem, loc) for loc, mem in self.l_names(bits & used))
+            if check and (used & ~bits):
+                # every register not written back must already be the same in the structure
+                f += (sep if f else "") + "rt_local_check(c,%#xull,%s)" % (entry, "&".join(
+                    "(%s==%s)" % (loc, mem) if loc.startswith("rr") else "!memcmp(&%s,&%s,16)" % (loc, mem) for loc, mem in self.l_names(used & ~bits)))
+            return f
+
+        lines = ["#define RL_ %s" % reload_expr]
+        gp = ["%s=%s" % (loc, mem) for loc, mem in names if loc.startswith("rr")]
+        xm = ["%s=%s" % (loc, mem) for loc, mem in names if loc.startswith("xx")]
+        decl = ("uint64_t %s;" % ",".join(gp) if gp else "") + ("XMM %s;" % ",".join(xm) if xm else "")
+        body = []
+        for k, (lab, _t) in enumerate(items):
+            t = text[k]
+            pfx = "L_%x:;" % lab if lab is not None else ""
+            if mode[k]:
+                f = flush(dirty_in[k], ";")
+                body.append("%s{%s%s%sRL_;}" % (pfx, f + ";" if f else "", t, "" if t.rstrip().endswith((";", "}")) else ";"))
+                continue
+            cur = dirty_in[k] | defs[k]
+            res, pos = [], 0
+            while True:
+                m = self.L_RE_EVENT.search(t, pos)
+                if not m:
+                    res.append(t[pos:])
+                    break
+                res.append(t[pos:m.start()])
+                if m.group(1) is None:                       # return;
+                    f = flush(cur, ";")
+                    res.append("{%s;return;}" % f if f else "return;")
+                    pos = m.end()
+                    continue
+                depth, e = 0, m.end() - 2                    # at the opening parenthesis of the call
+                while True:
+                    ch = t[e]
+                    if ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    e += 1
+                call = t[m.start():e + 1]
+                f = flush(cur, ",")
+                if m.group(1) in self.L_NORET:
+                    res.append("(%s,%s)" % (f, call) if f else call)
+                else:
+                    res.append("(%s%s,RL_)" % (f + "," if f else "", call))
+                    # everything is written back and read again here. Only when nothing can have gone round the
+                    # call is the list of changed registers empty afterwards.
+                    if not re.search(r"\b(if|while|for|switch|do)\b|\?", t[:m.start()]) and not self.l_scan(t[e + 1:])[1]:
+                        cur = 0
+                pos = e + 1
+            body.append(pfx + "".join(res))
+        return lines, decl, body
+
     def lift_function(self, entry):
         pe = self.pe
         base = pe.image_base
@@ -2073,26 +2266,34 @@ class Lifter:
                 nxt = a + size
                 if i + 1 >= len(order) or order[i + 1] != nxt:
                     labels.add(nxt)
-        out = ["void f_%x(CPU*c){" % entry, "uint8_t cf=0,pf=0,af=0,zf=0,sf=0,of=0;(void)cf;(void)pf;(void)af;(void)zf;(void)sf;(void)of;"]
-        if "ijmp" in self.flags:
-            out.append("uint64_t ijt=0;")
+        head = ["void f_%x(CPU*c){" % entry, "uint8_t cf=0,pf=0,af=0,zf=0,sf=0,of=0;(void)cf;(void)pf;(void)af;(void)zf;(void)sf;(void)of;"]
+        items = []                               # [label or None, C text], in the order they are written out
         if order[0] != entry:
-            out.append("goto L_%x;" % entry)
+            items.append([None, "goto L_%x;" % entry])
         for i, a in enumerate(order):
             size, lines, falls = insns[a]
-            pfx = "L_%x:;" % a if a in labels else ""
-            out.append("%s{%s}" % (pfx, "".join(lines)))
+            items.append([a if a in labels else None, "{%s}" % "".join(lines)])
             if falls:
                 nxt = a + size
                 if i + 1 >= len(order) or order[i + 1] != nxt:
                     if nxt in insns:
-                        out.append("goto L_%x;" % nxt)
+                        items.append([None, "goto L_%x;" % nxt])
                     else:
-                        out.append("rt_bad_jump(c,%#xull,%#xull);" % (a, nxt))
-        if "ijmp" in self.flags:
-            cases = "".join("case %#xull:goto L_%x;" % (a, a) for a in order if insns[a][0])
-            out.append("L_ij:;switch(ijt){%sdefault:rt_call(c,ijt);return;}" % cases)
-        out.append("}")
+                        items.append([None, "rt_bad_jump(c,%#xull,%#xull);" % (a, nxt)])
+        loc = self.localize(entry, items) if self.local_regs and "ijmp" not in self.flags else None
+        if loc:
+            self.n_local += 1
+            out = [loc[0][0], head[0], head[1] + loc[1]] + loc[2] + ["}", "#undef RL_"]
+        else:
+            self.n_not_local += 1
+            out = list(head)
+            if "ijmp" in self.flags:
+                out.append("uint64_t ijt=0;")
+            out += [("L_%x:;" % lab if lab is not None else "") + t for lab, t in items]
+            if "ijmp" in self.flags:
+                cases = "".join("case %#xull:goto L_%x;" % (a, a) for a in order if insns[a][0])
+                out.append("L_ij:;switch(ijt){%sdefault:rt_call(c,ijt);return;}" % cases)
+            out.append("}")
         self.close_data_refs()
         self.fn_meta[entry] = {"n": len(order), "unsupported": n_uns[0], "flags": sorted(self.flags),
                                "imports": sorted(self.imports_used)}
@@ -2172,6 +2373,9 @@ def main():
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--module", default="", help="name of a library (DLL) recompiled next to the program: its tables get this name")
     ap.add_argument("--module-index", type=int, default=0, help="1, 2, ... for libraries; 0 is the program")
+    ap.add_argument("--regs", choices=("local", "mem", "check"), default=os.environ.get("RECOMP_REGS", "local"),
+                    help="local: each function keeps the registers it uses in local variables; mem: every use goes to the CPU structure; "
+                         "check: as local, and the program stops if a register that was not written back differs from the structure")
     a = ap.parse_args()
     if bool(a.module) != bool(a.module_index):
         ap.error("--module and --module-index go together")
@@ -2180,6 +2384,7 @@ def main():
     pe = PE(data)
     L = Lifter(pe)
     L.imp_off = a.module_index << 16
+    L.local_regs = a.regs if a.regs != "mem" else ""
     os.makedirs(a.out, exist_ok=True)
     chunks = []
     cur = {"f": None, "n": 0}
@@ -2303,6 +2508,10 @@ def main():
         "tables_inside_code_kept": L.n_keep_tables,
         "table_bytes_inside_code_kept": sum(L.keep),
         "indirect_jumps_unresolved": L.n_ijmp_unresolved,
+        "registers": a.regs,
+        "functions_with_local_registers": L.n_local,
+        "functions_left_on_the_structure": L.n_not_local,
+        "macros_in_function_text": dict(sorted(L.l_macros.items())),
         "function_flags": dict(flagc.most_common()),
         "imports": len(pe.imports),
         "import_dlls": dict(collections.Counter(d.lower() for d, n, v in pe.imports)),

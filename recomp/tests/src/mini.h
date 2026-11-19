@@ -6,7 +6,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifndef IMPORT
 #define IMPORT __declspec(dllimport)
+#endif
 IMPORT void *GetStdHandle(uint32_t n);
 IMPORT int WriteFile(void *h, const void *buf, uint32_t n, uint32_t *written, void *ovl);
 IMPORT void ExitProcess(uint32_t code);
