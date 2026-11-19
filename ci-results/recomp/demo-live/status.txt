@@ -1,38 +1,66 @@
-ANDROID session second: 3 of 1800; app running: yes; screenshots published: 0
+ANDROID session second: 10 of 1800; app running: yes; screenshots published: 1
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
 --- app (logcat)
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
-RECOMP_ENV MESA_DEBUG=1
-RECOMP_ENV RECOMP_VK_LOG=8
-RECOMP_ENV RECOMP_MIN_FPS=12
 RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
 RECOMP_ENV RECOMP_PROFILE=1
 RECOMP_ENV RECOMP_GFX=gles
 RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=0 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x0000 name=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)
+RECOMP_GFX way=gles
+RECOMP_FRAMES 1
 --- OpenGL
---- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
+[gl] OpenGL on the host: 3.3.0 (Core Profile) on OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc.
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+--- OpenGL ES of the device (when the app draws that way): 19 lines; the first ones
+[gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
+[gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
+[gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
+[gl] OpenGL ES 3.2, 170 extensions; used here: S3TC 1, S3TC sRGB 1, RGTC 1, anisotropic filter 1, clip distances 1, BGRA read 1, depth clamp 1, sRGB write switch 1, 16-bit textures 1, timer queries 1, border clamp 1
+[gl] OpenGL ES: the library's reports about calls it refuses: on (each kind is logged once)
+[gl] OpenGL ES: format census: texture internal 0x8058 format 0x1908 type 0x1401 with data: passed as it is
+[gl] OpenGL ES: format census: compressed texture internal 0x83f1 format 0 type 0 with data: passed as it is
+[gl] OpenGL ES: format census: compressed texture internal 0x83f3 format 0 type 0 with data: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8058 format 0x1908 type 0x1401 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x881a format 0x1908 type 0x1406 empty -> given internal 0x881a format 0x1908 type 0x140b
+[gl] OpenGL ES: format census: render buffer internal 0x88f0 format 0 type 0 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x1908 type 0x1401 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8c3a format 0x1907 type 0x8c3b empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x1907 type 0x1401 empty -> given internal 0x8c43 format 0x1908 type 0x1401
+[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x80e1 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
+[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x80e0 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
+[gl] OpenGL ES: format census: compressed texture internal 0x8dbb format 0 type 0 with data: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
+[gl] extensions: 13
+[gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
-32.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+40.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.04 1.54 0.70; memory in MB: total 15941, used 1878, free 289, file cache 14181, available 14063
+--- the whole machine: processors 4, load 2.80 1.52 0.70; memory in MB: total 15941, used 1974, free 175, file cache 14206, available 13967
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -42,32 +70,38 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:00.000 : [mem] virtual avail: 134213632M
-00:00:00.000 : [mem] Trying to allocate memory pool (1048576K)
-00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
-00:00:00.001 : [xinput] Using XInput version 1.4.0
-00:00:00.251 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
-00:00:00.251 : [fs] device effect.scs mounted.
-00:00:00.676 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
-00:00:00.676 : [fs] device base.scs mounted.
-00:00:00.679 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
-00:00:00.679 : [fs] device core.scs mounted.
-00:00:02.811 : [hashfs] def.scs: Created and validated, 22872 entries (D23F242E989C9E7B4ECADF1981CA5DDD044297987F2292D8B73E4EF9C19A0FB3)
-00:00:02.811 : [fs] device def.scs mounted.
+00:00:03.812 : [disp] Detected color modes:
+00:00:03.812 : [disp] Mode 0 - SDR
+00:00:03.812 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:03.812 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:04.132 : [sound] Available drivers: #1
+00:00:04.132 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
+00:00:04.424 : [sound] Selecting default audio driver (0).
+00:00:04.445 : [Tobii] Tobii GameIntegration API unavailable
+00:00:04.638 : <ERROR> Unable to create readme.rtf link in the documents folder
+00:00:04.690 : dispatch
+00:00:05.829 : exit
+00:00:06.337 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[recomp] calls into recompiled libraries: 181 functions bound, 0 not found
-[recomp] library fmod: start routine answered 1
-[recomp] library fmodstudio: start routine answered 1
-[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
-
-[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
-Do you want to stop the program?
-You can also choose [Cancel] to suppress further warnings.
-[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
-
-[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
-Do you want to stop the program?
-You can also choose [Cancel] to suppress further warnings.
-[message-box] Message: Warning: Failed to create cursor.
+[gl] OpenGL ES: format census: render buffer internal 0x88f0 format 0 type 0 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x1908 type 0x1401 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8c3a format 0x1907 type 0x8c3b empty: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x1907 type 0x1401 empty -> given internal 0x8c43 format 0x1908 type 0x1401
+[gl] frame 0: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
+[gl] frames presented: 1
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
+[gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
+[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x80e1 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
+[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x80e0 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
+[gl] OpenGL ES: format census: compressed texture internal 0x8dbb format 0 type 0 with data: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+      8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+      8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+      1 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
+      1 D vulkan  : searching for layers in '/data/app/~~GnunlI51MKAgB1yeuEGfiA==/dev.recomp.ets2-Ppvn4gARKet5qmktyEi4dA==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~GnunlI51MKAgB1yeuEGfiA==/dev.recomp.ets2-Ppvn4gARKet5qmktyEi4dA==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
