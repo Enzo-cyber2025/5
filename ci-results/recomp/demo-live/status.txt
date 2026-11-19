@@ -1,26 +1,18 @@
-ANDROID session second: 849 of 1800; app running: yes; screenshots published: 38
+ANDROID session second: 870 of 1800; app running: yes; screenshots published: 39
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 675: done: wait 4
-second 675: done: tap 1236 518
-second 690: done: wait 15
 second 690: done: hold 1197 637 70000
 second 725: done: wait 35
 second 760: done: wait 35
 second 760: done: hold 1197 637 90000
 second 805: done: wait 45
+second 850: done: wait 45
+second 850: done: hold 1040 637 12000
+second 870: done: wait 20
 --- app (logcat)
-RECOMP_FRAMES 1
-RECOMP_FRAMES 500
-RECOMP_FRAMES 1000
-RECOMP_FRAMES 1500
-RECOMP_FRAMES 2000
-RECOMP_FRAMES 2500
-RECOMP_FRAMES 3000
-RECOMP_FRAMES 3500
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -101,11 +93,11 @@ RECOMP_FRAMES 3500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-52.0 dev.recomp.ets2
-28.0 dev.recomp.ets2
+44.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -115,12 +107,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (54.9 s): 87.6% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (519329 calls), 12.1% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 3.2 s of 54.9 s (6%: the rest of the time it waited), all threads of the process 173.4 s (3.16 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 47.7 s waiting for the graphics library to finish drawing, 0.2 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 7.31 5.56 3.50; memory in MB: total 15941, used 5362, free 210, file cache 10785, available 10578
+--- the whole machine: processors 4, load 6.98 5.60 3.56; memory in MB: total 15941, used 5470, free 187, file cache 10699, available 10470
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
-52.0 system_server
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -138,8 +130,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:02.280 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:02.280 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.212, average level 0.0542 (1.0 is full scale), played through AAudio
-[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.194, average level 0.0642 (1.0 is full scale), played through AAudio
 [audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.213, average level 0.0720 (1.0 is full scale), played through AAudio
 [audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.211, average level 0.0723 (1.0 is full scale), played through AAudio
 [audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.218, average level 0.0723 (1.0 is full scale), played through AAudio
@@ -152,15 +142,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 3500: sampled pixels that are not black: 220 of 256 in the OSMesa buffer, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
 [vk] so far: pipelines created 551, pipeline binds 278548, render passes begun 56817, draws issued 926963, failed calls 0
 [audio] 840 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.212, average level 0.0718 (1.0 is full scale), played through AAudio
+[audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.201, average level 0.0663 (1.0 is full scale), played through AAudio
+[audio] 860 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.097, average level 0.0190 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     22 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
-      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-      1 E Mesa    : 39 similar GL_INVALID_ENUM errors
-      1 E Mesa    : 17 similar GL_INVALID_ENUM errors
-      1 D vulkan  : searching for layers in '/data/app/~~fvDIwTMz07ZIB0gyg5G25A==/dev.recomp.ets2-H-BBjZYEOvL9UMT0cdbO6w==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~fvDIwTMz07ZIB0gyg5G25A==/dev.recomp.ets2-H-BBjZYEOvL9UMT0cdbO6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
