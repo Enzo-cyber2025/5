@@ -18,17 +18,17 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 |---|---|
 | Executável | `eurotrucks2.exe` 26,2 MB, 91.794 funções, 4.245.096 instruções |
 | Instruções sem tradução | 0 (tabela em "Quanto do código está traduzido") |
-| Tradução + compilação | 103 s + 440 s (`-O1`), binário ARM64 de 149 MB |
+| Tradução + compilação (19/11/2026) | 152 s + 331 s (`-O1`), `libets2.so` ARM64 de 136.816.232 bytes (era 156.786.808 em 18/11); 89.335 das 91.794 funções com os registradores em variáveis locais |
 | Funções do Windows | 718 importadas pelo jogo: 181 são das DLLs do FMOD (recompiladas), 408 reescritas nativas |
 | `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 0 sem tradução |
 | `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 0 sem tradução |
-| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.254.827.049 bytes), lidos no lugar; instalado e jogado no Android 14 do CI (sessão 32) |
+| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.611.753 bytes), lidos no lugar; instalado e jogado no Android 14 do CI (sessão 34) |
 | Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
 | Controle (sessões 23 a 25, Android) | o jogo usa `XInput 1.4`, reconhece `xinput.xinput_gamepad_1`, o assistente configura "Joy X Axis / Joy RT / Joy LT"; com o gatilho direito em 255 e nenhuma tecla o caminhão foi a 13 km/h, e o analógico virou o volante |
 | Som com o mundo 3D a menos de 1,5 quadro por segundo (sessão 25) | falhas de cerca de 1 s a cada 10 s enquanto o caminhão anda (17,5 s em 1.122 s); nos menus, 0 |
 | Linux ARM64, Mesa llvmpipe (sem Vulkan) | menus 15 a 25 quadros por segundo; mundo 3D 5,5 a 8,5 |
 | Linux ARM64, Mesa zink sobre Vulkan lavapipe | menus 26 a 28; mundo 3D 6,2 a 6,3 |
-| Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 7; mundo 3D 2 a 3 |
+| Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 6,7 a 6,9; mundo 3D na cabine 1,8 a 1,9 (sessão 34, 19/11/2026; era 1,5 a 1,6 na sessão 32); caminhão a 39 km/h |
 
 Todos os números acima são de máquinas **sem placa de vídeo** (runner `ubuntu-24.04-arm`, 4 núcleos):
 o Vulkan é calculado pela CPU. Não há medição em aparelho com GPU.
@@ -37,6 +37,68 @@ Capturas reais do jogo recompilado em `ci-results/recomp/demo-shots/`. As de nú
 Android: ativação, teclado do app, perfil, vista da cidade, cabine e o caminhão andando com o botão
 ACEL de toque. As 20 e 21 são do APK com as DLLs recompiladas, sem os bytes de instrução originais e
 com som. A 27 é da sessão feita depois da correção da parada (cabine, 12 km/h).
+
+### Verificação de que não há tradução de código durante o jogo (19/11/2026)
+
+Duas verificações automáticas, feitas no pacote de verdade e no processo de verdade:
+
+1. **No pacote, antes de instalar** (`ci/nojit_static.py`, relatório `ci-results/recomp/demo-apk/nojit-static.txt`;
+   se falhar, o APK é apagado). O pacote tem 13 arquivos, três bibliotecas ARM64 e nenhum arquivo do
+   Windows. De cada original (`eurotrucks2.exe`, `fmod.dll`, `fmodstudio.dll`) são tiradas 400 janelas de
+   32 bytes de instruções x86: **0 de 400 aparecem em qualquer arquivo do pacote** (controle: 400 de 400
+   aparecem nos originais). A parte executável de `libets2.so` (92.701.168 bytes) vem do arquivo e nunca
+   é gravável; a pilha não é executável.
+2. **No processo, durante a sessão** (`ci/nojit_maps.py`, relatório `ci-results/recomp/demo-android/nojit-runtime.txt`).
+   `libets2.so` é ligada com `--wrap=mmap,mmap64,mprotect`: todo pedido de memória executável feito por
+   ela é recusado e contado. Nas sessões 33 e 34 (30 minutos cada, caminhão andando): **0 pedidos**. O
+   mapa de memória do processo foi lido 29 vezes em cada uma (sessão 34: segundos 5 a 1.791): memória
+   executável que não vem de arquivo: 0 bytes; memória gravável e executável ao mesmo tempo: 0 pedaços.
+
+O que essas verificações **não** cobrem, para não dizer mais do que foi medido:
+
+- O bloqueio de `mmap`/`mprotect` vale para `libets2.so` (jogo + FMOD + funções do Windows). As
+  bibliotecas gráficas (`libOSMesa.so`, `libvkpass.so`) ficam fora dele.
+- No CI não há GPU: o Vulkan do sistema é o SwiftShader, que monta em tempo de execução as rotinas dos
+  *shaders* (aparece como `[anon:swiftshader_jit]`, 2,7 MB). É o driver de vídeo por software do
+  Android do CI compilando *shaders* gráficos, não código x86 do jogo. Num aparelho real esse papel é do
+  driver da GPU.
+- Todo app Android tem a memória de JIT da máquina Java do sistema (`dalvik-jit-code-cache`). O app só
+  tem uma `NativeActivity`; o jogo não passa por ela.
+- A conversão OpenGL → Vulkan (Mesa zink) continua sendo feita enquanto o jogo roda (ver abaixo).
+- Arquivos de mais de 2 GiB dentro do APK (dados do jogo) não são varridos pela verificação 1.
+
+### Velocidade do código recompilado (19/11/2026)
+
+Programa de teste `tests/bench/` (**não é o ETS2**): nove cargas, compilado para Windows x86-64,
+recompilado, e o resultado de cada carga conferido com o do código original. Tabelas completas em
+`ci-results/recomp/tests/bench-arm64.log` e `bench-x86_64.log`. Tempo total das nove cargas no ARM64 do
+CI (clang 18 `-O1`, melhor de 3):
+
+| Variante | ms | |
+|---|---|---|
+| `structure` (recompilador de 18/11: registradores na estrutura, todo acesso à memória ordenado) | 3.760,5 | |
+| `all-ordered` (registradores em variáveis locais) | 2.566,1 | 1,47x mais rápido |
+| `local` (o que o jogo usa: mais pilha, ponto flutuante, vetores e `REP MOVS/STOS` sem ordenação) | 2.052,6 | 1,83x mais rápido |
+| `no-ordering` (sem ordenação nenhuma; **não é seguro** com threads, só mostra o custo) | 1.812,1 | |
+
+Em x86-64 (mesmo processador do original): original 1.128,9 ms, `structure` 1.664,2, `local` 1.472,3,
+ou seja, o código recompilado leva 1,30x o tempo do original nessas cargas.
+
+O que mudou no tradutor: cada função guarda os registradores x86 que usa em variáveis locais de C
+(o compilador os põe em registradores ARM) e só grava na estrutura `CPU` antes de chamadas e na saída;
+as chamadas indiretas têm cache por ponto de chamada; os testes de NaN do ponto flutuante saíram do
+caminho comum. No ARM, o x86 garante uma ordem entre threads que o ARM não garante: os acessos de
+registradores gerais continuam ordenados (`ldar`/`stlr`); os de pilha (`push`/`pop`/`call`), os que vão
+para registradores XMM e as cópias `REP MOVS/STOS` (com uma barreira no fim) são acessos simples. Essa
+segunda escolha é uma troca: um programa que passasse ponto flutuante entre threads sem trava poderia
+vê-los fora de ordem. `-DRT_VECTOR_ORDERED` e `-DRT_STRING_ORDERED` desfazem.
+
+No ETS2 no CI isso **não** aumenta muito os quadros por segundo, e a medição mostra o porquê
+(`RECOMP_PROFILE=1`, sessão 34, cabine): a cada 100 quadros (55 s), 88% do tempo da thread que desenha
+é dentro da chamada que apresenta o quadro, e desses 48 s são espera pelo Vulkan por software terminar
+o desenho; a thread usa 6% de um processador; o código traduzido do jogo ocupa 12%. Nos menus (6,8
+quadros por segundo) o jogo quase não calcula nada e o limite é o mesmo. Sem GPU não há como medir o
+ganho real em jogo.
 
 ### É recompilação, não emulação: o que está e o que não está no APK
 
@@ -50,8 +112,11 @@ com som. A 27 é da sessão feita depois da correção da parada (cabine, 12 km/
   os **dados**: textos, constantes, tabelas, recursos. O passo `lifter/pe_tool.py strip` zera os bytes
   de instrução: no build de 16/11/2026, 17.811.603 de 18.589.572 bytes das seções de código do
   `eurotrucks2.exe`, 1.258.910 de 1.299.174 do `fmod.dll` e 1.066.499 de 1.104.156 do
-  `fmodstudio.dll`. O que sobra nessas seções são tabelas de `switch` que o compilador original põe
-  no meio do código (1.094 no jogo), preenchimento e bytes que nenhuma função alcança.
+  `fmodstudio.dll`. Dos 762.920 bytes não nulos que sobram no `eurotrucks2.exe`, 692.181 são o byte de
+  preenchimento 0xCC que o compilador põe entre funções e 70.739 são outros: 1.094 tabelas de `switch`
+  no meio do código (64.878 bytes) e bytes que nenhuma função alcança como instrução. No `fmod.dll`
+  sobram 28.218 de preenchimento + 9.900; no `fmodstudio.dll`, 34.944 + 1.820. A verificação acima
+  confirma que nenhuma sequência de instruções do original está no pacote.
 - **O que continua sendo tradução:** os gráficos. O jogo desenha em OpenGL (o executável não tem
   Vulkan) e o Mesa `zink` converte essas chamadas OpenGL em chamadas Vulkan enquanto o jogo roda. Isso
   é tradução de API, não de código de máquina, mas é tradução.
@@ -359,6 +424,11 @@ python3 recomp/lifter/lift.py programa.exe --out saida --stats-only           # 
 - x87: só cargas, armazenamentos, pilha, `fprem` e `fxsave`/`fxrstor` (sem aritmética). Sem AVX/FMA (as instruções
   aparecem no relatório como não traduzidas).
 - Código gerado em tempo de execução ou auto-modificável não é suportado.
+- O compilador C pode eliminar uma leitura cujo valor não é usado e uma gravação do mesmo valor que a memória
+  já tem. O conteúdo da memória fica igual; a diferença só apareceria se a página fosse inválida ou
+  somente-leitura (o original pararia, o recompilado não). A comparação estrita (`-DRT_STRICT_LOADS`)
+  força todas as leituras e gravações; foi ela que achou o caso da gravação em 19/11/2026 (gcc 13,
+  240 casos nos programas de teste, conteúdo da memória igual em todos).
 - Saltos indiretos que não são tabela de `switch` viram chamada por tabela de funções.
 - A camada Win32 pequena cobre o que os programas de teste usam (44 funções + 63 do Vulkan); a
   camada grande (`win32_ext*.c`) cobre 408 das 718 funções que a demo do ETS2 importa (outras 181 são do FMOD recompilado). O resto
