@@ -1,4 +1,4 @@
-ANDROID session second: 410 of 1800; app running: yes; screenshots published: 19
+ANDROID session second: 430 of 1800; app running: yes; screenshots published: 20
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -26,7 +26,7 @@ RECOMP_ES_SHADERS failed=1 of=40
 [gl] wglCreateContext -> ok
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
---- OpenGL ES of the device (when the app draws that way): 24 lines; the first ones
+--- OpenGL ES of the device (when the app draws that way): 29 lines; the first ones
 [gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
 [gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
 [gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
@@ -51,69 +51,74 @@ RECOMP_ES_SHADERS failed=1 of=40
 [gl] OpenGL ES: shader does not compile (refused so far: 1 of 18; fragment): ERROR: 0:315: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:316: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs|
 [gl] OpenGL ES: shader does not compile (refused so far: 2 of 42; fragment): ERROR: 0:545: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:546: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:547: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:548: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs|
 [gl] OpenGL ES: format census: compressed texture internal 0x8c4f format 0 type 0 with data: passed as it is
+[gl] OpenGL ES: shaders so far: 273 compiled, 227 refused
+[gl] OpenGL ES: shaders so far: 530 compiled, 470 refused
+[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 with data: passed as it is
+[gl] OpenGL ES: format census: texture part internal 0 format 0x1908 type 0x1406 with data: passed as it is
+[gl] OpenGL ES: shaders so far: 788 compiled, 712 refused
 [gl] extensions: 13
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2500: sampled pixels that are not black: 27 of 256 in the frame shown before, 27 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0x502 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 2600 (5.4 per second over the last 100; the program's clock runs at 0.50 of real time)
 [gl] frames presented: 2700 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
+[gl] frames presented: 2800 (5.2 per second over the last 100; the program's clock runs at 0.36 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+80.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (14.2 s): 95.4% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (174327 calls), 3.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.6 s of 14.2 s (4%: the rest of the time it waited), all threads of the process 52.6 s (3.69 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 13.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.17 3.70 2.10; memory in MB: total 15941, used 2622, free 145, file cache 13589, available 13319
+[gl] time of the presenting thread over the last 100 frames (19.4 s): 85.6% inside the graphics functions (100 calls), 4.3% inside other Windows functions, waiting included (436201 calls), 10.1% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 19.4 s (11%: the rest of the time it waited), all threads of the process 62.4 s (3.22 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 16.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.19 3.74 2.14; memory in MB: total 15941, used 2998, free 131, file cache 13231, available 12942
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:54.394 : <ERROR> [gl] Failed to compile shader '/effect/eut2/_shd/5781adab8e6aa392f4aab661fd4ea741.glsl.fso', details follow:
-00:03:54.394 : <ERROR> [gl] ERROR: 0:545: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.395 : <ERROR> [gl] ERROR: 0:546: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.395 : <ERROR> [gl] ERROR: 0:547: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.395 : <ERROR> [gl] ERROR: 0:548: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.395 : <ERROR> [gfx] Failed to create pipeline setup for (seg/mat/caec509efa2b8419.mat - defattr)
-00:03:54.396 : <ERROR> [gl] Failed to compile shader '/effect/eut2/_shd/8dffff50d498e4acc7ac2d7394b9dc48.glsl.fso', details follow:
-00:03:54.396 : <ERROR> [gl] ERROR: 0:519: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.397 : <ERROR> [gl] ERROR: 0:520: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.397 : <ERROR> [gl] ERROR: 0:521: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.397 : <ERROR> [gl] ERROR: 0:522: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
-00:03:54.397 : <ERROR> [gfx] Failed to create pipeline setup for (seg/mat/6eb905887a08b258.mat - defattr)
+00:04:01.661 : <ERROR> [gl] Failed to compile shader '/effect/eut2/_shd/5781adab8e6aa392f4aab661fd4ea741.glsl.fso', details follow:
+00:04:01.661 : <ERROR> [gl] ERROR: 0:545: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.661 : <ERROR> [gl] ERROR: 0:546: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.661 : <ERROR> [gl] ERROR: 0:547: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.662 : <ERROR> [gl] ERROR: 0:548: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.662 : <ERROR> [gfx] Failed to create pipeline setup for (/automat/e6/e61f8391d3e2f27a.mat - defattr)
+00:04:01.662 : <ERROR> [gl] Failed to compile shader '/effect/eut2/_shd/bc2264769373577e4a40c13b037b2377.glsl.fso', details follow:
+00:04:01.662 : <ERROR> [gl] ERROR: 0:547: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.663 : <ERROR> [gl] ERROR: 0:548: 'cg_FragData2' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.663 : <ERROR> [gl] ERROR: 0:549: 'cg_FragData1' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.663 : <ERROR> [gl] ERROR: 0:550: 'cg_FragData3' : must explicitly specify all locations when using multiple fragment outputs
+00:04:01.663 : <ERROR> [gfx] Failed to create pipeline setup for (/automat/34/34c75df1c6c54768.mat - defattr)
 --- runtime, last lines
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.444, average level 0.0707 (1.0 is full scale), played through AAudio
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1091 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (5.4 per second over the last 100; the program's clock runs at 0.50 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.7 s): 82.6% inside the graphics functions (100 calls), 6.6% inside other Windows functions, waiting included (3750421 calls), 10.8% in the program's own tra
-[gl] processor time over the same 100 frames: this thread 2.3 s of 18.7 s (12%: the rest of the time it waited), all threads of the process 58.9 s (3.16 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 15.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1034 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (7.0 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.2 s): 95.4% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (174327 calls), 3.5% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 0.6 s of 14.2 s (4%: the rest of the time it waited), all threads of the process 52.6 s (3.69 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 13.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [gl] OpenGL ES: shader does not compile (refused so far: 2 of 42; fragment): ERROR: 0:545: 'cg_FragColor' : must explicitly specify all locations when using multiple fragment outputs|ERROR: 0:546: 'cg_FragData2' : must e
 [audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1006 (1.0 is full scale), played through AAudio
 [gl] OpenGL ES: format census: compressed texture internal 0x8c4f format 0 type 0 with data: passed as it is
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0850 (1.0 is full scale), played through AAudio
+[gl] OpenGL ES: shaders so far: 273 compiled, 227 refused
+[gl] OpenGL ES: shaders so far: 530 compiled, 470 refused
+[gl] frames presented: 2800 (5.2 per second over the last 100; the program's clock runs at 0.36 of real time)
+[gl] time of the presenting thread over the last 100 frames (19.4 s): 85.6% inside the graphics functions (100 calls), 4.3% inside other Windows functions, waiting included (436201 calls), 10.1% in the program's own tran
+[gl] processor time over the same 100 frames: this thread 2.2 s of 19.4 s (11%: the rest of the time it waited), all threads of the process 62.4 s (3.22 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 16.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0195 (1.0 is full scale), played through AAudio
+[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 with data: passed as it is
+[gl] OpenGL ES: format census: texture part internal 0 format 0x1908 type 0x1406 with data: passed as it is
+[gl] OpenGL ES: shaders so far: 788 compiled, 712 refused
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
