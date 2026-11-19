@@ -1,4 +1,4 @@
-ANDROID session second: 10 of 1800; app running: yes; screenshots published: 1
+ANDROID session second: 30 of 1800; app running: yes; screenshots published: 2
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -46,13 +46,14 @@ RECOMP_FRAMES 1
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
 [gl] frames presented: 1
+[gl] frames presented: 100 (6.6 per second over the last 100; the program's clock runs at 0.61 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles 
 --- processor use per thread
  0.0 perfetto_hprof_
 16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -61,7 +62,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.00 1.96 0.86; memory in MB: total 15941, used 1961, free 257, file cache 14137, available 13979
+[gl] time of the presenting thread over the last 100 frames (15.2 s): 80.7% inside the graphics functions (99 calls), 3.0% inside other Windows functions, waiting included (6407829 calls), 16.3% in the program's own translated code
+[gl] inside the call that presents a frame, over the same 100 frames: 11.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 1.2 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.29 2.16 0.95; memory in MB: total 15941, used 1993, free 224, file cache 14138, available 13948
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -84,11 +87,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:06.430 : <ERROR> [gl] Incomplete FBO: attachment error.
 00:00:06.430 : <ERROR> [gl] Failed to validate framebuffer!
 --- runtime, last lines
-[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x1908 type 0x1401 empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8c3a format 0x1907 type 0x8c3b empty: passed as it is
-[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x1907 type 0x1401 empty: passed as it is
-[gl] OpenGL ES: a framebuffer of the program is not usable here (status 0x8cd6): colour 0: texture, bits r8 g8 b8 a0 depth0 stencil0, 0..1 sRGB; depth: render buffer, bits r0 g0 b0 a0 depth24 stencil8, 0..1; stencil: ren
 [gl] frame 0: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
 [gl] frames presented: 1
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
@@ -98,6 +96,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] OpenGL ES: format census: texture internal 0x8c41 format 0x80e0 type 0x1401 with data -> given internal 0x8c41 format 0x1907 type 0x1401
 [gl] OpenGL ES: format census: compressed texture internal 0x8dbb format 0 type 0 with data: passed as it is
 [gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
+[audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
+[gl] frames presented: 100 (6.6 per second over the last 100; the program's clock runs at 0.61 of real time)
+[gl] time of the presenting thread over the last 100 frames (15.2 s): 80.7% inside the graphics functions (99 calls), 3.0% inside other Windows functions, waiting included (6407829 calls), 16.3% in the program's own tran
+[gl] inside the call that presents a frame, over the same 100 frames: 11.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 1.2 s handing it to the window, 0.0 s saving screenshots
+[audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0503 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
