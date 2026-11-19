@@ -1,4 +1,4 @@
-ANDROID session second: 1739 of 1800; app running: yes; screenshots published: 79
+ANDROID session second: 1761 of 1800; app running: yes; screenshots published: 80
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -91,31 +91,31 @@ RECOMP_FRAMES 5000
 --- OpenGL frames
 [gl] frame 4500: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
 [gl] frame 5000: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
-[gl] frames presented: 4900 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
 [gl] frames presented: 5000 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 5100 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+44.4 dev.recomp.ets2
+37.0 dev.recomp.ets2
+ 7.4 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (55.8 s): 87.2% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (611136 calls), 12.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 3.6 s of 55.8 s (6%: the rest of the time it waited), all threads of the process 176.7 s (3.17 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 48.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.13 5.24 4.69; memory in MB: total 15941, used 5667, free 197, file cache 10494, available 10274
+[gl] time of the presenting thread over the last 100 frames (55.9 s): 87.6% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (610594 calls), 12.1% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 3.5 s of 55.9 s (6%: the rest of the time it waited), all threads of the process 177.2 s (3.17 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 48.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 5.15 5.24 4.70; memory in MB: total 15941, used 5681, free 184, file cache 10494, available 10260
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -134,12 +134,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:02.280 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:02.280 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1670 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.030, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 1680 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.032, average level 0.0070 (1.0 is full scale), played through AAudio
-[gl] frames presented: 5000 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
-[gl] time of the presenting thread over the last 100 frames (55.8 s): 87.2% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (611136 calls), 12.5% in the program's own tran
-[gl] processor time over the same 100 frames: this thread 3.6 s of 55.8 s (6%: the rest of the time it waited), all threads of the process 176.7 s (3.17 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 48.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 5000: sampled pixels that are not black: 221 of 256 in the OSMesa buffer, 221 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x404 read buffer 0x404 double-buffered 0; Open
 [vk] so far: pipelines created 569, pipeline binds 760601, render passes begun 100114, draws issued 2582113, failed calls 0
@@ -148,5 +142,23 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 1710 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.027, average level 0.0068 (1.0 is full scale), played through AAudio
 [audio] 1720 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0067 (1.0 is full scale), played through AAudio
 [audio] 1730 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.032, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1740 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.030, average level 0.0068 (1.0 is full scale), played through AAudio
+[gl] frames presented: 5100 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] time of the presenting thread over the last 100 frames (55.9 s): 87.6% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (610594 calls), 12.1% in the program's own tran
+[gl] processor time over the same 100 frames: this thread 3.5 s of 55.9 s (6%: the rest of the time it waited), all threads of the process 177.2 s (3.17 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 48.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[audio] 1750 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.029, average level 0.0068 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #06 pc 0000000000c2d024  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::start_hidl()+1048) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #07 pc 0000000000c2c098  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::Start()+224) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #08 pc 0000000000c183f8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #09 pc 0000000000c18158  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (Buil
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #10 pc 0000000000c19678  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, s
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #11 pc 0000000000c19998  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(blueto
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #12 pc 0000000000bb8564  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+236) (BuildId: c919fa58d30a78fdb53015f13bd534d
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #13 pc 0000000000c1b588  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+596) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #14 pc 0000000000c1c10c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+176) (BuildId: c919fa58d30a78f
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #15 pc 0000000000c1c294  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_str
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #16 pc 00000000000cb6a8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+208) (BuildId: 8bd98d931a32d13659267d7d53286e73)
+11-19 19:56:39.902  5815  5815 F DEBUG   :       #17 pc 000000000006821c  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: 8bd98d931a32d13659267d7d53286e73)
