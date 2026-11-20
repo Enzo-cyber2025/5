@@ -6,7 +6,7 @@
    res/mipmap-xxhdpi-v4/ic_launcher.png                        31466 bytes  data
    res/mipmap-xxxhdpi-v4/ic_launcher.png                       50826 bytes  data
    resources.arsc                                               1176 bytes  data
-   lib/arm64-v8a/libets2.so                                136888840 bytes  library, aarch64
+   lib/arm64-v8a/libets2.so                                137035120 bytes  library, aarch64
    lib/arm64-v8a/libOSMesa.so                               13322080 bytes  library, aarch64
    lib/arm64-v8a/libvkpass.so                                  52208 bytes  library, aarch64
    META-INF/RECOMP.SF                                           1157 bytes  data
@@ -62,7 +62,7 @@
 
 3. the libraries of the package
    lib/arm64-v8a/libets2.so   <- the translated game and its Windows functions
-      loaded parts: r--:35206428 r-x:92747472 rw-:1713168 rw-:1605384; executable: 92747472 bytes, all of them read from the file and never writable: yes
+      loaded parts: r--:35237264 r-x:92838192 rw-:1718592 rw-:1658896; executable: 92838192 bytes, all of them read from the file and never writable: yes
       stack: rw-; uses of the system functions that hand out or change memory, or load or start code: dlopen, memfd_create, mmap, mmap64, mprotect
       checks of rt.c linked in front of mmap, mmap64 and mprotect (they refuse executable memory): yes
    lib/arm64-v8a/libOSMesa.so
