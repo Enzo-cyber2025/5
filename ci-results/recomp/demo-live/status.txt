@@ -1,4 +1,4 @@
-ANDROID session second: 1086 of 1200; app running: yes; screenshots published: 51
+ANDROID session second: 1109 of 1200; app running: yes; screenshots published: 52
 commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -35,7 +35,8 @@ RECOMP_SCREEN frames=3500 shown_by_gpu=3499 screen_remade=0 memory_blocks=30 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_VALIDATE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
 16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
@@ -44,13 +45,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.47 4.56 3.34; memory in MB: total 15941, used 3492, free 163, file cache 12710, available 12448
+--- the whole machine: processors 4, load 4.36 4.54 3.37; memory in MB: total 15941, used 3491, free 164, file cache 12710, available 12450
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -69,8 +69,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:18.138 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 00:05:08.278 : <ERROR> Trailer position is occupied by player or trailer! 2791.07;42.8633;-1286.48
 --- runtime, last lines
-[vkr] REPORT frame 3500: frames 3501, draws 1591634, passes 52578, pipelines 146, programs linked 93, shaders 186 (missing 0), command buffers 7011 (waited for 10), uploads 3590 (176548342 bytes), clears 21357, copies be
-[vkr] VALIDATION REPORT frame 3500: messages of the validation layer so far: 0 (the control at the start was reported)
 [audio] 990 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.175, average level 0.0464 (1.0 is full scale), played through AAudio
 [audio] 1000 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.197, average level 0.0476 (1.0 is full scale), played through AAudio
 [audio] 1010 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.226, average level 0.0397 (1.0 is full scale), played through AAudio
@@ -83,5 +81,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 1070 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.185, average level 0.0354 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3700 (2.2 per second over the last 100; the program's clock runs at 0.18 of real time)
 [audio] 1080 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.178, average level 0.0327 (1.0 is full scale), played through AAudio
+[audio] 1090 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.169, average level 0.0305 (1.0 is full scale), played through AAudio
+[audio] 1100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.180, average level 0.0447 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
