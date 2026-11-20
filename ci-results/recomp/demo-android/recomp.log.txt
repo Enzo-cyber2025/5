@@ -1,4 +1,4 @@
-[app] frame 1280x720, window 1280x720, data /data/app/~~ABy3BK-9nD28warnLWoHRA==/dev.recomp.ets2-Tsc2O67ZmQDt9PWIwk3deQ==/base.apk!/assets/game
+[app] frame 1280x720, window 1280x720, data /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/assets/game
 [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 [recomp] library fmod: recompiled, 4272 functions, image at 0x190000000
 [recomp] library fmodstudio: recompiled, 4999 functions, image at 0x1a0000000
@@ -124,9 +124,9 @@ You can also choose [Cancel] to suppress further warnings.
 [vk] hidden from Mesa: VK_EXT_extended_dynamic_state
 [vk] vkCreateDevice -> 0, 37 device extensions asked for; Vulkan 1.3 features Mesa switched on: robustImageAccess inlineUniformBlock descriptorBindingInlineUniformBlockUpdateAfterBind pipelineCreationCacheControl privateData shaderDemoteToHelperInvocation shaderTerminateInvocation subgroupSizeControl computeFullSubgroups synchronization2 shaderZeroInitializeWorkgroupMemory dynamicRendering shaderIntegerDotProduct maintenance4 
 WARNING: Some incorrect rendering might occur because the selected Vulkan device (SwiftShader Device (LLVM 10.0.0)) doesn't support base Zink requirements: feats.features.logicOp 
-[vk] vkCmdPipelineBarrier2(0xbf7faf20, 0xe4c25c40, 0x400, 0x400, 0x24cef76c)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x2, 0x400, 0, 0x24cef76c)
-[vk] vkCmdEndRendering(0, 0x24cea8c8, 0x24cea8b0, 0xbf7fb0a4, 0x24cea9cc)
+[vk] vkCmdPipelineBarrier2(0xc9faf20, 0x79627c80, 0x400, 0x400, 0x296eab9c)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x2, 0x400, 0, 0x296eab9c)
+[vk] vkCmdEndRendering(0, 0x296ecd18, 0x296ecd00, 0xc9fb0a4, 0x296ece1c)
 [gl] wglCreateContext -> ok
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
@@ -135,9 +135,9 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
 [w32] module not provided: winhttp.dll
 [w32] EnumDisplayDevices -> \\.\DISPLAY1
-[vk] vkCmdPipelineBarrier2(0xbf7faf00, 0xe4c20fc0, 0x400, 0x400, 0x24cea9cc)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x2, 0x400, 0, 0x24cea9cc)
-[vk] vkCmdEndRendering(0, 0x24cec2a8, 0x24cec290, 0xbf7fb084, 0x24cec3ac)
+[vk] vkCmdPipelineBarrier2(0xc9faf00, 0x79625300, 0x400, 0x400, 0x4719dbc4)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x2, 0x400, 0, 0x4719dbc4)
+[vk] vkCmdEndRendering(0, 0x296eef98, 0x296eef80, 0xc9fb084, 0x296ef09c)
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] OpenGL on the host: 3.3 (Core Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
 [gl] extensions: 188
@@ -158,51 +158,51 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [gl] ext: EXT_texture_sRGB EXT_texture_sRGB_R8 EXT_texture_sRGB_RG8 EXT_texture_sRGB_decode EXT_texture_shared_exponent EXT_texture_snorm EXT_texture_swizzle EXT_timer_query EXT_vertex_array_bgra EXT_vertex_attrib_64bit IBM_multimode_draw_arrays KHR_blend_equation_advanced 
 [gl] ext: KHR_blend_equation_advanced_coherent KHR_context_flush_control KHR_debug KHR_no_error KHR_parallel_shader_compile KHR_robust_buffer_access_behavior KHR_robustness KHR_texture_compression_astc_ldr KHR_texture_compression_astc_sliced_3d MESA_pack_invert 
 [gl] ext: MESA_shader_integer_functions MESA_texture_signed_rgba NVX_gpu_memory_info NV_conditional_render NV_copy_image NV_depth_clamp NV_packed_depth_stencil NV_texture_barrier OES_EGL_image S3_s3tc 
-[vk] vkCmdPipelineBarrier2(0x3efd830, 0xe4c23280, 0x400, 0x400, 0x4)
-[vk] vkCmdPipelineBarrier2(0x3efd830, 0, 0x300, 0x300, 0x4)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x4, 0x300, 0x20, 0x4)
-[vk] vkCmdEndRendering(0x1, 0xfffffff9, 0x74c1ba00, 0x74c1ba79, 0x4)
-[vk] vkCmdPipelineBarrier2(0xbf7facf0, 0, 0x1000, 0, 0)
-[vk] vkCmdPipelineBarrier2(0xbf7fad30, 0xe4c23740, 0x1000, 0, 0)
-[vk] vkCmdPipelineBarrier2(0xbf7faad0, 0xe4c23740, 0x1000, 0, 0x167)
-[vk] vkCmdPipelineBarrier2(0x3efd780, 0xe4c20900, 0x1000, 0, 0)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x4, 0x300, 0x8, 0x3d818c4)
+[vk] vkCmdPipelineBarrier2(0x517f5830, 0x79623280, 0x400, 0x400, 0x4)
+[vk] vkCmdPipelineBarrier2(0x517f5830, 0, 0x300, 0x300, 0x4)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0x20, 0x4)
+[vk] vkCmdEndRendering(0x1, 0xfffffff9, 0xb9618380, 0xb96183f9, 0x4)
+[vk] vkCmdPipelineBarrier2(0xc9facf0, 0, 0x1000, 0, 0)
+[vk] vkCmdPipelineBarrier2(0xc9fad30, 0x79624500, 0x1000, 0, 0)
+[vk] vkCmdPipelineBarrier2(0xc9faad0, 0x79624500, 0x1000, 0, 0x167)
+[vk] vkCmdPipelineBarrier2(0x517f5780, 0x79627ec0, 0x1000, 0, 0)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0x8, 0x25)
 [vk] pipeline 1 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x94c64e40, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x896615e0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x3efc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
 [vk] vkCmdEndRendering(0x1, 0x80000018, 0x10, 0, 0x1)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x4, 0x300, 0x8, 0x25)
-[vk] vkCmdBindPipeline(0, 0x94c64e40, 0, 0, 0)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0x8, 0x25)
+[vk] vkCmdBindPipeline(0, 0x896615e0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDrawIndexed(0x3, 0x1, 0, 0x1, 0)
 [vk] vkCmdEndRendering(0x1, 0x80000018, 0x10, 0, 0)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0, 0x25)
 [vk] pipeline 2 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x94c672d0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x896652d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x3efc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
 [vk] vkCmdEndRendering(0x1, 0x80000018, 0x10, 0, 0x1)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x94c672d0, 0, 0, 0)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x896652d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x3efc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
 [vk] vkCmdEndRendering(0x1, 0x80000018, 0x10, 0, 0x1)
-[vk] vkCmdBeginRendering(0xf1809e48, 0x4, 0x300, 0, 0x25)
-[vk] vkCmdBindPipeline(0, 0x94c672d0, 0, 0, 0)
+[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdBindPipeline(0, 0x896652d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x3efc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
 [vk] vkCmdEndRendering(0x1, 0x80000018, 0x10, 0, 0x1)
 [vk] pipeline 3 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x94c64210, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x8966b450, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
-[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x3efc1c8)
+[vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 [vk] after the self-test: pipelines created 3, pipeline binds 6, render passes begun 10, draws issued 6, failed calls 0
 [vk] after the self-test: calls of commands that exist only from Vulkan 1.3 on: 82 (vkCmdBeginRendering 10, vkCmdEndRendering 10, vkCmdPipelineBarrier2 62, ); loader 1.3.0, instance 1.3.0, device 1.3.0
@@ -244,16 +244,16 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [vk] so far: pipelines created 3, pipeline binds 6, render passes begun 13, draws issued 6, failed calls 0
 [vk] so far: calls of commands that exist only from Vulkan 1.3 on: 121 (vkCmdBeginRendering 13, vkCmdEndRendering 13, vkCmdPipelineBarrier2 95, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 [vk] pipeline 4 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 37 depth 0 stencil 0] 
-[vk] vkCmdBindPipeline(0, 0x94c6d450, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x8966c080, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 64.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 256 64
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xbf7f9f58)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xc9f9f58)
 [vk] pipeline 5 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 1 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 130 stencil 130] 
-[vk] vkCmdBindPipeline(0, 0x94c735d0, 0, 0, 0)
+[vk] vkCmdBindPipeline(0, 0x89667760, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 256.0 256.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 256 256
-[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0xbf7f96e8)
-[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xbf7f9bf8)
+[vk] vkCmdDraw(0xc, 0x1, 0, 0, 0xc9f96e8)
+[vk] vkCmdDraw(0x4, 0x1, 0, 0, 0xc9f9bf8)
 [vk] pipeline 6 -> 0: flags 0 stages 2; topology 3 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 2 front 0; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 1 write 1 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 97 depth 130 stencil 130] 
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [vk] pipeline 7 -> 0: flags 0 stages 2; topology 5 restart 0; depth-clamp 0 DISCARD 0 polygon 0 cull 0 front 1; samples 1 sample-mask 0xffffffff alpha-to-coverage 0; depth test 0 write 0 stencil 0; blend attachments 1 logic-op 0 first: enable 0 write-mask 0xf; render pass 0 subpass 0; dynamic states: 2 3 4 8 0 1 ; chained: 1000044002[colour formats: 57 depth 0 stencil 0] 
@@ -266,11 +266,8 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [vk] vkCmdDrawIndexed(0x312, 0x1, 0x119e, 0, 0)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
-[gl] frames presented: 100 (5.4 per second over the last 100; the program's clock runs at 0.47 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.6 s): 82.6% inside the graphics functions (99 calls), 4.0% inside other Windows functions, waiting included (6407742 calls), 13.5% in the program's own translated code
-[gl] inside the call that presents a frame, over the same 100 frames: 14.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 1.2 s handing it to the window, 0.0 s saving screenshots
+[gl] frames presented: 100 (5.4 per second over the last 100; the program's clock runs at 0.44 of real time)
 [audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0503 (1.0 is full scale), played through AAudio
-[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0642 (1.0 is full scale), played through AAudio
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/base.scs: 6143823061 of 6143823061 bytes read through the game's file layer, sha256 f0e0f89490acc6699500755875b38062c2d1da6c24faf600485142470810f774
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/base_cfg.scs: 12016 of 12016 bytes read through the game's file layer, sha256 ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/core.scs: 12940 of 12940 bytes read through the game's file layer, sha256 a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c
@@ -285,80 +282,54 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/manual.pdf: 1962885 of 1962885 bytes read through the game's file layer, sha256 46150b609bc8fe1fcf29c688a61db08139361b37d7d828e45cf68cb28e443c05
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/readme.rtf: 5355 of 5355 bytes read through the game's file layer, sha256 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
 [w32] proof: done: 13 files, 6205230949 bytes
-[gl] frames presented: 200 (5.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (17.1 s): 99.7% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25570 calls), 0.3% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 17.1 s (1%: the rest of the time it waited), all threads of the process 60.1 s (3.51 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 16.9 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0743 (1.0 is full scale), played through AAudio
-[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0614 (1.0 is full scale), played through AAudio
-[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.48 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.6 s): 99.2% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25559 calls), 0.8% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.6 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.45 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.4 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0645 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (6.2 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0748 (1.0 is full scale), played through AAudio
+[gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0606 (1.0 is full scale), played through AAudio
 [audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
 [gl] frames presented: 400 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.7 s): 99.6% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25541 calls), 0.3% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.7 s (1%: the rest of the time it waited), all threads of the process 50.4 s (3.42 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0684 (1.0 is full scale), played through AAudio
-[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0803 (1.0 is full scale), played through AAudio
-[gl] frames presented: 500 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.7 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25577 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.7 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.42 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0690 (1.0 is full scale), played through AAudio
+[gl] frames presented: 500 (6.8 per second over the last 100; the program's clock runs at 0.52 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 500: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5612, draws issued 12287, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 31706 (vkCmdBeginRendering 5612, vkCmdEndRendering 5612, vkCmdPipelineBarrier2 20482, ); loader 1.3.0, instance 1.3.0, device 1.3.0
-[audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0748 (1.0 is full scale), played through AAudio
-[gl] frames presented: 600 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25571 calls), 0.6% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (1%: the rest of the time it waited), all threads of the process 50.4 s (3.40 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.4 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[vk] so far: pipelines created 14, pipeline binds 8173, render passes begun 5613, draws issued 12286, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 31710 (vkCmdBeginRendering 5613, vkCmdEndRendering 5613, vkCmdPipelineBarrier2 20484, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0799 (1.0 is full scale), played through AAudio
+[audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0746 (1.0 is full scale), played through AAudio
+[gl] frames presented: 600 (6.9 per second over the last 100; the program's clock runs at 0.53 of real time)
 [audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0605 (1.0 is full scale), played through AAudio
-[gl] frames presented: 700 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.5 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25559 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.5 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.47 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.3 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0603 (1.0 is full scale), played through AAudio
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0789 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.5% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25541 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.41 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0769 (1.0 is full scale), played through AAudio
-[gl] frames presented: 900 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.7 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25570 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.7 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.41 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0640 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0620 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.55 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25578 calls), 0.6% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.40 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[gl] frames presented: 700 (6.7 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0606 (1.0 is full scale), played through AAudio
+[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0792 (1.0 is full scale), played through AAudio
+[gl] frames presented: 800 (6.8 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0764 (1.0 is full scale), played through AAudio
+[gl] frames presented: 900 (6.8 per second over the last 100; the program's clock runs at 0.59 of real time)
+[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0639 (1.0 is full scale), played through AAudio
+[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0622 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1000 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11364, draws issued 25039, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 63974 (vkCmdBeginRendering 11364, vkCmdEndRendering 11364, vkCmdPipelineBarrier2 41246, ); loader 1.3.0, instance 1.3.0, device 1.3.0
-[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0785 (1.0 is full scale), played through AAudio
+[vk] so far: pipelines created 14, pipeline binds 16673, render passes begun 11364, draws issued 25037, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 63973 (vkCmdBeginRendering 11364, vkCmdEndRendering 11364, vkCmdPipelineBarrier2 41245, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0786 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1100 (6.9 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.5 s): 99.5% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25541 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.5 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.47 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.2 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0829 (1.0 is full scale), played through AAudio
-[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0472 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1200 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (25505 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.40 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0827 (1.0 is full scale), played through AAudio
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0470 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1200 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
 [audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0382 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0526 (1.0 is full scale), played through AAudio
+[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0731 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1400 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0802 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1427,893)
-[gl] frames presented: 1300 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.4% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (25556 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (1%: the rest of the time it waited), all threads of the process 50.3 s (3.41 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[gl] frames presented: 1500 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 1500: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
+[vk] so far: pipelines created 14, pipeline binds 25175, render passes begun 17113, draws issued 37785, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 96229 (vkCmdBeginRendering 17113, vkCmdEndRendering 17113, vkCmdPipelineBarrier2 62003, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
@@ -367,42 +338,33 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0526 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0738 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0728 (1.0 is full scale), played through AAudio
+[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0815 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[gl] frames presented: 1400 (5.6 per second over the last 100; the program's clock runs at 0.57 of real time)
-[gl] time of the presenting thread over the last 100 frames (17.9 s): 83.2% inside the graphics functions (100 calls), 2.6% inside other Windows functions, waiting included (8447071 calls), 14.2% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 3.1 s of 17.9 s (17%: the rest of the time it waited), all threads of the process 54.1 s (3.02 processors busy on average); pages read back from the disk: 21
-[gl] inside the call that presents a frame, over the same 100 frames: 14.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1600 (5.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0629 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1112,670)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1006,742)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1304,670)
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0739 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1500 (6.8 per second over the last 100; the program's clock runs at 0.54 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.0% inside the graphics functions (100 calls), 0.2% inside other Windows functions, waiting included (42294 calls), 0.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (2%: the rest of the time it waited), all threads of the process 51.1 s (3.45 processors busy on average); pages read back from the disk: 1
-[gl] inside the call that presents a frame, over the same 100 frames: 14.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 1500: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
-[vk] so far: pipelines created 15, pipeline binds 29220, render passes begun 17444, draws issued 44392, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 98130 (vkCmdBeginRendering 17444, vkCmdEndRendering 17444, vkCmdPipelineBarrier2 63242, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[gl] frames presented: 1700 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0995 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1377,742)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1498,670)
-[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0815 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1166,742)
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1020 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1266,859)
+[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.54 of real time)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
@@ -418,10 +380,6 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (read)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (read)
-[gl] frames presented: 1600 (6.6 per second over the last 100; the program's clock runs at 0.53 of real time)
-[gl] time of the presenting thread over the last 100 frames (15.2 s): 98.5% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (182108 calls), 1.0% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.3 s of 15.2 s (2%: the rest of the time it waited), all threads of the process 51.4 s (3.38 processors busy on average); pages read back from the disk: 2
-[gl] inside the call that presents a frame, over the same 100 frames: 14.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12.sii -> ok (write)
@@ -440,51 +398,46 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
-[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0628 (1.0 is full scale), played through AAudio
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0993 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] time of the presenting thread over the last 100 frames (15.4 s): 97.8% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (264914 calls), 1.1% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.3 s of 15.4 s (2%: the rest of the time it waited), all threads of the process 52.2 s (3.39 processors busy on average); pages read back from the disk: 4
-[gl] inside the call that presents a frame, over the same 100 frames: 15.0 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1021 (1.0 is full scale), played through AAudio
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0945 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1900 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
+[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0985 (1.0 is full scale), played through AAudio
+[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0544 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1061,779)
-[gl] frames presented: 1800 (6.6 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] time of the presenting thread over the last 100 frames (15.2 s): 99.3% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (49796 calls), 0.6% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 15.2 s (1%: the rest of the time it waited), all threads of the process 52.0 s (3.42 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 15.0 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0946 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2000 (6.7 per second over the last 100; the program's clock runs at 0.55 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2000: sampled pixels that are not black: 253 of 256 in the frame shown before, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
+[vk] so far: pipelines created 15, pipeline binds 40619, render passes begun 23136, draws issued 61853, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 130145 (vkCmdBeginRendering 23136, vkCmdEndRendering 23136, vkCmdPipelineBarrier2 83873, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1116 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1061,571)
-[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0985 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2100 (6.6 per second over the last 100; the program's clock runs at 0.57 of real time)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1532,1020)
-[gl] frames presented: 1900 (6.6 per second over the last 100; the program's clock runs at 0.49 of real time)
-[gl] time of the presenting thread over the last 100 frames (15.1 s): 99.2% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (134173 calls), 0.7% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 15.1 s (1%: the rest of the time it waited), all threads of the process 51.8 s (3.42 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 14.9 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1059 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0544 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/cache
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/cache/456E7A6F.navcache -> nothing
+[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1027 (1.0 is full scale), played through AAudio
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\cache\456E7A6F.navcache -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
@@ -492,34 +445,21 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1115 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (3.9 per second over the last 100; the program's clock runs at 0.46 of real time)
-[gl] time of the presenting thread over the last 100 frames (25.3 s): 51.3% inside the graphics functions (100 calls), 11.1% inside other Windows functions, waiting included (7843994 calls), 37.6% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 10.9 s of 25.3 s (43%: the rest of the time it waited), all threads of the process 70.2 s (2.77 processors busy on average); pages read back from the disk: 134
-[gl] inside the call that presents a frame, over the same 100 frames: 12.9 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[vk] so far: pipelines created 18, pipeline binds 40338, render passes begun 22844, draws issued 62564, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 129055 (vkCmdBeginRendering 22844, vkCmdEndRendering 22844, vkCmdPipelineBarrier2 83367, ); loader 1.3.0, instance 1.3.0, device 1.3.0
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1059 (1.0 is full scale), played through AAudio
-[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1026 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.3 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (28749 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 18.3 s (1%: the rest of the time it waited), all threads of the process 63.6 s (3.48 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 17.9 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1018 (1.0 is full scale), played through AAudio
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0346 (1.0 is full scale), played through AAudio
+[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1015 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2200 (4.2 per second over the last 100; the program's clock runs at 0.46 of real time)
+[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0343 (1.0 is full scale), played through AAudio
+[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0296 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2300 (5.5 per second over the last 100; the program's clock runs at 0.45 of real time)
+[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0703 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2400 (5.5 per second over the last 100; the program's clock runs at 0.47 of real time)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[gl] frames presented: 2200 (5.5 per second over the last 100; the program's clock runs at 0.44 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.3 s): 99.4% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (29904 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 18.3 s (1%: the rest of the time it waited), all threads of the process 63.5 s (3.47 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 18.1 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1090 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0297 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.459, average level 0.1036 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1340,827)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
@@ -529,162 +469,135 @@ WARNING: Some incorrect rendering might occur because the selected Vulkan device
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.454, average level 0.0700 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (4.3 per second over the last 100; the program's clock runs at 0.32 of real time)
-[gl] time of the presenting thread over the last 100 frames (23.0 s): 86.1% inside the graphics functions (100 calls), 5.3% inside other Windows functions, waiting included (3677098 calls), 8.6% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 2.2 s of 23.0 s (10%: the rest of the time it waited), all threads of the process 69.4 s (3.02 processors busy on average); pages read back from the disk: 115
-[gl] inside the call that presents a frame, over the same 100 frames: 19.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1088 (1.0 is full scale), played through AAudio
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1035 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2400 (4.8 per second over the last 100; the program's clock runs at 0.40 of real time)
-[gl] time of the presenting thread over the last 100 frames (21.0 s): 97.6% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (150389 calls), 1.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.6 s of 21.0 s (3%: the rest of the time it waited), all threads of the process 69.8 s (3.33 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 20.3 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1006 (1.0 is full scale), played through AAudio
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0858 (1.0 is full scale), played through AAudio
-[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0199 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2500 (4.2 per second over the last 100; the program's clock runs at 0.35 of real time)
-[gl] time of the presenting thread over the last 100 frames (23.6 s): 96.4% inside the graphics functions (100 calls), 0.6% inside other Windows functions, waiting included (187095 calls), 2.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.8 s of 23.6 s (3%: the rest of the time it waited), all threads of the process 73.0 s (3.10 processors busy on average); pages read back from the disk: 16
-[gl] inside the call that presents a frame, over the same 100 frames: 22.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[gl] frames presented: 2500 (4.5 per second over the last 100; the program's clock runs at 0.10 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 2500: sampled pixels that are not black: 128 of 256 in the frame shown before, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
-[vk] so far: pipelines created 71, pipeline binds 56657, render passes begun 31244, draws issued 97625, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 176062 (vkCmdBeginRendering 31244, vkCmdEndRendering 31244, vkCmdPipelineBarrier2 113574, ); loader 1.3.0, instance 1.3.0, device 1.3.0
-Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
+[vk] so far: pipelines created 39, pipeline binds 50374, render passes begun 28654, draws issued 85503, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 162507 (vkCmdBeginRendering 28654, vkCmdEndRendering 28654, vkCmdPipelineBarrier2 105199, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0852 (1.0 is full scale), played through AAudio
+[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0198 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2600 (4.3 per second over the last 100; the program's clock runs at 0.40 of real time)
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0152 (1.0 is full scale), played through AAudio
-[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0230 (1.0 is full scale), played through AAudio
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0231 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2700 (4.7 per second over the last 100; the program's clock runs at 0.40 of real time)
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0733 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0776 (1.0 is full scale), played through AAudio
+[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0818 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2800 (3.7 per second over the last 100; the program's clock runs at 0.04 of real time)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0730 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (3.2 per second over the last 100; the program's clock runs at 0.24 of real time)
-[gl] time of the presenting thread over the last 100 frames (31.2 s): 81.9% inside the graphics functions (100 calls), 0.9% inside other Windows functions, waiting included (275276 calls), 17.3% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 1.4 s of 31.2 s (4%: the rest of the time it waited), all threads of the process 94.4 s (3.03 processors busy on average); pages read back from the disk: 8
-[gl] inside the call that presents a frame, over the same 100 frames: 25.1 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0804 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 Mesa: 39 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[w32] SetCursorPos 640,360 (pointer was at -3834,-1835)
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0774 (1.0 is full scale), played through AAudio
+[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.395, average level 0.0874 (1.0 is full scale), played through AAudio
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0416 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0321 (1.0 is full scale), played through AAudio
+[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0703 (1.0 is full scale), played through AAudio
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0283 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[gl] frames presented: 2900 (2.6 per second over the last 100; the program's clock runs at 0.23 of real time)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.146, average level 0.0290 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (2.6 per second over the last 100; the program's clock runs at 0.21 of real time)
-[gl] time of the presenting thread over the last 100 frames (39.0 s): 66.0% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (401842 calls), 33.6% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 2.9 s of 39.0 s (7%: the rest of the time it waited), all threads of the process 119.1 s (3.05 processors busy on average); pages read back from the disk: 26
-[gl] inside the call that presents a frame, over the same 100 frames: 25.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.148, average level 0.0310 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.215, average level 0.0278 (1.0 is full scale), played through AAudio
+[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.237, average level 0.0241 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.232, average level 0.0434 (1.0 is full scale), played through AAudio
+[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.278, average level 0.0397 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3000 (2.8 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[gl] frame 3000: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
+[vk] so far: pipelines created 391, pipeline binds 110982, render passes begun 39474, draws issued 322436, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 351476 (vkCmdBeginRendering 39474, vkCmdEndRendering 39474, vkCmdPipelineBarrier2 272528, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0447 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2800 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
-[gl] time of the presenting thread over the last 100 frames (34.6 s): 73.5% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (377179 calls), 26.2% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 2.7 s of 34.6 s (8%: the rest of the time it waited), all threads of the process 110.9 s (3.20 processors busy on average); pages read back from the disk: 2
-[gl] inside the call that presents a frame, over the same 100 frames: 25.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0380 (1.0 is full scale), played through AAudio
+[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.245, average level 0.0454 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-Mesa: 19 similar GL_INVALID_ENUM errors
+[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0432 (1.0 is full scale), played through AAudio
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+Mesa: 10 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.217, average level 0.0160 (1.0 is full scale), played through AAudio
-[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.005, average level 0.0005 (1.0 is full scale), played through AAudio
-[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2900 (1.7 per second over the last 100; the program's clock runs at 0.10 of real time)
-[gl] time of the presenting thread over the last 100 frames (59.3 s): 83.6% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (2104025 calls), 15.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 3.4 s of 59.3 s (6%: the rest of the time it waited), all threads of the process 193.6 s (3.26 processors busy on average); pages read back from the disk: 1
-[gl] inside the call that presents a frame, over the same 100 frames: 50.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.002, average level 0.0003 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3100 (2.5 per second over the last 100; the program's clock runs at 0.28 of real time)
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3200 (3.3 per second over the last 100; the program's clock runs at 0.27 of real time)
 [audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3000 (1.0 per second over the last 100; the program's clock runs at 0.05 of real time)
-[gl] time of the presenting thread over the last 100 frames (95.8 s): 94.7% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (237449 calls), 5.0% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 1.3 s of 95.8 s (1%: the rest of the time it waited), all threads of the process 352.6 s (3.68 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 91.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[gl] frames presented: 3300 (2.7 per second over the last 100; the program's clock runs at 0.16 of real time)
+[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
+[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
+[audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 690 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0111 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3400 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
+[audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.030, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.171, average level 0.0435 (1.0 is full scale), played through AAudio
+[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.397, average level 0.0908 (1.0 is full scale), played through AAudio
+[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.274, average level 0.0541 (1.0 is full scale), played through AAudio
+[audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.341, average level 0.0965 (1.0 is full scale), played through AAudio
+[audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0390 (1.0 is full scale), played through AAudio
+[audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.312, average level 0.0876 (1.0 is full scale), played through AAudio
+[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.355, average level 0.0528 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3500 (1.4 per second over the last 100; the program's clock runs at 0.08 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 3000: sampled pixels that are not black: 128 of 256 in the frame shown before, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 255 of 256
-[vk] so far: pipelines created 490, pipeline binds 142483, render passes begun 44453, draws issued 438626, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 463158 (vkCmdBeginRendering 44453, vkCmdEndRendering 44453, vkCmdPipelineBarrier2 374252, ); loader 1.3.0, instance 1.3.0, device 1.3.0
-[audio] 690 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.018, average level 0.0008 (1.0 is full scale), played through AAudio
-[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.018, average level 0.0034 (1.0 is full scale), played through AAudio
-[audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0062 (1.0 is full scale), played through AAudio
-[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.073, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.164, average level 0.0539 (1.0 is full scale), played through AAudio
-[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.301, average level 0.0703 (1.0 is full scale), played through AAudio
-[audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.1019 (1.0 is full scale), played through AAudio
-[audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.292, average level 0.0752 (1.0 is full scale), played through AAudio
-[audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.138, average level 0.0160 (1.0 is full scale), played through AAudio
-[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.040, average level 0.0096 (1.0 is full scale), played through AAudio
-[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.070, average level 0.0139 (1.0 is full scale), played through AAudio
-[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.078, average level 0.0145 (1.0 is full scale), played through AAudio
-[audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.085, average level 0.0148 (1.0 is full scale), played through AAudio
-[audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.072, average level 0.0140 (1.0 is full scale), played through AAudio
-[audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.066, average level 0.0134 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (0.7 per second over the last 100; the program's clock runs at 0.05 of real time)
-[gl] time of the presenting thread over the last 100 frames (149.4 s): 94.5% inside the graphics functions (100 calls), 0.2% inside other Windows functions, waiting included (1346219 calls), 5.3% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 3.7 s of 149.4 s (2%: the rest of the time it waited), all threads of the process 500.6 s (3.35 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 138.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[audio] 840 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.130, average level 0.0210 (1.0 is full scale), played through AAudio
-[audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.168, average level 0.0492 (1.0 is full scale), played through AAudio
-[audio] 860 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.069, average level 0.0122 (1.0 is full scale), played through AAudio
-[audio] 870 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0069 (1.0 is full scale), played through AAudio
-[audio] 880 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0060 (1.0 is full scale), played through AAudio
-[audio] 890 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.025, average level 0.0058 (1.0 is full scale), played through AAudio
-[audio] 900 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.024, average level 0.0059 (1.0 is full scale), played through AAudio
-[audio] 910 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0061 (1.0 is full scale), played through AAudio
-[audio] 920 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0062 (1.0 is full scale), played through AAudio
-[audio] 930 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0062 (1.0 is full scale), played through AAudio
-[audio] 940 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 950 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 960 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3200 (0.7 per second over the last 100; the program's clock runs at 0.06 of real time)
-[gl] time of the presenting thread over the last 100 frames (139.5 s): 95.5% inside the graphics functions (100 calls), 0.2% inside other Windows functions, waiting included (414590 calls), 4.4% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 2.6 s of 139.5 s (2%: the rest of the time it waited), all threads of the process 494.0 s (3.54 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 132.7 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[audio] 970 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 980 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 990 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1000 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1010 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1020 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0064 (1.0 is full scale), played through AAudio
-[audio] 1030 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1040 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0064 (1.0 is full scale), played through AAudio
-[audio] 1050 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1060 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1070 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1080 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1090 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3300 (0.7 per second over the last 100; the program's clock runs at 0.06 of real time)
-[gl] time of the presenting thread over the last 100 frames (137.6 s): 95.5% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (382218 calls), 4.4% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 2.6 s of 137.6 s (2%: the rest of the time it waited), all threads of the process 492.7 s (3.58 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 131.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[audio] 1110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.029, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.026, average level 0.0063 (1.0 is full scale), played through AAudio
-[audio] 1200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0063 (1.0 is full scale), played through AAudio
+[gl] frame 3500: sampled pixels that are not black: 220 of 256 in the frame shown before, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 39 of 256
+[vk] so far: pipelines created 684, pipeline binds 235246, render passes begun 53809, draws issued 751135, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 710782 (vkCmdBeginRendering 53809, vkCmdEndRendering 53809, vkCmdPipelineBarrier2 603164, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.046, average level 0.0082 (1.0 is full scale), played through AAudio
+[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0335 (1.0 is full scale), played through AAudio
+[audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.185, average level 0.0622 (1.0 is full scale), played through AAudio
+[audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.128, average level 0.0357 (1.0 is full scale), played through AAudio
+[audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.195, average level 0.0606 (1.0 is full scale), played through AAudio
+[audio] 840 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.210, average level 0.0698 (1.0 is full scale), played through AAudio
+[audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.207, average level 0.0717 (1.0 is full scale), played through AAudio
+[audio] 860 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.211, average level 0.0718 (1.0 is full scale), played through AAudio
+[audio] 870 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.204, average level 0.0717 (1.0 is full scale), played through AAudio
+[audio] 880 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.203, average level 0.0471 (1.0 is full scale), played through AAudio
+[audio] 890 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.053, average level 0.0096 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3600 (0.9 per second over the last 100; the program's clock runs at 0.08 of real time)
+[audio] 900 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
+[audio] 910 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 920 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.029, average level 0.0071 (1.0 is full scale), played through AAudio
+[audio] 930 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0071 (1.0 is full scale), played through AAudio
+[audio] 940 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0071 (1.0 is full scale), played through AAudio
+[audio] 950 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0072 (1.0 is full scale), played through AAudio
+[audio] 960 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0072 (1.0 is full scale), played through AAudio
+[audio] 970 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0070 (1.0 is full scale), played through AAudio
+[audio] 980 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.030, average level 0.0070 (1.0 is full scale), played through AAudio
+[audio] 990 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0069 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3700 (0.9 per second over the last 100; the program's clock runs at 0.08 of real time)
+[audio] 1000 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.030, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1010 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1020 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1030 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.029, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1040 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.031, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1050 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1060 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.029, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1070 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.033, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1080 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.030, average level 0.0068 (1.0 is full scale), played through AAudio
+[audio] 1090 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.031, average level 0.0069 (1.0 is full scale), played through AAudio
+[audio] 1100 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.029, average level 0.0069 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3800 (0.9 per second over the last 100; the program's clock runs at 0.07 of real time)
+[audio] 1110 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.029, average level 0.0069 (1.0 is full scale), played through AAudio
+[audio] 1120 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.032, average level 0.0069 (1.0 is full scale), played through AAudio
+[audio] 1130 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.027, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1140 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.029, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1150 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1160 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.028, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1170 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.031, average level 0.0070 (1.0 is full scale), played through AAudio
+[audio] 1180 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.030, average level 0.0071 (1.0 is full scale), played through AAudio
+[audio] 1190 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.033, average level 0.0074 (1.0 is full scale), played through AAudio
+[audio] 1200 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.037, average level 0.0075 (1.0 is full scale), played through AAudio
 --- last Windows calls recorded at a stop (newest last)

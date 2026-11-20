@@ -13,8 +13,8 @@ game data on the runner: 13 files, 6205230949 bytes
   31708085 locale.scs
   1962885 manual.pdf
   5355 readme.rtf
-package without data: 57532836 bytes
-package with the data inside: 6258644521 bytes (5.83 GiB), 31 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 22 s
+package without data: 57536014 bytes
+package with the data inside: 6258644521 bytes (5.83 GiB), 31 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 25 s
   assets/game/licenses/imgui.txt                   1106 bytes at offset 53198848
   assets/game/licenses/BulletLicense.txt           1199 bytes at offset 53215232
   assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 53231616
@@ -72,7 +72,7 @@ locale.scs: 31708085 bytes; table of contents: 214 entries (214 distinct names; 
   bytes of the archive that no entry accounts for: 4076 of 31708085 (padding between files counts here); bytes claimed twice: 0
   RESULT locale.scs: whole: 214 of 214 entries are there, unpack and match their CRC-32
 --- check 5: byte for byte. Every data file read out of the package by unzip and compared with the file from the installer by cmp; checksums the installer carries
-package: 6258644521 bytes, sha256 cb9e049d234314a32113e691415eb3a010c60731027e8c181e5b8007c69ab12b
+package: 6258644521 bytes, sha256 825ab4d5e68034272840d3a176b999deeeeb07579f116086a4fd92bac2bba76e
 read out of the package by: UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP; compared by: cmp (GNU diffutils) 3.10
 installer on this machine (the file the publisher's server gives: EuroTruckSimulator2_1_40_4_8_setup.zip): 5965775665 bytes, sha256 2f366848ede678e4326de0e2ff0a7bcea60f7063d9ba876d8ad30902b8fea23b
 files taken out of the installer by: innoextract 1.9
@@ -99,5 +99,5 @@ RESULT byte for byte: 13 of 13 files identical, 6205230949 bytes compared one by
 RESULT installer checksums: 13 of 13 files give the checksum the installer carries for them
 --- the package
 entries: 31 entries, largest 1073741824 bytes
-made and checked in 202 s
-RESULT: package with the data inside: 6258644521 bytes, sha256 cb9e049d234314a32113e691415eb3a010c60731027e8c181e5b8007c69ab12b
+made and checked in 215 s
+RESULT: package with the data inside: 6258644521 bytes, sha256 825ab4d5e68034272840d3a176b999deeeeb07579f116086a4fd92bac2bba76e
