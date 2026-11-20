@@ -1,83 +1,73 @@
-ANDROID session second: 1201 of 1200; app running: yes; screenshots published: 55
-commands taken so far: 77
+ANDROID session second: 2 of 1200; app running: yes; screenshots published: 0
+commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 692: done: hold 1197 637 70000
-second 727: done: wait 35
-second 762: done: wait 35
-second 762: done: hold 1197 637 90000
-second 807: done: wait 45
-second 852: done: wait 45
-second 852: done: hold 1040 637 12000
-second 872: done: wait 20
 --- app (logcat)
---------- beginning of main
-RECOMP_FRAMES 3500
+RECOMP_VKPACK 1 files, 8926852 bytes
+RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
+RECOMP_ENV MESA_DEBUG=1
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
+RECOMP_ENV RECOMP_HASH_DATA=1
+RECOMP_PAD input devices: 1, controller attached: no
 --- OpenGL
-[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
-[gl] wglCreateContext -> ok
-[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
-[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 3000 drawn by the Vulkan renderer: 220 of 256 sampled points are not black
-[gl] frame 3500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[gl] frames presented: 3800 (1.9 per second over the last 100; the program's clock runs at 0.16 of real time)
-[gl] frames presented: 3900 (1.8 per second over the last 100; the program's clock runs at 0.16 of real time)
 --- settings given to the app
-LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
+LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-20.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
+ 104 dev.recomp.ets2
+72.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 6.15 6.02 4.22; memory in MB: total 15941, used 3359, free 236, file cache 12759, available 12582
+--- the whole machine: processors 4, load 1.73 1.33 0.75; memory in MB: total 15941, used 1848, free 283, file cache 14218, available 14093
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
  4.0 top -b -n 1 -o %CPU,CMDLINE
- 0.0 system_server
+ 4.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:57.207 : Sector force finished.
-00:02:57.269 : [actor] Initialized at [2784.9;43.2;-1298.7]
-00:02:57.276 : Sector force started.
-00:02:57.449 : Sector force finished.
-00:03:27.688 : Incompatible save game loaded.
-00:03:27.720 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
-00:03:28.878 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
-00:03:28.879 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
-00:03:28.879 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:32.646 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
-00:03:45.911 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:45.911 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:00:00.001 : [mem] virtual avail: 134213632M
+00:00:00.001 : [mem] Trying to allocate memory pool (1048576K)
+00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
+00:00:00.006 : [xinput] Using XInput version 1.4.0
+00:00:00.252 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
+00:00:00.254 : [fs] device effect.scs mounted.
+00:00:00.602 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
+00:00:00.602 : [fs] device base.scs mounted.
+00:00:00.604 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
+00:00:00.604 : [fs] device core.scs mounted.
+00:00:02.183 : [hashfs] def.scs: Created and validated, 22872 entries (D23F242E989C9E7B4ECADF1981CA5DDD044297987F2292D8B73E4EF9C19A0FB3)
+00:00:02.183 : [fs] device def.scs mounted.
 --- runtime, last lines
-[gl] frames presented: 3700 (1.9 per second over the last 100; the program's clock runs at 0.14 of real time)
-[audio] 1090 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0073 (1.0 is full scale), played through AAudio
-[audio] 1100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 1110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 1120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 1130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 1140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0073 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3800 (1.9 per second over the last 100; the program's clock runs at 0.16 of real time)
-[audio] 1150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0073 (1.0 is full scale), played through AAudio
-[audio] 1160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0073 (1.0 is full scale), played through AAudio
-[audio] 1170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0073 (1.0 is full scale), played through AAudio
-[audio] 1180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0074 (1.0 is full scale), played through AAudio
-[audio] 1190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.037, average level 0.0075 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3900 (1.8 per second over the last 100; the program's clock runs at 0.16 of real time)
+[w32] DirectInput8Create: version 0x800
+[w32] DirectInput8Create: version 0x800
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 81690624)
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read, 6143823061 bytes inside the package, 6 pieces, first at offset 131874816)
+[w32] xinput: controller state comes from the file /data/local/tmp/ets2-pad.txt
+[w32] xinput: state from the file: 0 0 0 0 0 0 0
+[w32] xinput: the program uses XInput (first call: XInputGetState); controller connected: yes
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 70451200)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 72433664)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
