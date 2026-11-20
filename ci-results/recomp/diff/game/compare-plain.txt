@@ -1,13 +1,13 @@
 build (plain): cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w 
-recompiled code: 306 objects compiled in 458 s by cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 for aarch64
+recompiled code: 306 objects compiled in 483 s by cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 for aarch64
 processor: Neoverse-N2, 4 cores
-recompiled code on this ARM64 processor against the record of the original: 91794 functions, 8 starting states each, 26.6 s
-calls compared: 734099
+recompiled code on this ARM64 processor against the record of the original: 91794 functions, 8 starting states each, 28.1 s
+calls compared: 734101
   original returned, recompiled returned, every compared bit equal:   347222
   original returned, recompiled DIFFERENT:                            15
-  original did not return, recompiled did not return either:          386836
+  original did not return, recompiled did not return either:          386838
   original did not return, recompiled RETURNED:                       26
-calls left out: 212 (time limit in the original, or the test process died) and 41 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+calls left out: 210 (time limit in the original, or the test process died) and 41 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
 calls where the function overwrote its own return address: the original died at its `ret`, the recompiled code returned (inherent, see diff_common.h): 0
 functions the recompiler does not list: 0; test processes lost: 0
 functions: 91790 tested, 53213 returned from at least one state, 91773 with every call in agreement, 17 with a difference
@@ -19,7 +19,7 @@ outcomes, original -> recompiled:
   invalid memory access                  -> call into the operating system         15
   invalid memory access                  -> processor trap (division, int3, ud2)   11
   invalid memory access                  -> call or jump to a non-function         11416
-  call into the operating system         -> call into the operating system         157615
+  call into the operating system         -> call into the operating system         157617
   processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   605
-RESULT same=347222 differ=15 stop_agree=386836 stop_differ=26 smashed=0 env=41 skipped=212
-comparison time: 26 s
+RESULT same=347222 differ=15 stop_agree=386838 stop_differ=26 smashed=0 env=41 skipped=210
+comparison time: 28 s
