@@ -1,4 +1,4 @@
-machine: aarch64, 4 cores; free space for the package: 115985M
+machine: aarch64, 4 cores; free space for the package: 115984M
 game data on the runner: 13 files, 6205230949 bytes
   6143823061 base.scs
   12016 base_cfg.scs
@@ -13,28 +13,28 @@ game data on the runner: 13 files, 6205230949 bytes
   31708085 locale.scs
   1962885 manual.pdf
   5355 readme.rtf
-package without data: 57512063 bytes
-package with the data inside: 6258611753 bytes (5.83 GiB), 31 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 23 s
-  assets/game/licenses/imgui.txt                   1106 bytes at offset 53166080
-  assets/game/licenses/BulletLicense.txt           1199 bytes at offset 53182464
-  assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 53198848
-  assets/game/licenses/wxwidgets.txt               2555 bytes at offset 53215232
-  assets/game/licenses/nvapi.txt                   3102 bytes at offset 53231616
-  assets/game/readme.rtf                           5355 bytes at offset 53248000
-  assets/game/base_cfg.scs                        12016 bytes at offset 53264384
-  assets/game/core.scs                            12940 bytes at offset 53280768
-  assets/game/manual.pdf                        1962885 bytes at offset 53297152
-  assets/game/def.scs                           9248281 bytes at offset 55263232
-  assets/game/effect.scs                       18448870 bytes at offset 64520192
-  assets/game/locale.scs                       31708085 bytes at offset 82984960
-  assets/game/base.scs.piece000              1073741824 bytes at offset 114704384
-  assets/game/base.scs.piece001              1073741824 bytes at offset 1188462592
-  assets/game/base.scs.piece002              1073741824 bytes at offset 2262220800
-  assets/game/base.scs.piece003              1073741824 bytes at offset 3335979008
-  assets/game/base.scs.piece004              1073741824 bytes at offset 4409737216
-  assets/game/base.scs.piece005               775113941 bytes at offset 5483495424
+package without data: 57526494 bytes
+package with the data inside: 6258628137 bytes (5.83 GiB), 31 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 26 s
+  assets/game/licenses/imgui.txt                   1106 bytes at offset 53182464
+  assets/game/licenses/BulletLicense.txt           1199 bytes at offset 53198848
+  assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 53215232
+  assets/game/licenses/wxwidgets.txt               2555 bytes at offset 53231616
+  assets/game/licenses/nvapi.txt                   3102 bytes at offset 53248000
+  assets/game/readme.rtf                           5355 bytes at offset 53264384
+  assets/game/base_cfg.scs                        12016 bytes at offset 53280768
+  assets/game/core.scs                            12940 bytes at offset 53297152
+  assets/game/manual.pdf                        1962885 bytes at offset 53313536
+  assets/game/def.scs                           9248281 bytes at offset 55279616
+  assets/game/effect.scs                       18448870 bytes at offset 64536576
+  assets/game/locale.scs                       31708085 bytes at offset 83001344
+  assets/game/base.scs.piece000              1073741824 bytes at offset 114720768
+  assets/game/base.scs.piece001              1073741824 bytes at offset 1188478976
+  assets/game/base.scs.piece002              1073741824 bytes at offset 2262237184
+  assets/game/base.scs.piece003              1073741824 bytes at offset 3335995392
+  assets/game/base.scs.piece004              1073741824 bytes at offset 4409753600
+  assets/game/base.scs.piece005               775113941 bytes at offset 5483511808
 --- check 1: read back with Python's ZIP reader, every entry against the signature
-verify: 6258611753 bytes, 31 entries (13 data files in 18 entries, 6205230949 bytes; largest entry 1073741824 bytes), ZIP64, read back in 5 s: every entry signed and intact
+verify: 6258628137 bytes, 31 entries (13 data files in 18 entries, 6205230949 bytes; largest entry 1073741824 bytes), ZIP64, read back in 5 s: every entry signed and intact
 --- check 2: unzip -t
 No errors detected in compressed data of /home/runner/work/_temp/full/ets2-demo-full.apk.
 --- check 3: Java's jarsigner (the same kind of signature check Android makes for a JAR-signed package)
@@ -71,7 +71,33 @@ locale.scs: 31708085 bytes; table of contents: 214 entries (214 distinct names; 
   entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
   bytes of the archive that no entry accounts for: 4076 of 31708085 (padding between files counts here); bytes claimed twice: 0
   RESULT locale.scs: whole: 214 of 214 entries are there, unpack and match their CRC-32
+--- check 5: byte for byte. Every data file read out of the package by unzip and compared with the file from the installer by cmp; checksums the installer carries
+package: 6258628137 bytes, sha256 edcd5b4eb0a4e52f1b25a2930799b446cf4943536801465086324c2d66b53b83
+read out of the package by: UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP; compared by: cmp (GNU diffutils) 3.10
+installer on this machine (the file the publisher's server gives: EuroTruckSimulator2_1_40_4_8_setup.zip): 5965775665 bytes, sha256 2f366848ede678e4326de0e2ff0a7bcea60f7063d9ba876d8ad30902b8fea23b
+files taken out of the installer by: innoextract 1.9
+innoextract on base.scs (it checks each file against the installer's checksum while writing it): exit 0; lines of output that speak of a checksum, a warning or an error: 0
+
+file | bytes | byte for byte (cmp) | SHA-256 of the bytes inside the package | checksum in the installer
+base.scs | 6143823061 (in 6 pieces) | identical | f0e0f89490acc6699500755875b38062c2d1da6c24faf600485142470810f774 | not listed
+base_cfg.scs | 12016 | identical | ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23 | not listed
+core.scs | 12940 | identical | a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c | not listed
+def.scs | 9248281 | identical | 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d | not listed
+effect.scs | 18448870 | identical | c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732 | not listed
+licenses/BulletLicense.txt | 1199 | identical | ca8c7c2aa24aa00558070f5627f6f3c53563371db97648fcaa7c3a11251fff67 | not listed
+licenses/Xiph.Org-license-bsd.txt | 1494 | identical | b9f10d6962082f383f52368bfe8fd41cc63c34ea13af473a4e6bf6c86e50e76d | not listed
+licenses/imgui.txt | 1106 | identical | 0a52f6d4954d4054faa85b1a6e25dc36562283dcb10d9b1f7d6c105e176be253 | not listed
+licenses/nvapi.txt | 3102 | identical | e5e50229282d31797c6167b914646f50bf14ef2e665a6db984de020f0ef6a98b | not listed
+licenses/wxwidgets.txt | 2555 | identical | a0a161c167ea6d3170da5a204367f68a0c89958bb18af8e45f0ffb1df512b305 | not listed
+locale.scs | 31708085 | identical | 255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225 | not listed
+manual.pdf | 1962885 | identical | 46150b609bc8fe1fcf29c688a61db08139361b37d7d828e45cf68cb28e443c05 | not listed
+readme.rtf | 5355 | identical | 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425 | not listed
+
+data files inside the package: 13; data files from the installer: 13
+files the installer holds in all: 0 (the ones not in the package are the Windows programs and libraries)
+RESULT byte for byte: 13 of 13 files identical, 6205230949 bytes compared one by one, 0 skipped
+RESULT installer checksums: 0 of 0 files give the checksum the installer carries for them (the list was not available)
 --- the package
 entries: 31 entries, largest 1073741824 bytes
-made and checked in 115 s
-RESULT: package with the data inside: 6258611753 bytes, sha256 7b370c0a76d0d262c499bd8853e4583ce9bb8940d8c19561b9ffc38a95c1cd51
+made and checked in 184 s
+RESULT: package with the data inside: 6258628137 bytes, sha256 edcd5b4eb0a4e52f1b25a2930799b446cf4943536801465086324c2d66b53b83
