@@ -1,4 +1,4 @@
-ANDROID session second: 715 of 1200; app running: yes; screenshots published: 31
+ANDROID session second: 738 of 1200; app running: yes; screenshots published: 32
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -102,23 +102,23 @@ RECOMP_FRAMES 3000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-50.0 dev.recomp.ets2
-15.3 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 3.8 dev.recomp.ets2
+32.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.77 4.27 2.81; memory in MB: total 15941, used 4912, free 199, file cache 11250, available 11028
+--- the whole machine: processors 4, load 6.54 4.69 2.99; memory in MB: total 15941, used 4945, free 166, file cache 11250, available 10995
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
  0.0 top -b -n 1 -o %CPU,CMDLINE
- 0.0 system_server
+ 4.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -136,12 +136,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:18.944 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:18.944 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[glmap] shader d2ad70d754fe7e55 13621 bytes in 1 pieces
-[glmap] shader 14c94ad29d9c8cd1 13493 bytes in 1 pieces
-[glmap] shader c75bf7c02c818454 14673 bytes in 1 pieces
-[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
-[glmap] shader bd968d836e970902 13214 bytes in 1 pieces
-[glmap] shader b601ca5af5641ee9 13596 bytes in 1 pieces
 [glmap] shader 46a3b603853e75a2 13493 bytes in 1 pieces
 [glmap] shader b1c612c889060770 14673 bytes in 1 pieces
 [audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
@@ -150,8 +144,14 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0111 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3400 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
 [audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.030, average level 0.0067 (1.0 is full scale), played through AAudio
+[glmap] shader 1e5adada139c9da0 13626 bytes in 1 pieces
+[glmap] shader 5ab183c0f5cc6f61 12246 bytes in 1 pieces
+[glmap] shader f15bc685c2d1b652 15157 bytes in 1 pieces
+[glmap] shader f30464bdc559c3cf 12150 bytes in 1 pieces
+[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.171, average level 0.0435 (1.0 is full scale), played through AAudio
+[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.397, average level 0.0908 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
