@@ -1,4 +1,4 @@
-ANDROID session second: 20 of 1200; app running: yes; screenshots published: 1
+ANDROID session second: 43 of 1200; app running: yes; screenshots published: 2
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -44,14 +44,15 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 33 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 1
+[gl] frames presented: 100 (5.5 per second over the last 100; the program's clock runs at 0.51 of real time)
+[gl] frames presented: 200 (6.9 per second over the last 100; the program's clock runs at 0.60 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-73.0 dev.recomp.ets2
-11.5 dev.recomp.ets2
- 3.8 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -60,7 +61,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.46 1.81 0.86; memory in MB: total 15941, used 1961, free 1812, file cache 12590, available 13980
+[gl] time of the presenting thread over the last 100 frames (14.5 s): 99.2% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (25588 calls), 0.8% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 0.2 s of 14.5 s (2%: the rest of the time it waited), all threads of the process 51.2 s (3.53 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 14.2 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.02 2.05 0.96; memory in MB: total 15941, used 1973, free 2153, file cache 12238, available 13968
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -83,20 +87,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.345 : exit
 00:00:05.856 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[gl] frame 0: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
-[gl] frames presented: 1
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
-[gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 33; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenG
-[gl] OpenGL ES: format census: texture internal 0x8c43 format 0x80e1 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
-[gl] OpenGL ES: format census: texture internal 0x8c41 format 0x80e0 type 0x1401 with data -> given internal 0x8c43 format 0x1908 type 0x1401
-[gl] OpenGL ES: format census: compressed texture internal 0x8dbb format 0 type 0 with data: passed as it is
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
-[audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/BulletLicense.txt: 1199 of 1199 bytes read through the game's file layer, sha256 ca8c7c2aa24aa00558070f5627f6f3c53563371db97648fcaa7c3a11251fff67
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/Xiph.Org-license-bsd.txt: 1494 of 1494 bytes read through the game's file layer, sha256 b9f10d6962082f383f52368bfe8fd41cc63c34ea13af473a4e6bf6c86e50e76
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/imgui.txt: 1106 of 1106 bytes read through the game's file layer, sha256 0a52f6d4954d4054faa85b1a6e25dc36562283dcb10d9b1f7d6c105e176be253
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/nvapi.txt: 3102 of 3102 bytes read through the game's file layer, sha256 e5e50229282d31797c6167b914646f50bf14ef2e665a6db984de020f0ef6a98b
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/wxwidgets.txt: 2555 of 2555 bytes read through the game's file layer, sha256 a0a161c167ea6d3170da5a204367f68a0c89958bb18af8e45f0ffb1df512b305
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/locale.scs: 31708085 of 31708085 bytes read through the game's file layer, sha256 255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/manual.pdf: 1962885 of 1962885 bytes read through the game's file layer, sha256 46150b609bc8fe1fcf29c688a61db08139361b37d7d828e45cf68cb28e443c05
+[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/readme.rtf: 5355 of 5355 bytes read through the game's file layer, sha256 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
+[w32] proof: done: 13 files, 6205230949 bytes
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0642 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (6.9 per second over the last 100; the program's clock runs at 0.60 of real time)
+[gl] time of the presenting thread over the last 100 frames (14.5 s): 99.2% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (25588 calls), 0.8% in the program's own transl
+[gl] processor time over the same 100 frames: this thread 0.2 s of 14.5 s (2%: the rest of the time it waited), all threads of the process 51.2 s (3.53 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 14.2 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
