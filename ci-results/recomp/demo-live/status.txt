@@ -1,73 +1,85 @@
-ANDROID session second: 2 of 1200; app running: yes; screenshots published: 0
+ANDROID session second: 11 of 1200; app running: yes; screenshots published: 1
 commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
 --- app (logcat)
-RECOMP_VKPACK 1 files, 8926852 bytes
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
-RECOMP_ENV MESA_DEBUG=1
-RECOMP_ENV RECOMP_VK_LOG=8
-RECOMP_ENV RECOMP_MIN_FPS=12
-RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
-RECOMP_ENV RECOMP_HASH_DATA=1
 RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=-1 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_GFX way=vulkan
+RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
+RECOMP_FRAMES 1
+RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
+RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
 --- OpenGL
+[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
+[gl] frame 2: pictures read back to the main processor so far: 3 (the others went to the screen straight from the graphics processor)
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
- 104 dev.recomp.ets2
-72.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.73 1.33 0.75; memory in MB: total 15941, used 1848, free 283, file cache 14218, available 14093
+--- the whole machine: processors 4, load 2.07 1.41 0.78; memory in MB: total 15941, used 2012, free 1138, file cache 13207, available 13929
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
- 4.0 system_server
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:00.001 : [mem] virtual avail: 134213632M
-00:00:00.001 : [mem] Trying to allocate memory pool (1048576K)
-00:00:00.001 : [mem] Allocated 5 temporary loading buffer(s)
-00:00:00.006 : [xinput] Using XInput version 1.4.0
-00:00:00.252 : [hashfs] effect.scs: Created and validated, 14066 entries (488B2DF33AFB4FDCB029121C4C41494D16A5D9C04FE423E79F065CA4F8893C59)
-00:00:00.254 : [fs] device effect.scs mounted.
-00:00:00.602 : [hashfs] base.scs: Created and validated, 116166 entries (56BD91E7C3011CDA964DB087EC8BF8567BDB9B75F46B673F3CBDEE1509590D91)
-00:00:00.602 : [fs] device base.scs mounted.
-00:00:00.604 : [hashfs] core.scs: Created and validated, 9 entries (9852299CE2E1D5E57EDB34C69B531C12D2D6C12FF67CDA090F29DB946D7BBA3D)
-00:00:00.604 : [fs] device core.scs mounted.
-00:00:02.183 : [hashfs] def.scs: Created and validated, 22872 entries (D23F242E989C9E7B4ECADF1981CA5DDD044297987F2292D8B73E4EF9C19A0FB3)
-00:00:02.183 : [fs] device def.scs mounted.
+00:00:02.988 : [disp] Detected color modes:
+00:00:02.988 : [disp] Mode 0 - SDR
+00:00:02.988 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:02.988 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:03.289 : [sound] Available drivers: #1
+00:00:03.289 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
+00:00:03.527 : [sound] Selecting default audio driver (0).
+00:00:03.547 : [Tobii] Tobii GameIntegration API unavailable
+00:00:03.719 : <ERROR> Unable to create readme.rtf link in the documents folder
+00:00:03.858 : dispatch
+00:00:05.053 : exit
+00:00:05.482 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] DirectInput8Create: version 0x800
-[w32] DirectInput8Create: version 0x800
-[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
-[w32] FindFirstFile ../../effect.scs -> found
-[w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 81690624)
-[w32] FindFirstFile ../../base.scs -> found
-[w32] CreateFile C:\game\base.scs -> ok (read, 6143823061 bytes inside the package, 6 pieces, first at offset 131874816)
-[w32] xinput: controller state comes from the file /data/local/tmp/ets2-pad.txt
-[w32] xinput: state from the file: 0 0 0 0 0 0 0
-[w32] xinput: the program uses XInput (first call: XInputGetState); controller connected: yes
-[w32] FindFirstFile ../../core.scs -> found
-[w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 70451200)
-[w32] FindFirstFile ../../def.scs -> found
-[w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 72433664)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[gl] frame 0: pictures read back to the main processor so far: 1 (every one: the main processor copies them to the window)
+[gl] frame 0 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0
+[gl] frames presented: 1
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[vkr] the screen: pictures go to it straight from the graphics processor: 3 pictures of 1280x720, format 37 (number by number), the game's picture is 1280x720
+[gl] frame 1: pictures read back to the main processor so far: 2 (the others went to the screen straight from the graphics processor)
+[gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 1: frames 2, draws 0, passes 3, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 5 (waited for 2), uploads 9 (3686430 bytes), clears 5, copies between framebuffers 0, descriptor s
+[gl] frame 2: pictures read back to the main processor so far: 3 (the others went to the screen straight from the graphics processor)
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 8 (waited for 3), uploads 9 (3686430 bytes), clears 7, copies between framebuffers 0, descriptor s
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 D vulkan  : searching for layers in '/data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/base.apk!/lib/arm64-v8a'
+      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
