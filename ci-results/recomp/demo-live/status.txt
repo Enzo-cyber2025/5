@@ -1,4 +1,4 @@
-ANDROID session second: 443 of 1200; app running: yes; screenshots published: 19
+ANDROID session second: 466 of 1200; app running: yes; screenshots published: 20
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -32,7 +32,6 @@ RECOMP_FRAMES 2500
 [gl] extensions: 188
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
-grep: write error: Broken pipe
 [vk] pass-through in place
 [vk] vkCreateInstance: Mesa asks for Vulkan 1.3.0 -> 0
 [vk] Vulkan versions: the system's loader offers 1.3.0; Mesa created its instance for 1.3.0; the device offers 1.3.0
@@ -97,28 +96,28 @@ grep: write error: Broken pipe
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 253 of 256 in the frame shown before, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
-[gl] frames presented: 2500 (4.5 per second over the last 100; the program's clock runs at 0.10 of real time)
 [gl] frames presented: 2600 (4.3 per second over the last 100; the program's clock runs at 0.40 of real time)
+[gl] frames presented: 2700 (4.7 per second over the last 100; the program's clock runs at 0.40 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
+28.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
 16.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.04 3.73 2.20; memory in MB: total 15941, used 2820, free 189, file cache 13352, available 13121
+--- the whole machine: processors 4, load 3.80 3.70 2.22; memory in MB: total 15941, used 2840, free 139, file cache 13381, available 13101
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -137,24 +136,25 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:32.663 : Sector force started.
 00:03:32.852 : Sector force finished.
 --- runtime, last lines
-[glmap] shader 163d06457e268675 13881 bytes in 1 pieces
-[glmap] shader 494a2d5969638857 11553 bytes in 1 pieces
-[glmap] shader 28fa0bb289e127ed 15350 bytes in 1 pieces
-[glmap] shader 48e50e13a5e300b4 12058 bytes in 1 pieces
-[glmap] shader 89545d05c65a7182 13146 bytes in 1 pieces
-[glmap] shader 7cddee2c65db415f 12075 bytes in 1 pieces
-[glmap] shader 62bdc6365da16f77 14006 bytes in 1 pieces
-[glmap] site glUnmapBuffer 0x14019a525
-[glmap] site glEnable 0x14019adec
-[glmap] site glDisable 0x14019afdb
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0852 (1.0 is full scale), played through AAudio
-[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0198 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (4.3 per second over the last 100; the program's clock runs at 0.40 of real time)
-[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0152 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2700 (4.7 per second over the last 100; the program's clock runs at 0.40 of real time)
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0733 (1.0 is full scale), played through AAudio
+[glmap] shader 80c05303cf9ce14f 12193 bytes in 1 pieces
+[glmap] shader 1a7fbb68719546fb 13254 bytes in 1 pieces
+Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[glmap] shader f5484fa5a94052e3 10886 bytes in 1 pieces
+[glmap] shader ce34186e83467063 11570 bytes in 1 pieces
+[glmap] shader 5e7d96eddc8d437d 12065 bytes in 1 pieces
+[glmap] shader ace9e8d94f9a0e55 13583 bytes in 1 pieces
+[glmap] shader 020b2bd574e651d3 13468 bytes in 1 pieces
+[glmap] shader a8442cf92ba9cade 11868 bytes in 1 pieces
+[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0776 (1.0 is full scale), played through AAudio
+[glmap] shader 8d24c1ab906127fc 12090 bytes in 1 pieces
+[glmap] shader 6e980ec054f76e0f 12787 bytes in 1 pieces
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      1 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
