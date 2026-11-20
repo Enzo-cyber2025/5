@@ -1,4 +1,4 @@
-ANDROID session second: 8 of 1200; app running: yes; screenshots published: 0
+ANDROID session second: 17 of 1200; app running: yes; screenshots published: 1
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -28,23 +28,23 @@ RECOMP_FRAMES 1
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-96.0 dev.recomp.ets2
-76.0 dev.recomp.ets2
+68.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.86 1.39 0.76; memory in MB: total 15941, used 1953, free 275, file cache 14125, available 13988
+--- the whole machine: processors 4, load 2.36 1.51 0.81; memory in MB: total 15941, used 1987, free 309, file cache 14053, available 13953
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
-20.0 system_server
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -62,7 +62,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:06.093 : exit
 00:00:06.529 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
@@ -76,6 +75,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 5 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0396 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/base.apk!/lib/arm64-v8a'
