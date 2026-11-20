@@ -1,7 +1,13 @@
 turned into Vulkan SPIR-V: 2 of 2
 RESULT vulkan shaders: 2 of 2 converted
 compiler warnings: 0
-[vkr] renderer written on Vulkan: device "llvmpipe (LLVM 20.1.2, 256 bits)", Vulkan 1.4.318, window 64x64, BC textures yes, depth+stencil format 129, no OpenGL library in use
-[vkr] REPORT end of the test: frames 21, draws 21, passes 28, pipelines 9, programs linked 1, shaders 2 (missing 0), command buffers 23 (waited for 22), uploads 11 (310 bytes), clears 23, copies between framebuffers 4, descriptor sets 11, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0
-RESULT vkr test: 41 checks, 0 wrong
-RESULT vkr test, without BC textures: 41 checks, 0 wrong
+[vkr] renderer written on Vulkan: device "llvmpipe (LLVM 20.1.2, 256 bits)" (the main processor: software, no graphics processor; vendor 0x10005, driver version 0x6402008), Vulkan 1.4.318, window 64x64, BC textures yes, depth+stencil format 129, at most 4294967295 memory blocks, no OpenGL library in use
+[vkr] the screen: pictures go to it straight from the graphics processor: 5 pictures of 64x64, format 37 (number by number), the game's picture is 64x64
+[vkr] REPORT end of the test: frames 50, draws 5027, passes 5034, pipelines 9, programs linked 1, shaders 2 (missing 0), command buffers 56 (waited for 33), uploads 5023 (516918 bytes), clears 30, copies between framebuffers 4, descriptor sets 5015, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 2 (most at once 2) holding 18 textures and buffers, pictures put on the screen by the graphics processor 24 (screen made again 0 times)
+memory: 8000 textures and buffers were held in at most 2 blocks; after deleting: 2 blocks
+device type 4 (1, 2: a graphics processor; 4: the main processor), Vulkan library 1.3, device 1.4; validation messages: 0
+RESULT vkr test: 65 checks, 0 wrong
+RESULT vkr test, without BC textures: 65 checks, 0 wrong
+--- under the validation layer: kinds of messages 0, messages in all 0
+RESULT vkr test, under the validation layer: 65 checks, 0 wrong
+RESULT vkr validation: 0 kinds of messages (status 0)
