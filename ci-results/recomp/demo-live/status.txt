@@ -1,10 +1,9 @@
-ANDROID session second: 600 of 1200; app running: yes; screenshots published: 29
+ANDROID session second: 622 of 1200; app running: yes; screenshots published: 30
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 499: done: tap 640 683
 second 511: done: wait 12
 second 511: done: tap 646 685
 second 523: done: wait 12
@@ -12,6 +11,7 @@ second 523: done: tap 640 683
 second 535: done: wait 12
 second 535: done: tap 646 685
 second 547: done: wait 12
+second 607: done: wait 60
 --- app (logcat)
 RECOMP_GFX way=mesa
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
@@ -102,9 +102,9 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GL_MAP=1 RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -116,7 +116,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (59.3 s): 83.6% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (2104025 calls), 15.9% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 3.4 s of 59.3 s (6%: the rest of the time it waited), all threads of the process 193.6 s (3.26 processors busy on average); pages read back from the disk: 1
 [gl] inside the call that presents a frame, over the same 100 frames: 50.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.67 4.32 2.64; memory in MB: total 15941, used 4235, free 155, file cache 11972, available 11706
+--- the whole machine: processors 4, load 4.97 4.41 2.71; memory in MB: total 15941, used 4251, free 234, file cache 11877, available 11690
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -139,8 +139,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:02.179 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:02.179 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[glmap] site glClear 0x1403af646
-[glmap] site glClear 0x140c8d9e1
 Mesa: 19 similar GL_INVALID_ENUM errors
 Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.217, average level 0.0160 (1.0 is full scale), played through AAudio
@@ -153,6 +151,8 @@ Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [gl] processor time over the same 100 frames: this thread 3.4 s of 59.3 s (6%: the rest of the time it waited), all threads of the process 193.6 s (3.26 processors busy on average); pages read back from the disk: 1
 [gl] inside the call that presents a frame, over the same 100 frames: 50.0 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      20 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
