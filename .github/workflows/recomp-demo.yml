@@ -473,8 +473,8 @@ jobs:
         run: bash recomp/ci/demo_android.sh "$RUNNER_TEMP/full/ets2-demo-full.apk" - "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
       - name: Upload the package with the data as it is (the download is the .apk itself, not a .zip)
         # The repository owner asked for a link that gives the .apk directly. It holds the publisher's data files, so
-        # it is kept for a few days only and is not put into the repository or a release. Uploaded only when the
-        # Android above installed it.
+        # this upload is kept for a few days only and nothing of it goes into git. Uploaded only when the Android above
+        # installed it. (A package goes into a release only when the owner asks for it: recomp-release.yml.)
         if: always() && steps.live.outputs.installed == '1'
         id: up
         continue-on-error: true
