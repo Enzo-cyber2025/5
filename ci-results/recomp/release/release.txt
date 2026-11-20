@@ -1,0 +1,31 @@
+release 'ets2-demo-apk-s47' from the package of run 44777640684 (artifact 14654405215, session 47); expected: 6275782348 bytes, sha256 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a
+downloaded: 6275782348 bytes, sha256 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a
+the downloaded file is the package of session 47, byte count and SHA-256 as in release.conf
+--- the .apk in one piece (an artifact: it has an end date and needs a GitHub login)
+upload: success; artifact id 14664223984; link https://github.com/Enzo-cyber2025/5/actions/runs/44809033639/artifacts/14664223984
+sha256 GitHub recorded for it: 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a
+GitHub keeps it until 2027-02-18T20:11:08Z (6275782348 bytes, name ets2-demo-full.apk)
+--- parts
+ets2-demo-full.7z.001: 2097152000 bytes, sha256 b4c0d3103267865550b6972512cf509d04ca3bcd06afc4040a0415da57f32184
+ets2-demo-full.7z.002: 2097152000 bytes, sha256 7d7ae1d31f335da6c3da0c2faf006379f0efe80c73e044e4d72fdf8d5e593e6e
+ets2-demo-full.7z.003: 2081478494 bytes, sha256 82f841090e60b9e3363cf0d38a98fba87c89922f576df078740e414748d8a942
+free space after cutting: 114432M
+--- the release
+could not put the tag on commit 989ff07c058fbf0744cf8962153177cb9aba335d: HTTP 403: Resource not accessible by integration (https://api.github.com/repos/Enzo-cyber2025/5/releases) 
+release made, its tag on the default branch (the tag only holds the files; the package was built from 989ff07c058fbf0744cf8962153177cb9aba335d)
+uploaded ets2-demo-full.7z.001 in 54 s
+uploaded ets2-demo-full.7z.002 in 72 s
+uploaded ets2-demo-full.7z.003 in 65 s
+release page: https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-apk-s47
+release id 453138327, draft false, prerelease true, published 2026-11-20T20:16:29Z, tag on main
+asset ets2-demo-full.7z.001: 2097152000 bytes, state uploaded, https://github.com/Enzo-cyber2025/5/releases/download/ets2-demo-apk-s47/ets2-demo-full.7z.001
+asset ets2-demo-full.7z.002: 2097152000 bytes, state uploaded, https://github.com/Enzo-cyber2025/5/releases/download/ets2-demo-apk-s47/ets2-demo-full.7z.002
+asset ets2-demo-full.7z.003: 2081478494 bytes, state uploaded, https://github.com/Enzo-cyber2025/5/releases/download/ets2-demo-apk-s47/ets2-demo-full.7z.003
+--- downloaded back from the public links, with no login (plain curl, no token)
+ets2-demo-full.7z.001: HTTP 200, 2097152000 bytes in 44 s, sha256 the same as the part uploaded
+ets2-demo-full.7z.002: HTTP 200, 2097152000 bytes in 48 s, sha256 the same as the part uploaded
+ets2-demo-full.7z.003: HTTP 200, 2081478494 bytes in 43 s, sha256 the same as the part uploaded
+7z test of the downloaded parts: Everything is Ok 
+the .apk that the downloaded parts give: sha256 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a
+what the archive holds: Path = ets2-demo-full.apk;Size = 6275782348;Encrypted = -;Method = Copy;
+RESULT release: the 3 parts downloaded from the release, with no login, give byte for byte the package of session 47 (6275782348 bytes, sha256 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a)
