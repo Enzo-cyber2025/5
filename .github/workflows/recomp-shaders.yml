@@ -10,6 +10,7 @@ on:
     paths:
       - 'recomp/runtime/gl_es.h'
       - 'recomp/ci/shader_census.py'
+      - 'recomp/ci/shader_pack.py'
       - 'recomp/ci/scs_check.py'
       - 'recomp/tests/gles/es_tool.c'
       - '.github/workflows/recomp-shaders.yml'
@@ -53,6 +54,14 @@ jobs:
           ls -la demo-data | awk '{print $5, $9}' | tail -n +2
           python3 recomp/ci/shader_census.py "$RUNNER_TEMP/es_tool" "$RUNNER_TEMP/work" demo-data/*.scs 2>&1 | tee "$RUNNER_TEMP/report/census.txt"
           rm -rf "$RUNNER_TEMP/work"
+      - name: Every shader of the game as a Vulkan shader (SPIR-V), made ahead of time for the renderer written on Vulkan
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/report"
+          /usr/bin/time -f "%e s, %M KiB" python3 recomp/ci/shader_pack.py pack "$RUNNER_TEMP/shaders.vkpack" "$RUNNER_TEMP/report/vulkan-shaders.txt" demo-data/effect.scs 2>&1 | tail -n 5 || true
+          cat "$RUNNER_TEMP/report/vulkan-shaders.txt" || true
+          rm -f "$RUNNER_TEMP/shaders.vkpack"
       - name: Are the game archives whole? (every file inside, against the archive's own table of contents)
         if: always()
         run: |
