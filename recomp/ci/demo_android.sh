@@ -307,6 +307,10 @@ if grep -q '^\[vkr\] ' "$W/recomp.full.log" 2>/dev/null; then
     grep -E '^\[vkr\] SHADER MISSING' "$W/recomp.full.log" | head -12 | cut -c1-200
     echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
     echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1300
+    echo "--- Khronos' validation layer (RECOMP_VKR_VALIDATE=1): kinds of messages $(grep -cE '^\[vkr\] VALIDATION (error|warning)' "$W/recomp.full.log")"
+    grep -E '^\[vkr\] (validation layer|RECOMP_VKR_VALIDATE)' "$W/recomp.full.log" | head -3 | cut -c1-300
+    grep -E '^\[vkr\] VALIDATION (error|warning)' "$W/recomp.full.log" | head -60 | cut -c1-760
+    grep -E '^\[vkr\] VALIDATION REPORT' "$W/recomp.full.log" | tail -1 | cut -c1-300
     grep -E 'drawn by the Vulkan renderer' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-200
     echo "--- the screen: do the finished pictures go to the window straight from the graphics processor, or does the main processor copy them?"
     grep -E '^\[vkr\] the screen' "$W/recomp.full.log" | head -12 | cut -c1-400

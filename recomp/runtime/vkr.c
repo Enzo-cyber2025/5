@@ -43,7 +43,8 @@ int vkr_direct(void);
  * processor, 0 other; -1 nothing yet); loader and device versions as major << 22 | minor << 12 | patch */
 int vkr_device_type(unsigned *loader_version, unsigned *device_version);
 /* counters, for tests: 0 memory blocks held, 1 most held at once, 2 pieces handed out of them, 3 messages of the checking layer,
- * 4 pictures put on the screen by the graphics processor, 5 times the screen's pictures had to be made again */
+ * 4 pictures put on the screen by the graphics processor, 5 times the screen's pictures had to be made again,
+ * 6 the validation layer's control (1 the layer reported the call that breaks a rule on purpose, 0 it did not, -1 no layer in use) */
 long vkr_stat(int which);
 
 #if !defined(__has_include) || __has_include(<vulkan/vulkan.h>)
@@ -79,11 +80,13 @@ static void vlog(const char *fmt, ...) {
 /* something the game asked for that this renderer does not do: said once per kind, counted always */
 static unsigned long g_unsupported;
 static unsigned long g_validation_msgs;
+static int g_validation_quiet, g_validation_control = -1;   /* the control at the start: one call that breaks a rule on purpose; 1 the layer reported it, 0 it did not */
 /* what Khronos' checking layer says (RECOMP_VKR_VALIDATE=1): each kind of message once, all of them counted */
 static VKAPI_ATTR VkBool32 VKAPI_CALL validation_said(VkDebugUtilsMessageSeverityFlagBitsEXT sev, VkDebugUtilsMessageTypeFlagsEXT type, const VkDebugUtilsMessengerCallbackDataEXT *d, void *user) {
   static int32_t seen[128]; static int n;
   (void)type; (void)user;
   g_validation_msgs++;
+  if (g_validation_quiet) return VK_FALSE;                 /* the control: counted, not printed */
   for (int i = 0; i < n; i++) if (seen[i] == d->messageIdNumber) return VK_FALSE;
   if (n < 128) seen[n++] = d->messageIdNumber;
   fprintf(stderr, "[vkr] VALIDATION %s: %.700s\n", (sev & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) ? "error" : "warning", d->pMessage ? d->pMessage : "(no text)");
@@ -2421,7 +2424,7 @@ int vkr_device_type(unsigned *loader, unsigned *device) {
 long vkr_stat(int which) {
   switch (which) {
     case 0: return V.mem_blocks; case 1: return V.mem_blocks_most; case 2: return V.mem_pieces; case 3: return (long)g_validation_msgs;
-    case 4: return (long)W.shown; case 5: return (long)W.remade;
+    case 4: return (long)W.shown; case 5: return (long)W.remade; case 6: return g_validation_control;
     default: return 0;
   }
 }
@@ -2438,7 +2441,7 @@ void vkr_report(const char *when) {
        "memory blocks taken from the device %ld (most at once %ld) holding %ld textures and buffers, pictures put on the screen by the graphics processor %lu (screen made again %lu times)%s",
        when, V.frames, V.draws, V.passes, V.pipelines, V.programs, V.shaders, V.shader_misses, V.flushes, V.waits, V.uploads, V.upload_bytes, V.clears, V.blits, V.desc_sets, V.buf_orphans, V.buf_stalls, g_bc_unpacked, g_unsupported,
        V.mem_blocks, V.mem_blocks_most, V.mem_pieces, W.shown, W.remade, V.validate ? ", checked by Khronos' validation layer" : "");
-  if (V.validate) vlog("REPORT %s: messages of the validation layer so far: %lu", when, g_validation_msgs);
+  if (V.validate) vlog("VALIDATION REPORT %s: messages of the validation layer so far: %lu (the control at the start was %s)", when, g_validation_msgs, g_validation_control == 1 ? "reported" : "NOT reported");
 }
 static int fmt_ok(VkFormat f, VkFormatFeatureFlags need) { VkFormatProperties fp; vk.GetPhysicalDeviceFormatProperties(V.pd, f, &fp); return (fp.optimalTilingFeatures & need) == need; }
 int vkr_init(void *lib, int width, int height) {
@@ -2567,6 +2570,19 @@ int vkr_init(void *lib, int width, int height) {
 #undef X
   if (!vk.CreateSwapchainKHR || !vk.AcquireNextImageKHR || !vk.QueuePresentKHR || !vk.GetSwapchainImagesKHR || !vk.DestroySwapchainKHR || !vk.DestroySurfaceKHR ||
       !vk.GetPhysicalDeviceSurfaceSupportKHR || !vk.GetPhysicalDeviceSurfaceCapabilitiesKHR || !vk.GetPhysicalDeviceSurfaceFormatsKHR) V.has_swapchain = 0;
+  if (V.validate) {
+    /* The control: is the layer really checking? One call that breaks a rule on purpose (a buffer of size 0); a layer that checks
+       reports it. Without this, a session with no messages could also mean a layer that sits there and says nothing. */
+    unsigned long before = g_validation_msgs;
+    VkBufferCreateInfo bad = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, 0, 0, 0, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_SHARING_MODE_EXCLUSIVE, 0, 0};
+    VkBuffer nb = VK_NULL_HANDLE;
+    g_validation_quiet = 1;
+    if (vk.CreateBuffer(V.dev, &bad, 0, &nb) == VK_SUCCESS && nb) vk.DestroyBuffer(V.dev, nb, 0);
+    g_validation_quiet = 0;
+    g_validation_control = g_validation_msgs > before;
+    g_validation_msgs = before;
+    vlog("validation layer: in use; the control (one call that breaks a rule on purpose) was %s", g_validation_control ? "reported: the layer is checking" : "NOT REPORTED: the layer is not checking, its silence means nothing");
+  }
   vk.GetDeviceQueue(V.dev, V.qfam, 0, &V.queue);
   VkCommandPoolCreateInfo pci = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, 0, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, V.qfam};
   CHECK(vk.CreateCommandPool(V.dev, &pci, 0, &V.pool));

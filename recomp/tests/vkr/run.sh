@@ -24,10 +24,11 @@ grep -E "^WRONG|^RESULT" "$W/out-nobc.txt" | sed 's/^RESULT vkr test:/RESULT vkr
 if [ "${VKR_VALIDATE:-0}" = 1 ]; then
   RECOMP_VKR_VALIDATE=1 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-val.txt" 2>&1; rc3=$?
   if grep -q "checked by Khronos' validation layer" "$W/out-val.txt"; then
-    echo "--- under the validation layer: kinds of messages $(grep -c '^\[vkr\] VALIDATION' "$W/out-val.txt"), messages in all $(sed -n 's/.*validation messages: \([0-9]*\).*/\1/p' "$W/out-val.txt" | tail -1)"
-    grep -E '^\[vkr\] VALIDATION' "$W/out-val.txt" | head -40 | cut -c1-760
+    echo "--- under the validation layer: kinds of messages $(grep -cE '^\[vkr\] VALIDATION (error|warning)' "$W/out-val.txt"), messages in all $(sed -n 's/.*validation messages: \([0-9]*\).*/\1/p' "$W/out-val.txt" | tail -1)"
+    grep -E '^\[vkr\] validation layer' "$W/out-val.txt" | head -2 | cut -c1-300
+    grep -E '^\[vkr\] VALIDATION (error|warning)' "$W/out-val.txt" | head -40 | cut -c1-760
     grep -E "^WRONG|^RESULT" "$W/out-val.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, under the validation layer:/' | cut -c1-300
-    echo "RESULT vkr validation: $(grep -c '^\[vkr\] VALIDATION' "$W/out-val.txt") kinds of messages (status $rc3)"
+    echo "RESULT vkr validation: $(grep -cE '^\[vkr\] VALIDATION (error|warning)' "$W/out-val.txt") kinds of messages (status $rc3); control: $(grep -q 'reported: the layer is checking' "$W/out-val.txt" && echo "the layer reported the call that breaks a rule on purpose" || echo "NOT REPORTED, the layer was not checking")"
   else echo "RESULT vkr validation: NOT RUN (no validation layer on this machine)"; grep -E 'RECOMP_VKR_VALIDATE' "$W/out-val.txt" | head -2; fi
 fi
 [ $rc != 0 ] && exit $rc

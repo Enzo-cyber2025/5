@@ -343,7 +343,7 @@ int main(int argc, char **argv) {
     } else printf("the screen: NOT CHECKED: this Vulkan has no window to show pictures on\n");
     clearcolor(0, 0, 1, 1);
   }
-  { unsigned lv = 0, dv = 0; int t = vkr_device_type(&lv, &dv); printf("device type %d (1, 2: a graphics processor; 4: the main processor), Vulkan library %u.%u, device %u.%u; validation messages: %ld\n", t, lv >> 22, lv >> 12 & 0x3FF, dv >> 22, dv >> 12 & 0x3FF, vkr_stat(3)); }
+  { unsigned lv = 0, dv = 0; int t = vkr_device_type(&lv, &dv); printf("device type %d (1, 2: a graphics processor; 4: the main processor), Vulkan library %u.%u, device %u.%u; validation messages: %ld; validation control: %ld (1 reported, 0 not reported, -1 no layer)\n", t, lv >> 22, lv >> 12 & 0x3FF, dv >> 22, dv >> 12 & 0x3FF, vkr_stat(3), vkr_stat(6)); }
 
   if (argc > 5) { FILE *f = fopen(argv[5], "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", W, H); for (int i = 0; i < W * H; i++) fwrite(&px[i * 4], 1, 3, f); fclose(f); } }
   vkr_report("end of the test");
