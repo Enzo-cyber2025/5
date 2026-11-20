@@ -1,17 +1,17 @@
-ANDROID session second: 497 of 1200; app running: yes; screenshots published: 24
+ANDROID session second: 518 of 1200; app running: yes; screenshots published: 25
 commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 451: done: wait 80
-second 451: done: tap 640 683
-second 463: done: wait 12
-second 463: done: tap 646 685
 second 475: done: wait 12
 second 475: done: tap 640 683
 second 487: done: wait 12
 second 487: done: tap 646 685
+second 499: done: wait 12
+second 499: done: tap 640 683
+second 511: done: wait 12
+second 511: done: tap 646 685
 --- app (logcat)
 RECOMP_FRAMES 500
 RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=10 pieces=80
@@ -38,9 +38,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 --- processor use per thread
  0.0 perfetto_hprof_
 32.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -48,17 +48,16 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.78 3.34 2.08; memory in MB: total 15941, used 3133, free 139, file cache 13092, available 12808
+--- the whole machine: processors 4, load 3.75 3.37 2.12; memory in MB: total 15941, used 3200, free 169, file cache 12995, available 12741
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:42.017 : <WARNING> Another save is under way!
 00:02:42.062 : Sector force started.
 00:02:42.088 : Sector force finished.
 00:02:42.144 : [actor] Initialized at [2786.1;43.3;-1296.3]
@@ -70,12 +69,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:14.436 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
 00:03:14.437 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
 00:03:14.437 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+00:03:18.138 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[gl] frames presented: 2200 (3.6 per second over the last 100; the program's clock runs at 0.18 of real time)
-[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0720 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0776 (1.0 is full scale), played through AAudio
 [audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0819 (1.0 is full scale), played through AAudio
@@ -85,6 +80,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [gl] frames presented: 2300 (2.4 per second over the last 100; the program's clock runs at 0.22 of real time)
 [audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.147, average level 0.0284 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -3840,-1837)
+[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.148, average level 0.0309 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.206, average level 0.0241 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      16 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      16 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
