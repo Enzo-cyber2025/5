@@ -1,4 +1,4 @@
-ANDROID session second: 620 of 1200; app running: yes; screenshots published: 28
+ANDROID session second: 643 of 1200; app running: yes; screenshots published: 29
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -31,28 +31,28 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500 drawn by the Vulkan renderer: 75 of 256 sampled points are not black
 [gl] frame 3000 drawn by the Vulkan renderer: 155 of 256 sampled points are not black
-[gl] frames presented: 2900 (2.5 per second over the last 100; the program's clock runs at 0.30 of real time)
 [gl] frames presented: 3000 (2.8 per second over the last 100; the program's clock runs at 0.05 of real time)
+[gl] frames presented: 3100 (2.0 per second over the last 100; the program's clock runs at 0.16 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
 12.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.99 3.69 2.39; memory in MB: total 15941, used 3144, free 218, file cache 12998, available 12796
+--- the whole machine: processors 4, load 4.18 3.76 2.45; memory in MB: total 15941, used 3138, free 223, file cache 12999, available 12802
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -71,9 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:06.997 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:06.997 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0006 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2900 (2.5 per second over the last 100; the program's clock runs at 0.30 of real time)
 [audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
@@ -85,6 +82,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
 [audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
+[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
+[audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3100 (2.0 per second over the last 100; the program's clock runs at 0.16 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk!/lib/arm64-v8a'
