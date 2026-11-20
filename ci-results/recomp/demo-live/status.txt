@@ -1,11 +1,17 @@
-ANDROID session second: 240 of 1200; app running: yes; screenshots published: 10
+ANDROID session second: 263 of 1200; app running: yes; screenshots published: 11
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 230: done: wait 200
-second 230: done: tap 787 533
+second 250: done: wait 3
+second 250: done: text Enzo Transportes
+second 252: done: wait 2
+second 252: done: tap 472 310
+second 256: done: wait 4
+second 256: done: tap 366 382
+second 260: done: wait 4
+second 260: done: tap 664 310
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -75,7 +81,7 @@ RECOMP_FRAMES 1500
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
 [vk] vkCmdEndRendering(0x1, 0x80000018, 0x10, 0, 0x1)
-[vk] vkCmdBeginRendering(0x45bf6e48, 0x4, 0x300, 0, 0x25)
+[vk] vkCmdgrep: write errorBeginRendering(0x45bf6e48, 0x4, 0x300, 0, 0x25)
 [vk] vkCmdBindPipeline(0, 0x896652d0, 0, 0, 0)
 [vk] vkCmdSetViewport: 1, first 0.0 720.0 1280.0 -720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
@@ -86,20 +92,21 @@ RECOMP_FRAMES 1500
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
+: Broken pipe
 [vk] so far: calls of commands that exist only from Vulkan 1.3 on: 96229 (vkCmdBeginRendering 17113, vkCmdEndRendering 17113, vkCmdPipelineBarrier2 62003, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 1400 (6.9 per second over the last 100; the program's clock runs at 0.56 of real time)
-[gl] frames presented: 1500 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 1600 (5.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 1700 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+15.3 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -107,7 +114,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.13 3.20 1.66; memory in MB: total 15941, used 2067, free 490, file cache 13802, available 13874
+--- the whole machine: processors 4, load 4.55 3.36 1.76; memory in MB: total 15941, used 2103, free 453, file cache 13803, available 13838
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -130,20 +137,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:08.952 : Steam profiles backup complete
 00:02:08.952 : Profiles backup complete
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[glmap] site glDeleteTextures 0x14019cca2
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0738 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [glmap] site glInvalidateBufferData 0x1401a67af
+[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0815 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1362,721)
+[gl] frames presented: 1600 (5.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0629 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1112,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1006,742)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1304,670)
+[gl] frames presented: 1700 (6.8 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
