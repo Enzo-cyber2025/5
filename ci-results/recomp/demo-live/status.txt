@@ -1,4 +1,4 @@
-ANDROID session second: 1041 of 1200; app running: yes; screenshots published: 49
+ANDROID session second: 1064 of 1200; app running: yes; screenshots published: 50
 commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -36,27 +36,26 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 --- processor use per thread
  0.0 perfetto_hprof_
 32.0 dev.recomp.ets2
-24.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+28.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.02 4.65 3.31; memory in MB: total 15941, used 3477, free 178, file cache 12710, available 12464
+--- the whole machine: processors 4, load 4.77 4.61 3.33; memory in MB: total 15941, used 3481, free 175, file cache 12710, available 12460
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:42.062 : Sector force started.
 00:02:42.088 : Sector force finished.
 00:02:42.144 : [actor] Initialized at [2786.1;43.3;-1296.3]
 00:02:42.151 : Sector force started.
@@ -68,10 +67,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:14.437 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
 00:03:14.437 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:18.138 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
+00:05:08.278 : <ERROR> Trailer position is occupied by player or trailer! 2791.07;42.8633;-1286.48
 --- runtime, last lines
-[audio] 970 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0247 (1.0 is full scale), played through AAudio
-[audio] 980 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.158, average level 0.0381 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3500 (2.2 per second over the last 100; the program's clock runs at 0.18 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 3500: pictures read back to the main processor so far: 10 (the others went to the screen straight from the graphics processor)
 [gl] frame 3500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
@@ -83,5 +80,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 1020 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.236, average level 0.0420 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3600 (2.3 per second over the last 100; the program's clock runs at 0.20 of real time)
 [audio] 1030 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0366 (1.0 is full scale), played through AAudio
+[audio] 1040 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.250, average level 0.0479 (1.0 is full scale), played through AAudio
+[audio] 1050 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.222, average level 0.0491 (1.0 is full scale), played through AAudio
+[audio] 1060 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.195, average level 0.0451 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
