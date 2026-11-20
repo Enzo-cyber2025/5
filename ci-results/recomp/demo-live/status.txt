@@ -1,19 +1,18 @@
-ANDROID session second: 265 of 1200; app running: yes; screenshots published: 12
+ANDROID session second: 288 of 1200; app running: yes; screenshots published: 13
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 244: done: wait 4
-second 244: done: tap 737 382
-second 248: done: wait 4
-second 248: done: tap 858 310
 second 252: done: wait 4
 second 252: done: tap 526 382
 second 256: done: wait 4
 second 256: done: tap 626 499
+second 276: done: wait 20
+second 276: done: pad 106
+second 284: done: wait 8
+second 284: done: tap 421 419
 --- app (logcat)
-RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x0000 name=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)
 RECOMP_GFX way=gles
@@ -21,6 +20,7 @@ RECOMP_FRAMES 1
 RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
+RECOMP_FRAMES 2000
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 (Core Profile) on OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc.
 [gl] wglCreateContext -> ok
@@ -50,17 +50,17 @@ RECOMP_FRAMES 1500
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 1000: sampled pixels that are not black: 202 of 256 in the frame shown before, 201 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 1500: sampled pixels that are not black: 245 of 256 in the frame shown before, 238 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 1700 (7.2 per second over the last 100; the program's clock runs at 0.59 of real time)
-[gl] frames presented: 1800 (7.2 per second over the last 100; the program's clock runs at 0.55 of real time)
+[gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
+[gl] frames presented: 1900 (7.2 per second over the last 100; the program's clock runs at 0.61 of real time)
+[gl] frames presented: 2000 (7.3 per second over the last 100; the program's clock runs at 0.61 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+11.1 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -69,46 +69,46 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (14.0 s): 96.5% inside the graphics functions (100 calls), 1.5% inside other Windows functions, waiting included (384283 calls), 1.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.4 s of 14.0 s (3%: the rest of the time it waited), all threads of the process 47.8 s (3.42 processors busy on average); pages read back from the disk: 5
-[gl] inside the call that presents a frame, over the same 100 frames: 13.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.96 3.39 1.73; memory in MB: total 15941, used 1990, free 2125, file cache 12250, available 13951
+[gl] time of the presenting thread over the last 100 frames (13.7 s): 98.9% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (49863 calls), 1.0% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 0.2 s of 13.7 s (2%: the rest of the time it waited), all threads of the process 47.8 s (3.49 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 13.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.42 3.38 1.77; memory in MB: total 15941, used 2003, free 2111, file cache 12250, available 13937
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:35.768 : [inp] Applying input.steer.xinput.gamepad
-00:02:35.768 : [inp] Applying input.pedals.xinput.gamepad
-00:02:35.768 : [inp] Applying input.clutch.default
-00:02:35.769 : [inp] Applying input.look.xinput.gamepad
-00:02:35.769 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:35.769 : [inp] Applying input.gearbox.drive.default
-00:02:35.769 : [inp] Applying input.gearbox.hshifter.default
-00:02:35.770 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:35.770 : [inp] Applying input.menu.xinput.gamepad
-00:02:35.771 : [inp] Applying input.misc.xinput.gamepad
-00:02:35.771 : [inp] Applying input.info.xinput.gamepad
-00:02:36.254 : [inp] Looking for new devices
+00:02:49.433 : [inp] Applying input.steer.xinput.gamepad
+00:02:49.434 : [inp] Applying input.pedals.xinput.gamepad
+00:02:49.434 : [inp] Applying input.clutch.default
+00:02:49.434 : [inp] Applying input.look.xinput.gamepad
+00:02:49.434 : [inp] Applying input.gearbox.updown.xinput.gamepad
+00:02:49.435 : [inp] Applying input.gearbox.drive.default
+00:02:49.435 : [inp] Applying input.gearbox.hshifter.default
+00:02:49.435 : [inp] Applying input.gearbox.hshifter.switch.default
+00:02:49.435 : [inp] Applying input.menu.xinput.gamepad
+00:02:49.436 : [inp] Applying input.misc.xinput.gamepad
+00:02:49.437 : [inp] Applying input.info.xinput.gamepad
+00:02:49.437 : H-shifter HW not detected
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
-[gl] frames presented: 1800 (7.2 per second over the last 100; the program's clock runs at 0.55 of real time)
-[gl] time of the presenting thread over the last 100 frames (14.0 s): 96.5% inside the graphics functions (100 calls), 1.5% inside other Windows functions, waiting included (384283 calls), 1.9% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 0.4 s of 14.0 s (3%: the rest of the time it waited), all threads of the process 47.8 s (3.42 processors busy on average); pages read back from the disk: 5
-[gl] inside the call that presents a frame, over the same 100 frames: 13.4 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0994 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1900 (7.2 per second over the last 100; the program's clock runs at 0.61 of real time)
+[gl] time of the presenting thread over the last 100 frames (13.9 s): 98.8% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (62531 calls), 1.0% in the program's own transl
+[gl] processor time over the same 100 frames: this thread 0.2 s of 13.9 s (2%: the rest of the time it waited), all threads of the process 47.8 s (3.43 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 13.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1021 (1.0 is full scale), played through AAudio
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0945 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,779)
+[gl] frames presented: 2000 (7.3 per second over the last 100; the program's clock runs at 0.61 of real time)
+[gl] time of the presenting thread over the last 100 frames (13.7 s): 98.9% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (49863 calls), 1.0% in the program's own transl
+[gl] processor time over the same 100 frames: this thread 0.2 s of 13.7 s (2%: the rest of the time it waited), all threads of the process 47.8 s (3.49 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 13.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; O
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
