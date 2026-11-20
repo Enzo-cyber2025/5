@@ -1,4 +1,4 @@
-ANDROID session second: 1198 of 1200; app running: yes; screenshots published: 56
+ANDROID session second: 1206 of 1200; app running: yes; screenshots published: 57
 commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -36,7 +36,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 --- processor use per thread
  0.0 perfetto_hprof_
 28.0 dev.recomp.ets2
-24.0 dev.recomp.ets2
+28.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -44,13 +45,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.46 5.56 4.07; memory in MB: total 15941, used 3342, free 160, file cache 12858, available 12598
+--- the whole machine: processors 4, load 5.62 5.59 4.10; memory in MB: total 15941, used 3346, free 156, file cache 12858, available 12595
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -69,7 +69,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:29.627 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:29.627 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frame 3500: pictures read back to the main processor so far: 10 (the others went to the screen straight from the graphics processor)
 [gl] frame 3500 drawn by the Vulkan renderer: 218 of 256 sampled points are not black
 [vkr] REPORT frame 3500: frames 3501, draws 1432497, passes 61891, pipelines 219, programs linked 142, shaders 284 (missing 0), command buffers 7011 (waited for 10), uploads 5945 (201144736 bytes), clears 25489, copies b
 [vkr] REPORT frame 3500: messages of the validation layer so far: 0
@@ -83,5 +82,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 1170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.029, average level 0.0066 (1.0 is full scale), played through AAudio
 [audio] 1180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0066 (1.0 is full scale), played through AAudio
 [audio] 1190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.030, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 1200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0067 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
