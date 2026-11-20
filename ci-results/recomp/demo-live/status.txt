@@ -1,19 +1,18 @@
-ANDROID session second: 492 of 1200; app running: yes; screenshots published: 22
+ANDROID session second: 515 of 1200; app running: yes; screenshots published: 23
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 383: done: wait 6
-second 383: done: tap 700 467
-second 463: done: wait 80
-second 463: done: tap 640 683
 second 475: done: wait 12
 second 475: done: tap 646 685
 second 487: done: wait 12
 second 487: done: tap 640 683
+second 499: done: wait 12
+second 499: done: tap 646 685
+second 511: done: wait 12
+second 511: done: tap 640 683
 --- app (logcat)
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_GFX way=vulkan
 RECOMP_VULKAN_VERSION accepted=-1 loader=0.0.0 device=0.0.0 lowest=0.0
 RECOMP_FRAMES 1
@@ -21,6 +20,7 @@ RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -29,36 +29,35 @@ RECOMP_FRAMES 2000
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [gl] frame 2000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 2300 (5.0 per second over the last 100; the program's clock runs at 0.41 of real time)
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [gl] frames presented: 2400 (3.7 per second over the last 100; the program's clock runs at 0.23 of real time)
+[gl] frames presented: 2500 (2.5 per second over the last 100; the program's clock runs at 0.24 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.1 dev.recomp.ets2
-10.7 dev.recomp.ets2
- 7.1 dev.recomp.ets2
- 3.5 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.89 3.33 2.02; memory in MB: total 15941, used 3043, free 177, file cache 13142, available 12898
+--- the whole machine: processors 4, load 3.79 3.35 2.06; memory in MB: total 15941, used 3109, free 207, file cache 13045, available 12832
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:00.165 : First job selected from: euroacres.erfurt to eurogoodies.leipzig
 00:03:00.184 : <WARNING> Another save is under way!
 00:03:00.233 : Sector force started.
 00:03:00.261 : Sector force finished.
@@ -70,21 +69,22 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:29.461 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
 00:03:29.462 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
 00:03:29.462 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+00:03:33.133 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[gl] frames presented: 2300 (5.0 per second over the last 100; the program's clock runs at 0.41 of real time)
-[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0152 (1.0 is full scale), played through AAudio
-[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0237 (1.0 is full scale), played through AAudio
-[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0734 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2400 (3.7 per second over the last 100; the program's clock runs at 0.23 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0778 (1.0 is full scale), played through AAudio
-[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0815 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.352, average level 0.0335 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
+[audio] 490 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0315 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2500 (2.5 per second over the last 100; the program's clock runs at 0.24 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[vkr] REPORT frame 2500: frames 2501, draws 201638, passes 26840, pipelines 128, programs linked 82, shaders 164 (missing 0), command buffers 5001 (waited for 2501), uploads 1861 (59397190 bytes), clears 14945, copies be
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
+[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.232, average level 0.0289 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
+[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.283, average level 0.0293 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~NT4u7GBn389SrkGqrYQbMw==/dev.recomp.ets2-00sa4nOPkhSJz45Owixn-g==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~NT4u7GBn389SrkGqrYQbMw==/dev.recomp.ets2-00sa4nOPkhSJz45Owixn-g==/base.apk!/lib/arm64-v8a'
