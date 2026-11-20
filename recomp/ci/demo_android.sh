@@ -308,6 +308,16 @@ if grep -q '^\[glmap\] ' "$W/recomp.full.log" 2>/dev/null; then
   [ -s "$VT" ] && python3 "$(dirname "$0")/render_map.py" join "$VT" "$OUT/render-sites.txt" "$OUT/render-classes-used.txt" 2>&1 | tail -n 5 >> "$LOG"
   grep -vE '^\[glmap\] ' "$OUT/recomp.log.txt" > "$W/noglmap.txt" && cp "$W/noglmap.txt" "$OUT/recomp.log.txt"
   head -n 4 "$OUT/render-sites.txt" >> "$LOG" 2>/dev/null
+  python3 "$(dirname "$0")/render_map.py" args "$W/recomp.full.log" "$OUT/render-args.txt" 2>&1 | tail -n 5 >> "$LOG"
+  # The shader texts the game sent (RECOMP_SHADER_DUMP), against the texts in its archive. Only counts are published.
+  SD="/sdcard/Android/data/$PKG/files/shaders-seen"
+  mkdir -p "$W/seen" && adb exec-out tar -cf - -C "$SD" . 2>/dev/null < /dev/null | tar -xf - -C "$W/seen" 2>/dev/null
+  if [ -n "$(ls "$W/seen" 2>/dev/null | head -1)" ]; then
+    unzip -p "$APK" assets/game/effect.scs > "$W/effect.scs" 2>/dev/null
+    python3 "$(dirname "$0")/render_map.py" shaders "$W/seen" "$W/effect.scs" "$OUT/render-shaders.txt" 2>&1 | tail -n 5 >> "$LOG"
+    cat "$OUT/render-shaders.txt" >> "$LOG" 2>/dev/null
+  else echo "shader texts: none came back from $SD" >> "$LOG"; fi
+  rm -rf "$W/seen" "$W/effect.scs"
 fi
 gamefile game.log.txt | head -c 150000 > "$OUT/game.log.txt"
 gamefile config.cfg | head -c 60000 > "$OUT/config.cfg.txt"

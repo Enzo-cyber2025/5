@@ -235,7 +235,7 @@ static unsigned long long g_api_calls;
 static unsigned char *g_missing_seen[RT_MAX_MODS];
 uint64_t (*rt_missing_ret)(const char *dll, const char *name);   /* optional: what a missing function answers in tolerant mode */
 int (*rt_extra_call)(CPU *c, uint64_t target);   /* optional: addresses handed out by GetProcAddress */
-void (*rt_gl_note)(const char *name, uint64_t return_address);   /* optional: told about every OpenGL function the program calls, and from where (win32_ext.c, RECOMP_GL_MAP) */
+void (*rt_gl_note)(CPU *c, const char *name, uint64_t return_address);   /* optional: told about every OpenGL function the program calls, and from where (win32_ext.c, RECOMP_GL_MAP) */
 
 void rt_api_tail(void) {
   if (!g_api_calls) return;
@@ -292,7 +292,7 @@ void rt_import_call(CPU *c, unsigned idx) {
     c->r[RSP] += 8;
     return;
   }
-  if (rt_gl_note && (im->dll[0] | 32) == 'o' && !strncasecmp(im->dll, "opengl32", 8)) rt_gl_note(im->name, LD64(c->r[RSP]));
+  if (rt_gl_note && (im->dll[0] | 32) == 'o' && !strncasecmp(im->dll, "opengl32", 8)) rt_gl_note(c, im->name, LD64(c->r[RSP]));
   if (rt_prof_on) {
     if (rt_prof_on < 0) rt_prof_on = getenv("RECOMP_PROFILE") != 0;
     if (rt_prof_on) { prof_call(c, im, fn); return; }

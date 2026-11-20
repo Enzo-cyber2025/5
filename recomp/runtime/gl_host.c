@@ -485,6 +485,7 @@ API(OPENGL32, wglGetProcAddress) {
   uint64_t r = 0;
   if (!strncmp(name, "wgl", 3) || gl_has(name)) r = x_proc_address(name);
   if (!r) glog("wglGetProcAddress: %s is not available", name);
+  if (getenv("RECOMP_GL_MAP")) fprintf(stderr, "[glmap] proc %s %d\n", name, r != 0);
   RET(r);
 }
 static const char g_wgl_ext[] = "WGL_ARB_extensions_string WGL_EXT_extensions_string WGL_ARB_create_context WGL_ARB_create_context_profile WGL_ARB_pixel_format WGL_EXT_swap_control";
@@ -572,6 +573,49 @@ write:;
   }
   if (!E.osmesa && !E.gles) free(px);
 }
+/* RECOMP_GL_MAP: what the library under the program answers where the program asked (numbers only), and the list of
+ * its extensions; logged for the sessions that measure what a renderer of our own has to offer. */
+static void gl_census_host(void) {
+  static int done;
+  if (!getenv("RECOMP_GL_MAP")) return;
+  void (*gi)(unsigned, int *) = gl_sym("glGetIntegerv");
+  void (*gf)(unsigned, float *) = gl_sym("glGetFloatv");
+  const char *(*gs)(unsigned) = gl_sym("glGetString");
+  const char *(*gsi)(unsigned, unsigned) = gl_sym("glGetStringi");
+  unsigned (*ge)(void) = gl_sym("glGetError");
+  uint32_t pn[96];
+  if (!gi || !ge) return;
+  while (ge()) { }
+  int n = x_glmap_values("glGetIntegerv", pn, 96);
+  for (int i = 0; i < n; i++) {
+    int v[16]; for (int k = 0; k < 16; k++) v[k] = 0x7ffffff0;
+    gi(pn[i], v);
+    fprintf(stderr, "[glmap] int %#x %d %d %d %d%s\n", pn[i], v[0], v[1], v[2], v[3], ge() ? " (error)" : "");
+    while (ge()) { }
+  }
+  n = gf ? x_glmap_values("glGetFloatv", pn, 96) : 0;
+  for (int i = 0; i < n; i++) {
+    float v[16]; for (int k = 0; k < 16; k++) v[k] = -12345.0f;
+    gf(pn[i], v);
+    fprintf(stderr, "[glmap] float %#x %g %g %g %g%s\n", pn[i], v[0], v[1], v[2], v[3], ge() ? " (error)" : "");
+    while (ge()) { }
+  }
+  if (done) return;
+  done = 1;
+  n = gs ? x_glmap_values("glGetString", pn, 96) : 0;
+  for (int i = 0; i < n; i++) { const char *t = gs(pn[i]); fprintf(stderr, "[glmap] string %#x %.300s\n", pn[i], t ? t : "(null)"); }
+  while (ge()) { }
+  int ne = 0; gi(0x821D, &ne);                             /* GL_NUM_EXTENSIONS */
+  char line[900]; int o = 0;
+  for (int i = 0; gsi && i < ne; i++) {
+    const char *t = gsi(0x1F03, (unsigned)i);
+    if (!t) continue;
+    o += snprintf(line + o, sizeof line - (size_t)o, " %s", t);
+    if (o > 760 || i == ne - 1) { fprintf(stderr, "[glmap] ext%s\n", line); o = 0; }
+  }
+  fprintf(stderr, "[glmap] ext-count %d\n", ne);
+  while (ge()) { }
+}
 API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
   const unsigned winbuf = E.gles ? 0x0405 : 0x0404;     /* the window's buffer to read: BACK with OpenGL ES, FRONT with OSMesa (it has one buffer) */
@@ -634,7 +678,7 @@ API(GDI32, SwapBuffers) {
            "framebuffer %d (read buffer %#x) holds %d of 256",
            g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr, rfb, src_buf, lit_src);
     if (diag && g_vk_report) g_vk_report("so far");
-    if (g_frames % 1500 == 0) x_glmap_dump();
+    if (g_frames % 1500 == 0 || g_frames == 300) { gl_census_host(); x_glmap_dump(); }
   }
   { double t0 = rt_prof_on > 0 ? swap_now() : 0; save_frame(); if (rt_prof_on > 0) g_swap_s[3] += swap_now() - t0; }
   g_frames++;

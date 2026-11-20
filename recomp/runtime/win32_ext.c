@@ -330,11 +330,91 @@ static unsigned g_nprocs;
  * noted here with the address it returns to, which lies inside the calling function of the program. A new place is
  * logged once ("[glmap] site <function> <return address>"); x_glmap_dump() logs how often each was used so far.
  * ci/render_map.py turns the log into the list of functions. */
-static struct { const char *name; uint64_t ret; unsigned long calls; } *g_glm;
+static struct { const char *name; uint64_t ret; unsigned long calls; int spec; } *g_glm;
 enum { GLM_CAP = 1 << 15 };
 static unsigned g_glm_n; static int g_glm_on = -1;
 static pthread_mutex_t g_glm_lock = PTHREAD_MUTEX_INITIALIZER;
-static void glmap_note(const char *name, uint64_t ret) {
+/* Which values the program gives to OpenGL (same switch). For the functions below, each different set of the listed
+ * arguments is counted: a digit is the number of an argument (a = 10th), "f2" the float in the third place, "d0" a
+ * double, "N8" whether argument 8 is a null pointer, "P" the first values of the array glDrawBuffers gets, "S" the
+ * text glShaderSource gets (its size and a hash; with RECOMP_SHADER_DUMP=<folder> the text is also written there, for
+ * the test machine to compare with the game's files). Only numbers are logged. */
+static const struct { const char *name, *args; } g_glc_spec[] = {
+  {"glEnable", "0"}, {"glDisable", "0"}, {"glBindTexture", "0"}, {"glBindBuffer", "0"}, {"glBindFramebuffer", "0"}, {"glDrawBuffer", "0"},
+  {"glReadBuffer", "0"}, {"glDrawBuffers", "0P"}, {"glClear", "0"}, {"glFrontFace", "0"}, {"glCullFace", "0"}, {"glDepthFunc", "0"},
+  {"glBlendFunc", "01"}, {"glBlendFuncSeparate", "0123"}, {"glStencilFuncSeparate", "013"}, {"glStencilOpSeparate", "0123"}, {"glStencilMask", "0"},
+  {"glColorMask", "0123"}, {"glDepthMask", "0"}, {"glPixelStorei", "01"}, {"glTexImage2D", "02567N8"}, {"glCompressedTexImage2D", "02"},
+  {"glTexSubImage2D", "067"}, {"glGenerateMipmap", "0"}, {"glRenderbufferStorage", "01"}, {"glFramebufferTexture2D", "0124"},
+  {"glFramebufferRenderbuffer", "012"}, {"glCheckFramebufferStatus", "0"}, {"glBlitFramebuffer", "89"}, {"glSamplerParameteri", "12"},
+  {"glSamplerParameterf", "1f2"}, {"glBufferStorage", "03N2"}, {"glMapBufferRange", "03"}, {"glUnmapBuffer", "0"}, {"glCopyBufferSubData", "01"},
+  {"glVertexAttribFormat", "123"}, {"glVertexAttribIFormat", "12"}, {"glVertexBindingDivisor", "1"}, {"glDrawArrays", "0"},
+  {"glDrawElementsBaseVertex", "02"}, {"glDrawElementsInstancedBaseVertex", "02"}, {"glGetIntegerv", "0"}, {"glGetFloatv", "0"},
+  {"glGetString", "0"}, {"glGetStringi", "0"}, {"glFenceSync", "01"}, {"glClientWaitSync", "1"}, {"glCreateShader", "0"}, {"glGetShaderiv", "1"},
+  {"glGetProgramiv", "1"}, {"glActiveTexture", "0"}, {"glBindSampler", "0"}, {"glUniform1i", "1"}, {"glBindVertexBuffers", "01"},
+  {"glPolygonOffsetClamp", "f0f1f2"}, {"glDepthRange", "d0d1"}, {"glInvalidateBufferData", ""}, {"glEnableVertexAttribArray", "0"},
+  {"glVertexAttribBinding", "01"}, {"glShaderSource", "S"}, {"glBindFragDataLocation", "1"}, {"glBindRenderbuffer", "0"},
+  {"glTexParameteri", "012"}, {"glTexParameterf", "01"}, {"glBindBufferBase", "01"}, {"glBindBufferRange", "01"}, {"glBufferData", "03"},
+  {"glGetError", ""},
+};
+enum { GLC_SPECS = sizeof g_glc_spec / sizeof g_glc_spec[0], GLC_CAP = 1 << 12, GLC_SH = 1 << 12 };
+static struct { int spec; uint8_t n; uint32_t v[7]; unsigned long calls; } *g_glc;
+static unsigned g_glc_n;
+static uint64_t *g_glc_sh; static unsigned g_glc_shn;
+static uint64_t glc_arg(CPU *c, int n) { return n == 0 ? A0 : n == 1 ? A1 : n == 2 ? A2 : n == 3 ? A3 : AN(n); }
+static void glc_shader(CPU *c, uint32_t *size, uint32_t *hlo) {
+  int count = (int)A1; const char **str = (const char **)(uintptr_t)A2; const int32_t *len = (const int32_t *)(uintptr_t)A3;
+  uint64_t h = 0xcbf29ce484222325ull; size_t total = 0;
+  if (!str || count < 1 || count > 64) { *size = 0; *hlo = 0; return; }
+  for (int i = 0; i < count; i++) {
+    size_t n = !str[i] ? 0 : (len && len[i] >= 0) ? (size_t)len[i] : strlen(str[i]);
+    for (size_t k = 0; k < n; k++) { h ^= (unsigned char)str[i][k]; h *= 0x100000001b3ull; }
+    total += n;
+  }
+  *size = (uint32_t)total; *hlo = (uint32_t)h;
+  if (!g_glc_sh) g_glc_sh = calloc(GLC_SH, sizeof *g_glc_sh);
+  if (!g_glc_sh) return;
+  for (unsigned i = 0; i < g_glc_shn; i++) if (g_glc_sh[i] == h) return;
+  if (g_glc_shn >= GLC_SH) return;
+  g_glc_sh[g_glc_shn++] = h;
+  fprintf(stderr, "[glmap] shader %016llx %zu bytes in %d pieces\n", (unsigned long long)h, total, count);
+  const char *dir = getenv("RECOMP_SHADER_DUMP");
+  if (dir && *dir) {
+    char p[600];
+    mkdir(dir, 0777);
+    snprintf(p, sizeof p, "%s/%016llx.glsl", dir, (unsigned long long)h);
+    FILE *f = fopen(p, "wb");
+    if (f) {
+      for (int i = 0; i < count; i++) { size_t n = !str[i] ? 0 : (len && len[i] >= 0) ? (size_t)len[i] : strlen(str[i]); fwrite(str[i], 1, n, f); }
+      fclose(f);
+    } else if (g_glc_shn == 1) fprintf(stderr, "[glmap] shader texts cannot be written to %s\n", dir);
+  }
+}
+static void glc_note(CPU *c, int spec) {
+  uint32_t v[7]; int n = 0;
+  for (const char *a = g_glc_spec[spec].args; *a && n < 7; a++) {
+    if (*a >= '0' && *a <= '9') v[n++] = (uint32_t)glc_arg(c, *a - '0');
+    else if (*a == 'a') v[n++] = (uint32_t)glc_arg(c, 10);
+    else if (*a == 'f') { float f = c->x[a[1] - '0'].f[0]; memcpy(&v[n++], &f, 4); a++; }
+    else if (*a == 'd') { float f = (float)c->x[a[1] - '0'].pd[0]; memcpy(&v[n++], &f, 4); a++; }
+    else if (*a == 'N') { v[n++] = glc_arg(c, a[1] - '0') == 0; a++; }
+    else if (*a == 'P') { const uint32_t *p = (const uint32_t *)(uintptr_t)A1; int k = (int)A0; for (int i = 0; p && i < k && i < 5 && n < 7; i++) v[n++] = p[i]; }
+    else if (*a == 'S') { glc_shader(c, &v[0], &v[1]); return; }
+  }
+  if (!g_glc) g_glc = calloc(GLC_CAP, sizeof *g_glc);
+  if (!g_glc) return;
+  uint32_t h = (uint32_t)spec * 2654435761u;
+  for (int i = 0; i < n; i++) h = (h ^ v[i]) * 16777619u;
+  h = (h >> 8) & (GLC_CAP - 1);
+  for (unsigned k = 0; k < GLC_CAP; k++, h = (h + 1) & (GLC_CAP - 1)) {
+    if (!g_glc[h].calls) {
+      if (g_glc_n >= GLC_CAP - 64) return;
+      g_glc[h].spec = spec; g_glc[h].n = (uint8_t)n; memcpy(g_glc[h].v, v, sizeof v[0] * (size_t)n); g_glc[h].calls = 1; g_glc_n++;
+      return;
+    }
+    if (g_glc[h].spec == spec && g_glc[h].n == n && !memcmp(g_glc[h].v, v, sizeof v[0] * (size_t)n)) { g_glc[h].calls++; return; }
+  }
+}
+static void glmap_note(CPU *c, const char *name, uint64_t ret) {
   if (g_glm_on < 0) g_glm_on = getenv("RECOMP_GL_MAP") != 0;
   if (!g_glm_on) return;
   pthread_mutex_lock(&g_glm_lock);
@@ -344,25 +424,43 @@ static void glmap_note(const char *name, uint64_t ret) {
     if (!g_glm[h].name) {
       if (g_glm_n >= GLM_CAP - 64) break;                  /* full: stop taking new places */
       g_glm[h].name = name; g_glm[h].ret = ret; g_glm[h].calls = 1; g_glm_n++;
+      g_glm[h].spec = -1;
+      for (int i = 0; i < GLC_SPECS; i++) if (!strcmp(g_glc_spec[i].name, name)) { g_glm[h].spec = i; break; }
       fprintf(stderr, "[glmap] site %s %#llx\n", name, (unsigned long long)ret);
+      if (g_glm[h].spec >= 0) glc_note(c, g_glm[h].spec);
       break;
     }
-    if (g_glm[h].ret == ret && !strcmp(g_glm[h].name, name)) { g_glm[h].calls++; break; }
+    if (g_glm[h].ret == ret && !strcmp(g_glm[h].name, name)) { g_glm[h].calls++; if (g_glm[h].spec >= 0) glc_note(c, g_glm[h].spec); break; }
   }
   pthread_mutex_unlock(&g_glm_lock);
+}
+int x_glmap_values(const char *function, uint32_t *out, int cap) {
+  int n = 0;
+  if (g_glm_on <= 0 || !g_glc) return 0;
+  pthread_mutex_lock(&g_glm_lock);
+  for (unsigned h = 0; h < GLC_CAP && n < cap; h++)
+    if (g_glc[h].calls && g_glc[h].n >= 1 && !strcmp(g_glc_spec[g_glc[h].spec].name, function)) out[n++] = g_glc[h].v[0];
+  pthread_mutex_unlock(&g_glm_lock);
+  return n;
 }
 void x_glmap_dump(void) {
   if (g_glm_on <= 0 || !g_glm) return;
   pthread_mutex_lock(&g_glm_lock);
   fprintf(stderr, "[glmap] dump begin: %u places\n", g_glm_n);
   for (unsigned h = 0; h < GLM_CAP; h++) if (g_glm[h].name) fprintf(stderr, "[glmap] count %s %#llx %lu\n", g_glm[h].name, (unsigned long long)g_glm[h].ret, g_glm[h].calls);
+  for (unsigned h = 0; g_glc && h < GLC_CAP; h++) if (g_glc[h].calls) {
+    char line[160]; int o = 0;
+    for (int i = 0; i < g_glc[h].n; i++) o += snprintf(line + o, sizeof line - (size_t)o, " %#x", g_glc[h].v[i]);
+    line[o] = 0;
+    fprintf(stderr, "[glmap] args %s%s x%lu\n", g_glc_spec[g_glc[h].spec].name, line, g_glc[h].calls);
+  }
   fprintf(stderr, "[glmap] dump end\n");
   pthread_mutex_unlock(&g_glm_lock);
 }
 static int proc_call(CPU *c, uint64_t target) {
   uint64_t k = (target - X_PROC_BASE) / 16;
   if (target < X_PROC_BASE || k >= g_nprocs) return 0;
-  if (g_glm_on && g_procs[k].dll[0] == 'O' && !strcmp(g_procs[k].dll, "OPENGL32")) glmap_note(g_procs[k].name, LD64(c->r[RSP]));
+  if (g_glm_on && g_procs[k].dll[0] == 'O' && !strcmp(g_procs[k].dll, "OPENGL32")) glmap_note(c, g_procs[k].name, LD64(c->r[RSP]));
   g_procs[k].fn(c);
   return 1;
 }

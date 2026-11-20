@@ -11,6 +11,11 @@
       that set is the game's OpenGL renderer. Writes render-sites.txt.
   render_map.py join <render-vtables.txt> <render-sites.txt> <out file>
       Which classes the functions that call OpenGL belong to.
+  render_map.py args <app log> <out file>
+      The values the game gave to the OpenGL functions, what the library under it answered, its extensions and the
+      functions the game asked for by name (all logged with RECOMP_GL_MAP=1): what a renderer of our own must offer.
+  render_map.py shaders <folder with the shader texts the game sent> <archive.scs> <out file>
+      Are the texts the game hands to OpenGL the texts kept in its archive, byte for byte? Counts only.
 """
 import bisect, collections, os, re, struct, sys
 
@@ -263,7 +268,109 @@ def join(vtables, sites_file, out):
             f.write("%s | %d | %d | %d\n" % (cls, n, size, calls))
 
 
+def args(log, out):
+    last, cur = {}, None
+    facts = collections.OrderedDict()
+    procs, shaders = {}, {}
+    for line in open(log, errors="replace"):
+        if not line.startswith("[glmap] "):
+            continue
+        p = line.split()
+        k = p[1]
+        if k == "dump" and p[2] == "begin:":
+            cur = {}
+        elif k == "dump" and p[2] == "end":
+            if cur:
+                last = cur
+            cur = None
+        elif k == "args" and cur is not None and len(p) >= 4:
+            cur[(p[2], tuple(p[3:-1]))] = int(p[-1][1:])
+        elif k in ("int", "float", "string", "ext-count"):
+            facts[" ".join(p[1:3])] = " ".join(p[1:])
+        elif k == "ext":
+            facts.setdefault("ext", set()).update(p[2:])
+        elif k == "proc" and len(p) >= 4:
+            procs[p[2]] = p[3]
+        elif k == "shader" and len(p) >= 4:
+            shaders[p[2]] = int(p[3])
+    with open(out, "w") as f:
+        f.write("values the game gave to OpenGL functions (function | values of the watched arguments, see g_glc_spec in runtime/win32_ext.c | calls)\n")
+        if not last:
+            f.write("no count in the log\n")
+        for (name, vals), n in sorted(last.items(), key=lambda kv: (kv[0][0], -kv[1])):
+            f.write("%s | %s | %d\n" % (name, " ".join(vals) or "-", n))
+        f.write("\nwhat the library under the game answered (glGetIntegerv / glGetFloatv / glGetString: name of the value, then the answer)\n")
+        for k, v in facts.items():
+            if k != "ext":
+                f.write(v + "\n")
+        ext = sorted(facts.get("ext", ()))
+        f.write("\nextensions the library offers: %d\n" % len(ext))
+        for i in range(0, len(ext), 6):
+            f.write("  " + " ".join(ext[i:i + 6]) + "\n")
+        f.write("\nfunctions the game asked for by name (wglGetProcAddress): %d, of them not available: %d\n" % (len(procs), sum(1 for v in procs.values() if v == "0")))
+        names = sorted(procs)
+        for i in range(0, len(names), 5):
+            f.write("  " + " ".join(n + ("" if procs[n] == "1" else "(NO)") for n in names[i:i + 5]) + "\n")
+        f.write("\nshader texts the game sent: %d different, %d bytes together (smallest %d, largest %d)\n"
+                % (len(shaders), sum(shaders.values()), min(shaders.values() or [0]), max(shaders.values() or [0])))
+
+
+def shaders(folder, archive, out):
+    from shader_census import archive_entries
+    files = {}                       # text -> how many archive entries hold it
+    raw_tail = collections.Counter()
+    n_entries = 0
+    for data in archive_entries(archive):
+        if data is None:
+            continue
+        i = data.find(b"#version")
+        if i < 0 or i > 4096:
+            continue
+        ls = data.rfind(b"\n", 0, i) + 1
+        if data[ls:i].strip(b" \t"):
+            continue
+        text = data[ls:]
+        end = text.find(b"\0")
+        raw_tail["text ends the entry" if end < 0 or end == len(text) - 1 else "more data after the text"] += 1
+        if end >= 0:
+            text = text[:end]
+        files[text] = files.get(text, 0) + 1
+        n_entries += 1
+    seen = []
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".glsl"):
+            seen.append(open(os.path.join(folder, name), "rb").read())
+    kinds = collections.Counter()
+    stages = collections.Counter()
+    for t in seen:
+        stages["vertex (writes gl_Position)" if b"gl_Position" in t else "fragment"] += 1
+        t0 = t.rstrip(b"\0")
+        if t in files or t0 in files:
+            kinds["byte for byte the text of an archive entry"] += 1
+            continue
+        hit = None
+        for ft in files:
+            if len(ft) >= 64 and ft in t0:
+                hit = "an archive text with %d bytes before it and %d bytes after it" % (t0.find(ft), len(t0) - t0.find(ft) - len(ft))
+                break
+            if len(t0) >= 64 and t0 in ft:
+                hit = "a part of an archive text"
+                break
+        kinds[hit or "not found in the archive"] += 1
+    with open(out, "w") as f:
+        f.write("shader texts in %s: %d entries, %d different texts; %s\n" % (os.path.basename(archive), n_entries, len(files), ", ".join("%s: %d" % kv for kv in raw_tail.items())))
+        f.write("shader texts the game handed to OpenGL in this session: %d different (%s)\n" % (len(seen), ", ".join("%s: %d" % kv for kv in stages.items())))
+        for k, v in kinds.most_common(40):
+            f.write("  %d: %s\n" % (v, k))
+        same = kinds["byte for byte the text of an archive entry"]
+        f.write("RESULT shader texts: %d of %d are byte for byte a text of the archive\n" % (same, len(seen)))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 4 and sys.argv[1] == "args":
+        args(sys.argv[2], sys.argv[3]); sys.exit(0)
+    if len(sys.argv) >= 5 and sys.argv[1] == "shaders":
+        shaders(sys.argv[2], sys.argv[3], sys.argv[4]); sys.exit(0)
     if len(sys.argv) >= 4 and sys.argv[1] == "rtti":
         rtti(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 5 and sys.argv[1] == "sites":
