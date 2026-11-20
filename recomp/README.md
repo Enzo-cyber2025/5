@@ -174,24 +174,48 @@ Resultados de 18/11/2026 com esse código:
 
 ### Download: o `.apk` direto, e a prova byte a byte (20/11/2026)
 
-**Link (é o `.apk`, não um `.zip`):**
-<https://github.com/Enzo-cyber2025/5/actions/runs/44777640684/artifacts/14654405215>
+**Link que não expira e não pede login (release, em 6 partes de até 1000 MiB):**
+<https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-apk-s47>
+
+O GitHub aceita no máximo 2 GiB por arquivo de release, então o APK vai como um arquivo 7z sem
+compressão e sem senha, cortado em partes: `ets2-demo-apk-1gb.7z.001` até `.006`. Baixe as 6 para a
+mesma pasta, uma de cada vez; abra a `.001` com o ZArchiver (Android) ou o 7-Zip (PC) e extraia: sai
+o `ets2-demo-full.apk` da tabela abaixo. Se uma parte parar no meio, é só ela que se baixa de novo.
+Espaço: 5,84 GiB das partes mais 5,84 GiB do APK extraído ao mesmo tempo; depois de apagar as
+partes, a instalação ocupa outros 5,84 GiB.
+
+Conferido pelo CI (execução `44835448591`, `ci-results/recomp/release/release.txt`): as 6 partes
+foram baixadas de volta pelos links públicos, sem login; uma delas foi interrompida de propósito
+em 262.144.000 bytes e continuada pelo mesmo link (resposta 206, o servidor mandou só o resto); o
+SHA-256 de cada parte é o da parte enviada (`parts.sha256`) e o `.apk` que elas dão é byte a byte
+o da sessão 47. **Não testado:** a extração com o ZArchiver em um celular (o CI usou o `7z`).
+
+A mesma release ainda tem o primeiro corte, em 3 partes de 2000 MiB (`ets2-demo-full.7z.001` a
+`.003`, execução `44809033639`, também conferido); os dois cortes não se misturam.
+
+**O `.apk` em um arquivo só (artefato; precisa de login no GitHub e tem validade):**
+<https://github.com/Enzo-cyber2025/5/actions/runs/44809033639/artifacts/14664223984> (até 18/02/2027,
+90 dias, o máximo do GitHub) e
+<https://github.com/Enzo-cyber2025/5/actions/runs/44777640684/artifacts/14654405215> (até 27/11/2026).
+São 5,84 GiB em um download só: se ele parar no meio, o navegador pode não conseguir continuar.
 
 | | |
 |---|---|
 | Nome do arquivo baixado | `ets2-demo-full.apk` |
 | Tamanho | 6.275.782.348 bytes (5,84 GiB) |
 | SHA-256 | `445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a` |
-| Validade | até 27/11/2026 17:32 UTC (7 dias); precisa estar logado no GitHub |
+| Validade | release: sem validade, sem login; artefatos: 18/02/2027 e 27/11/2026, com login |
 | Execução que gerou | `44777640684`, commit `989ff07c` (sessão 47: **o padrão é o Vulkan nativo**, `runtime/vkr.c`; o botão GFX troca para "Vulkan pelo Mesa" ou "OpenGL ES do aparelho"). O APK da sessão 45 (`44763887558`, artefato `14646074430`) desenha igual; este só acrescenta o controle da camada de validação |
 
 O envio usa `actions/upload-artifact@v7` com `archive: false`: o GitHub guarda o arquivo como ele é,
 sem `.zip` em volta. Cada execução nova do workflow gera outro APK, com outro link e outro SHA-256
 (a assinatura e as datas mudam); os dados do jogo dentro dele são os mesmos.
 
-O APK **não está nos arquivos do repositório nem numa release**: um arquivo de 5,83 GiB não entra no
-git, e ele contém os arquivos do jogo, que são da SCS Software. O que está no repositório é o código
-que o gera e os relatórios abaixo. Não há nenhum `.zip` do jogo no repositório.
+O APK **não está nos arquivos do repositório**: um arquivo de 5,84 GiB não entra no git, e ele contém
+os arquivos do jogo, que são da SCS Software. O que está no repositório é o código que o gera e os
+relatórios abaixo. A release acima existe porque o dono do repositório pediu um link sem validade
+(`ci/release.conf`, `ci/release_apk.sh`, `.github/workflows/recomp-release.yml`); ela é pública e
+pode ser apagada a qualquer momento na página de releases.
 
 **Byte a byte.** Quatro comparações, todas feitas pelo CI na execução `44725750745`; os relatórios
 estão em `ci-results/recomp/demo-android/`:
