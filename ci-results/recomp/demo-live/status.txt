@@ -1,10 +1,9 @@
-ANDROID session second: 545 of 1200; app running: yes; screenshots published: 25
+ANDROID session second: 565 of 1200; app running: yes; screenshots published: 26
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 506: done: wait 12
 second 506: done: tap 640 683
 second 518: done: wait 12
 second 518: done: tap 646 685
@@ -12,6 +11,7 @@ second 530: done: wait 12
 second 530: done: tap 640 683
 second 542: done: wait 12
 second 542: done: tap 646 685
+second 554: done: wait 12
 --- app (logcat)
 RECOMP_GFX way=gles
 RECOMP_FRAMES 1
@@ -56,31 +56,31 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 47 of 256 in the frame shown before, 47 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 3000: sampled pixels that are not black: 244 of 256 in the frame shown before, 243 of 256 read back; bound at the swap: draw framebuffer 0, read 37; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 37 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 3000 (2.9 per second over the last 100; the program's clock runs at 0.25 of real time)
 [gl] frames presented: 3100 (3.1 per second over the last 100; the program's clock runs at 0.23 of real time)
+[gl] frames presented: 3200 (2.7 per second over the last 100; the program's clock runs at 0.29 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-20.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
 12.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (32.5 s): 94.1% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (316181 calls), 5.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 1.9 s of 32.5 s (6%: the rest of the time it waited), all threads of the process 106.0 s (3.26 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 30.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.57 4.33 2.58; memory in MB: total 15941, used 3078, free 657, file cache 12631, available 12862
+[gl] time of the presenting thread over the last 100 frames (37.4 s): 92.0% inside the graphics functions (100 calls), 0.8% inside other Windows functions, waiting included (2105219 calls), 7.2% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 3.0 s of 37.4 s (8%: the rest of the time it waited), all threads of the process 110.6 s (2.96 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 34.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 3.98 4.21 2.57; memory in MB: total 15941, used 3097, free 637, file cache 12631, available 12844
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -99,12 +99,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:25.725 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:25.725 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.245, average level 0.0447 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.225, average level 0.0441 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (3.1 per second over the last 100; the program's clock runs at 0.23 of real time)
-[gl] time of the presenting thread over the last 100 frames (32.5 s): 94.1% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (316181 calls), 5.5% in the program's own trans
 [gl] processor time over the same 100 frames: this thread 1.9 s of 32.5 s (6%: the rest of the time it waited), all threads of the process 106.0 s (3.26 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 30.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
@@ -113,6 +107,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.005, average level 0.0009 (1.0 is full scale), played through AAudio
+[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3200 (2.7 per second over the last 100; the program's clock runs at 0.29 of real time)
+[gl] time of the presenting thread over the last 100 frames (37.4 s): 92.0% inside the graphics functions (100 calls), 0.8% inside other Windows functions, waiting included (2105219 calls), 7.2% in the program's own tran
+[gl] processor time over the same 100 frames: this thread 3.0 s of 37.4 s (8%: the rest of the time it waited), all threads of the process 110.6 s (2.96 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 34.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
