@@ -22,7 +22,7 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Funções do Windows | 718 importadas pelo jogo: 181 são das DLLs do FMOD (recompiladas), 408 reescritas nativas |
 | `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 0 sem tradução |
 | `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 0 sem tradução |
-| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.611.753 bytes; só o app são 57.512.063), lidos no lugar; 153.329 entradas dos `.scs` conferidas uma a uma; instalado e jogado no Android 14 do CI (sessão 37) |
+| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.628.137 bytes; só o app são 57.526.180), lidos no lugar; **13 de 13 idênticos byte a byte** aos do instalador em quatro pontos (tabela em "Byte a byte"); 153.329 entradas dos `.scs` conferidas uma a uma; instalado e jogado no Android 14 do CI (sessão 39) |
 | Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
 | Controle (sessões 23 a 25, Android) | o jogo usa `XInput 1.4`, reconhece `xinput.xinput_gamepad_1`, o assistente configura "Joy X Axis / Joy RT / Joy LT"; com o gatilho direito em 255 e nenhuma tecla o caminhão foi a 13 km/h, e o analógico virou o volante |
 | Som com o mundo 3D a menos de 1,5 quadro por segundo (sessão 25) | falhas de cerca de 1 s a cada 10 s enquanto o caminhão anda (17,5 s em 1.122 s); nos menus, 0 |
@@ -167,6 +167,86 @@ Resultados de 18/11/2026 com esse código:
   cabine em Erfurt, caminhão andando, som pelo AAudio, 1,7 quadro por segundo.
 - O mesmo código com os dados dentro do APK (sessão 32, 24 minutos): 0 paradas, caminhão a 29 km/h,
   1,5 a 1,6 quadro por segundo na cabine.
+
+### Download: o `.apk` direto, e a prova byte a byte (20/11/2026)
+
+**Link (é o `.apk`, não um `.zip`):**
+<https://github.com/Enzo-cyber2025/5/actions/runs/44652025392/artifacts/14592464759>
+
+| | |
+|---|---|
+| Nome do arquivo baixado | `ets2-demo-full.apk` |
+| Tamanho | 6.258.628.137 bytes (5,83 GiB) |
+| SHA-256 | `98ced39005e3b0eab222a68f949f9fe8ae3b846d47ce418dadb518b82ed538eb` |
+| Validade | até 27/11/2026 01:48 UTC (7 dias); precisa estar logado no GitHub |
+| Execução que gerou | `44652025392`, commit `2343c85b` |
+
+O envio usa `actions/upload-artifact@v7` com `archive: false`: o GitHub guarda o arquivo como ele é,
+sem `.zip` em volta. Cada execução nova do workflow gera outro APK, com outro link e outro SHA-256
+(a assinatura e as datas mudam); os dados do jogo dentro dele são os mesmos.
+
+O APK **não está nos arquivos do repositório nem numa release**: um arquivo de 5,83 GiB não entra no
+git, e ele contém os arquivos do jogo, que são da SCS Software. O que está no repositório é o código
+que o gera e os relatórios abaixo. Não há nenhum `.zip` do jogo no repositório.
+
+**Byte a byte.** Quatro comparações, todas feitas pelo CI na execução `44652025392`; os relatórios
+estão em `ci-results/recomp/demo-android/`:
+
+| O que foi comparado | Como | Resultado | Relatório |
+|---|---|---|---|
+| Cada arquivo de dados lido de dentro do APK contra o arquivo tirado do instalador oficial | `unzip -p` + `cmp`, byte por byte | **13 de 13 idênticos**, 6.205.230.949 bytes comparados, 0 pulados | `data-proof.txt` |
+| Os mesmos bytes contra o SHA-1 que o próprio instalador da SCS traz para cada arquivo | `innoextract --list-checksums` + `sha1sum` | **13 de 13 dão o mesmo SHA-1** | `data-proof.txt`, `installer-checksums.txt` |
+| O arquivo que o Android guarda depois de instalar contra o APK montado | `sha256sum` no aparelho de teste | **idêntico**, 6.258.628.137 bytes | `android.log` |
+| O que o app lê no Android pela mesma função que o jogo usa para ler arquivos (`x_embed_pread`) contra os arquivos do instalador | SHA-256 de cada arquivo calculado dentro do app | **13 de 13 idênticos**, 6.205.230.949 bytes lidos | `data-proof-android.txt` |
+| O `.apk` baixado de volta do link contra o APK montado | `download-artifact` + `cmp` | **idêntico**, 6.258.628.137 bytes; 1 arquivo no download, começa com `PK\x03\x04` | `download-proof.txt` |
+
+SHA-256 de cada arquivo de dados (igual nos três lugares: instalador, dentro do APK, lido pelo app no
+Android):
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `base.scs` | 6.143.823.061 | `f0e0f89490acc6699500755875b38062c2d1da6c24faf600485142470810f774` |
+| `locale.scs` | 31.708.085 | `255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225` |
+| `effect.scs` | 18.448.870 | `c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732` |
+| `def.scs` | 9.248.281 | `15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d` |
+| `manual.pdf` | 1.962.885 | `46150b609bc8fe1fcf29c688a61db08139361b37d7d828e45cf68cb28e443c05` |
+| `core.scs` | 12.940 | `a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c` |
+| `base_cfg.scs` | 12.016 | `ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23` |
+| `readme.rtf` | 5.355 | `0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425` |
+| 5 arquivos em `licenses/` | 9.456 | em `data-sha256.txt` |
+
+O instalador usado é o que o servidor da SCS entrega (`EuroTruckSimulator2_1_40_4_8_setup.zip`,
+5.965.775.665 bytes, SHA-256 `2f366848ede678e4326de0e2ff0a7bcea60f7063d9ba876d8ad30902b8fea23b`).
+
+Para conferir no seu aparelho ou computador: `sha256sum ets2-demo-full.apk` tem que dar o SHA-256 da
+primeira tabela; `unzip -p ets2-demo-full.apk assets/game/def.scs | sha256sum` tem que dar o da
+segunda. O `base.scs` está em 6 pedaços (`assets/game/base.scs.piece000` a `piece005`, 1 GiB cada):
+`for i in 0 1 2 3 4 5; do unzip -p ets2-demo-full.apk assets/game/base.scs.piece00$i; done | sha256sum`.
+
+**O que "byte a byte" cobre e o que não cobre.**
+
+- Cobre os **dados do jogo**: são 100% os bytes do instalador, sem conversão, sem recompressão.
+- Não se aplica ao **código**. O `eurotrucks2.exe` é x86-64 e o celular é ARM64; o código dentro do
+  APK é outro por definição (26,2 MB viram 136,8 MB). O que se compara ali é o resultado de cada
+  função, e esse número **não é 100%**: 347.222 chamadas iguais em todos os bits comparados e 15
+  diferentes (execução `44641664463`, `ci-results/recomp/diff/game/`). As 15 diferem só nos bits de
+  estado do MXCSR (o original lê `0x1fa0` ou parecido; o recompilado não acumula esses bits). Uma
+  tentativa de tirar esses bits do processador (`RT_HOST_FPFLAGS`, só no workflow de comparação)
+  baixou de 15 para 13 diferenças; não resolve e não é usada no jogo.
+- Fora da conta nessa comparação: 210 chamadas (tempo esgotado ou processo de teste morto) e 41
+  que dependem do processador.
+
+**O que o app faz na hora de abrir.** Nada é copiado, descompactado ou baixado. O app lê o índice do
+APK e cria 13 arquivos de marcação, sem conteúdo gravado, que servem de nome para o jogo abrir; a
+leitura vai direto ao APK instalado. Na sessão 39 a pasta do app ocupava 25.744 KiB no aparelho de
+teste, contra 6,2 GB de dados. A soma SHA-256 usada na prova acima só roda quando a variável de teste `RECOMP_HASH_DATA` é
+dada; num celular ela não roda.
+
+O que **continua sendo feito durante o jogo** no caminho OpenGL ES, porque o jogo pede OpenGL 3.3 de
+PC e o celular tem OpenGL ES: o texto de cada shader é ajustado quando o jogo o envia, alguns formatos
+de textura são trocados por equivalentes, e texturas S3TC/RGTC são decodificadas pelo processador só
+se o aparelho não as aceitar (no aparelho de teste foram passadas como estão). Fazer isso antes
+exigiria reescrever os `.scs`, e aí os dados deixariam de ser byte a byte os do instalador.
 
 ### Arquivos do jogo: dentro do APK, lidos no lugar (18/11/2026)
 
@@ -370,11 +450,10 @@ dá para copiar a pasta da demo para `Android/data/dev.recomp.ets2/files/game`.
 
 O APK é montado no CI em duas etapas: o job `apk` compila e gera o pacote sem dados
 (`ci-results/recomp/demo-apk/apk-build.log`); o job `android` junta os dados (`ci/demo_fullapk.sh`,
-`demo-android/full-apk.log`), instala, joga a sessão e publica o artefato `ets2-demo-full-apk`: um
-`.zip` comum com o `ets2-demo-full.apk` dentro, **sem senha, sem criptografia e sem compressão**,
-guardado por 3 dias (ele contém os arquivos do jogo). Para instalar: baixar o artefato na página da
-execução (precisa estar logado no GitHub), abrir o `.zip` e instalar o `.apk`. São 6,25 GB para baixar
-e mais 6,25 GB ocupados depois de instalado.
+`demo-android/full-apk.log`), instala, joga a sessão e publica o artefato `ets2-demo-full.apk`: o
+próprio `.apk`, **sem `.zip`, sem senha, sem criptografia e sem compressão**, guardado por 7 dias (ele
+contém os arquivos do jogo). Para instalar: abrir o link da seção "Download" logado no GitHub; o que
+baixa já é o `.apk`. São 5,83 GiB para baixar e mais 5,83 GiB ocupados depois de instalado.
 
 O que falta para ser jogável de verdade: teste em celular com GPU (Xclipse/Adreno/Mali podem pedir
 outras regras em `vk_pass.c`), ouvir o som em um aparelho, um controle físico, e desempenho.
@@ -408,7 +487,7 @@ isso era raro. Agora cada posição é um ponteiro só, lido e escrito de uma ve
   `demo-live/stops.txt`, com nomes de função (`ci/demo_symbolize.py`); `ci/demo_crash_*.txt` são
   relatórios de parada que o job `analyze` cruza com o executável (`demo/crashsite-*.txt`).
 
-Os dados do jogo nunca são commitados; eles só existem dentro do artefato `ets2-demo-full-apk`.
+Os dados do jogo nunca são commitados; eles só existem dentro do artefato `ets2-demo-full.apk`.
 
 ## Partes
 
