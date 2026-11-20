@@ -31,7 +31,8 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 6,7 a 6,9; mundo 3D na cabine 1,8 a 1,9 (sessão 34, 19/11/2026; era 1,5 a 1,6 na sessão 32); caminhão a 39 km/h |
 | Android 14 ARM64 (redroid), **OpenGL ES do aparelho** (ANGLE sobre Vulkan SwiftShader), sem Mesa | menus 7,0 a 7,4; mundo 3D na cabine 1,7 a 1,9 (sessão 37, 19/11/2026); 0 shaders recusados, 1.800 s de som sem falhas |
 | Android 14 ARM64 (redroid), **padrão atual: Vulkan 1.3** (Mesa zink sobre Vulkan SwiftShader 1.3.0) | menus 6,5 a 6,9; mundo 3D na cabine 0,7 a 1,0 (sessão 40, 20/11/2026, com o registro `RECOMP_GL_MAP` ligado); 0 chamadas Vulkan com erro, 0 paradas |
-| Renderizador do próprio jogo (sessão 40) | 64 funções do jogo chamam OpenGL (69.328 bytes de código x86-64), usando 95 funções OpenGL; reescrita em Vulkan nativo **não feita** (seção "O renderizador do próprio jogo") |
+| Android 14 ARM64 (redroid), **renderizador próprio em Vulkan 1.3** (`runtime/vkr.c`, sem Mesa e sem biblioteca OpenGL; Vulkan SwiftShader 1.3.0) | menus 4,8 a 6,0; mundo 3D na cabine 1,6 a 1,9 (sessão 43, 20/11/2026); 1.284.887 desenhos em 3.501 quadros, 0 shaders faltando, 0 operações não feitas, 0 paradas; na sessão 42: menus 6,6 a 6,7, 3D 1,8 |
+| Renderizador do próprio jogo | 64 funções do jogo chamam OpenGL (69.328 bytes de código x86-64), usando 95 funções OpenGL; desde a sessão 42 essas chamadas podem cair direto no renderizador Vulkan escrito à mão (seção "Renderizador próprio em Vulkan") |
 
 Todos os números acima são de máquinas **sem placa de vídeo** (runner `ubuntu-24.04-arm`, 4 núcleos):
 o Vulkan é calculado pela CPU. Não há medição em aparelho com GPU.
@@ -480,15 +481,78 @@ Limites desta medição: ela só vê as funções que foram chamadas nesses 20 m
 telas podem usar mais), e o endereço anotado é o de retorno, então uma função que salta para o OpenGL
 em vez de chamar aparece com o endereço de quem a chamou.
 
-O que falta para o renderizador reescrito existir, nenhum item feito:
+Estado desses passos em 20/11/2026 (detalhes na seção seguinte):
 
-1. Um renderizador Vulkan escrito à mão com as operações que essas funções fazem (programas, valores
-   de shader, texturas, amostradores, buffers, formatos de vértice, alvos de desenho, estados, desenhos).
-2. Os shaders do jogo convertidos de GLSL para SPIR-V antes, na montagem do APK, e não no aparelho.
-   Falta medir se o texto que o jogo envia é igual ao que está em `effect.scs`.
-3. Trocar cada uma das 51 funções da camada OpenGL do jogo por uma função nativa que usa esse
-   renderizador. Só aí deixa de haver conversão de OpenGL.
-4. Comparar as imagens com as do caminho atual.
+1. Renderizador Vulkan escrito à mão: **feito** (`runtime/vkr.c`), o jogo roda nele (sessões 42 e 43).
+2. Shaders do jogo convertidos para SPIR-V na montagem do APK: **feito**, 2.405 de 2.407.
+3. Trocar as 51 funções da camada OpenGL do jogo por funções nativas: **não feito**. O código do jogo
+   continua chamando as funções com nome `gl...`; o que mudou é quem atende: em vez do Mesa, o
+   renderizador novo executa cada uma com comandos Vulkan.
+4. Comparar as imagens com as do caminho pelo Mesa: feito a olho em duas telas (ativação e cabine);
+   comparação ponto a ponto **não feita**.
+
+### Renderizador próprio em Vulkan 1.3 (sessões 42 e 43, 20/11/2026)
+
+`runtime/vkr.c` (cerca de 2.100 linhas de C) é um renderizador escrito à mão sobre Vulkan 1.3. Com
+`RECOMP_GFX=vulkan` as chamadas de desenho do jogo vão direto para ele: **não há Mesa, não há
+biblioteca OpenGL nem OpenGL ES carregada, e nenhum shader é compilado no aparelho**. Os outros dois
+caminhos (Mesa sobre Vulkan e OpenGL ES do aparelho) continuam no APK.
+
+Como funciona:
+
+- Shaders: `ci/shader_pack.py` tira os 2.407 textos GLSL de `effect.scs` durante a montagem do APK e
+  os converte para SPIR-V com o `glslang`; o pacote (`assets/vkr/shaders.vkpack`, 8.926.852 bytes) vai
+  dentro do APK e é lido no lugar. Quando o jogo entrega um texto, o renderizador acha o SPIR-V pronto
+  pelo hash do texto. Medido na sessão 41: o jogo entrega os textos do arquivo com 1 byte a mais na
+  frente (172 de 172), por isso o hash é contado a partir de `#version`.
+- 2 dos 2.407 shaders (de fragmento) o `glslang` recusa ("non-uniform struct contains a sampler");
+  programas que os usem não desenham neste caminho. Em 40 minutos de sessão nenhum foi pedido.
+- Cada estado e cada desenho vira comando Vulkan direto (pipelines guardadas por estado, `dynamic
+  rendering`, conjuntos de descritores, buffers mapeados, cópias entre imagens).
+- Texturas BC (DXT/RGTC): usadas como estão quando o Vulkan do aparelho aceita; quando não aceita, o
+  renderizador as descomprime no processador (só verificado no programa de teste).
+- A imagem pronta ainda é copiada para a tela pelo processador, como nos outros caminhos; apresentar
+  direto por `VkSwapchain` **não está feito**.
+
+Medido com o jogo (Android 14 ARM64 no redroid, Vulkan por software SwiftShader 1.3.0, sem placa de
+vídeo; `ci-results/recomp/demo-android/render-vulkan.txt`):
+
+| | Sessão 42 | Sessão 43 |
+|---|---|---|
+| Duração, paradas do jogo | 1.207 s, 0 | 1.206 s, 0 |
+| Quadros / desenhos | 4.001 / 1.696.503 | 3.501 / 1.284.887 (no último registro) |
+| Programas de shader ligados / pipelines | 137 / 218 | 150 / 227 |
+| Shaders pedidos que faltavam no pacote | 0 | 0 |
+| Operações pedidas e não feitas | 0 | 0 |
+| Menus, quadros por segundo | 6,6 a 6,7 | 4,8 a 6,0 |
+| Mundo 3D (cabine em Erfurt) | 1,8 | 1,6 a 1,9 |
+| Som | - | 1.200 s, 0,0 s de falhas |
+| Imagem | cabine desenhada, **escura demais** | brilho corrigido |
+
+- Sessão 42: primeira vez que o jogo rodou neste renderizador. A imagem saiu escura: o jogo liga
+  `GL_FRAMEBUFFER_SRGB` e copia a imagem final sRGB para a janela, e a janela não fazia a conversão.
+  Corrigido na sessão 43 (`demo-shots/42-renderizador-vulkan-cabine-escura.jpg` e
+  `43-renderizador-vulkan-cabine-erfurt.jpg`).
+- Velocidade: igual à melhor medida do caminho pelo Mesa na mesma máquina (1,8 a 1,9 na sessão 34) e
+  maior que a da sessão 40 (0,7 a 1,0, que tinha um registro extra ligado). **Não é uma medida de
+  celular**: a máquina de teste desenha pelo processador, então quase todo o tempo é do SwiftShader
+  calculando os pontos, em qualquer caminho.
+
+Programa de teste (**não é o ETS2**): `tests/vkr` desenha cenas com resultado conhecido usando só o
+renderizador. 41 verificações, 0 erradas, em três implementações de Vulkan por software (SwiftShader;
+lavapipe x86-64 e ARM64 no CI), também com as texturas BC descomprimidas pelo renderizador.
+
+Como usar no APK: botão **GFX** no menu do app troca, para a próxima abertura, entre "Vulkan (pelo
+Mesa)" (padrão), "renderizador proprio em Vulkan" e "OpenGL ES do aparelho". Se o aparelho não tiver
+Vulkan 1.3, o app segue pelos outros caminhos.
+
+O que não foi medido ou não está feito:
+
+- Nunca rodou em um celular nem em nenhuma placa de vídeo de verdade.
+- Cada textura e cada buffer usa uma alocação de memória Vulkan própria; aparelhos limitam o número
+  de alocações (em geral 4.096) e o jogo pode passar disso.
+- Sem suporte: consultas de oclusão, texturas 3D, multiamostragem, `glReadPixels` fora de RGBA8.
+- Chuva, noite, outras cidades e as telas não visitadas nas sessões não foram vistas.
 
 ### Vulkan: como o caminho pelo Mesa funciona
 

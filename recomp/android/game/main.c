@@ -189,19 +189,19 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
  * device's Vulkan (version 1.3 or newer: runtime/vk_version.h), "gles" = the device's own OpenGL ES library
  * (runtime/gl_es.h). Vulkan is what the app takes by itself; where the device's Vulkan is older than 1.3 the runtime
  * goes on with OpenGL ES. The choice for the next start is kept in a small file. */
-static int gfx_choice(void) {                              /* 0 mesa on Vulkan (also when nothing was chosen yet), 1 gles */
+static int gfx_choice(void) {                              /* 0 mesa on Vulkan (also when nothing was chosen yet), 1 gles, 2 the renderer written on Vulkan (runtime/vkr.c) */
   char p[700], v[16] = "";
   snprintf(p, sizeof p, "%s/gfx-choice", g_int);
   FILE *f = fopen(p, "r");
   if (f) { if (!fgets(v, sizeof v, f)) v[0] = 0; fclose(f); }
-  return strncmp(v, "gles", 4) == 0;
+  return strncmp(v, "gles", 4) == 0 ? 1 : strncmp(v, "vulkan", 6) == 0 ? 2 : 0;
 }
 static void gfx_choose(int gles) {
   char p[700];
   snprintf(p, sizeof p, "%s/gfx-choice", g_int);
   FILE *f = fopen(p, "w");
-  if (f) { fputs(gles ? "gles\n" : "mesa\n", f); fclose(f); }
-  LOGI("RECOMP_GFX_CHOICE next start: %s", gles ? "gles" : "mesa");
+  if (f) { fputs(gles == 2 ? "vulkan\n" : gles ? "gles\n" : "mesa\n", f); fclose(f); }
+  LOGI("RECOMP_GFX_CHOICE next start: %s", gles == 2 ? "vulkan" : gles ? "gles" : "mesa");
 }
 /* The runtime draws a small test scene before the game draws. When the picture of that test is wrong, the Vulkan
  * driver of this device does not get along with Mesa as it is: the next start hides more of the driver's optional
@@ -381,7 +381,7 @@ static void *worker(void *arg) {
   setenv("RECOMP_TOLERANT", "1", 1);
   setenv("RECOMP_LOG", "1", 1);
   setenv("RECOMP_MIN_FPS", "10", 1);
-  setenv("RECOMP_GFX", gfx_choice() ? "gles" : "mesa", 1);   /* mesa: OpenGL on the device's Vulkan 1.3 or newer; gles: the device's own OpenGL ES. Each goes on with the other where it cannot be used */
+  setenv("RECOMP_GFX", gfx_choice() == 2 ? "vulkan" : gfx_choice() ? "gles" : "mesa", 1);   /* mesa: OpenGL on the device's Vulkan 1.3 or newer; gles: the device's own OpenGL ES. Each goes on with the other where it cannot be used */
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
   setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
   if (g_apk[0]) {                                        /* the game's shaders as Vulkan shaders, made when the package was built (ci/shader_pack.py); used with RECOMP_GFX=vulkan */
@@ -568,10 +568,11 @@ static void btn_press(int i) {
       break;
     case B_HIDE: g_hidden = !g_hidden; break;
     case B_GFX: {
-      int next = !gfx_choice();
+      int now = gfx_choice(), next = now == 0 ? 2 : now == 2 ? 1 : 0;   /* Mesa on Vulkan -> the renderer written on Vulkan -> OpenGL ES -> Mesa ... */
       gfx_choose(next);
-      snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)", next ? "OpenGL ES do aparelho" : "Vulkan (pelo Mesa)",
-               rt_gl_is_es() ? "OpenGL ES" : "Vulkan");
+      snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)",
+               next == 2 ? "renderizador proprio em Vulkan" : next ? "OpenGL ES do aparelho" : "Vulkan (pelo Mesa)",
+               rt_gl_is_vkr() ? "renderizador proprio em Vulkan" : rt_gl_is_es() ? "OpenGL ES" : "Vulkan (pelo Mesa)");
       g_banner_until = g_presented + 300;
       break;
     }
