@@ -1,17 +1,17 @@
-ANDROID session second: 869 of 1200; app running: yes; screenshots published: 38
+ANDROID session second: 890 of 1200; app running: yes; screenshots published: 39
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 699: done: wait 4
-second 699: done: tap 1236 518
 second 714: done: wait 15
 second 714: done: hold 1197 637 70000
 second 749: done: wait 35
 second 784: done: wait 35
 second 784: done: hold 1197 637 90000
 second 829: done: wait 45
+second 874: done: wait 45
+second 874: done: hold 1040 637 12000
 --- app (logcat)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -102,23 +102,23 @@ RECOMP_FRAMES 3500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+32.1 dev.recomp.ets2
+ 3.5 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 7.17 5.49 3.51; memory in MB: total 15941, used 4940, free 169, file cache 11253, available 11001
+--- the whole machine: processors 4, load 6.38 5.41 3.52; memory in MB: total 15941, used 4918, free 190, file cache 11253, available 11022
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
  0.0 top -b -n 1 -o %CPU,CMDLINE
- 3.5 system_server
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -136,8 +136,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:18.944 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:18.944 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.355, average level 0.0528 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3500 (1.4 per second over the last 100; the program's clock runs at 0.08 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 3500: sampled pixels that are not black: 220 of 256 in the frame shown before, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0
 [vk] so far: pipelines created 684, pipeline binds 235246, render passes begun 53809, draws issued 751135, failed calls 0
@@ -150,6 +148,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 840 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.210, average level 0.0698 (1.0 is full scale), played through AAudio
 [audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.207, average level 0.0717 (1.0 is full scale), played through AAudio
 [audio] 860 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.211, average level 0.0718 (1.0 is full scale), played through AAudio
+[audio] 870 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.204, average level 0.0717 (1.0 is full scale), played through AAudio
+[audio] 880 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.203, average level 0.0471 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
