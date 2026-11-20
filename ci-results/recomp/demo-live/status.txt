@@ -1,4 +1,4 @@
-ANDROID session second: 30 of 1200; app running: yes; screenshots published: 0
+ANDROID session second: 40 of 1200; app running: yes; screenshots published: 1
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -88,15 +88,15 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 1
 [gl] frames presented: 100 (5.4 per second over the last 100; the program's clock runs at 0.44 of real time)
+[gl] frames presented: 200 (6.2 per second over the last 100; the program's clock runs at 0.57 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-19.2 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 3.8 dev.recomp.ets2
+14.8 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -105,11 +105,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.06 2.01 0.97; memory in MB: total 15941, used 2064, free 857, file cache 13438, available 13877
+--- the whole machine: processors 4, load 4.12 2.09 1.01; memory in MB: total 15941, used 2047, free 524, file cache 13787, available 13893
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 3.7 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -128,8 +128,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.302 : exit
 00:00:05.731 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/base.scs: 6143823061 of 6143823061 bytes read through the game's file layer, sha256 f0e0f89490acc6699500755875b38062c2d1da6c24faf600485142470810f774
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/base_cfg.scs: 12016 of 12016 bytes read through the game's file layer, sha256 ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/core.scs: 12940 of 12940 bytes read through the game's file layer, sha256 a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/def.scs: 9248281 of 9248281 bytes read through the game's file layer, sha256 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/effect.scs: 18448870 of 18448870 bytes read through the game's file layer, sha256 c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732
@@ -142,6 +140,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/manual.pdf: 1962885 of 1962885 bytes read through the game's file layer, sha256 46150b609bc8fe1fcf29c688a61db08139361b37d7d828e45cf68cb28e443c05
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/readme.rtf: 5355 of 5355 bytes read through the game's file layer, sha256 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
 [w32] proof: done: 13 files, 6205230949 bytes
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0645 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (6.2 per second over the last 100; the program's clock runs at 0.57 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
