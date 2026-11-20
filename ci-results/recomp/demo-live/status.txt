@@ -1,4 +1,4 @@
-ANDROID session second: 647 of 1200; app running: yes; screenshots published: 28
+ANDROID session second: 669 of 1200; app running: yes; screenshots published: 29
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -32,6 +32,7 @@ RECOMP_FRAMES 3000
 [gl] extensions: 188
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
+grep: write error: Broken pipe
 [vk] pass-through in place
 [vk] vkCreateInstance: Mesa asks for Vulkan 1.3.0 -> 0
 [vk] Vulkan versions: the system's loader offers 1.3.0; Mesa created its instance for 1.3.0; the device offers 1.3.0
@@ -96,16 +97,16 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 3000: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 3100 (2.5 per second over the last 100; the program's clock runs at 0.28 of real time)
 [gl] frames presented: 3200 (3.3 per second over the last 100; the program's clock runs at 0.27 of real time)
+[gl] frames presented: 3300 (2.7 per second over the last 100; the program's clock runs at 0.16 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-25.9 dev.recomp.ets2
- 3.7 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+28.5 dev.recomp.ets2
+10.7 dev.recomp.ets2
+10.7 dev.recomp.ets2
+ 3.5 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -113,11 +114,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.62 4.14 2.66; memory in MB: total 15941, used 4859, free 155, file cache 11347, available 11081
+--- the whole machine: processors 4, load 4.69 4.20 2.72; memory in MB: total 15941, used 4895, free 217, file cache 11249, available 11045
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 3.8 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -136,25 +137,25 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:18.944 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:18.944 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-Mesa: 10 similar GL_INVALID_ENUM errors
-Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0075 (1.0 is full scale), played through AAudio
-[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.002, average level 0.0003 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (2.5 per second over the last 100; the program's clock runs at 0.28 of real time)
-[audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3200 (3.3 per second over the last 100; the program's clock runs at 0.27 of real time)
-[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [glmap] shader e50e6e86016c1517 14979 bytes in 1 pieces
 [glmap] shader 68e435a6e0560f89 11177 bytes in 1 pieces
 [audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3300 (2.7 per second over the last 100; the program's clock runs at 0.16 of real time)
+[glmap] shader ca3bba430056bc69 13214 bytes in 1 pieces
+[glmap] shader d2ad70d754fe7e55 13621 bytes in 1 pieces
+[glmap] shader 14c94ad29d9c8cd1 13493 bytes in 1 pieces
+[glmap] shader c75bf7c02c818454 14673 bytes in 1 pieces
+[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0006 (1.0 is full scale), played through AAudio
+[glmap] shader bd968d836e970902 13214 bytes in 1 pieces
+[glmap] shader b601ca5af5641ee9 13596 bytes in 1 pieces
+[glmap] shader 46a3b603853e75a2 13493 bytes in 1 pieces
+[glmap] shader b1c612c889060770 14673 bytes in 1 pieces
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     24 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+     25 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      5 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
