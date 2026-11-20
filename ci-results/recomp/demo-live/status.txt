@@ -1,4 +1,4 @@
-ANDROID session second: 783 of 1200; app running: yes; screenshots published: 34
+ANDROID session second: 804 of 1200; app running: yes; screenshots published: 35
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -13,7 +13,6 @@ second 749: done: wait 35
 second 784: done: wait 35
 second 784: done: hold 1197 637 90000
 --- app (logcat)
-RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
@@ -21,6 +20,7 @@ RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
 RECOMP_FRAMES 3000
+RECOMP_FRAMES 3500
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -32,7 +32,6 @@ RECOMP_FRAMES 3000
 [gl] extensions: 188
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
-grep: write error: Broken pipe
 [vk] pass-through in place
 [vk] vkCreateInstance: Mesa asks for Vulkan 1.3.0 -> 0
 [vk] Vulkan versions: the system's loader offers 1.3.0; Mesa created its instance for 1.3.0; the device offers 1.3.0
@@ -93,20 +92,20 @@ grep: write error: Broken pipe
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 351476 (vkCmdBeginRendering 39474, vkCmdEndRendering 39474, vkCmdPipelineBarrier2 272528, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 710782 (vkCmdBeginRendering 53809, vkCmdEndRendering 53809, vkCmdPipelineBarrier2 603164, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 --- OpenGL frames
-[gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 3000: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 3300 (2.7 per second over the last 100; the program's clock runs at 0.16 of real time)
+[gl] frame 3500: sampled pixels that are not black: 220 of 256 in the frame shown before, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 41 (read buffer 0x8ce0) holds 39 of 256
 [gl] frames presented: 3400 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 3500 (1.4 per second over the last 100; the program's clock runs at 0.08 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-39.2 dev.recomp.ets2
-25.0 dev.recomp.ets2
- 7.1 dev.recomp.ets2
- 3.5 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -114,12 +113,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.86 4.78 3.10; memory in MB: total 15941, used 4937, free 173, file cache 11252, available 11004
+--- the whole machine: processors 4, load 6.11 4.89 3.18; memory in MB: total 15941, used 4953, free 156, file cache 11252, available 10987
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
- 4.0 system_server
+ 3.5 top -b -n 1 -o %CPU,CMDLINE
+ 3.5 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -137,20 +136,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:18.944 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:18.944 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0111 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3400 (1.8 per second over the last 100; the program's clock runs at 0.15 of real time)
-[audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.030, average level 0.0067 (1.0 is full scale), played through AAudio
-[glmap] shader 1e5adada139c9da0 13626 bytes in 1 pieces
-[glmap] shader 5ab183c0f5cc6f61 12246 bytes in 1 pieces
-[glmap] shader f15bc685c2d1b652 15157 bytes in 1 pieces
-[glmap] shader f30464bdc559c3cf 12150 bytes in 1 pieces
-[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.171, average level 0.0435 (1.0 is full scale), played through AAudio
 [audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.397, average level 0.0908 (1.0 is full scale), played through AAudio
 [audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.274, average level 0.0541 (1.0 is full scale), played through AAudio
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.341, average level 0.0965 (1.0 is full scale), played through AAudio
 [glmap] shader ca4c256c0d501977 17604 bytes in 1 pieces
 [audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0390 (1.0 is full scale), played through AAudio
 [audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.312, average level 0.0876 (1.0 is full scale), played through AAudio
+[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.355, average level 0.0528 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3500 (1.4 per second over the last 100; the program's clock runs at 0.08 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 3500: sampled pixels that are not black: 220 of 256 in the frame shown before, 220 of 256 read back; bound at the swap: draw framebuffer 0, read 41; window draw buffer 0x404 read buffer 0x404 double-buffered 0
+[vk] so far: pipelines created 684, pipeline binds 235246, render passes begun 53809, draws issued 751135, failed calls 0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 710782 (vkCmdBeginRendering 53809, vkCmdEndRendering 53809, vkCmdPipelineBarrier2 603164, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.046, average level 0.0082 (1.0 is full scale), played through AAudio
+[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0335 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      27 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
