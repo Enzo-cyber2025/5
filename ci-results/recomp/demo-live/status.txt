@@ -1,17 +1,17 @@
-ANDROID session second: 356 of 1200; app running: yes; screenshots published: 18
+ANDROID session second: 379 of 1200; app running: yes; screenshots published: 19
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 277: done: wait 8
-second 277: done: tap 421 419
-second 287: done: wait 10
-second 287: done: tap 421 211
-second 295: done: wait 8
-second 295: done: tap 892 660
 second 355: done: wait 60
 second 355: done: tap 640 467
+second 360: done: wait 5
+second 360: done: tap 817 365
+second 364: done: wait 4
+second 364: done: tap 640 682
+second 370: done: wait 6
+second 370: done: tap 700 467
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_GFX way=mesa
@@ -96,13 +96,15 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
 [gl] frame 2000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2000 (3.9 per second over the last 100; the program's clock runs at 0.46 of real time)
 [gl] frames presented: 2100 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] frames presented: 2200 (5.5 per second over the last 100; the program's clock runs at 0.44 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GL_MAP=1 RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-12.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -110,13 +112,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (18.3 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (28749 calls), 0.5% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 18.3 s (1%: the rest of the time it waited), all threads of the process 63.6 s (3.48 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 17.9 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.18 3.70 1.98; memory in MB: total 15941, used 2468, free 170, file cache 13723, available 13472
+[gl] time of the presenting thread over the last 100 frames (18.3 s): 99.4% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (29904 calls), 0.5% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 0.2 s of 18.3 s (1%: the rest of the time it waited), all threads of the process 63.5 s (3.47 processors busy on average); pages read back from the disk: 0
+[gl] inside the call that presents a frame, over the same 100 frames: 18.1 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.75 3.70 2.01; memory in MB: total 15941, used 2755, free 158, file cache 13448, available 13185
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -126,33 +126,33 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:46.823 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:02:47.176 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:02:47.184 : Map base sectors successfully loaded.
-00:02:47.194 : Map loaded
-00:02:47.207 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:02:47.207 : Route data generation started.
-00:02:47.224 : Route data generation finished.
-00:02:47.224 : Economy reset - company mismatch
 00:02:47.227 : Road network navigation caching started.
 00:02:47.957 : Garage update started.
 00:02:47.961 : Garage update finished.
 00:02:47.964 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:15.862 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:15.946 : First job selected from: euroacres.erfurt to eurogoodies.erfurt
+00:03:15.979 : <WARNING> Another save is under way!
+00:03:16.034 : Sector force started.
+00:03:16.065 : Sector force finished.
+00:03:16.134 : [actor] Initialized at [2784.9;43.2;-1298.7]
+00:03:16.144 : Sector force started.
+00:03:16.339 : Sector force finished.
 --- runtime, last lines
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 2000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0
-[vk] so far: pipelines created 18, pipeline binds 40338, render passes begun 22844, draws issued 62564, failed calls 0
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 129055 (vkCmdBeginRendering 22844, vkCmdEndRendering 22844, vkCmdPipelineBarrier2 83367, ); loader 1.3.0, instance 1.3.0, device 1.3.0
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1059 (1.0 is full scale), played through AAudio
-[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1026 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (5.5 per second over the last 100; the program's clock runs at 0.46 of real time)
-[gl] time of the presenting thread over the last 100 frames (18.3 s): 99.4% inside the graphics functions (100 calls), 0.0% inside other Windows functions, waiting included (28749 calls), 0.5% in the program's own transl
-[gl] processor time over the same 100 frames: this thread 0.2 s of 18.3 s (1%: the rest of the time it waited), all threads of the process 63.6 s (3.48 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 17.9 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1018 (1.0 is full scale), played through AAudio
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0346 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
+[glmap] site glEnable 0x14019b04f
+[glmap] site glClearColor 0x140c144ee
+[glmap] site glClear 0x140c14506
+[glmap] site glDisable 0x14019b0a8
+[glmap] site glClearColor 0x140c225c3
+[glmap] site glClear 0x140c225db
+[glmap] site glClearColor 0x140c2078c
+[glmap] site glClear 0x140c207a4
+[glmap] site glVertexAttribIFormat 0x1401a0252
+[glmap] site glVertexAttribBinding 0x1401a025e
+[glmap] site glUniform2fv 0x14019b665
+[glmap] site glBindBuffer 0x14019a7b9
+[glmap] site glBindBuffer 0x14019a7d9
+[glmap] site glCopyBufferSubData 0x14019a854
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
