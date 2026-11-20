@@ -661,6 +661,14 @@ wm_menu_refresh:
         inc r9d
         jmp .loop
 .done:
+        ; menu não pode ser maior que a tela: com 26 px/item + 3 itens de
+        ; sistema, cabem no máximo 12 apps em 480 px de altura. Sem isto o
+        ; painel (e o retângulo de dano ao fechar) ultrapassava a tela e o
+        ; compose nunca repintava a região — menu "fantasma" eterno.
+        cmp ebx, 12
+        jbe .cap_ok
+        mov ebx, 12
+.cap_ok:
         mov [menu_app_count], ebx
         pop rbx
         ret
@@ -1229,6 +1237,15 @@ api_fs_mkdir:                     ; rdi=caminho -> rax=ino ou -1
 api_fs_unlink:                    ; rdi=caminho -> rax=0/-1
         jmp e_unlink
 
+api_fstype:                       ; edi=ino -> eax=flags (1=arq, 2=dir) ou 0
+        call e_inode
+        test rax, rax
+        jz .bad
+        mov eax, [rax]
+        ret
+.bad:   xor eax, eax
+        ret
+
 ; ------------------------- swap / tempo / rede -------------------------------
 api_swap_info:                    ; rdi=buf (8 dwords)
         push rbx
@@ -1434,6 +1451,7 @@ k_exports:
         dq n_swforce, api_swap_force
         dq n_hpet,    api_hpet_ns
         dq n_tone,    api_tone
+        dq n_fstype,  api_fstype
         dq 0
 
 n_rect:   db "rect", 0
@@ -1472,6 +1490,7 @@ n_swinfo: db "swap_info", 0
 n_swforce: db "swap_force", 0
 n_hpet:   db "hpet_ns", 0
 n_tone:   db "tone", 0
+n_fstype: db "fstype", 0
 
 ; registro de posse dos api_alloc por app (hardening anti free-inválido)
 api_ptrs: times MAX_APPS*API_PTRS*2 dq 0   ; pares (ptr, bytes) por app

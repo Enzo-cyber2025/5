@@ -139,13 +139,14 @@ k_main:
         imul eax, eax, 91
         add eax, [uptime_ms]
         mov [rand_seed], eax
-        ; aplicativos iniciais
-        mov rdi, s_app1
-        call app_launch
-        mov rdi, s_app2
-        call app_launch
-        mov rdi, s_app3
-        call app_launch
+        ; boot limpo: sem aplicativos iniciais (o usuário abre pelo menu
+        ; Iniciar, pelos ícones ou pela LOJA) — as janelas demo poluíam o
+        ; desktop e cobriam apps recém-abertos.
+        ; O menu Iniciar lista os apps do CEFS: sem apps iniciais ninguém
+        ; disparava wm_menu_refresh (ela só rodava no fim de cada app_launch)
+        ; e todo item ativava app_launch("") — falha silenciosa. Refresh
+        ; explícito no boot:
+        call wm_menu_refresh
         ; laço principal
 .mainloop:
         call evt_poll
@@ -222,6 +223,7 @@ evt_poll:
 .menu_esc:
         mov dword [menu_open], 0
         call menu_redraw
+        call damage_all              ; mata o fantasma do painel
         jmp .kq
 .not_menu:
         ; atalhos globais Ctrl+Alt+X
@@ -889,6 +891,14 @@ menu_redraw:
         mov edx, 300
         add ecx, TASKBAR_H
         add ecx, 24
+        ; clamp: dano nunca maior que a tela (menu maior que 480 px gerava
+        ; retângulo inválido que o compose descartava — fantasma ao fechar)
+        mov eax, [screen_h]
+        sub eax, esi
+        cmp ecx, eax
+        jbe .dam_ok
+        mov ecx, eax
+.dam_ok:
         jmp damage_add
 
 ; wnd_title_damage: rbx = janela
@@ -1042,6 +1052,8 @@ menu_item_activate:
         mov ebx, edi
         mov dword [menu_open], 0
         call menu_redraw
+        call damage_all              ; repintura completa: o painel do menu
+                                     ; nunca deixava rastro ao fechar
         cmp ebx, 0
         jl .done
         call menu_count
