@@ -1,7 +1,7 @@
 host: aarch64, 4 cores, 15 GiB
-package: 6258644521 bytes
+package: 6267623024 bytes
 game data: no folder is given to the device; only the package is installed
-free space on the runner: 115903M
+free space on the runner: 115828M
 Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
 tr: write error: Broken pipe
@@ -9,86 +9,42 @@ tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
 free space on the device: overlay         144G  33G  112G  23% /storage/emulated/0/Android/obb
-install: adb install -r of 6258644521 bytes, exit 0 after 27 s
+install: adb install -r of 6267623024 bytes, exit 0 after 30 s
 install: Performing Streamed Install
 install: Success
 RESULT install: Android accepted the package
-installed package file: package:/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk, 6258644521 bytes
+installed package file: package:/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk, 6267623024 bytes
   primaryCpuAbi=arm64-v8a
   versionCode=1 minSdk=29 targetSdk=29
   versionName=0.1
   apkSigningVersion=1
   requested permissions:
 free space on the device after the install: overlay         144G  39G  106G  27% /storage/emulated/0/Android/obb
-sha256 of the package as built:              825ab4d5e68034272840d3a176b999deeeeb07579f116086a4fd92bac2bba76e
-sha256 of the file Android keeps installed:  825ab4d5e68034272840d3a176b999deeeeb07579f116086a4fd92bac2bba76e (computed on the device in 8 s)
-RESULT installed file: byte for byte the package that was built (6258644521 bytes)
+sha256 of the package as built:              2f9000a2b0fdcc2fa8fa503238f0fc55686c65a37cb8d7073caac22e4c835a59
+sha256 of the file Android keeps installed:  2f9000a2b0fdcc2fa8fa503238f0fc55686c65a37cb8d7073caac22e4c835a59 (computed on the device in 18 s)
+RESULT installed file: byte for byte the package that was built (6267623024 bytes)
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
-symbols for stop reports: 109326
+symbols for stop reports: 109737
 --- where the app found the game's data (45 s after the start)
-RECOMP_PACKAGE /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk, 6258644521 bytes
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
-the app's files on the device (KiB really used): 25744	files 
+RECOMP_PACKAGE /data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk, 6267623024 bytes
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+the app's files on the device (KiB really used): 25748	files 
 C:\game as the game sees it: base.scs=6143823061 base_cfg.scs=12016 bin=4096 core.scs=12940 def.scs=9248281 effect.scs=18448870 licenses=4096 locale.scs=31708085 manual.pdf=1962885 readme.rtf=5355 
 live session: time is up
 --- end of the session: second 1207, app running: yes
 --- game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
---- files of the game opened inside the package: 7
-[w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 64552960)
-[w32] CreateFile C:\game\base.scs -> ok (read, 6143823061 bytes inside the package, 6 pieces, first at offset 114737152)
-[w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 53313536)
-[w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 55296000)
+--- files of the game opened inside the package: 8
+[w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 73531392)
+[w32] CreateFile C:\game\base.scs -> ok (read, 6143823061 bytes inside the package, 6 pieces, first at offset 123715584)
+[w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 62291968)
+[w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 64274432)
 --- app (logcat)
 --------- beginning of main
-RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_PACKAGE /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk, 6258644521 bytes
-RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
-RECOMP_WINDOW 1280x720 frame 1280x720
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
-RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
-RECOMP_ENV MESA_DEBUG=1
-RECOMP_ENV RECOMP_VK_LOG=8
-RECOMP_ENV RECOMP_MIN_FPS=12
-RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
-RECOMP_ENV RECOMP_HASH_DATA=1
-RECOMP_ENV RECOMP_GL_MAP=1
-RECOMP_ENV RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen
-RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_SELFTEST wrong=0 safe=0
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
-RECOMP_GFX way=mesa
-RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
-RECOMP_FRAMES 1
-RECOMP_FRAMES 500
-RECOMP_FRAMES 1000
-RECOMP_FRAMES 1500
-RECOMP_FRAMES 2000
-RECOMP_FRAMES 2500
-RECOMP_FRAMES 3000
 RECOMP_FRAMES 3500
+RECOMP_FRAMES 4000
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     29 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-     12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      6 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
-      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
-      1 E Mesa    : 39 similar GL_INVALID_ENUM errors
-      1 E Mesa    : 10 similar GL_INVALID_ENUM errors
-      1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
 readme.rtf | 5355 bytes | identical | 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
-[w32] proof: done: 13 files, 6205230949 bytes
+[w32] proof: done: 14 files, 6214157801 bytes
 RESULT read on Android: 13 of 13 files byte for byte the files of the installer
-places of the game that called an OpenGL function in this run: 394
-functions of the game those places are in: 64 (of 91794 functions in the recompiled game); places not inside a known function: 0
-size of those functions in the original executable: 69328 bytes of x86-64 code (to the start of the next function)
-different OpenGL functions called: 95; calls counted at the last count in the log: 4060923
-shader texts in effect.scs: 2408 entries, 2407 different texts; text ends the entry: 2408
-shader texts the game handed to OpenGL in this session: 172 different (vertex (writes gl_Position): 82, fragment: 90)
-  172: an archive text with 1 bytes before it and 0 bytes after it
-RESULT shader texts: 0 of 172 are byte for byte a text of the archive
