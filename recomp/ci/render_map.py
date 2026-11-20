@@ -117,6 +117,13 @@ def rtti(exe, out):
             rows.append((p, slots, b, ptd))
     rows.sort()
     say("classes whose name, or the name of a base class, speaks of drawing: %d" % len(rows))
+    if len(td) < 2000:
+        # few classes: the program was built without type information for its own classes; show whose classes these are
+        groups = collections.Counter()
+        for n in td.values():
+            p = plain(n)
+            groups[p.split("::")[0] if "::" in p else ("(no namespace) " + p.split("<")[0][:28])] += 1
+        say("whose classes these are (namespace: count): " + ", ".join("%s: %d" % kv for kv in groups.most_common(40)))
     kinds = collections.Counter()
     for p, slots, b, _ in rows:
         low = p.lower()

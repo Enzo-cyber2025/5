@@ -22,7 +22,7 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Funções do Windows | 718 importadas pelo jogo: 181 são das DLLs do FMOD (recompiladas), 408 reescritas nativas |
 | `fmod.dll` | 1,8 MB, 4.272 funções, 305.146 instruções, 0 sem tradução |
 | `fmodstudio.dll` | 1,4 MB, 4.999 funções, 293.257 instruções, 0 sem tradução |
-| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.628.137 bytes; só o app são 57.526.180), lidos no lugar; **13 de 13 idênticos byte a byte** aos do instalador em quatro pontos (tabela em "Byte a byte"); 153.329 entradas dos `.scs` conferidas uma a uma; instalado e jogado no Android 14 do CI (sessão 39) |
+| Dados do jogo | 13 arquivos, 6.205.230.949 bytes, dentro do APK (6.258.644.521 bytes; só o app são 57.541.642), lidos no lugar; **13 de 13 idênticos byte a byte** aos do instalador em quatro pontos (tabela em "Byte a byte"); 153.329 entradas dos `.scs` conferidas uma a uma; instalado e jogado no Android 14 do CI (sessão 40) |
 | Som no Android (sessão 21) | FMOD abriu a saída em 48.000 Hz estéreo; 920 s de som entregues ao AAudio, 0,3 s de falhas, pico 0,47 da escala |
 | Controle (sessões 23 a 25, Android) | o jogo usa `XInput 1.4`, reconhece `xinput.xinput_gamepad_1`, o assistente configura "Joy X Axis / Joy RT / Joy LT"; com o gatilho direito em 255 e nenhuma tecla o caminhão foi a 13 km/h, e o analógico virou o volante |
 | Som com o mundo 3D a menos de 1,5 quadro por segundo (sessão 25) | falhas de cerca de 1 s a cada 10 s enquanto o caminhão anda (17,5 s em 1.122 s); nos menus, 0 |
@@ -30,6 +30,8 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Linux ARM64, Mesa zink sobre Vulkan lavapipe | menus 26 a 28; mundo 3D 6,2 a 6,3 |
 | Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 6,7 a 6,9; mundo 3D na cabine 1,8 a 1,9 (sessão 34, 19/11/2026; era 1,5 a 1,6 na sessão 32); caminhão a 39 km/h |
 | Android 14 ARM64 (redroid), **OpenGL ES do aparelho** (ANGLE sobre Vulkan SwiftShader), sem Mesa | menus 7,0 a 7,4; mundo 3D na cabine 1,7 a 1,9 (sessão 37, 19/11/2026); 0 shaders recusados, 1.800 s de som sem falhas |
+| Android 14 ARM64 (redroid), **padrão atual: Vulkan 1.3** (Mesa zink sobre Vulkan SwiftShader 1.3.0) | menus 6,5 a 6,9; mundo 3D na cabine 0,7 a 1,0 (sessão 40, 20/11/2026, com o registro `RECOMP_GL_MAP` ligado); 0 chamadas Vulkan com erro, 0 paradas |
+| Renderizador do próprio jogo (sessão 40) | 64 funções do jogo chamam OpenGL (69.328 bytes de código x86-64), usando 95 funções OpenGL; reescrita em Vulkan nativo **não feita** (seção "O renderizador do próprio jogo") |
 
 Todos os números acima são de máquinas **sem placa de vídeo** (runner `ubuntu-24.04-arm`, 4 núcleos):
 o Vulkan é calculado pela CPU. Não há medição em aparelho com GPU.
@@ -171,15 +173,15 @@ Resultados de 18/11/2026 com esse código:
 ### Download: o `.apk` direto, e a prova byte a byte (20/11/2026)
 
 **Link (é o `.apk`, não um `.zip`):**
-<https://github.com/Enzo-cyber2025/5/actions/runs/44652025392/artifacts/14592464759>
+<https://github.com/Enzo-cyber2025/5/actions/runs/44725750745/artifacts/14625807103>
 
 | | |
 |---|---|
 | Nome do arquivo baixado | `ets2-demo-full.apk` |
-| Tamanho | 6.258.628.137 bytes (5,83 GiB) |
-| SHA-256 | `98ced39005e3b0eab222a68f949f9fe8ae3b846d47ce418dadb518b82ed538eb` |
-| Validade | até 27/11/2026 01:48 UTC (7 dias); precisa estar logado no GitHub |
-| Execução que gerou | `44652025392`, commit `2343c85b` |
+| Tamanho | 6.258.644.521 bytes (5,83 GiB) |
+| SHA-256 | `cb9e049d234314a32113e691415eb3a010c60731027e8c181e5b8007c69ab12b` |
+| Validade | até 27/11/2026 11:45 UTC (7 dias); precisa estar logado no GitHub |
+| Execução que gerou | `44725750745`, commit `4311ecc2` (sessão 40: desenha por Vulkan 1.3) |
 
 O envio usa `actions/upload-artifact@v7` com `archive: false`: o GitHub guarda o arquivo como ele é,
 sem `.zip` em volta. Cada execução nova do workflow gera outro APK, com outro link e outro SHA-256
@@ -189,16 +191,16 @@ O APK **não está nos arquivos do repositório nem numa release**: um arquivo d
 git, e ele contém os arquivos do jogo, que são da SCS Software. O que está no repositório é o código
 que o gera e os relatórios abaixo. Não há nenhum `.zip` do jogo no repositório.
 
-**Byte a byte.** Quatro comparações, todas feitas pelo CI na execução `44652025392`; os relatórios
+**Byte a byte.** Quatro comparações, todas feitas pelo CI na execução `44725750745`; os relatórios
 estão em `ci-results/recomp/demo-android/`:
 
 | O que foi comparado | Como | Resultado | Relatório |
 |---|---|---|---|
 | Cada arquivo de dados lido de dentro do APK contra o arquivo tirado do instalador oficial | `unzip -p` + `cmp`, byte por byte | **13 de 13 idênticos**, 6.205.230.949 bytes comparados, 0 pulados | `data-proof.txt` |
 | Os mesmos bytes contra o SHA-1 que o próprio instalador da SCS traz para cada arquivo | `innoextract --list-checksums` + `sha1sum` | **13 de 13 dão o mesmo SHA-1** | `data-proof.txt`, `installer-checksums.txt` |
-| O arquivo que o Android guarda depois de instalar contra o APK montado | `sha256sum` no aparelho de teste | **idêntico**, 6.258.628.137 bytes | `android.log` |
+| O arquivo que o Android guarda depois de instalar contra o APK montado | `sha256sum` no aparelho de teste | **idêntico**, 6.258.644.521 bytes | `android.log` |
 | O que o app lê no Android pela mesma função que o jogo usa para ler arquivos (`x_embed_pread`) contra os arquivos do instalador | SHA-256 de cada arquivo calculado dentro do app | **13 de 13 idênticos**, 6.205.230.949 bytes lidos | `data-proof-android.txt` |
-| O `.apk` baixado de volta do link contra o APK montado | `download-artifact` + `cmp` | **idêntico**, 6.258.628.137 bytes; 1 arquivo no download, começa com `PK\x03\x04` | `download-proof.txt` |
+| O `.apk` baixado de volta do link contra o APK montado | `download-artifact` + `cmp` | **idêntico**, 6.258.644.521 bytes; 1 arquivo no download, começa com `PK\x03\x04` | `download-proof.txt` |
 
 SHA-256 de cada arquivo de dados (igual nos três lugares: instalador, dentro do APK, lido pelo app no
 Android):
@@ -340,7 +342,10 @@ Limites, sem enfeite:
 
 ### Gráficos pelo OpenGL ES do aparelho (19/11/2026)
 
-Desde a sessão 35 o app tem **dois caminhos de gráficos**, e o padrão mudou:
+Desde a sessão 35 o app tem **dois caminhos de gráficos**. **Desde a sessão 40 (20/11/2026) o padrão
+voltou a ser o Vulkan** (seção "Vulkan 1.3 ou mais novo", abaixo); o OpenGL ES descrito aqui é a
+reserva e a outra opção do botão **GFX**. O texto desta seção descreve a camada OpenGL ES como ela
+foi medida nas sessões 35 a 39, quando era o padrão:
 
 1. **OpenGL ES do aparelho** (padrão; `runtime/gl_es.h`, usado por `runtime/gl_host.c`). O OpenGL 3.3 do
    jogo é entregue direto à biblioteca OpenGL ES 3.x que o fabricante do celular fornece (`libEGL.so` e
@@ -390,7 +395,8 @@ Limites, sem enfeite:
   `android/game/main.c`): 0,1 s a cada 100 quadros no CI.
 - Faltam na camada: `noperspective`, `glGetTexImage`, `glTexImage1D`. Nenhum dos 2.408 shaders usa
   `noperspective`; se o jogo chama as outras duas não foi medido.
-- O manifesto do app ainda declara Vulkan 1.3 como obrigatório, embora o caminho padrão não use mais.
+- O manifesto do app declara Vulkan 1.3 como desejado, não obrigatório (`android:required="false"`):
+  num aparelho com Vulkan mais antigo o app instala e desenha por este caminho OpenGL ES.
 
 ### Driver do sistema e Xclipse (caminho Mesa/zink)
 
@@ -406,7 +412,85 @@ lista de precaução do modo seguro (esconde `VK_EXT_extended_dynamic_state` 1/2
 aqui. O motivo da precaução são relatos de texturas quebradas com zink em Xclipse antes da One UI 7
 (PojavLauncher, issues 5180, 6667 e 6676). `RECOMP_VK_HIDE=none` em `env.txt` desliga a regra.
 
-### Vulkan
+### Vulkan 1.3 ou mais novo (sessão 40, 20/11/2026)
+
+O app agora desenha, por conta própria, **através do Vulkan do aparelho, versão 1.3 ou mais nova**.
+
+- Antes de carregar o Mesa, `runtime/vk_version.h` cria uma instância Vulkan só para ler duas versões:
+  a que o carregador do sistema oferece e a que o aparelho oferece. Se alguma for menor que 1.3
+  (`RECOMP_VK_MIN` muda o mínimo), o Mesa não é usado e o app segue pelo OpenGL ES do aparelho, com um
+  aviso na tela dizendo qual Vulkan o aparelho tem.
+- `runtime/vk_pass.c` registra a versão com que o Mesa cria a instância e conta as chamadas de comandos
+  que só existem a partir do Vulkan 1.3.
+- O botão **GFX** continua trocando entre "Vulkan (pelo Mesa)" e "OpenGL ES do aparelho".
+
+Medido na sessão 40 (execução `44725750745`, Android 14 ARM64 no CI, driver SwiftShader, que é Vulkan
+por software; `ci-results/recomp/demo-android/recomp.log.txt`):
+
+| | |
+|---|---|
+| Versões lidas | carregador 1.3.0, aparelho 1.3.0 ("SwiftShader Device (LLVM 10.0.0)") |
+| Instância criada pelo Mesa | Vulkan 1.3.0, resultado 0 (sem erro) |
+| Recursos do Vulkan 1.3 que o Mesa ligou | `dynamicRendering`, `synchronization2`, `maintenance4` e outros 11 |
+| Chamadas de comandos que só existem do 1.3 em diante, até o quadro 3000 | 463.158 (`vkCmdBeginRendering` 44.453, `vkCmdEndRendering` 44.453, `vkCmdPipelineBarrier2` 374.252) |
+| Até o mesmo ponto | 490 pipelines, 438.626 desenhos, **0 chamadas Vulkan com erro** |
+| Sessão | 1.209 s, app rodando no fim, 0 paradas; cabine do Iveco em Erfurt (`demo-shots/40-vulkan13-cabine-erfurt.jpg`) |
+| Quadros por segundo | menus 6,5 a 6,9; no mundo 3D 0,7 a 1,0 |
+
+O mundo 3D ficou mais lento do que na sessão 34 pelo mesmo caminho (1,8 a 1,9) e do que na sessão 39
+pelo OpenGL ES (1,9). Esta sessão rodou com o registro `RECOMP_GL_MAP=1` ligado (seção seguinte); se a
+diferença vem dele não foi medido. Tudo isso é Vulkan por software no CI: **não diz como fica numa GPU
+de verdade**, e nunca rodou num Xclipse.
+
+Teste da checagem de versão (programa de teste, não é o ETS2): `tests/vk13/`, contra uma biblioteca
+Vulkan de mentira que responde 1.3, 1.2 ou 1.1: 24 verificações, 0 erradas, em x86-64 e ARM64
+(`ci-results/recomp/tests/vk13-*.log`).
+
+**Isto ainda é conversão enquanto o jogo roda**: o jogo chama OpenGL e o Mesa transforma cada chamada
+em Vulkan. Não é um renderizador Vulkan nativo.
+
+### O renderizador do próprio jogo: onde ele está (sessão 40)
+
+Pedido: reescrever a renderização em Vulkan a partir do código do jogo, sem conversão. **Isso não está
+feito.** O que está feito é o primeiro passo: medir qual parte do executável é o renderizador.
+
+Com `RECOMP_GL_MAP=1` o runtime anota, em cada chamada de função OpenGL, de que ponto do jogo ela veio
+(`runtime/win32_ext.c`). `ci/render_map.py` junta isso com a lista de funções do jogo. Resultado da
+sessão 40, 20 minutos de menus e mundo 3D (`ci-results/recomp/demo-android/render-sites.txt`):
+
+| | |
+|---|---|
+| Pontos do jogo que chamam OpenGL | 395 |
+| Funções do jogo onde esses pontos estão | **64** de 91.794 |
+| Tamanho dessas 64 funções no executável original | 69.328 bytes de código x86-64 (de 26,2 MB) |
+| Funções OpenGL diferentes usadas | 95 (das 2.982 que o runtime oferece) |
+| Chamadas contadas | 5.961.810 |
+
+- 51 das 64 funções ficam juntas, entre os endereços `0x14018d2f0` e `0x1401a6780`: é a camada OpenGL
+  do motor. Cada uma faz uma tarefa: `0x14018e390` só chama `glUseProgram`; `0x14019eb40` faz os
+  desenhos (`glDrawArrays`, `glDrawElementsBaseVertex`, `glDrawElementsInstancedBaseVertex`);
+  `0x14019b550` envia os valores dos shaders (`glUniform*fv`, 3,5 milhões de chamadas); `0x14019ad30`
+  liga e desliga mistura, profundidade e estêncil.
+- As outras 13 só aparecem chamando `glClear` e `glClearColor`.
+- Os shaders chegam como texto GLSL enquanto o jogo roda: 272 `glShaderSource`, 136 programas.
+- O executável não traz nomes para as classes do jogo: só 168 classes têm informação de tipo, e
+  nenhuma é de desenho (`ci-results/recomp/demo/render-classes.txt`). Os nomes terão de ser dados à mão.
+
+Limites desta medição: ela só vê as funções que foram chamadas nesses 20 minutos (chuva, noite, outras
+telas podem usar mais), e o endereço anotado é o de retorno, então uma função que salta para o OpenGL
+em vez de chamar aparece com o endereço de quem a chamou.
+
+O que falta para o renderizador reescrito existir, nenhum item feito:
+
+1. Um renderizador Vulkan escrito à mão com as operações que essas funções fazem (programas, valores
+   de shader, texturas, amostradores, buffers, formatos de vértice, alvos de desenho, estados, desenhos).
+2. Os shaders do jogo convertidos de GLSL para SPIR-V antes, na montagem do APK, e não no aparelho.
+   Falta medir se o texto que o jogo envia é igual ao que está em `effect.scs`.
+3. Trocar cada uma das 51 funções da camada OpenGL do jogo por uma função nativa que usa esse
+   renderizador. Só aí deixa de haver conversão de OpenGL.
+4. Comparar as imagens com as do caminho atual.
+
+### Vulkan: como o caminho pelo Mesa funciona
 
 O executável da demo **não tem renderizador Vulkan**: importa `opengl32.dll` e `d3d11.dll`, e
 `-rdevice` só aceita `gl`, `dx11` e `null` (`ci-results/recomp/demo/exe-x64.txt`). Por isso o Vulkan
