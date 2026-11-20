@@ -68,7 +68,7 @@ static unsigned long g_banner_until;
 static volatile int g_game_over;
 
 /* ---------- drawing on a frame: rectangles and text ---------- */
-typedef struct { unsigned char *px; int w, h, stride; } Canvas;      /* 4 bytes per pixel, R G B X */
+typedef struct { unsigned char *px; int w, h, stride; } Canvas;      /* 4 bytes per pixel, R G B and how much is covered (used only where the controls are drawn on their own, see show_direct) */
 static void fill(Canvas *cv, int x, int y, int w, int h, unsigned rgb, int alpha) {
   for (int j = y < 0 ? 0 : y; j < y + h && j < cv->h; j++) {
     unsigned char *p = cv->px + (size_t)j * (size_t)cv->stride * 4 + (size_t)(x < 0 ? 0 : x) * 4;
@@ -76,6 +76,7 @@ static void fill(Canvas *cv, int x, int y, int w, int h, unsigned rgb, int alpha
       p[0] = (unsigned char)((p[0] * (255 - alpha) + ((rgb >> 16) & 255) * alpha) / 255);
       p[1] = (unsigned char)((p[1] * (255 - alpha) + ((rgb >> 8) & 255) * alpha) / 255);
       p[2] = (unsigned char)((p[2] * (255 - alpha) + (rgb & 255) * alpha) / 255);
+      p[3] = (unsigned char)(p[3] * (255 - alpha) / 255 + alpha);
     }
   }
 }
@@ -185,16 +186,70 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
   }
   pthread_mutex_unlock(&g_wl);
 }
+/* With the renderer written on Vulkan the finished picture never leaves the graphics processor: the renderer puts it on the window
+ * itself (runtime/vkr.c, "the screen"). The controls and the banner are drawn here on a picture of their own, see-through where
+ * there is nothing, drawn again only when something about them changed; the renderer lays it over the game's picture.
+ * 1: done (or nothing to do this time); 0: this window cannot be used that way, the caller copies the picture as before. */
+static unsigned char *g_over;                /* w * h, R G B and coverage, colours already multiplied by the coverage */
+static unsigned long g_over_sig;
+static int g_direct = -1;                    /* guarded by g_wl: -1 not tried with this window, 1 pictures go straight to it, 0 the main processor copies them */
+static unsigned long controls_signature(void) {
+  unsigned long h = 1469598103934665603ul;
+#define MIX(v) h = (h ^ (unsigned long)(v)) * 1099511628211ul
+  for (int i = 0; i < g_nbtn; i++) { Btn *b = &g_btn[i]; MIX(btn_visible(b) ? 2 + (b->held ? 1 : 0) : 0); }
+  MIX(g_mode); MIX(g_hidden); MIX(g_shift); MIX(g_keyb);
+  if (g_banner[0] && g_presented < g_banner_until) for (const char *c = g_banner; *c; c++) MIX(*c);
+#undef MIX
+  return h | 1;
+}
+static int show_direct(int w, int h) {
+  int done = 0;
+  pthread_mutex_lock(&g_wl);
+  while (!g_win && !g_game_over) pthread_cond_wait(&g_wc, &g_wl);              /* app in the background: the game waits here */
+  if (g_win && g_direct != 0) {
+    if (g_direct < 0) {
+      g_direct = vkr_window(g_win, w, h) ? 1 : 0;
+      LOGI("RECOMP_SCREEN direct=%d (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)", g_direct);
+      if (g_direct) g_win_new = 0; else g_win_new = 1;
+      g_over_sig = 0;
+    }
+    if (g_direct == 1) {
+      if (!g_over) g_over = calloc((size_t)w * (size_t)h, 4);
+      unsigned long sig = controls_signature();
+      int changed = g_over && sig != g_over_sig;
+      if (changed) {
+        Canvas cv = {g_over, w, h, w};
+        memset(g_over, 0, (size_t)w * (size_t)h * 4);
+        draw_controls(&cv);
+        if (g_banner[0] && g_presented < g_banner_until) { fill(&cv, 0, h / 2 - 50, w, 100, 0x000000, 200); text(&cv, 40, h / 2 - 30, g_banner, 2, 0xFFD040); }
+        g_over_sig = sig;
+      }
+      int r = vkr_show(g_over, changed, 0);
+      if (r == 0) {                                        /* it stopped working: from the next picture on the main processor copies */
+        vkr_window(0, 0, 0);
+        g_direct = 0; g_win_new = 1;
+        LOGI("RECOMP_SCREEN direct=0 (showing straight from the graphics processor stopped working)");
+      }
+      done = 1;
+    }
+  }
+  if (g_game_over) done = 1;
+  pthread_mutex_unlock(&g_wl);
+  return done;
+}
 /* Two ways to draw the game's OpenGL 3.3: "mesa" = the Mesa library inside the package, which draws through the
  * device's Vulkan (version 1.3 or newer: runtime/vk_version.h), "gles" = the device's own OpenGL ES library
  * (runtime/gl_es.h). Vulkan is what the app takes by itself; where the device's Vulkan is older than 1.3 the runtime
  * goes on with OpenGL ES. The choice for the next start is kept in a small file. */
-static int gfx_choice(void) {                              /* 0 mesa on Vulkan (also when nothing was chosen yet), 1 gles, 2 the renderer written on Vulkan (runtime/vkr.c) */
+/* What the app takes by itself (nothing chosen yet) is the third way: the renderer written on Vulkan (runtime/vkr.c), which draws on
+ * the device's graphics processor with Vulkan 1.3 and neither Mesa nor an OpenGL library. Where that cannot be used (no Vulkan 1.3, no
+ * shader pack in the package) the runtime goes on with Mesa, and from there with OpenGL ES. */
+static int gfx_choice(void) {                              /* 0 mesa on Vulkan, 1 gles, 2 the renderer written on Vulkan (also when nothing was chosen yet) */
   char p[700], v[16] = "";
   snprintf(p, sizeof p, "%s/gfx-choice", g_int);
   FILE *f = fopen(p, "r");
   if (f) { if (!fgets(v, sizeof v, f)) v[0] = 0; fclose(f); }
-  return strncmp(v, "gles", 4) == 0 ? 1 : strncmp(v, "vulkan", 6) == 0 ? 2 : 0;
+  return strncmp(v, "gles", 4) == 0 ? 1 : strncmp(v, "mesa", 4) == 0 ? 0 : 2;
 }
 static void gfx_choose(int gles) {
   char p[700];
@@ -202,6 +257,28 @@ static void gfx_choose(int gles) {
   FILE *f = fopen(p, "w");
   if (f) { fputs(gles == 2 ? "vulkan\n" : gles ? "gles\n" : "mesa\n", f); fclose(f); }
   LOGI("RECOMP_GFX_CHOICE next start: %s", gles == 2 ? "vulkan" : gles ? "gles" : "mesa");
+}
+/* The renderer written on Vulkan was never run on a real graphics processor before it became what the app takes by itself. So the
+ * app counts its starts that did not get as far as 30 pictures (a driver that stops the app, say): after two of them in a row the
+ * next start draws through Mesa, and says so. GFX in the menu chooses the renderer again. */
+static int g_vkr_gave_up;
+static void vkr_start_mark(int reached) {
+  char p[700];
+  snprintf(p, sizeof p, "%s/vkr-starting", g_int);
+  if (reached) { unlink(p); return; }
+  int n = 0;
+  FILE *f = fopen(p, "r");
+  if (f) { if (fscanf(f, "%d", &n) != 1) n = 0; fclose(f); }
+  if (n >= 2) {
+    unlink(p);
+    gfx_choose(0);
+    setenv("RECOMP_GFX", "mesa", 1);
+    g_vkr_gave_up = 1;
+    LOGI("RECOMP_VKR_GAVE_UP after %d starts without a picture", n);
+    return;
+  }
+  f = fopen(p, "w");
+  if (f) { fprintf(f, "%d\n", n + 1); fclose(f); }
 }
 /* The runtime draws a small test scene before the game draws. When the picture of that test is wrong, the Vulkan
  * driver of this device does not get along with Mesa as it is: the next start hides more of the driver's optional
@@ -219,16 +296,20 @@ static void check_selftest(void) {
   int vk_ok = rt_gl_vulkan(&vl, &vd, &vmin);       /* 1 new enough, 0 too old (the runtime went on with OpenGL ES), -1 not looked at */
   LOGI("RECOMP_VULKAN_VERSION accepted=%d loader=%u.%u.%u device=%u.%u.%u lowest=%u.%u", vk_ok, vl >> 22, vl >> 12 & 0x3FF, vl & 0xFFF, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, vmin >> 22, vmin >> 12 & 0x3FF);
   if (rt_gl_is_vkr()) {                            /* the renderer written on Vulkan draws (runtime/vkr.c) */
-    snprintf(g_banner, sizeof g_banner, "Renderizador proprio em Vulkan (sem Mesa, sem OpenGL): %.60s\n%s", dev, kind == 4 ? "Este aparelho desenha por software (CPU): vai ficar lento." : "Experimental.");
-    g_banner_until = g_presented + 150;
+    snprintf(g_banner, sizeof g_banner, "Vulkan %u.%u nativo (renderizador proprio, sem Mesa, sem OpenGL): %.60s\n%s", vd >> 22, vd >> 12 & 0x3FF, dev,
+             kind == 4 ? "Este aparelho so tem Vulkan por software (CPU): vai ficar lento." : "Desenhando na GPU do aparelho. Imagem errada? MODO > MENU > GFX troca.");
+    g_banner_until = g_presented + 200;
     return;
   }
+  const char *asked = getenv("RECOMP_GFX");        /* the renderer written on Vulkan was asked for and something else draws: say why */
+  const char *lost = g_vkr_gave_up ? "O Vulkan nativo nao chegou a desenhar em 2 aberturas; GFX no menu tenta de novo.\n" :
+                     asked && !strcmp(asked, "vulkan") ? "Vulkan nativo indisponivel neste aparelho (pede Vulkan 1.3; veja recomp.log).\n" : "";
   if (rt_gl_is_es()) {                             /* the device's own OpenGL ES draws */
     if (rt_gl_selftest_wrong <= 0) {
       if (vk_ok == 0)
         snprintf(g_banner, sizeof g_banner, "O Vulkan deste aparelho e %u.%u (o app pede %u.%u ou mais novo).\nDesenhando pelo OpenGL ES do aparelho: %.60s", vd >> 22, vd >> 12 & 0x3FF, vmin >> 22, vmin >> 12 & 0x3FF, dev);
       else
-        snprintf(g_banner, sizeof g_banner, "OpenGL ES do aparelho: %.70s\n%s", dev,
+        snprintf(g_banner, sizeof g_banner, "%sOpenGL ES do aparelho: %.70s\n%s", lost, dev,
                  kind == 4 ? "Este aparelho desenha por software (CPU): vai ficar lento." : "Biblioteca grafica do proprio sistema (GFX no menu troca).");
       g_banner_until = g_presented + (vk_ok == 0 ? 400 : 150);
     } else {
@@ -239,9 +320,9 @@ static void check_selftest(void) {
     return;
   }
   if (rt_gl_selftest_wrong <= 0) {                 /* say which driver draws: the player sees that it is the phone's own */
-    if (kind == 4) snprintf(g_banner, sizeof g_banner, "Vulkan %u.%u.%u: %.80s\nEste aparelho so tem Vulkan por software (CPU): vai ficar lento.", vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, dev);
-    else if (kind >= 0) snprintf(g_banner, sizeof g_banner, "Vulkan %u.%u.%u: %.80s\nDriver do sistema (GPU do aparelho)%s.", vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, dev, safe ? ", modo seguro" : "");
-    if (g_banner[0]) g_banner_until = g_presented + 150;
+    if (kind == 4) snprintf(g_banner, sizeof g_banner, "%sVulkan %u.%u.%u pelo Mesa: %.80s\nEste aparelho so tem Vulkan por software (CPU): vai ficar lento.", lost, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, dev);
+    else if (kind >= 0) snprintf(g_banner, sizeof g_banner, "%sVulkan %u.%u.%u pelo Mesa: %.80s\nDriver do sistema (GPU do aparelho)%s.", lost, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, dev, safe ? ", modo seguro" : "");
+    if (g_banner[0]) g_banner_until = g_presented + (lost[0] ? 400 : 150);
     return;
   }
   if (!safe) {
@@ -267,6 +348,12 @@ static void present(const unsigned char *rgba, int w, int h) {
     }
   }
   if (g_presented == 1 || g_presented % 500 == 0) LOGI("RECOMP_FRAMES %lu", g_presented);
+  if (rt_gl_is_vkr()) {
+    if (g_presented == 30) vkr_start_mark(1);
+    if (g_presented == 1 || g_presented % 500 == 0)
+      LOGI("RECOMP_SCREEN frames=%lu shown_by_gpu=%ld screen_remade=%ld memory_blocks=%ld most=%ld pieces=%ld", g_presented, vkr_stat(4), vkr_stat(5), vkr_stat(0), vkr_stat(1), vkr_stat(2));
+    if (show_direct(w, h)) return;
+  }
   show(rgba, w, h, 0);
 }
 
@@ -381,7 +468,7 @@ static void *worker(void *arg) {
   setenv("RECOMP_TOLERANT", "1", 1);
   setenv("RECOMP_LOG", "1", 1);
   setenv("RECOMP_MIN_FPS", "10", 1);
-  setenv("RECOMP_GFX", gfx_choice() == 2 ? "vulkan" : gfx_choice() ? "gles" : "mesa", 1);   /* mesa: OpenGL on the device's Vulkan 1.3 or newer; gles: the device's own OpenGL ES. Each goes on with the other where it cannot be used */
+  setenv("RECOMP_GFX", gfx_choice() == 2 ? "vulkan" : gfx_choice() ? "gles" : "mesa", 1);   /* vulkan (what the app takes by itself): the renderer written on Vulkan 1.3, on the device's graphics processor; mesa: OpenGL on the device's Vulkan through Mesa; gles: the device's own OpenGL ES. Each goes on with the next where it cannot be used */
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
   setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
   if (g_apk[0]) {                                        /* the game's shaders as Vulkan shaders, made when the package was built (ci/shader_pack.py); used with RECOMP_GFX=vulkan */
@@ -415,6 +502,7 @@ static void *worker(void *arg) {
     }
     fclose(f);
   }
+  { const char *g = getenv("RECOMP_GFX"); if (g && !strcmp(g, "vulkan")) vkr_start_mark(0); }
   rt_host_file_dir = g_int;
   rt_present_hook = present;
   if (rt_diag_install) rt_diag_install();
@@ -568,11 +656,11 @@ static void btn_press(int i) {
       break;
     case B_HIDE: g_hidden = !g_hidden; break;
     case B_GFX: {
-      int now = gfx_choice(), next = now == 0 ? 2 : now == 2 ? 1 : 0;   /* Mesa on Vulkan -> the renderer written on Vulkan -> OpenGL ES -> Mesa ... */
+      int now = gfx_choice(), next = now == 2 ? 0 : now == 0 ? 1 : 2;   /* the renderer written on Vulkan -> Mesa on Vulkan -> OpenGL ES -> the renderer ... */
       gfx_choose(next);
       snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)",
-               next == 2 ? "renderizador proprio em Vulkan" : next ? "OpenGL ES do aparelho" : "Vulkan (pelo Mesa)",
-               rt_gl_is_vkr() ? "renderizador proprio em Vulkan" : rt_gl_is_es() ? "OpenGL ES" : "Vulkan (pelo Mesa)");
+               next == 2 ? "Vulkan nativo (padrao)" : next ? "OpenGL ES do aparelho" : "Vulkan pelo Mesa",
+               rt_gl_is_vkr() ? "Vulkan nativo" : rt_gl_is_es() ? "OpenGL ES" : "Vulkan pelo Mesa");
       g_banner_until = g_presented + 300;
       break;
     }
@@ -738,6 +826,7 @@ static void on_window_created(ANativeActivity *a, ANativeWindow *w) {
     layout();
   }
   pthread_mutex_lock(&g_wl);
+  g_direct = -1;                                         /* a new window: showing straight from the graphics processor is tried with it */
   g_win = w; g_win_new = 1; g_ww = ANativeWindow_getWidth(w); g_wh = ANativeWindow_getHeight(w);
   pthread_cond_broadcast(&g_wc);
   pthread_mutex_unlock(&g_wl);
@@ -753,6 +842,8 @@ static void on_window_resized(ANativeActivity *a, ANativeWindow *w) {
 static void on_window_destroyed(ANativeActivity *a, ANativeWindow *w) {
   (void)a; (void)w;
   pthread_mutex_lock(&g_wl);
+  if (g_direct == 1) vkr_window(0, 0, 0);                /* the renderer lets go of the window's pictures before the window goes (it waits for what is on its way) */
+  g_direct = -1;
   g_win = 0;
   pthread_mutex_unlock(&g_wl);
 }

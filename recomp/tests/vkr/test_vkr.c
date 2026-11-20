@@ -12,6 +12,11 @@ void *vkr_sym(const char *name);
 void vkr_pack_set(const void *data, size_t size);
 int vkr_present(uint8_t *rgba_top_down);
 void vkr_report(const char *when);
+int vkr_window(void *native_window, int w, int h);
+int vkr_show(const uint8_t *overlay, int changed, uint8_t *readback);
+int vkr_direct(void);
+int vkr_device_type(unsigned *loader_version, unsigned *device_version);
+long vkr_stat(int which);
 
 #define GL(ret, name, ...) ((ret (*)(__VA_ARGS__))need(#name))
 static void *need(const char *n) { void *p = vkr_sym(n); if (!p) { printf("no function %s\n", n); exit(2); } return p; }
@@ -25,6 +30,14 @@ enum { W = 64, H = 64 };
 static uint8_t px[W * H * 4];
 static int checks, wrong;
 /* x, y in OpenGL's sense: y = 0 is the bottom row */
+static uint8_t shot[W * H * 4];
+/* a picture as it went to the screen; x, y from the top left */
+static void expect_shown(const char *what, int x, int y, int r, int g, int b) {
+  const uint8_t *p = &shot[(y * W + x) * 4];
+  checks++;
+  if (abs(p[0] - r) > 2 || abs(p[1] - g) > 2 || abs(p[2] - b) > 2) { wrong++; printf("WRONG %s at (%d,%d from the top): %d %d %d, expected %d %d %d\n", what, x, y, p[0], p[1], p[2], r, g, b); }
+}
+static void expect_true(const char *what, int ok, long a, long b) { checks++; if (!ok) { wrong++; printf("WRONG %s (%ld, %ld)\n", what, a, b); } }
 static void expect(const char *what, int x, int y, int r, int g, int b) {
   const uint8_t *p = &px[((H - 1 - y) * W + x) * 4];
   checks++;
@@ -253,6 +266,84 @@ int main(int argc, char **argv) {
   clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0);
   vkr_present(px); expect("10 smallest level made by glGenerateMipmap", 48, 32, 128, 0, 128);
   sp(samp, 0x2801, 0x2600); GL(void, glSamplerParameterf, unsigned, unsigned, float)(samp, 0x813A, -1000.0f);
+
+  /* 11: many small textures and buffers alive at once (more than the 4096 memory blocks many phones give out): the renderer takes
+     few large blocks from the device and hands out pieces; what each texture holds stays its own */
+  {
+    enum { NT = 5000, NB = 3000 };
+    static unsigned many[NT], bufs[NB];
+    long pieces0 = vkr_stat(2);
+    GL(void, glGenTextures, int, unsigned *)(NT, many);
+    GL(void, glGenBuffers, int, unsigned *)(NB, bufs);
+    u4(l_tint, 1, white); u1(l_use, 1, &f1);
+    for (int i = 0; i < NT; i++) {
+      uint8_t t[16 * 4];
+      for (int k = 0; k < 16; k++) { t[k * 4] = (uint8_t)(i & 255); t[k * 4 + 1] = (uint8_t)(i >> 8); t[k * 4 + 2] = 77; t[k * 4 + 3] = 255; }
+      GL(void, glBindTexture, unsigned, unsigned)(0x0DE1, many[i]);
+      GL(void, glTexImage2D, unsigned, int, int, int, int, int, unsigned, unsigned, const void *)(0x0DE1, 0, 0x8058, 4, 4, 0, 0x1908, 0x1401, t);
+      draw(4, 6, 0x1403, 0, 0);                            /* (a texture gets its image when it is first drawn with) */
+    }
+    for (int i = 0; i < NB; i++) { uint8_t d[256]; memset(d, i & 255, sizeof d); bindbuf(0x8892, bufs[i]); GL(void, glBufferData, unsigned, intptr_t, const void *, unsigned)(0x8892, sizeof d, d, 0x88E4); }
+    long pieces = vkr_stat(2) - pieces0, blocks = vkr_stat(1);
+    expect_true("11 textures and buffers got memory", pieces >= NT + NB, pieces, NT + NB);
+    if (!getenv("RECOMP_VKR_NO_POOL")) expect_true("11 few memory blocks for many textures and buffers", blocks < 64, blocks, pieces);
+    static const int look[3] = {0, 1234, NT - 1};
+    for (int k = 0; k < 3; k++) {
+      GL(void, glBindTexture, unsigned, unsigned)(0x0DE1, many[look[k]]);
+      clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0);
+      vkr_present(px); expect("11 one of many textures", 48, 32, look[k] & 255, look[k] >> 8, 77);
+    }
+    GL(void, glBindTexture, unsigned, unsigned)(0x0DE1, mt);
+    GL(void, glDeleteTextures, int, const unsigned *)(NT, many);
+    GL(void, glDeleteBuffers, int, const unsigned *)(NB, bufs);
+    bindbuf(0x8892, buf[2]);
+    float purple[4] = {0.5f, 0, 0.5f, 1}; u4(l_tint, 1, purple); u1(l_use, 1, &f0);     /* from here on the quad is plain purple */
+    for (int k = 0; k < 3; k++) { clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0); vkr_present(px); }
+    long left = vkr_stat(2) - pieces0;
+    expect_true("11 the memory came back after deleting", left < 16, left, vkr_stat(0));
+    expect("11 drawing goes on after deleting", 48, 32, 128, 0, 128);
+    printf("memory: %ld textures and buffers were held in at most %ld blocks; after deleting: %ld blocks\n", pieces, blocks, vkr_stat(0));
+  }
+
+  /* 12: the screen. The finished picture goes to a window's own pictures (here a window that shows nothing) without being read back
+     by the main processor, the app's controls laid over it; what went to the screen is read back only to check it. */
+  {
+    enable(0x0C11); GL(void, glScissor, int, int, int, int)(0, 0, W, 16); clearcolor(1, 0, 0, 1); clear(0x4000); disable(0x0C11);   /* the 16 bottom rows red */
+    static uint8_t over[W * H * 4];
+    for (int y = 0; y < 16; y++)
+      for (int x = 0; x < 16; x++) {
+        uint8_t *a = &over[(y * W + x) * 4], *b = &over[(y * W + 32 + x) * 4];
+        a[0] = 255; a[1] = 255; a[2] = 0; a[3] = 255;      /* top left: a yellow square that hides what is under it */
+        b[0] = 128; b[1] = 128; b[2] = 128; b[3] = 128;    /* beside it: white, half transparent (colours already multiplied by alpha) */
+      }
+    if (vkr_window((void *)1, W, H)) {
+      int r = vkr_show(over, 1, shot);
+      expect_true("12 the picture went to the screen", r == 1 && vkr_direct(), r, vkr_stat(4));
+      expect_shown("12 control over the picture", 8, 8, 255, 255, 0);
+      expect_shown("12 half transparent control", 40, 8, 192, 128, 192);
+      expect_shown("12 the picture beside the controls", 56, 8, 128, 0, 128);
+      expect_shown("12 the picture, cleared part", 8, 30, 0, 0, 255);
+      expect_shown("12 the picture, bottom rows at the bottom", 8, 56, 255, 0, 0);
+      expect_shown("12 the picture, bottom right", 56, 56, 255, 0, 0);
+      r = vkr_show(0, 0, shot);
+      expect_true("12 shown without controls", r == 1, r, 0);
+      expect_shown("12 no control any more", 8, 8, 0, 0, 255);
+      r = vkr_show(over, 0, shot);
+      expect_true("12 shown with the controls kept from before", r == 1, r, 0);
+      expect_shown("12 kept control", 8, 8, 255, 255, 0);
+      for (int k = 0; k < 20; k++) r = vkr_show(over, k & 1, 0);                      /* many in a row, nothing read back */
+      expect_true("12 twenty more pictures", r == 1 && vkr_stat(4) == 23, r, vkr_stat(4));
+      vkr_window(0, 0, 0);                                                            /* the window goes away (app in the background) */
+      expect_true("12 window given up", !vkr_direct() && vkr_show(over, 1, shot) == 0, vkr_direct(), 0);
+      vkr_present(px); expect("12 the processor's copy still works", 48, 32, 128, 0, 128);
+      expect_true("12 window taken again", vkr_window((void *)1, W, H) && vkr_show(over, 1, shot) == 1, vkr_direct(), vkr_stat(4));
+      expect_shown("12 control after taking the window again", 8, 8, 255, 255, 0);
+      expect_shown("12 picture after taking the window again", 56, 40, 128, 0, 128);
+      vkr_window(0, 0, 0);
+    } else printf("the screen: NOT CHECKED: this Vulkan has no window to show pictures on\n");
+    clearcolor(0, 0, 1, 1);
+  }
+  { unsigned lv = 0, dv = 0; int t = vkr_device_type(&lv, &dv); printf("device type %d (1, 2: a graphics processor; 4: the main processor), Vulkan library %u.%u, device %u.%u; validation messages: %ld\n", t, lv >> 22, lv >> 12 & 0x3FF, dv >> 22, dv >> 12 & 0x3FF, vkr_stat(3)); }
 
   if (argc > 5) { FILE *f = fopen(argv[5], "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", W, H); for (int i = 0; i < W * H; i++) fwrite(&px[i * 4], 1, 3, f); fclose(f); } }
   vkr_report("end of the test");

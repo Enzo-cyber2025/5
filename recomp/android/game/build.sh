@@ -88,6 +88,19 @@ got="$(sha256sum "$W/lib/arm64-v8a/libOSMesa.so" | cut -d' ' -f1)"
 if [ "$got" != "$MESA_SHA" ]; then echo "libOSMesa.so: unexpected checksum $got" | tee -a "$LOG"; exit 1; fi
 echo "libOSMesa.so: $(stat -c %s "$W/lib/arm64-v8a/libOSMesa.so") bytes, checksum as expected" | tee -a "$LOG"
 
+# Khronos' Vulkan checking layer for Android (Apache 2.0 licence, from the project's own release page, a fixed version). The app
+# uses it only when started with RECOMP_VKR_VALIDATE=1: then every Vulkan call of the renderer written on Vulkan is checked against
+# the rules and what breaks them is logged ("[vkr] VALIDATION"). Without it the package still builds.
+VVL_VER=1.4.363.1
+VVL_URL="https://github.com/KhronosGroup/Vulkan-ValidationLayers/releases/download/vulkan-sdk-$VVL_VER/android-binaries-$VVL_VER.zip"
+mkdir -p "$W/vvl"
+if curl -sSL --fail --retry 3 -o "$W/vvl.zip" "$VVL_URL" && unzip -q -o "$W/vvl.zip" -d "$W/vvl" 2>/dev/null \
+   && VVL_SO="$(find "$W/vvl" -path '*arm64-v8a*' -name 'libVkLayer_khronos_validation.so' | head -1)" && [ -n "$VVL_SO" ] && cp "$VVL_SO" "$W/lib/arm64-v8a/" \
+   && [ -s "$W/lib/arm64-v8a/libVkLayer_khronos_validation.so" ]; then
+  echo "Vulkan validation layer $VVL_VER: $(stat -c %s "$W/lib/arm64-v8a/libVkLayer_khronos_validation.so") bytes, sha256 $(sha256sum "$W/lib/arm64-v8a/libVkLayer_khronos_validation.so" | cut -c1-64) (used only with RECOMP_VKR_VALIDATE=1)" | tee -a "$LOG"
+else echo "Vulkan validation layer: not in this package (download or unpacking failed)" | tee -a "$LOG"; rm -f "$W/lib/arm64-v8a/libVkLayer_khronos_validation.so"; fi
+rm -rf "$W/vvl.zip" "$W/vvl"
+
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 PLATFORM="$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)"
 "$BT/aapt2" compile --dir "$HERE/res" -o "$W/res.zip" 2>&1 | tee -a "$LOG"       # the launcher icon (an original drawing, not the game's)

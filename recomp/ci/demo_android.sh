@@ -306,8 +306,12 @@ if grep -q '^\[vkr\] ' "$W/recomp.full.log" 2>/dev/null; then
     echo "--- shaders the game sent that are not among those made ahead of time: $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
     grep -E '^\[vkr\] SHADER MISSING' "$W/recomp.full.log" | head -12 | cut -c1-200
     echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
-    echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-800
+    echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1300
     grep -E 'drawn by the Vulkan renderer' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-200
+    echo "--- the screen: do the finished pictures go to the window straight from the graphics processor, or does the main processor copy them?"
+    grep -E '^\[vkr\] the screen' "$W/recomp.full.log" | head -12 | cut -c1-400
+    grep -E 'pictures read back to the main processor' "$W/recomp.full.log" | sed -n '1,2p;$p' | cut -c1-300
+    adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | grep -E '^RECOMP_(SCREEN|GFX|VULKAN_DEVICE|VULKAN_VERSION|VKR_GAVE_UP)' | sed -n '1,8p;$p' | cut -c1-300
     echo "RESULT vulkan renderer: frames $(grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | tail -1 | sed -n 's/.*: frames \([0-9]*\),.*/\1/p'), kinds of things asked for and not done $(grep -E '^\[vkr\] NOT DONE' "$W/recomp.full.log" | sort -u | wc -l), shaders missing $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
   } > "$OUT/render-vulkan.txt" 2>&1
 fi

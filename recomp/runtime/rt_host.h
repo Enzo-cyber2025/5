@@ -72,6 +72,14 @@ int rt_gl_vulkan(unsigned *loader, unsigned *device, unsigned *min);   /* Vulkan
 extern void (*rt_gl_note)(CPU *c, const char *name, uint64_t return_address);   /* see rt.c */
 int rt_gl_is_es(void);                 /* 1: the device's own OpenGL ES draws (runtime/gl_es.h); 0: Mesa */
 int rt_gl_is_vkr(void);                /* 1: the renderer written on Vulkan draws (runtime/vkr.c): no Mesa and no OpenGL library in use */
+/* The renderer written on Vulkan and the screen (runtime/vkr.c). vkr_window: the window the finished pictures go to straight from
+ * the graphics processor (Android: an ANativeWindow that nothing else draws on; 0 gives it up; 1 when it works). vkr_show: one finished
+ * picture to that window, the app's controls over it (w * h RGBA from the top, colours already multiplied by alpha; changed 0 = as last
+ * time; 0 = none): 1 shown, 0 this way does not work, -1 not this time. vkr_direct: 1 while pictures go that way. */
+int vkr_window(void *native_window, int w, int h);
+int vkr_show(const unsigned char *overlay, int changed, unsigned char *readback);
+int vkr_direct(void);
+long vkr_stat(int which);
 unsigned long rt_gl_es_shaders(unsigned long *failed);   /* shaders given to the OpenGL ES compiler, and how many it refused */
 extern int rt_gl_selftest_wrong;       /* OpenGL self-test at the first modern context: -1 not run, else the number of failed checks */
 

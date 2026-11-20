@@ -86,6 +86,8 @@ void vkr_pack_set(const void *data, size_t size);
 int vkr_present(uint8_t *rgba_top_down);
 int vkr_device(char *name, int cap, unsigned *vendor);
 void vkr_report(const char *when);
+int vkr_direct(void);
+int vkr_device_type(unsigned *loader_version, unsigned *device_version);
 #include "gl_es.h"
 #include "vk_version.h"
 
@@ -96,7 +98,8 @@ static int (*g_vk_device)(char *, int, unsigned *);
 int rt_gl_device(char *name, int cap, unsigned *vendor) {
   if (E.vkr) {
     if (vkr_device(name, cap, vendor)) return -1;
-    return strstr(name, "SwiftShader") || strstr(name, "llvmpipe") || strstr(name, "lavapipe") ? 4 : 1;
+    int type = vkr_device_type(0, 0);                    /* as Vulkan gives it; what draws on the main processor is told by its name too */
+    return strstr(name, "SwiftShader") || strstr(name, "llvmpipe") || strstr(name, "lavapipe") ? 4 : type >= 1 && type <= 4 ? type : 1;
   }
   if (E.gles) {
     if (!G.ready) return -1;
@@ -234,6 +237,7 @@ static int vkr_host_init(void) {
   if (!vkr_init(vk, E.w, E.h)) { free(data); return 0; }
   vkr_pack_set(data, size);                               /* kept for as long as the program runs */
   E.vkr = 1;
+  { unsigned lv = 0, dv = 0; vkr_device_type(&lv, &dv); g_vk_loader = lv; g_vk_dev = dv; g_vk_min = 1u << 22 | 3u << 12; g_vk_probed = 1; g_vk_too_old = 0; }   /* what rt_gl_vulkan answers */
   glog("drawing with the renderer written on Vulkan (runtime/vkr.c): no Mesa, no OpenGL library, shaders from %s (%zu bytes%s)", pack, size, e ? ", read inside the package" : "");
   return 1;
 }
@@ -583,8 +587,16 @@ static unsigned long g_frames;
 /* where the time of the call that presents a frame goes (RECOMP_PROFILE): [0] waiting for the graphics library to finish
  * drawing, [1] reading the finished image back, [2] handing it to the window, [3] saving a screenshot */
 static double g_swap_s[4];
+static time_t g_frame_saved;                  /* when save_frame last wrote a picture */
 static double swap_now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec + (double)t.tv_nsec / 1e9; }
 extern unsigned long rt_frames_presented; extern unsigned rt_present_tid;   /* read by the message loop (win32_ext4.c) */
+/* will save_frame write a picture file for this frame? (asked before the picture is fetched) */
+static int frame_due(void) {
+  static int have = -1, period;
+  if (have < 0) { have = getenv("RECOMP_FRAME_DIR") || getenv("RECOMP_FRAME_LATEST"); const char *e = getenv("RECOMP_FRAME_PERIOD"); period = e && atoi(e) > 0 ? atoi(e) : 8; }
+  if (!have) return 0;
+  return g_frames < 2 || time(0) - g_frame_saved >= period;
+}
 static void save_frame(void) {
   const char *dir = getenv("RECOMP_FRAME_DIR");
   const char *latest = getenv("RECOMP_FRAME_LATEST");   /* one file, replaced each time (live sessions) */
@@ -594,7 +606,7 @@ static void save_frame(void) {
   if (!period) { const char *e = getenv("RECOMP_FRAME_PERIOD"); period = e && atoi(e) > 0 ? atoi(e) : 8; }
   time_t now = time(0);
   if ((!dir && !latest) || !(n < 2 || now - last >= period)) return;
-  last = now;
+  last = now; g_frame_saved = now;
   unsigned char *px = 0;
   int flip = 1;
   if (E.osmesa || E.gles || E.vkr) { px = t_cur->px; flip = 0; goto write; }
@@ -678,10 +690,18 @@ API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
   const unsigned winbuf = E.gles ? 0x0405 : 0x0404;     /* the window's buffer to read: BACK with OpenGL ES, FRONT with OSMesa (it has one buffer) */
   if (E.vkr) {                                           /* the finished picture comes straight from the renderer, rows top to bottom */
-    double t0 = rt_prof_on > 0 ? swap_now() : 0;
-    vkr_present(t_cur->px);
-    if (rt_prof_on > 0) g_swap_s[1] += swap_now() - t0;
-    if (g_frames < 3 || g_frames % 500 == 0) {
+    /* While the pictures go to the screen straight from the graphics processor (vkr_direct), the finished picture is read back to
+       the main processor only when something here needs it: a screenshot, or the look every 500 frames. */
+    int diag = g_frames < 3 || g_frames % 500 == 0;
+    static unsigned long read_back;
+    if (!vkr_direct() || diag || frame_due()) {
+      double t0 = rt_prof_on > 0 ? swap_now() : 0;
+      vkr_present(t_cur->px);
+      read_back++;
+      if (rt_prof_on > 0) g_swap_s[1] += swap_now() - t0;
+    }
+    if (diag) glog("frame %lu: pictures read back to the main processor so far: %lu%s", g_frames, read_back, vkr_direct() ? " (the others went to the screen straight from the graphics processor)" : " (every one: the main processor copies them to the window)");
+    if (diag) {
       int lit = 0;
       for (int i = 0; i < 256; i++) { const unsigned char *q = t_cur->px + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4; lit += q[0] > 8 || q[1] > 8 || q[2] > 8; }
       glog("frame %lu drawn by the Vulkan renderer: %d of 256 sampled points are not black", g_frames, lit);

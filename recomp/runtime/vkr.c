@@ -17,6 +17,7 @@
  * Interface for gl_host.c: vkr_init, vkr_sym, vkr_device, vkr_report. */
 #include <dlfcn.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -30,9 +31,26 @@ int vkr_device(char *name, int cap, unsigned *vendor);
 void vkr_report(const char *when);
 void vkr_pack_set(const void *data, size_t size);
 int vkr_present(uint8_t *rgba_top_down);
+/* The screen. vkr_window: the window the finished pictures go to (Android: an ANativeWindow; elsewhere any non-null value asks for a
+ * window that shows nothing, for tests); w, h: size of its pictures; 0 gives the window up. 1 when pictures can go to it straight from
+ * the graphics processor. vkr_show: puts the finished picture on that window, with the app's controls over it (overlay: w * h RGBA,
+ * rows from the top, colours already multiplied by their alpha; `changed` 0: the same as last time); readback (tests): the picture as
+ * shown, w * h RGBA. 0: not shown this way (the caller copies it through the processor instead). vkr_direct: 1 while a window is set. */
+int vkr_window(void *native_window, int w, int h);
+int vkr_show(const uint8_t *overlay, int changed, uint8_t *readback);
+int vkr_direct(void);
+/* the type of the device that draws, as Vulkan gives it (1 integrated graphics processor, 2 separate one, 3 virtual, 4 the main
+ * processor, 0 other; -1 nothing yet); loader and device versions as major << 22 | minor << 12 | patch */
+int vkr_device_type(unsigned *loader_version, unsigned *device_version);
+/* counters, for tests: 0 memory blocks held, 1 most held at once, 2 pieces handed out of them, 3 messages of the checking layer,
+ * 4 pictures put on the screen by the graphics processor, 5 times the screen's pictures had to be made again */
+long vkr_stat(int which);
 
 #if !defined(__has_include) || __has_include(<vulkan/vulkan.h>)
 #define VK_NO_PROTOTYPES
+#ifdef __ANDROID__
+#define VK_USE_PLATFORM_ANDROID_KHR
+#endif
 #include <vulkan/vulkan.h>
 #endif
 #ifndef VK_API_VERSION_1_3
@@ -43,8 +61,14 @@ int vkr_device(char *n, int c, unsigned *v) { (void)n; (void)c; (void)v; return 
 void vkr_report(const char *w) { (void)w; }
 void vkr_pack_set(const void *d, size_t n) { (void)d; (void)n; }
 int vkr_present(uint8_t *px) { (void)px; return 0; }
+int vkr_window(void *n, int w, int h) { (void)n; (void)w; (void)h; return 0; }
+int vkr_show(const uint8_t *o, int c, uint8_t *r) { (void)o; (void)c; (void)r; return 0; }
+int vkr_direct(void) { return 0; }
+int vkr_device_type(unsigned *l, unsigned *d) { (void)l; (void)d; return -1; }
+long vkr_stat(int w) { (void)w; return 0; }
 #else
 #include "vkr_spv.h"
+#include "vkr_show_spv.h"
 
 static void vlog(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void vlog(const char *fmt, ...) {
@@ -54,6 +78,17 @@ static void vlog(const char *fmt, ...) {
 }
 /* something the game asked for that this renderer does not do: said once per kind, counted always */
 static unsigned long g_unsupported;
+static unsigned long g_validation_msgs;
+/* what Khronos' checking layer says (RECOMP_VKR_VALIDATE=1): each kind of message once, all of them counted */
+static VKAPI_ATTR VkBool32 VKAPI_CALL validation_said(VkDebugUtilsMessageSeverityFlagBitsEXT sev, VkDebugUtilsMessageTypeFlagsEXT type, const VkDebugUtilsMessengerCallbackDataEXT *d, void *user) {
+  static int32_t seen[128]; static int n;
+  (void)type; (void)user;
+  g_validation_msgs++;
+  for (int i = 0; i < n; i++) if (seen[i] == d->messageIdNumber) return VK_FALSE;
+  if (n < 128) seen[n++] = d->messageIdNumber;
+  fprintf(stderr, "[vkr] VALIDATION %s: %.700s\n", (sev & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) ? "error" : "warning", d->pMessage ? d->pMessage : "(no text)");
+  return VK_FALSE;
+}
 static void once(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void once(const char *fmt, ...) {
   static char seen[256][96]; static int n;
@@ -81,12 +116,22 @@ static void once(const char *fmt, ...) {
   X(CmdBeginRendering) X(CmdEndRendering) X(CmdBindPipeline) X(CmdSetViewport) X(CmdSetScissor) X(CmdSetDepthBias) X(CmdSetStencilReference) \
   X(CmdSetStencilCompareMask) X(CmdSetStencilWriteMask) X(CmdSetBlendConstants) X(CmdBindVertexBuffers) X(CmdBindIndexBuffer) X(CmdBindDescriptorSets) \
   X(CmdDraw) X(CmdDrawIndexed) X(CmdClearAttachments) X(CmdPipelineBarrier) X(CmdCopyBuffer) X(CmdCopyBufferToImage) X(CmdCopyImageToBuffer) \
-  X(CmdBlitImage) X(CmdCopyImage)
+  X(CmdBlitImage) X(CmdCopyImage) X(CmdPushConstants) X(CreateSemaphore) X(DestroySemaphore)
+/* for the screen and for checking: used only when the library has them */
+#define VKR_OPT_INSTANCE_FUNCS(X) \
+  X(DestroySurfaceKHR) X(GetPhysicalDeviceSurfaceSupportKHR) X(GetPhysicalDeviceSurfaceCapabilitiesKHR) X(GetPhysicalDeviceSurfaceFormatsKHR) \
+  X(CreateDebugUtilsMessengerEXT)
+#define VKR_OPT_DEVICE_FUNCS(X) X(CreateSwapchainKHR) X(DestroySwapchainKHR) X(GetSwapchainImagesKHR) X(AcquireNextImageKHR) X(QueuePresentKHR)
 static struct {
   PFN_vkGetInstanceProcAddr GetInstanceProcAddr; PFN_vkCreateInstance CreateInstance; PFN_vkGetDeviceProcAddr GetDeviceProcAddr;
 #define X(n) PFN_vk##n n;
-  VKR_INSTANCE_FUNCS(X) VKR_DEVICE_FUNCS(X)
+  VKR_INSTANCE_FUNCS(X) VKR_DEVICE_FUNCS(X) VKR_OPT_INSTANCE_FUNCS(X) VKR_OPT_DEVICE_FUNCS(X)
 #undef X
+#ifdef __ANDROID__
+  PFN_vkCreateAndroidSurfaceKHR CreateAndroidSurfaceKHR;
+#else
+  PFN_vkCreateHeadlessSurfaceEXT CreateHeadlessSurfaceEXT;
+#endif
 } vk;
 
 /* ---- the device ---- */
@@ -96,18 +141,118 @@ static struct {
   int ok, w, h;
   VkInstance inst; VkPhysicalDevice pd; VkDevice dev; VkQueue queue; uint32_t qfam;
   VkPhysicalDeviceProperties props; VkPhysicalDeviceMemoryProperties mem; VkPhysicalDeviceFeatures feats;
-  uint32_t api;
+  uint32_t api, loader_api;
   VkCommandPool pool; VkCommandBuffer cmd; int in_pass;
   uint64_t serial, done;                       /* the command buffer being filled; the last one known to be finished */
   Flight flight[64]; int nflight;
   VkCommandBuffer spare[64]; int nspare; VkFence spare_fence[64]; int nspare_fence;
   Trash *trash; int ntrash, ctrash;
+  VkSemaphore sem_wait, sem_signal;            /* for the next hand-over only: wait for this one (a window picture being free), signal that one */
+  long mem_blocks, mem_blocks_most, mem_pieces;          /* memory blocks taken from the device (devices allow a few thousand) */
+  int has_surface, has_swapchain, validate; unsigned long validation_msgs;
   /* counters for the report */
   unsigned long draws, passes, pipelines, flushes, waits, uploads, upload_bytes, barriers, clears, blits, buf_orphans, buf_stalls, desc_sets, frames, shader_misses, shaders, programs;
 } V;
 
 #define CHECK(call) do { VkResult r_ = (call); if (r_ != VK_SUCCESS) vlog("Vulkan error %d: %s", (int)r_, #call); } while (0)
 
+/* ---- the device's memory, handed out in pieces ----
+ * A device gives out only a few thousand memory blocks (4096 on many phones) and the game has more textures and buffers than that.
+ * So memory is taken from the device in large blocks and each texture or buffer gets a piece of one. Textures and buffers have blocks
+ * of their own (devices want distance between the two kinds); blocks for buffers are mapped once, for as long as they live.
+ * What is larger than a quarter of a block gets a block to itself. RECOMP_VKR_NO_POOL=1: one block for every piece. */
+typedef struct { VkDeviceSize off, size; } MFree;
+typedef struct { VkDeviceMemory mem; VkDeviceSize size; uint8_t *map; uint32_t type; int kind, live, shared; MFree *fr; int nfr, cfr; } MBlock;
+typedef struct Piece { int block; VkDeviceSize off, size; } Piece;
+static MBlock *g_mb; static int g_nmb, g_cmb;
+static VkDeviceSize g_mb_size = 32u << 20;
+static int g_no_pool = -1;
+static int mblock_new(uint32_t type, int kind, VkDeviceSize size, int shared) {
+  int at = -1;
+  for (int i = 0; i < g_nmb && at < 0; i++) if (!g_mb[i].mem) at = i;
+  if (at < 0) {
+    if (g_nmb == g_cmb) { g_cmb = g_cmb ? g_cmb * 2 : 64; g_mb = realloc(g_mb, (size_t)g_cmb * sizeof *g_mb); }
+    at = g_nmb++;
+  }
+  MBlock *b = &g_mb[at];
+  memset(b, 0, sizeof *b);
+  VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, 0, size, type};
+  if (vk.AllocateMemory(V.dev, &ai, 0, &b->mem) != VK_SUCCESS) { b->mem = VK_NULL_HANDLE; return -1; }
+  if (kind == 0) {
+    void *p = 0;
+    if (vk.MapMemory(V.dev, b->mem, 0, VK_WHOLE_SIZE, 0, &p) != VK_SUCCESS) { vk.FreeMemory(V.dev, b->mem, 0); b->mem = VK_NULL_HANDLE; return -1; }
+    b->map = p;
+  }
+  b->size = size; b->type = type; b->kind = kind; b->shared = shared;
+  b->cfr = 16; b->fr = malloc((size_t)b->cfr * sizeof *b->fr); b->nfr = 1; b->fr[0] = (MFree){0, size};
+  if (++V.mem_blocks > V.mem_blocks_most) V.mem_blocks_most = V.mem_blocks;
+  return at;
+}
+static Piece *mblock_take(int bi, VkDeviceSize size, VkDeviceSize align) {
+  MBlock *b = &g_mb[bi];
+  for (int i = 0; i < b->nfr; i++) {
+    VkDeviceSize at = (b->fr[i].off + align - 1) / align * align, end = b->fr[i].off + b->fr[i].size;
+    if (at + size > end) continue;
+    VkDeviceSize before = at - b->fr[i].off, after = end - (at + size);
+    if (before && after) {                                 /* the free range splits in two */
+      if (b->nfr == b->cfr) { b->cfr *= 2; b->fr = realloc(b->fr, (size_t)b->cfr * sizeof *b->fr); }
+      memmove(&b->fr[i + 2], &b->fr[i + 1], (size_t)(b->nfr - i - 1) * sizeof *b->fr);
+      b->fr[i].size = before; b->fr[i + 1] = (MFree){at + size, after}; b->nfr++;
+    } else if (before) b->fr[i].size = before;
+    else if (after) b->fr[i] = (MFree){at + size, after};
+    else { memmove(&b->fr[i], &b->fr[i + 1], (size_t)(b->nfr - i - 1) * sizeof *b->fr); b->nfr--; }
+    Piece *pc = malloc(sizeof *pc);
+    *pc = (Piece){bi, at, size};
+    b->live++; V.mem_pieces++;
+    return pc;
+  }
+  return 0;
+}
+/* kind: 0 a buffer (mapped), 1 an image */
+static Piece *mem_alloc(const VkMemoryRequirements *mr, uint32_t type, int kind) {
+  if (g_no_pool < 0) { const char *e = getenv("RECOMP_VKR_NO_POOL"); g_no_pool = e && atoi(e) > 0; }
+  VkDeviceSize size = mr->size ? mr->size : 1, align = mr->alignment ? mr->alignment : 1;
+  if (kind == 0 && align < 64) align = 64;
+  if (!g_no_pool && size <= g_mb_size / 4) {
+    for (int i = 0; i < g_nmb; i++) {
+      MBlock *b = &g_mb[i];
+      if (!b->mem || !b->shared || b->type != type || b->kind != kind) continue;
+      Piece *pc = mblock_take(i, size, align);
+      if (pc) return pc;
+    }
+    int bi = mblock_new(type, kind, g_mb_size, 1);
+    if (bi >= 0) return mblock_take(bi, size, align);
+  }
+  int bi = mblock_new(type, kind, size, 0);
+  return bi < 0 ? 0 : mblock_take(bi, size, 1);
+}
+static void mem_free(Piece *pc) {
+  if (!pc) return;
+  MBlock *b = &g_mb[pc->block];
+  int i = 0;
+  while (i < b->nfr && b->fr[i].off < pc->off) i++;
+  int join_prev = i > 0 && b->fr[i - 1].off + b->fr[i - 1].size == pc->off, join_next = i < b->nfr && pc->off + pc->size == b->fr[i].off;
+  if (join_prev && join_next) { b->fr[i - 1].size += pc->size + b->fr[i].size; memmove(&b->fr[i], &b->fr[i + 1], (size_t)(b->nfr - i - 1) * sizeof *b->fr); b->nfr--; }
+  else if (join_prev) b->fr[i - 1].size += pc->size;
+  else if (join_next) { b->fr[i].off = pc->off; b->fr[i].size += pc->size; }
+  else {
+    if (b->nfr == b->cfr) { b->cfr *= 2; b->fr = realloc(b->fr, (size_t)b->cfr * sizeof *b->fr); }
+    memmove(&b->fr[i + 1], &b->fr[i], (size_t)(b->nfr - i) * sizeof *b->fr);
+    b->fr[i] = (MFree){pc->off, pc->size}; b->nfr++;
+  }
+  b->live--; V.mem_pieces--;
+  free(pc);
+  if (b->live) return;
+  if (b->shared) {                                         /* one empty shared block of each kind stays, for what comes next */
+    int other = 0;
+    for (int k = 0; k < g_nmb; k++) if (&g_mb[k] != b && g_mb[k].mem && g_mb[k].shared && !g_mb[k].live && g_mb[k].type == b->type && g_mb[k].kind == b->kind) other = 1;
+    if (!other) return;
+  }
+  vk.FreeMemory(V.dev, b->mem, 0);                         /* (frees the mapping with it) */
+  free(b->fr);
+  memset(b, 0, sizeof *b);
+  V.mem_blocks--;
+}
 static uint32_t mem_type(uint32_t bits, VkMemoryPropertyFlags want) {
   for (uint32_t i = 0; i < V.mem.memoryTypeCount; i++)
     if ((bits >> i & 1) && (V.mem.memoryTypes[i].propertyFlags & want) == want) return i;
@@ -126,8 +271,8 @@ static void trash_empty(void) {
     Trash *t = &V.trash[i];
     if (t->serial > V.done) { V.trash[k++] = *t; continue; }
     switch (t->kind) {
-      case 1: if (t->a) vk.DestroyBuffer(V.dev, (VkBuffer)t->a, 0); if (t->b) vk.FreeMemory(V.dev, (VkDeviceMemory)t->b, 0); break;
-      case 2: if (t->a) vk.DestroyImage(V.dev, (VkImage)t->a, 0); if (t->b) vk.FreeMemory(V.dev, (VkDeviceMemory)t->b, 0); break;
+      case 1: if (t->a) vk.DestroyBuffer(V.dev, (VkBuffer)t->a, 0); mem_free((Piece *)(uintptr_t)t->b); break;
+      case 2: if (t->a) vk.DestroyImage(V.dev, (VkImage)t->a, 0); mem_free((Piece *)(uintptr_t)t->b); break;
       case 3: vk.DestroyImageView(V.dev, (VkImageView)t->a, 0); break;
       case 4: vk.DestroyPipeline(V.dev, (VkPipeline)t->a, 0); break;
       case 5: vk.DestroyShaderModule(V.dev, (VkShaderModule)t->a, 0); break;
@@ -167,6 +312,9 @@ static void cmd_begin(void) {
 }
 static void pass_end(void);
 static void state_after_flush(void);
+/* The queue is used by the thread that draws; the thread that owns the window takes this lock to give the screen's pictures up
+ * (vkr_window with no window) while the other is between two hand-overs. */
+static pthread_mutex_t g_qlock;
 /* Hands the commands recorded so far to the device. wait: also wait until it has carried them out. Returns the serial handed over. */
 static uint64_t flush(int wait) {
   pass_end();
@@ -176,9 +324,13 @@ static uint64_t flush(int wait) {
   VkFence fence;
   if (V.nspare_fence) fence = V.spare_fence[--V.nspare_fence];
   else { VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, 0, 0}; CHECK(vk.CreateFence(V.dev, &fi, 0, &fence)); }
-  VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, 0, 0, 0, 0, 1, &V.cmd, 0, 0};
+  VkPipelineStageFlags wst = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+  VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, 0, V.sem_wait ? 1u : 0u, &V.sem_wait, &wst, 1, &V.cmd, V.sem_signal ? 1u : 0u, &V.sem_signal};
+  pthread_mutex_lock(&g_qlock);
   CHECK(vk.QueueSubmit(V.queue, 1, &si, fence));
+  pthread_mutex_unlock(&g_qlock);
   V.flight[V.nflight++] = (Flight){V.cmd, fence, s};
+  V.sem_wait = V.sem_signal = VK_NULL_HANDLE;
   V.flushes++;
   if (wait) { V.waits++; flights_poll(1); } else flights_poll(0);
   cmd_begin();
@@ -200,7 +352,7 @@ static int serial_wait(uint64_t serial, uint64_t timeout) {
 }
 
 /* ---- buffers and images of the device ---- */
-typedef struct { VkBuffer buf; VkDeviceMemory mem; uint8_t *map; size_t size; } DevBuf;
+typedef struct { VkBuffer buf; Piece *mem; uint8_t *map; size_t size; } DevBuf;
 static int devbuf_new(DevBuf *b, size_t size, VkBufferUsageFlags usage) {
   memset(b, 0, sizeof *b);
   VkBufferCreateInfo ci = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, 0, 0, size ? size : 16, usage, VK_SHARING_MODE_EXCLUSIVE, 0, 0};
@@ -208,17 +360,15 @@ static int devbuf_new(DevBuf *b, size_t size, VkBufferUsageFlags usage) {
   VkMemoryRequirements mr; vk.GetBufferMemoryRequirements(V.dev, b->buf, &mr);
   uint32_t t = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT);
   if (t == UINT32_MAX) t = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-  VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, 0, mr.size, t};
-  if (t == UINT32_MAX || vk.AllocateMemory(V.dev, &ai, 0, &b->mem) != VK_SUCCESS) { vk.DestroyBuffer(V.dev, b->buf, 0); memset(b, 0, sizeof *b); vlog("no memory for a buffer of %zu bytes", size); return 0; }
-  CHECK(vk.BindBufferMemory(V.dev, b->buf, b->mem, 0));
-  void *p = 0; CHECK(vk.MapMemory(V.dev, b->mem, 0, VK_WHOLE_SIZE, 0, &p));
-  b->map = p; b->size = size;
+  if (t == UINT32_MAX || !(b->mem = mem_alloc(&mr, t, 0))) { vk.DestroyBuffer(V.dev, b->buf, 0); memset(b, 0, sizeof *b); vlog("no memory for a buffer of %zu bytes", size); return 0; }
+  CHECK(vk.BindBufferMemory(V.dev, b->buf, g_mb[b->mem->block].mem, b->mem->off));
+  b->map = g_mb[b->mem->block].map + b->mem->off; b->size = size;
   return 1;
 }
 #define BUF_USAGE (VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)
 
 typedef struct {
-  VkImage img; VkDeviceMemory mem; VkFormat fmt; int w, h, levels, layers, cube;
+  VkImage img; Piece *mem; VkFormat fmt; int w, h, levels, layers, cube;
   VkImageAspectFlags aspect; VkImageLayout layout;
   VkImageView view;                 /* for sampling: every level and layer; depth only for depth+stencil */
   VkImageView *sub;                 /* for drawing into: two per level and layer (as the format is; sRGB taken as plain numbers), made when first needed */
@@ -247,9 +397,8 @@ static int img_new(Img *im, VkFormat fmt, int w, int h, int levels, int cube, in
   VkMemoryRequirements mr; vk.GetImageMemoryRequirements(V.dev, im->img, &mr);
   uint32_t t = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
   if (t == UINT32_MAX) t = mem_type(mr.memoryTypeBits, 0);
-  VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, 0, mr.size, t};
-  if (vk.AllocateMemory(V.dev, &ai, 0, &im->mem) != VK_SUCCESS) { vlog("no memory for an image %dx%d", w, h); vk.DestroyImage(V.dev, im->img, 0); memset(im, 0, sizeof *im); return 0; }
-  CHECK(vk.BindImageMemory(V.dev, im->img, im->mem, 0));
+  if (!(im->mem = mem_alloc(&mr, t, 1))) { vlog("no memory for an image %dx%d", w, h); vk.DestroyImage(V.dev, im->img, 0); memset(im, 0, sizeof *im); return 0; }
+  CHECK(vk.BindImageMemory(V.dev, im->img, g_mb[im->mem->block].mem, im->mem->off));
   VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, 0, 0, im->img, cube ? VK_IMAGE_VIEW_TYPE_CUBE : VK_IMAGE_VIEW_TYPE_2D, fmt,
                               {VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY},
                               {(im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) ? VK_IMAGE_ASPECT_DEPTH_BIT : im->aspect, 0, (uint32_t)levels, 0, (uint32_t)im->layers}};
@@ -262,7 +411,7 @@ static void img_free(Img *im) {
   for (int i = 0; im->sub && i < im->levels * im->layers * 2; i++) if (im->sub[i]) trash(3, (uint64_t)im->sub[i], 0);
   free(im->sub);
   trash(3, (uint64_t)im->view, 0);
-  trash(2, (uint64_t)im->img, (uint64_t)im->mem);
+  trash(2, (uint64_t)im->img, (uint64_t)(uintptr_t)im->mem);
   memset(im, 0, sizeof *im);
 }
 /* plain: an sRGB image seen as plain numbers (what OpenGL does when GL_FRAMEBUFFER_SRGB is off: no conversion on writing) */
@@ -310,7 +459,7 @@ static uint8_t *ring_get(Ring *r, size_t size, size_t align, VkBuffer *buf, VkDe
   if (!r->cur.b.buf || at + size > r->cur.b.size) {
     if (r->cur.b.buf) {
       if (r->nspare < 8 && r->cur.b.size == r->size) { r->cur.serial = V.serial; r->spare[r->nspare++] = r->cur; }
-      else { vk.UnmapMemory(V.dev, r->cur.b.mem); trash(1, (uint64_t)r->cur.b.buf, (uint64_t)r->cur.b.mem); }
+      else trash(1, (uint64_t)r->cur.b.buf, (uint64_t)(uintptr_t)r->cur.b.mem);
       memset(&r->cur, 0, sizeof r->cur);
     }
     for (int i = 0; i < r->nspare && !r->cur.b.buf && size <= r->size; i++)
@@ -475,7 +624,7 @@ static uint32_t *buf_binding(uint32_t target) {
 }
 static Buf *buf_at(uint32_t target) { uint32_t *b = buf_binding(target); return b ? g_buf_get(*b) : 0; }
 static void buf_storage(Buf *b, size_t size, const void *data, uint32_t flags) {
-  if (b->d.buf) { vk.UnmapMemory(V.dev, b->d.mem); trash(1, (uint64_t)b->d.buf, (uint64_t)b->d.mem); memset(&b->d, 0, sizeof b->d); }
+  if (b->d.buf) { trash(1, (uint64_t)b->d.buf, (uint64_t)(uintptr_t)b->d.mem); memset(&b->d, 0, sizeof b->d); }
   devbuf_new(&b->d, size, BUF_USAGE);
   b->flags = flags; b->busy = 0;
   if (data && b->d.map) memcpy(b->d.map, data, size);
@@ -485,7 +634,7 @@ static void buf_before_write(Buf *b, int discard, int unsynchronized) {
   if (!b->d.buf || b->busy <= V.done) return;
   if (discard) {                                           /* the program said the old content can go: new memory, the old stays for what was recorded */
     DevBuf old = b->d;
-    if (devbuf_new(&b->d, old.size, BUF_USAGE)) { vk.UnmapMemory(V.dev, old.mem); trash(1, (uint64_t)old.buf, (uint64_t)old.mem); b->busy = 0; V.buf_orphans++; S.texset_dirty = 1; return; }
+    if (devbuf_new(&b->d, old.size, BUF_USAGE)) { trash(1, (uint64_t)old.buf, (uint64_t)(uintptr_t)old.mem); b->busy = 0; V.buf_orphans++; S.texset_dirty = 1; return; }
     b->d = old;
   }
   if (unsynchronized) return;                              /* the program takes care itself that it does not write what is still to be read */
@@ -497,7 +646,7 @@ static void gl_DeleteBuffers(int n, const uint32_t *names) {
   for (int i = 0; i < n; i++) {
     Buf *b = g_buf_get(names[i]);
     if (!b) continue;
-    if (b->d.buf) { vk.UnmapMemory(V.dev, b->d.mem); trash(1, (uint64_t)b->d.buf, (uint64_t)b->d.mem); }
+    if (b->d.buf) trash(1, (uint64_t)b->d.buf, (uint64_t)(uintptr_t)b->d.mem);
     b->used = 0;
   }
 }
@@ -1969,7 +2118,7 @@ void *vkr_sym(const char *name) {
 }
 
 /* ---- start ---- */
-int vkr_present(uint8_t *rgba_top_down);
+static int g_frame_counted;                 /* this frame was counted already (by vkr_present) */
 /* The finished picture of the window, rows from the top down. 1 when written. */
 int vkr_present(uint8_t *out) {
   Rb *r = g_rb_get(g_win_color);
@@ -1984,8 +2133,297 @@ int vkr_present(uint8_t *out) {
   vk.CmdCopyImageToBuffer(V.cmd, r->im.img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, sb, 1, &c);
   flush(1);
   for (int y = 0; y < V.h; y++) memcpy(out + (size_t)y * row, p + (size_t)(V.h - 1 - y) * row, row);
-  V.frames++;
+  V.frames++; g_frame_counted = 1;
   return 1;
+}
+
+/* ---- the screen ----
+ * The finished picture goes from the window's image to the screen without leaving the graphics processor: the screen hands out
+ * pictures of its own (a swapchain), the game's picture is drawn into one of them as a textured triangle that covers it, the app's
+ * controls go over it the same way, and the picture goes back to the screen. Nothing is read back to the main processor. */
+#define SCREEN_TURNS 8
+static struct {
+  void *native; int w, h;
+  VkSurfaceKHR surf; VkSwapchainKHR sc; VkFormat fmt; int srgb, bgr, can_read; VkExtent2D ext;
+  uint32_t n; VkImage img[16]; VkImageView view[16];
+  VkSemaphore acq[SCREEN_TURNS], done[SCREEN_TURNS]; uint64_t serial[SCREEN_TURNS]; uint32_t turn;
+  VkShaderModule vs, fs; VkDescriptorSetLayout dsl; VkPipelineLayout pl; VkDescriptorPool dpool; VkSampler samp;
+  VkPipeline pipe[2]; VkFormat pipe_fmt;
+  VkDescriptorSet set_game, set_over; int sets_srgb;
+  Img over; int over_ok;
+  unsigned long shown, remade;
+  int said;
+} W;
+static const char *vk_err(VkResult r) {
+  switch (r) {
+    case VK_ERROR_OUT_OF_DATE_KHR: return "the screen changed (out of date)";
+    case VK_ERROR_SURFACE_LOST_KHR: return "the window is gone (surface lost)";
+    case VK_ERROR_NATIVE_WINDOW_IN_USE_KHR: return "the window is already in use by another way of drawing";
+    case VK_ERROR_OUT_OF_DEVICE_MEMORY: return "the device is out of memory";
+    case VK_ERROR_DEVICE_LOST: return "the device stopped (device lost)";
+    case VK_TIMEOUT: return "no picture came free in time";
+    case VK_NOT_READY: return "no picture is free";
+    default: return "error";
+  }
+}
+/* gives up the screen's pictures (and the window, with surface = 1). Everything handed to the device is waited for first. */
+static void screen_drop(int surface) {
+  if (W.sc || (surface && W.surf)) vk.DeviceWaitIdle(V.dev);
+  if (W.sc) {
+    for (uint32_t i = 0; i < W.n; i++) if (W.view[i]) { vk.DestroyImageView(V.dev, W.view[i], 0); W.view[i] = VK_NULL_HANDLE; }
+    for (int i = 0; i < SCREEN_TURNS; i++) { vk.DestroySemaphore(V.dev, W.acq[i], 0); vk.DestroySemaphore(V.dev, W.done[i], 0); W.acq[i] = W.done[i] = VK_NULL_HANDLE; W.serial[i] = 0; }
+    vk.DestroySwapchainKHR(V.dev, W.sc, 0);
+    W.sc = VK_NULL_HANDLE; W.n = 0;
+  }
+  if (surface && W.surf) { vk.DestroySurfaceKHR(V.inst, W.surf, 0); W.surf = VK_NULL_HANDLE; W.native = 0; }
+}
+/* the two small pipelines that put a picture on the screen: [0] as it is, [1] laid over what is there (colours already multiplied by alpha) */
+static int screen_pipes(void) {
+  if (!W.dsl) {
+    VkShaderModuleCreateInfo m0 = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, 0, 0, sizeof g_show_vert, g_show_vert}, m1 = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, 0, 0, sizeof g_show_frag, g_show_frag};
+    if (vk.CreateShaderModule(V.dev, &m0, 0, &W.vs) != VK_SUCCESS || vk.CreateShaderModule(V.dev, &m1, 0, &W.fs) != VK_SUCCESS) return 0;
+    VkDescriptorSetLayoutBinding b = {0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, 0};
+    VkDescriptorSetLayoutCreateInfo li = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, 0, 0, 1, &b};
+    if (vk.CreateDescriptorSetLayout(V.dev, &li, 0, &W.dsl) != VK_SUCCESS) return 0;
+    VkPushConstantRange pr = {VK_SHADER_STAGE_VERTEX_BIT, 0, 4};
+    VkPipelineLayoutCreateInfo pi = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, 0, 0, 1, &W.dsl, 1, &pr};
+    if (vk.CreatePipelineLayout(V.dev, &pi, 0, &W.pl) != VK_SUCCESS) return 0;
+    VkDescriptorPoolSize ps = {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4};
+    VkDescriptorPoolCreateInfo di = {VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, 0, 0, 4, 1, &ps};
+    if (vk.CreateDescriptorPool(V.dev, &di, 0, &W.dpool) != VK_SUCCESS) return 0;
+    VkSamplerCreateInfo si = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, 0, 0, VK_FILTER_LINEAR, VK_FILTER_LINEAR, VK_SAMPLER_MIPMAP_MODE_NEAREST,
+                              VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, 0, VK_FALSE, 1, VK_FALSE, VK_COMPARE_OP_ALWAYS, 0, 0,
+                              VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK, VK_FALSE};
+    if (vk.CreateSampler(V.dev, &si, 0, &W.samp) != VK_SUCCESS) return 0;
+  }
+  if (W.pipe[0] && W.pipe_fmt == W.fmt) return 1;
+  for (int i = 0; i < 2; i++) if (W.pipe[i]) { vk.DestroyPipeline(V.dev, W.pipe[i], 0); W.pipe[i] = VK_NULL_HANDLE; }   /* (nothing is on its way: screen_drop waited) */
+  for (int i = 0; i < 2; i++) {
+    VkPipelineShaderStageCreateInfo st[2] = {
+      {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, 0, 0, VK_SHADER_STAGE_VERTEX_BIT, W.vs, "main", 0},
+      {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, 0, 0, VK_SHADER_STAGE_FRAGMENT_BIT, W.fs, "main", 0}};
+    VkPipelineVertexInputStateCreateInfo vi = {VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, 0, 0, 0, 0, 0, 0};
+    VkPipelineInputAssemblyStateCreateInfo ia = {VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO, 0, 0, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, VK_FALSE};
+    VkPipelineViewportStateCreateInfo vp = {VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO, 0, 0, 1, 0, 1, 0};
+    VkPipelineRasterizationStateCreateInfo rs = {VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO, 0, 0, VK_FALSE, VK_FALSE, VK_POLYGON_MODE_FILL, VK_CULL_MODE_NONE, VK_FRONT_FACE_COUNTER_CLOCKWISE, VK_FALSE, 0, 0, 0, 1.0f};
+    VkPipelineMultisampleStateCreateInfo ms = {VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO, 0, 0, VK_SAMPLE_COUNT_1_BIT, VK_FALSE, 0, 0, VK_FALSE, VK_FALSE};
+    /* the screen's picture keeps the alpha it was cleared to (1): only the colours are written */
+    VkPipelineColorBlendAttachmentState ba = {i ? VK_TRUE : VK_FALSE, VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_OP_ADD, VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_ONE, VK_BLEND_OP_ADD,
+                                              VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT};
+    VkPipelineColorBlendStateCreateInfo cb = {VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO, 0, 0, VK_FALSE, VK_LOGIC_OP_COPY, 1, &ba, {0, 0, 0, 0}};
+    VkDynamicState dyn[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
+    VkPipelineDynamicStateCreateInfo dy = {VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, 0, 0, 2, dyn};
+    VkPipelineRenderingCreateInfo ri = {VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO, 0, 0, 1, &W.fmt, VK_FORMAT_UNDEFINED, VK_FORMAT_UNDEFINED};
+    VkGraphicsPipelineCreateInfo ci = {VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, &ri, 0, 2, st, &vi, &ia, 0, &vp, &rs, &ms, 0, &cb, &dy, W.pl, VK_NULL_HANDLE, 0, VK_NULL_HANDLE, 0};
+    VkResult r = vk.CreateGraphicsPipelines(V.dev, VK_NULL_HANDLE, 1, &ci, 0, &W.pipe[i]);
+    if (r != VK_SUCCESS) { vlog("the screen: Vulkan refused the pipeline that shows a picture (error %d)", (int)r); W.pipe[i] = VK_NULL_HANDLE; return 0; }
+  }
+  W.pipe_fmt = W.fmt;
+  return 1;
+}
+/* the pictures of the screen, for the window held in W.surf */
+static int screen_make(void) {
+  VkSurfaceCapabilitiesKHR caps;
+  VkResult r = vk.GetPhysicalDeviceSurfaceCapabilitiesKHR(V.pd, W.surf, &caps);
+  if (r != VK_SUCCESS) { vlog("the screen: the window's abilities could not be read (%s, %d)", vk_err(r), (int)r); return 0; }
+  static VkSurfaceFormatKHR sf[128]; uint32_t nsf = 128;
+  r = vk.GetPhysicalDeviceSurfaceFormatsKHR(V.pd, W.surf, &nsf, sf);
+  if (r < 0 || !nsf) { vlog("the screen: the window offers no picture format (%d)", (int)r); return 0; }
+  /* The window's image holds the finished picture as the screen wants it (sRGB numbers): it goes over number by number. A screen
+     that only offers formats with the sRGB conversion gets the picture read through a view that undoes it, which comes to the same. */
+  static const VkFormat pref[] = {VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_R8G8B8A8_SRGB, VK_FORMAT_B8G8R8A8_SRGB};
+  int pick = -1; VkColorSpaceKHR cs = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+  for (int k = 0; k < 4 && pick < 0; k++)
+    for (uint32_t i = 0; i < nsf && pick < 0; i++) if (sf[i].format == pref[k] && sf[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) pick = k;
+  if (pick < 0) { vlog("the screen: none of the window's %u picture formats is RGBA with 8 bits (the first is %d)", nsf, (int)sf[0].format); return 0; }
+  W.fmt = pref[pick]; W.srgb = pick >= 2; W.bgr = pick & 1;
+  uint32_t want = caps.minImageCount + 1 < 3 ? 3 : caps.minImageCount + 1;
+  if (caps.maxImageCount && want > caps.maxImageCount) want = caps.maxImageCount;
+  /* the size asked for, as far as the window allows it (Android stretches pictures of any size over the window; windows of other
+     systems allow their own size only) */
+  VkExtent2D ext = {(uint32_t)W.w, (uint32_t)W.h};
+  if (ext.width < caps.minImageExtent.width) ext.width = caps.minImageExtent.width;
+  if (ext.height < caps.minImageExtent.height) ext.height = caps.minImageExtent.height;
+  if (caps.maxImageExtent.width && ext.width > caps.maxImageExtent.width) ext.width = caps.maxImageExtent.width;
+  if (caps.maxImageExtent.height && ext.height > caps.maxImageExtent.height) ext.height = caps.maxImageExtent.height;
+  VkSurfaceTransformFlagBitsKHR tr = (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR) ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR : caps.currentTransform;
+  VkCompositeAlphaFlagBitsKHR ca = (caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR) ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR :
+                                   (caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR) ? VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR : VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+  W.can_read = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
+  VkSwapchainCreateInfoKHR ci = {VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR, 0, 0, W.surf, want, W.fmt, cs, ext, 1,
+                                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | (W.can_read ? VK_IMAGE_USAGE_TRANSFER_SRC_BIT : 0), VK_SHARING_MODE_EXCLUSIVE, 0, 0, tr, ca, VK_PRESENT_MODE_FIFO_KHR, VK_TRUE, VK_NULL_HANDLE};
+  r = vk.CreateSwapchainKHR(V.dev, &ci, 0, &W.sc);
+  if (r != VK_SUCCESS) { vlog("the screen: no pictures for the window (%s, %d)", vk_err(r), (int)r); W.sc = VK_NULL_HANDLE; return 0; }
+  W.n = 16;
+  r = vk.GetSwapchainImagesKHR(V.dev, W.sc, &W.n, W.img);
+  if (r < 0 || !W.n) { vlog("the screen: the window's pictures could not be listed (%d)", (int)r); W.n = 0; vk.DestroySwapchainKHR(V.dev, W.sc, 0); W.sc = VK_NULL_HANDLE; return 0; }
+  int ok = 1;
+  for (uint32_t i = 0; i < W.n; i++) {
+    VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, 0, 0, W.img[i], VK_IMAGE_VIEW_TYPE_2D, W.fmt,
+                                {VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY}, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1}};
+    if (vk.CreateImageView(V.dev, &vi, 0, &W.view[i]) != VK_SUCCESS) { W.view[i] = VK_NULL_HANDLE; ok = 0; }
+  }
+  VkSemaphoreCreateInfo si = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, 0, 0};
+  for (int i = 0; i < SCREEN_TURNS; i++) {
+    if (vk.CreateSemaphore(V.dev, &si, 0, &W.acq[i]) != VK_SUCCESS) ok = 0;
+    if (vk.CreateSemaphore(V.dev, &si, 0, &W.done[i]) != VK_SUCCESS) ok = 0;
+    W.serial[i] = 0;
+  }
+  W.ext = ext;
+  if (ok) ok = screen_pipes();
+  /* the game's finished picture and the controls, as the two things the small pipelines read */
+  Rb *wr = g_rb_get(g_win_color);
+  if (ok && wr && (!W.set_game || W.sets_srgb != W.srgb)) {
+    if (!W.over.img || W.sets_srgb != W.srgb) {
+      if (W.over.img) img_free(&W.over);
+      W.over_ok = 0;
+      if (!img_new(&W.over, W.srgb ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM, V.w, V.h, 1, 0, 0)) ok = 0;
+    }
+    if (ok && !W.set_game) {
+      VkDescriptorSetLayout two[2] = {W.dsl, W.dsl}; VkDescriptorSet sets[2];
+      VkDescriptorSetAllocateInfo ai = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO, 0, W.dpool, 2, two};
+      if (vk.AllocateDescriptorSets(V.dev, &ai, sets) != VK_SUCCESS) ok = 0; else { W.set_game = sets[0]; W.set_over = sets[1]; }
+    }
+    if (ok) {
+      VkDescriptorImageInfo ii[2] = {{W.samp, W.srgb ? wr->im.view : img_sub(&wr->im, 0, 0, 1), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL}, {W.samp, W.over.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL}};
+      VkWriteDescriptorSet wd[2] = {{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, 0, W.set_game, 0, 0, 1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, &ii[0], 0, 0},
+                                    {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, 0, W.set_over, 0, 0, 1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, &ii[1], 0, 0}};
+      vk.UpdateDescriptorSets(V.dev, 2, wd, 0, 0);
+      W.sets_srgb = W.srgb;
+    }
+  }
+  if (!ok) { vlog("the screen: its pictures could not be prepared"); screen_drop(0); return 0; }
+  if (!(W.said & 1) || W.remade) vlog("the screen: pictures go to it straight from the graphics processor: %u pictures of %ux%u, format %d (%s), the game's picture is %dx%d%s",
+       W.n, ext.width, ext.height, (int)W.fmt, W.srgb ? "with the sRGB conversion, undone when reading" : "number by number", V.w, V.h, W.can_read ? "" : ", cannot be read back");
+  W.said |= 1;
+  return 1;
+}
+int vkr_direct(void) { return V.ok && W.sc != VK_NULL_HANDLE; }
+int vkr_window(void *native, int w, int h) {
+  if (!V.ok) return 0;
+  pthread_mutex_lock(&g_qlock);
+  int ok = 0;
+  if (!native) screen_drop(1);
+  else if (!V.has_swapchain) {
+    if (!(W.said & 2)) vlog("the screen: this Vulkan has no way to show pictures on a window (%s): the finished picture is copied by the main processor", V.has_surface ? "the device lacks VK_KHR_swapchain" : "no window extension");
+    W.said |= 2;
+  } else if (W.native == native && W.sc && W.w == w && W.h == h) ok = 1;
+  else {
+    flush(0);                                              /* (on the drawing thread: nothing of ours is half recorded) */
+    screen_drop(1);
+    W.w = w; W.h = h;
+#ifdef __ANDROID__
+    VkAndroidSurfaceCreateInfoKHR ci = {VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR, 0, 0, (struct ANativeWindow *)native};
+    VkResult r = vk.CreateAndroidSurfaceKHR(V.inst, &ci, 0, &W.surf);
+#else
+    VkHeadlessSurfaceCreateInfoEXT ci = {VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT, 0, 0};
+    VkResult r = vk.CreateHeadlessSurfaceEXT(V.inst, &ci, 0, &W.surf);
+#endif
+    VkBool32 can = VK_FALSE;
+    if (r != VK_SUCCESS) { vlog("the screen: Vulkan did not take the window (%s, %d)", vk_err(r), (int)r); W.surf = VK_NULL_HANDLE; }
+    else if (vk.GetPhysicalDeviceSurfaceSupportKHR(V.pd, V.qfam, W.surf, &can) != VK_SUCCESS || !can) { vlog("the screen: this device's queue cannot show pictures on the window"); screen_drop(1); }
+    else { W.native = native; ok = screen_make(); if (!ok) screen_drop(1); }
+  }
+  pthread_mutex_unlock(&g_qlock);
+  return ok;
+}
+/* 1 shown; 0 this way does not work (any more): the caller gives the window up and copies the picture itself; -1 not this time */
+int vkr_show(const uint8_t *overlay, int changed, uint8_t *readback) {
+  if (!V.ok || !W.sc) return 0;
+  Rb *wr = g_rb_get(g_win_color);
+  if (!wr || !wr->im.img) return 0;
+  pthread_mutex_lock(&g_qlock);
+  int res = 0;
+  if (!W.sc) goto out;
+  pass_end();
+  if (overlay && (changed || !W.over_ok)) { img_upload(&W.over, 0, 0, 0, 0, V.w, V.h, overlay, (size_t)V.w * (size_t)V.h * 4); W.over_ok = 1; }
+  uint32_t turn = W.turn++ % SCREEN_TURNS, idx = 0;
+  if (W.serial[turn]) serial_wait(W.serial[turn], UINT64_MAX);            /* this turn's two semaphores are free again */
+  VkResult r = VK_SUCCESS;
+  for (int attempt = 0; attempt < 2; attempt++) {
+    r = vk.AcquireNextImageKHR(V.dev, W.sc, 2000000000ull, W.acq[turn], VK_NULL_HANDLE, &idx);
+    if (r == VK_SUCCESS || r == VK_SUBOPTIMAL_KHR) break;
+    if (r == VK_TIMEOUT || r == VK_NOT_READY) { if (!(W.said & 4)) vlog("the screen: %s (2 seconds): this picture is not shown", vk_err(r)); W.said |= 4; res = -1; goto out; }
+    vlog("the screen: asking for a picture: %s (%d)%s", vk_err(r), (int)r, attempt ? "" : "; making the screen's pictures again");
+    if (attempt || (r != VK_ERROR_OUT_OF_DATE_KHR && r != VK_ERROR_SURFACE_LOST_KHR)) goto out;
+    flush(0); screen_drop(0); W.remade++;
+    if (!screen_make()) goto out;
+    turn = W.turn++ % SCREEN_TURNS;
+  }
+  if (r == VK_SUBOPTIMAL_KHR && !(W.said & 8)) { vlog("the screen: the window says the pictures fit it less than well (turned or of another size): the system adapts them"); W.said |= 8; }
+  img_layout(&wr->im, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+  if (overlay && W.over_ok) img_layout(&W.over, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+  VkImageSubresourceRange whole = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+  VkImageMemoryBarrier b0 = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, 0, 0, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                             VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, W.img[idx], whole};
+  vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, 0, 0, 0, 0, 0, 1, &b0);
+  VkRenderingAttachmentInfo att = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, 0, W.view[idx], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_RESOLVE_MODE_NONE, VK_NULL_HANDLE, VK_IMAGE_LAYOUT_UNDEFINED,
+                                   VK_ATTACHMENT_LOAD_OP_CLEAR, VK_ATTACHMENT_STORE_OP_STORE, {.color = {.float32 = {0, 0, 0, 1}}}};
+  VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, 0, 0, {{0, 0}, W.ext}, 1, 0, 1, &att, 0, 0};
+  vk.CmdBeginRendering(V.cmd, &ri);
+  VkViewport vp = {0, 0, (float)W.ext.width, (float)W.ext.height, 0, 1}; VkRect2D sc = {{0, 0}, W.ext};
+  vk.CmdSetViewport(V.cmd, 0, 1, &vp); vk.CmdSetScissor(V.cmd, 0, 1, &sc);
+  float flip = 1;                                          /* the window's image has its first row at the bottom, as OpenGL has it */
+  vk.CmdBindPipeline(V.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, W.pipe[0]);
+  vk.CmdBindDescriptorSets(V.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, W.pl, 0, 1, &W.set_game, 0, 0);
+  vk.CmdPushConstants(V.cmd, W.pl, VK_SHADER_STAGE_VERTEX_BIT, 0, 4, &flip);
+  vk.CmdDraw(V.cmd, 3, 1, 0, 0);
+  if (overlay && W.over_ok) {
+    flip = 0;
+    vk.CmdBindPipeline(V.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, W.pipe[1]);
+    vk.CmdBindDescriptorSets(V.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, W.pl, 0, 1, &W.set_over, 0, 0);
+    vk.CmdPushConstants(V.cmd, W.pl, VK_SHADER_STAGE_VERTEX_BIT, 0, 4, &flip);
+    vk.CmdDraw(V.cmd, 3, 1, 0, 0);
+  }
+  vk.CmdEndRendering(V.cmd);
+  uint8_t *rp = 0; size_t rrow = (size_t)W.ext.width * 4;
+  VkImageMemoryBarrier b1 = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, 0, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, 0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+                             VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, W.img[idx], whole};
+  if (readback && W.can_read && W.ext.width == (uint32_t)W.w && W.ext.height == (uint32_t)W.h) {                        /* tests: the picture as it goes to the screen */
+    VkBuffer sb; VkDeviceSize so;
+    rp = stage_get(rrow * W.ext.height, &sb, &so);
+    if (rp) {
+      VkImageMemoryBarrier br = b1; br.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT; br.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+      vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, 0, 0, 0, 1, &br);
+      VkBufferImageCopy c = {so, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0}, {W.ext.width, W.ext.height, 1}};
+      vk.CmdCopyImageToBuffer(V.cmd, W.img[idx], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, sb, 1, &c);
+      b1.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT; b1.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+      vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, 0, 0, 0, 1, &b1);
+    }
+  }
+  if (!rp) vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, 0, 0, 0, 1, &b1);
+  V.sem_wait = W.acq[turn]; V.sem_signal = W.done[turn];
+  W.serial[turn] = flush(rp ? 1 : 0);
+  if (rp) {
+    memcpy(readback, rp, rrow * W.ext.height);
+    if (W.bgr) for (size_t i = 0; i < (size_t)W.ext.width * W.ext.height; i++) { uint8_t t = readback[i * 4]; readback[i * 4] = readback[i * 4 + 2]; readback[i * 4 + 2] = t; }
+  }
+  VkPresentInfoKHR pi = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, 0, 1, &W.done[turn], 1, &W.sc, &idx, 0};
+  r = vk.QueuePresentKHR(V.queue, &pi);
+  if (r == VK_SUCCESS || r == VK_SUBOPTIMAL_KHR) { res = 1; W.shown++; }
+  else if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_ERROR_SURFACE_LOST_KHR) {      /* the next picture gets new ones */
+    vlog("the screen: handing a picture over: %s (%d); making the screen's pictures again", vk_err(r), (int)r);
+    screen_drop(0); W.remade++;
+    res = screen_make() ? -1 : 0;
+  } else vlog("the screen: handing a picture over: %s (%d)", vk_err(r), (int)r);
+out:
+  if (!g_frame_counted) V.frames++;
+  g_frame_counted = 0;
+  pthread_mutex_unlock(&g_qlock);
+  return res;
+}
+int vkr_device_type(unsigned *loader, unsigned *device) {
+  if (!V.ok) return -1;
+  if (loader) *loader = V.loader_api;
+  if (device) *device = V.api;
+  return (int)V.props.deviceType;
+}
+long vkr_stat(int which) {
+  switch (which) {
+    case 0: return V.mem_blocks; case 1: return V.mem_blocks_most; case 2: return V.mem_pieces; case 3: return (long)g_validation_msgs;
+    case 4: return (long)W.shown; case 5: return (long)W.remade;
+    default: return 0;
+  }
 }
 int vkr_device(char *name, int cap, unsigned *vendor) {
   if (!V.ok) return -1;
@@ -1996,8 +2434,11 @@ int vkr_device(char *name, int cap, unsigned *vendor) {
 void vkr_report(const char *when) {
   if (!V.ok) return;
   vlog("REPORT %s: frames %lu, draws %lu, passes %lu, pipelines %lu, programs linked %lu, shaders %lu (missing %lu), command buffers %lu (waited for %lu), uploads %lu (%lu bytes), clears %lu, copies between framebuffers %lu, "
-       "descriptor sets %lu, buffers given new memory %lu, waits for a buffer %lu, BC texture levels unpacked on the processor %lu, things asked for and not done %lu",
-       when, V.frames, V.draws, V.passes, V.pipelines, V.programs, V.shaders, V.shader_misses, V.flushes, V.waits, V.uploads, V.upload_bytes, V.clears, V.blits, V.desc_sets, V.buf_orphans, V.buf_stalls, g_bc_unpacked, g_unsupported);
+       "descriptor sets %lu, buffers given new memory %lu, waits for a buffer %lu, BC texture levels unpacked on the processor %lu, things asked for and not done %lu, "
+       "memory blocks taken from the device %ld (most at once %ld) holding %ld textures and buffers, pictures put on the screen by the graphics processor %lu (screen made again %lu times)%s",
+       when, V.frames, V.draws, V.passes, V.pipelines, V.programs, V.shaders, V.shader_misses, V.flushes, V.waits, V.uploads, V.upload_bytes, V.clears, V.blits, V.desc_sets, V.buf_orphans, V.buf_stalls, g_bc_unpacked, g_unsupported,
+       V.mem_blocks, V.mem_blocks_most, V.mem_pieces, W.shown, W.remade, V.validate ? ", checked by Khronos' validation layer" : "");
+  if (V.validate) vlog("REPORT %s: messages of the validation layer so far: %lu", when, g_validation_msgs);
 }
 static int fmt_ok(VkFormat f, VkFormatFeatureFlags need) { VkFormatProperties fp; vk.GetPhysicalDeviceFormatProperties(V.pd, f, &fp); return (fp.optimalTilingFeatures & need) == need; }
 int vkr_init(void *lib, int width, int height) {
@@ -2009,28 +2450,95 @@ int vkr_init(void *lib, int width, int height) {
   PFN_vkEnumerateInstanceVersion ver = (PFN_vkEnumerateInstanceVersion)vk.GetInstanceProcAddr(0, "vkEnumerateInstanceVersion");
   uint32_t iv = VK_API_VERSION_1_0;
   if (ver) ver(&iv);
+  V.loader_api = iv;
+  { pthread_mutexattr_t ma; pthread_mutexattr_init(&ma); pthread_mutexattr_settype(&ma, PTHREAD_MUTEX_RECURSIVE); pthread_mutex_init(&g_qlock, &ma); pthread_mutexattr_destroy(&ma); }
   if (!vk.CreateInstance || iv < VK_API_VERSION_1_3) { vlog("the Vulkan library is version %u.%u; 1.3 is needed", VK_API_VERSION_MAJOR(iv), VK_API_VERSION_MINOR(iv)); return 0; }
   VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO, 0, "recomp", 1, "recomp vkr", 1, VK_API_VERSION_1_3};
-  VkInstanceCreateInfo ici = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, 0, 0, &app, 0, 0, 0, 0};
+  /* what the library offers beyond the core: a window to show on, and (asked for with RECOMP_VKR_VALIDATE=1) Khronos' checking layer */
+#ifdef __ANDROID__
+  const char *platform_surface = "VK_KHR_android_surface";
+#else
+  const char *platform_surface = "VK_EXT_headless_surface";
+#endif
+  PFN_vkEnumerateInstanceExtensionProperties iext = (PFN_vkEnumerateInstanceExtensionProperties)vk.GetInstanceProcAddr(0, "vkEnumerateInstanceExtensionProperties");
+  PFN_vkEnumerateInstanceLayerProperties ilay = (PFN_vkEnumerateInstanceLayerProperties)vk.GetInstanceProcAddr(0, "vkEnumerateInstanceLayerProperties");
+  static VkExtensionProperties ep[256]; uint32_t nep = 256;
+  if (!iext || iext(0, &nep, ep) < 0) nep = 0;
+  int has_surf = 0, has_plat = 0, has_dbg = 0, has_layer = 0;
+  for (uint32_t i = 0; i < nep; i++) {
+    if (!strcmp(ep[i].extensionName, "VK_KHR_surface")) has_surf = 1;
+    if (!strcmp(ep[i].extensionName, platform_surface)) has_plat = 1;
+    if (!strcmp(ep[i].extensionName, "VK_EXT_debug_utils")) has_dbg = 1;
+  }
+  const char *e_val = getenv("RECOMP_VKR_VALIDATE");
+  const char *layer = "VK_LAYER_KHRONOS_validation";
+  if (e_val && atoi(e_val) > 0 && ilay) {
+    static VkLayerProperties lp[64]; uint32_t nlp = 64;
+    if (ilay(&nlp, lp) < 0) nlp = 0;
+    for (uint32_t i = 0; i < nlp; i++) if (!strcmp(lp[i].layerName, layer)) has_layer = 1;
+    if (has_layer) {                                       /* the layer brings VK_EXT_debug_utils with it */
+      uint32_t n2 = 0; if (iext && iext(layer, &n2, 0) >= 0 && n2) has_dbg = 1;
+    } else vlog("RECOMP_VKR_VALIDATE: this machine has no %s", layer);
+  }
+  const char *iexts[4]; uint32_t niext = 0;
+  V.has_surface = has_surf && has_plat;
+  if (V.has_surface) { iexts[niext++] = "VK_KHR_surface"; iexts[niext++] = platform_surface; }
+  V.validate = has_layer && has_dbg;
+  if (V.validate) iexts[niext++] = "VK_EXT_debug_utils";
+  VkInstanceCreateInfo ici = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, 0, 0, &app, V.validate ? 1u : 0u, &layer, niext, iexts};
   VkResult r = vk.CreateInstance(&ici, 0, &V.inst);
+  if (r != VK_SUCCESS && niext) {                          /* without the extras rather than not at all */
+    vlog("vkCreateInstance with %u extensions: error %d; trying without", niext, (int)r);
+    V.has_surface = V.validate = 0;
+    VkInstanceCreateInfo plain = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, 0, 0, &app, 0, 0, 0, 0};
+    r = vk.CreateInstance(&plain, 0, &V.inst);
+  }
   if (r != VK_SUCCESS) { vlog("vkCreateInstance: error %d", (int)r); return 0; }
 #define X(n) vk.n = (PFN_vk##n)vk.GetInstanceProcAddr(V.inst, "vk" #n); if (!vk.n) { vlog("Vulkan function vk" #n " is missing"); return 0; }
   VKR_INSTANCE_FUNCS(X)
 #undef X
   vk.GetDeviceProcAddr = (PFN_vkGetDeviceProcAddr)vk.GetInstanceProcAddr(V.inst, "vkGetDeviceProcAddr");
+#define X(n) vk.n = (PFN_vk##n)vk.GetInstanceProcAddr(V.inst, "vk" #n);
+  VKR_OPT_INSTANCE_FUNCS(X)
+#undef X
+#ifdef __ANDROID__
+  vk.CreateAndroidSurfaceKHR = (PFN_vkCreateAndroidSurfaceKHR)vk.GetInstanceProcAddr(V.inst, "vkCreateAndroidSurfaceKHR");
+  if (!vk.CreateAndroidSurfaceKHR) V.has_surface = 0;
+#else
+  vk.CreateHeadlessSurfaceEXT = (PFN_vkCreateHeadlessSurfaceEXT)vk.GetInstanceProcAddr(V.inst, "vkCreateHeadlessSurfaceEXT");
+  if (!vk.CreateHeadlessSurfaceEXT) V.has_surface = 0;
+#endif
+  if (V.validate && vk.CreateDebugUtilsMessengerEXT) {
+    VkDebugUtilsMessengerCreateInfoEXT mi = {VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT, 0, 0,
+      VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
+      VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT, validation_said, 0};
+    VkDebugUtilsMessengerEXT m;
+    if (vk.CreateDebugUtilsMessengerEXT(V.inst, &mi, 0, &m) != VK_SUCCESS) V.validate = 0;
+  } else V.validate = 0;
+  /* The device: a graphics processor before anything that draws on the main processor. RECOMP_VKR_DEVICE=<part of a name> picks by name. */
   VkPhysicalDevice pds[8]; uint32_t npd = 8;
   vk.EnumeratePhysicalDevices(V.inst, &npd, pds);
   VkPhysicalDeviceVulkan13Features f13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
   VkPhysicalDeviceFeatures2 f2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f13};
-  for (uint32_t i = 0; i < npd && !V.pd; i++) {
-    vk.GetPhysicalDeviceProperties(pds[i], &V.props);
-    if (V.props.apiVersion < VK_API_VERSION_1_3) { vlog("device %s offers Vulkan %u.%u: not used", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion)); continue; }
+  const char *e_dev = getenv("RECOMP_VKR_DEVICE");
+  int best = -1;
+  for (uint32_t i = 0; i < npd; i++) {
+    VkPhysicalDeviceProperties pr;
+    vk.GetPhysicalDeviceProperties(pds[i], &pr);
+    static const char *const kinds[] = {"other", "graphics processor (integrated)", "graphics processor (separate)", "virtual", "main processor (software)"};
+    const char *kind = pr.deviceType <= 4 ? kinds[pr.deviceType] : "?";
+    if (pr.apiVersion < VK_API_VERSION_1_3) { vlog("device %s (%s) offers Vulkan %u.%u: not used", pr.deviceName, kind, VK_API_VERSION_MAJOR(pr.apiVersion), VK_API_VERSION_MINOR(pr.apiVersion)); continue; }
+    f13.dynamicRendering = 0;
     vk.GetPhysicalDeviceFeatures2(pds[i], &f2);
-    if (!f13.dynamicRendering) continue;
-    V.pd = pds[i];
+    if (!f13.dynamicRendering) { vlog("device %s (%s) has no dynamic rendering: not used", pr.deviceName, kind); continue; }
+    int score = pr.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 4 : pr.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 3 : pr.deviceType == VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU ? 2 :
+                pr.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU ? 0 : 1;
+    if (e_dev && e_dev[0] && strstr(pr.deviceName, e_dev)) score += 10;
+    if (npd > 1) vlog("device %u of %u: %s (%s), Vulkan %u.%u.%u", i + 1, npd, pr.deviceName, kind, VK_API_VERSION_MAJOR(pr.apiVersion), VK_API_VERSION_MINOR(pr.apiVersion), VK_API_VERSION_PATCH(pr.apiVersion));
+    if (score > best) { best = score; V.pd = pds[i]; V.props = pr; V.feats = f2.features; }
   }
   if (!V.pd) { vlog("no device with Vulkan 1.3"); return 0; }
-  V.api = V.props.apiVersion; V.feats = f2.features;
+  V.api = V.props.apiVersion;
   vk.GetPhysicalDeviceMemoryProperties(V.pd, &V.mem);
   VkQueueFamilyProperties qf[16]; uint32_t nq = 16;
   vk.GetPhysicalDeviceQueueFamilyProperties(V.pd, &nq, qf);
@@ -2039,16 +2547,26 @@ int vkr_init(void *lib, int width, int height) {
   if (V.qfam == UINT32_MAX) { vlog("no graphics queue"); return 0; }
   float prio = 1;
   VkDeviceQueueCreateInfo qci = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, 0, 0, V.qfam, 1, &prio};
-  VkPhysicalDeviceFeatures want = {0};
-  want.textureCompressionBC = V.feats.textureCompressionBC; want.samplerAnisotropy = V.feats.samplerAnisotropy; want.depthClamp = V.feats.depthClamp; want.depthBiasClamp = V.feats.depthBiasClamp;
-  want.independentBlend = V.feats.independentBlend;
+  /* every optional ability the device has is turned on (the game's shaders may use any of them), except the one that only slows it down */
+  VkPhysicalDeviceFeatures want = V.feats;
+  want.robustBufferAccess = VK_FALSE;
   VkPhysicalDeviceVulkan13Features w13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES}; w13.dynamicRendering = VK_TRUE;
-  VkDeviceCreateInfo dci = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &w13, 0, 1, &qci, 0, 0, 0, 0, &want};
+  static VkExtensionProperties dep[512]; uint32_t ndep = 512;
+  if (vk.EnumerateDeviceExtensionProperties(V.pd, 0, &ndep, dep) < 0) ndep = 0;
+  V.has_swapchain = 0;
+  for (uint32_t i = 0; i < ndep; i++) if (!strcmp(dep[i].extensionName, "VK_KHR_swapchain")) V.has_swapchain = V.has_surface;
+  const char *dext = "VK_KHR_swapchain";
+  VkDeviceCreateInfo dci = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &w13, 0, 1, &qci, 0, 0, V.has_swapchain ? 1u : 0u, &dext, &want};
   r = vk.CreateDevice(V.pd, &dci, 0, &V.dev);
   if (r != VK_SUCCESS) { vlog("vkCreateDevice: error %d", (int)r); return 0; }
 #define X(n) vk.n = (PFN_vk##n)vk.GetDeviceProcAddr(V.dev, "vk" #n); if (!vk.n) { vlog("Vulkan function vk" #n " is missing"); return 0; }
   VKR_DEVICE_FUNCS(X)
 #undef X
+#define X(n) vk.n = (PFN_vk##n)vk.GetDeviceProcAddr(V.dev, "vk" #n);
+  VKR_OPT_DEVICE_FUNCS(X)
+#undef X
+  if (!vk.CreateSwapchainKHR || !vk.AcquireNextImageKHR || !vk.QueuePresentKHR || !vk.GetSwapchainImagesKHR || !vk.DestroySwapchainKHR || !vk.DestroySurfaceKHR ||
+      !vk.GetPhysicalDeviceSurfaceSupportKHR || !vk.GetPhysicalDeviceSurfaceCapabilitiesKHR || !vk.GetPhysicalDeviceSurfaceFormatsKHR) V.has_swapchain = 0;
   vk.GetDeviceQueue(V.dev, V.qfam, 0, &V.queue);
   VkCommandPoolCreateInfo pci = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, 0, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, V.qfam};
   CHECK(vk.CreateCommandPool(V.dev, &pci, 0, &V.pool));
@@ -2109,8 +2627,9 @@ int vkr_init(void *lib, int width, int height) {
   /* the window starts black */
   if (pass_begin()) { S.clear[3] = 1; gl_Clear(0x4000 | 0x100 | 0x400); S.clear[3] = 0; }
   snprintf(g_renderer, sizeof g_renderer, "recomp Vulkan renderer (%s)", V.props.deviceName);
-  vlog("renderer written on Vulkan: device \"%s\", Vulkan %u.%u.%u, window %dx%d, BC textures %s, depth+stencil format %d, no OpenGL library in use",
-       V.props.deviceName, VK_API_VERSION_MAJOR(V.api), VK_API_VERSION_MINOR(V.api), VK_API_VERSION_PATCH(V.api), width, height, g_has_bc ? "yes" : "NO", (int)g_d24s8);
+  static const char *const kinds[] = {"other", "a graphics processor (integrated)", "a graphics processor (separate)", "a virtual graphics processor", "the main processor: software, no graphics processor"};
+  vlog("renderer written on Vulkan: device \"%s\" (%s; vendor 0x%04X, driver version 0x%X), Vulkan %u.%u.%u, window %dx%d, BC textures %s, depth+stencil format %d, at most %u memory blocks, no OpenGL library in use",
+       V.props.deviceName, V.props.deviceType <= 4 ? kinds[V.props.deviceType] : "?", V.props.vendorID, V.props.driverVersion, VK_API_VERSION_MAJOR(V.api), VK_API_VERSION_MINOR(V.api), VK_API_VERSION_PATCH(V.api), width, height, g_has_bc ? "yes" : "NO", (int)g_d24s8, V.props.limits.maxMemoryAllocationCount);
   return 1;
 }
 #endif

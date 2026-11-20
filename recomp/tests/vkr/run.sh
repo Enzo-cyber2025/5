@@ -14,10 +14,21 @@ ${CC:-cc} -O1 -g -Wall -Wextra -Wno-unused-function -Wno-missing-field-initializ
 grep -c "warning" "$W/build.err" | sed 's/^/compiler warnings: /'
 LIB="${VULKAN_LIB:-libvulkan.so.1}"
 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" "$W/last.ppm" > "$W/out.txt" 2>&1; rc=$?
-grep -E "^\[vkr\] (renderer|REPORT|NOT DONE|SHADER|Vulkan)|^WRONG|^RESULT|^no function" "$W/out.txt" | cut -c1-600
+grep -E "^\[vkr\] (renderer|REPORT|NOT DONE|SHADER|Vulkan|the screen|device|VALIDATION|RECOMP_VKR)|^WRONG|^RESULT|^no function|^memory:|^the screen|^device type" "$W/out.txt" | cut -c1-900
 [ $rc = 0 ] || [ $rc = 1 ] || [ $rc = 3 ] || echo "RESULT vkr test: the test program stopped with status $rc"
 # once more as on a device whose Vulkan cannot sample BC (S3TC) textures: the renderer unpacks them itself
 RECOMP_VKR_NO_BC=1 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-nobc.txt" 2>&1; rc2=$?
 grep -E "^WRONG|^RESULT" "$W/out-nobc.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, without BC textures:/' | cut -c1-300
+# and once more under Khronos' checking layer, where the machine has it (VKR_VALIDATE=1): it reads every Vulkan call the renderer
+# makes and says where one breaks the rules, also rules that a software device does not mind and a phone's driver may
+if [ "${VKR_VALIDATE:-0}" = 1 ]; then
+  RECOMP_VKR_VALIDATE=1 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-val.txt" 2>&1; rc3=$?
+  if grep -q "checked by Khronos' validation layer" "$W/out-val.txt"; then
+    echo "--- under the validation layer: kinds of messages $(grep -c '^\[vkr\] VALIDATION' "$W/out-val.txt"), messages in all $(sed -n 's/.*validation messages: \([0-9]*\).*/\1/p' "$W/out-val.txt" | tail -1)"
+    grep -E '^\[vkr\] VALIDATION' "$W/out-val.txt" | head -40 | cut -c1-760
+    grep -E "^WRONG|^RESULT" "$W/out-val.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, under the validation layer:/' | cut -c1-300
+    echo "RESULT vkr validation: $(grep -c '^\[vkr\] VALIDATION' "$W/out-val.txt") kinds of messages (status $rc3)"
+  else echo "RESULT vkr validation: NOT RUN (no validation layer on this machine)"; grep -E 'RECOMP_VKR_VALIDATE' "$W/out-val.txt" | head -2; fi
+fi
 [ $rc != 0 ] && exit $rc
 exit $rc2
