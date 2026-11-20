@@ -5,10 +5,12 @@
 #     "# session" line) are carried out with Android's own input tool, as a finger would:
 #       tap X Y | hold X Y MS (in the background, so holds can overlap) | swipe X1 Y1 X2 Y2 MS |
 #       text words | key ANDROID_KEY | pad ANDROID_KEY | padstate B LX LY RX RY LT RT | wait SECONDS | shot | restart | wipe | quit
+#       waitlog SECONDS WORDS: waits until the app's Android log has a line with WORDS, SECONDS at most
 #   - the device's screen (one JPEG) and a status text are published.
 # Only screenshots and text leave the runner.
 # usage: demo_android.sh <apk> <game data dir, or - > <minutes> <report dir>
-#   "-": the device gets no game data folder at all; the data must be inside the package.
+#   "-": the device gets no game data folder at all; the data must be inside the package, or the package fetches it
+#        by itself (the small package; then FETCH_LIST names the list of pieces and the report gets fetch-proof.txt).
 set -uo pipefail
 APK="$(realpath "$1")"; DATA="$2"; MINUTES="$3"; OUT="$4"; PKG=dev.recomp.ets2
 [ "$DATA" = "-" ] || DATA="$(realpath "$DATA")"
@@ -64,6 +66,7 @@ printf '%s\n' "LIBGL_ALWAYS_SOFTWARE=1" "MESA_DEBUG=1" "RECOMP_VK_LOG=${RECOMP_V
 adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1; A chmod 644 /data/local/tmp/ets2-env.txt
 adb shell "echo '0 0 0 0 0 0 0' > /data/local/tmp/ets2-pad.txt; chmod 644 /data/local/tmp/ets2-pad.txt" < /dev/null > /dev/null 2>&1
 adb logcat -c
+( adb logcat -v time -s RECOMP:I 2> /dev/null < /dev/null | sed -u 's/^\([0-9-]* [0-9:.]*\).*RECOMP *: /\1 /' > "$W/app-logcat.txt" ) &      # everything the app itself says, kept from the start
 # The install, as a person does it with a computer: adb install. Everything it and Android's package manager say is kept.
 t0=$(date +%s)
 timeout 3000 adb install -r "$APK" > "$OUT/install.txt" 2>&1; rc=$?
@@ -144,6 +147,9 @@ save_crash() {
       pad) adb shell input gamepad keyevent "$2" < /dev/null ;;
       padstate) shift; adb shell "echo '$*' > /data/local/tmp/ets2-pad.txt; chmod 644 /data/local/tmp/ets2-pad.txt" < /dev/null ;;   # with env RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt: BUTTONS(hex) LX LY RX RY LT RT      # a controller button (Android key code: 96 A, 97 B, 99 X, 100 Y, 108 Start)
       wait) sleep "$2" ;;
+      waitlog) lim="$2"; shift 2; t_w=$(date +%s)
+           while ! grep -qF -- "$*" "$W/app-logcat.txt" 2> /dev/null && [ $(( $(date +%s) - t_w )) -lt "$lim" ]; do sleep 2; done
+           echo "second $(( $(date +%s) - start )): waited $(( $(date +%s) - t_w )) s for '$*': $(grep -qF -- "$*" "$W/app-logcat.txt" 2> /dev/null && echo seen || echo 'NOT seen')" >> "$W/input.log" ;;
       env) shift; n="${1%%=*}"; grep -v "^$n=" "$W/ets2-env.txt" > "$W/ets2-env.new"; echo "$*" >> "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
       unenv) grep -v "^$2=" "$W/ets2-env.txt" > "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
@@ -177,6 +183,7 @@ PY
     echo "game data: $(grep -m1 -E '^\[app\] game data' "$W/recomp.log" 2>/dev/null || echo 'no line about data inside the package in the log yet')"
     echo "--- last input commands"
     tail -n 8 "$W/input.log"
+    if grep -q "RECOMP_FETCH" "$W/app-logcat.txt" 2> /dev/null; then echo "--- the app fetching its data (last lines)"; grep "RECOMP_FETCH" "$W/app-logcat.txt" | tail -n 5 | cut -c1-260; fi
     echo "--- app (logcat)"
     adb logcat -d -s RECOMP:I 2>/dev/null | sed 's/^.*RECOMP *: //' | tail -n 8 | cut -c1-200
     echo "--- OpenGL"
@@ -270,6 +277,44 @@ kill "$EXEC" 2>/dev/null
   echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
 } >> "$LOG" 2>&1
 applog > "$W/recomp.full.log" 2>/dev/null
+# The small package: the data files the app fetched by itself, as they are on the device, against the list of pieces
+# (SHA-256 of each piece, computed on the device) and against the SHA-256 of the whole files of the installer.
+if [ -n "${FETCH_LIST:-}" ] && [ -s "${FETCH_LIST:-}" ]; then
+  {
+    echo "the small package on Android: the game's data, fetched by the app itself (android/game/fetch_files.c, java.net through JNI)"
+    echo "what the device had before: no game data folder; the package holds none ($(unzip -Z1 "$APK" 2> /dev/null | grep -c '^assets/game/') entries under assets/game)"
+    echo "--- the app's own lines"
+    grep -E "RECOMP_(NODATA|FETCH (start|result|no room|piece)|ROOT)" "$W/app-logcat.txt" | head -60 | cut -c1-330
+    echo "--- progress lines: $(grep -c 'RECOMP_FETCH .* MB' "$W/app-logcat.txt"); first, some, last"
+    grep -E "RECOMP_FETCH .* of [0-9]* MB" "$W/app-logcat.txt" | awk '{l[NR] = $0} END {s = int(NR / 8) + 1; for (i = 1; i <= NR; i += s) print l[i]; if ((NR - 1) % s) print l[NR]}' | cut -c1-260
+    echo "--- times the app was started in this session: $(grep -c 'RECOMP_HOST' "$W/app-logcat.txt"); times a fetch was started: $(grep -c 'RECOMP_FETCH start' "$W/app-logcat.txt")"
+    DD="/data/data/$PKG/files/data"
+    echo "--- the folder on the device ($DD)"
+    adb shell "ls -l $DD" < /dev/null 2>&1 | tr -d '\r' | awk 'NR > 1 {print "  " $NF ": " $5 " bytes"}'
+    echo "--- every piece, read on the device from the finished files (dd | sha256sum there), against the list"
+    np=0; okp=0; prev=""; off=0
+    while read -r sha size asset file; do
+      [ "$file" = "$prev" ] || off=0
+      prev="$file"; np=$((np + 1))
+      # pieces start at whole MiB (they are 1 GiB each); only the last piece of a file is not a whole number of MiB long, and it ends where the file ends
+      got="$(adb shell "dd if=$DD/$file bs=1048576 skip=$((off / 1048576)) count=$(( (size + 1048575) / 1048576 )) 2> /dev/null | sha256sum" < /dev/null 2> /dev/null | tr -d '\r' | cut -d' ' -f1)"
+      [ $((off % 1048576)) = 0 ] || got="piece does not start at a whole MiB"
+      if [ "$got" = "$sha" ]; then okp=$((okp + 1)); echo "  $asset | $size bytes at byte $off of $file | identical | $got"; else echo "  $asset | $size bytes at byte $off of $file | DIFFERENT: ${got:-not readable}"; fi
+      off=$((off + size))
+    done < "$FETCH_LIST"
+    echo "--- whole files on the device against the SHA-256 measured from the publisher's installer (data-sha256.txt)"
+    nf=0; okf=0
+    for file in $(awk '{print $4}' "$FETCH_LIST" | sort -u); do
+      nf=$((nf + 1)); want="$(awk -v f="$file" '$3 == f {print $1}' "$OUT/data-sha256.txt" 2> /dev/null)"
+      got="$(adb shell "sha256sum $DD/$file" < /dev/null 2> /dev/null | tr -d '\r' | cut -d' ' -f1)"
+      if [ -n "$want" ] && [ "$got" = "$want" ]; then okf=$((okf + 1)); echo "  $file | identical | $got"; else echo "  $file | DIFFERENT: on the device ${got:-not readable}, the installer's ${want:-not known}"; fi
+    done
+    echo "left in the folder that is not a finished file: $(adb shell "ls $DD" < /dev/null 2> /dev/null | tr -d '\r' | grep -E '\.(part|state)$' | tr '\n' ' ')"
+    echo "space the app's files take on the device: $(adb shell "du -sm /data/data/$PKG/files" < /dev/null 2> /dev/null | tr -d '\r' | cut -f1) MiB"
+    echo "RESULT fetch on Android: $okp of $np pieces and $okf of $nf files byte for byte the installer's"
+  } > "$OUT/fetch-proof.txt" 2>&1
+  tail -n 1 "$OUT/fetch-proof.txt" >> "$LOG"
+fi
 python3 "$(dirname "$0")/nojit_maps.py" "$W/maps.txt" > "$OUT/nojit-runtime.txt" 2>&1 || true
 # Byte for byte, as the game reads: with RECOMP_HASH_DATA=1 the app reads every data file through the function the
 # game's reads go through and logs its SHA-256 (runtime/win32_ext8.c). Compared here with the files of the installer.

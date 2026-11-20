@@ -162,8 +162,8 @@ def build(a):
             if i.is_dir() or i.filename.startswith("META-INF/"):
                 continue
             entries.append(Entry(i.filename, 8 if i.compress_type == zipfile.ZIP_DEFLATED else 0, 4, data=z.read(i)))
-    files = data_files(a.data)
-    if not any(n.lower() == "base.scs" for n, _ in files):
+    files = [] if a.data == "-" else data_files(a.data)          # "-": no data files (the small package, which fetches its data by itself)
+    if a.data != "-" and not any(n.lower() == "base.scs" for n, _ in files):
         sys.exit("no base.scs in %s" % a.data)
     if a.piece < ALIGN_DATA or a.piece % ALIGN_DATA or a.piece >= M32:
         sys.exit("--piece must be a multiple of %d below 4 GiB" % ALIGN_DATA)

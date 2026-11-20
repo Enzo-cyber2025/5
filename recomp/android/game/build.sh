@@ -61,9 +61,10 @@ LIBOBJS="$(libs_link_objects "$W" "$CF")"
 echo "recompiled libraries linked in: $(echo "$LIBOBJS" | grep -c 'table_')" | tee -a "$LOG"
 # -DRT_WRAP_EXEC with --wrap: every mmap, mmap64 and mprotect call of this library goes through the check in
 # rt.c that refuses and counts requests for executable memory.
-$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -DPE_PATH="\"$BLOB\"" -DRT_WRAP_EXEC -Wl,--wrap=mmap -Wl,--wrap=mmap64 -Wl,--wrap=mprotect $LIBOBJS \
+python3 "$HERE/data_list.py" "$HERE/data_list.txt" "$W/data_list.h" 2>&1 | tee -a "$LOG"      # the pieces the app fetches when the package has no data inside
+$CC -shared -O1 $CF -I "$RT" -I "$L" -I "$HERE" -I "$W" -I "$TOP/recomp/data" -DPE_PATH="\"$BLOB\"" -DRT_WRAP_EXEC -Wl,--wrap=mmap -Wl,--wrap=mmap64 -Wl,--wrap=mprotect $LIBOBJS \
   "$L"/*.o "$L"/table.c "$RT"/rt.c "$RT"/rt_diag.c "$RT"/win32.c "$RT"/win32_ext*.c "$RT"/gl_host.c "$RT"/gl_thunks.c "$RT"/vk_bridge.c \
-  "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c \
+  "$RT"/win32_recomp.c "$RT"/blob.S "$HERE"/main.c "$HERE"/fetch_files.c "$TOP"/recomp/data/http_jni.c \
   -Wl,-u,ANativeActivity_onCreate -Wl,-z,max-page-size=16384 -landroid -llog -lm -ldl \
   -o "$W/lib/arm64-v8a/libets2.so" > "$W/link.err" 2>&1
 rc=$?
@@ -117,8 +118,8 @@ else
   echo "signing key: the one kept from earlier builds" | tee -a "$LOG"
 fi
 # Two results:
-#  - <out>.apk: the package WITHOUT the game data, signed the usual way. It only serves to check the build; started
-#    on a phone it says that it has no data.
+#  - <out>.apk: the package WITHOUT the game data, signed the usual way (66 MB). Started on a phone it offers to fetch
+#    the data by itself (fetch_files.c, data_list.txt) and then plays: this is the small package that is published.
 #  - next to it, what recomp/android/game/embed_data.py needs to make the package WITH the data inside
 #    (ets2-nodata-unsigned.apk and the signing key and certificate as PEM files). That package is larger than
 #    4 GiB, which zipalign and apksigner refuse, so embed_data.py writes and signs it (JAR signature) itself.

@@ -8,10 +8,14 @@
  *  - Touch screen: in MENU mode a touch moves the game's pointer there and clicks; in DRIVE
  *    mode on-screen buttons hold the game's keys (steer, throttle, brake...) and a drag on
  *    free screen moves the view. A keyboard or controller connected to the device works too.
- *  - The game's own data files (the .scs archives of the official demo, 6.2 GB) are inside the
- *    package, stored without compression (assets/game/...). They are not unpacked: the game
- *    reads them where they are, inside the installed package (runtime/win32_ext8.c). The app
- *    has no network code and asks for no permission.
+ *  - The game's own data files (the .scs archives of the official demo, 6.2 GB). Two kinds of
+ *    package are built from this same code:
+ *      the large one carries them inside, stored without compression (assets/game/...). They are
+ *        not unpacked: the game reads them where they are (runtime/win32_ext8.c);
+ *      the small one carries none. On its first start the app fetches them itself from a release
+ *        of this project on GitHub (fetch_files.c; the network is java.net reached through JNI,
+ *        ../../data/http_jni.c), checks every piece against its SHA-256 and goes on where it
+ *        stopped when it is closed or the network goes away. After that it uses no network.
  */
 #include <android/input.h>
 #include <android/keycodes.h>
@@ -30,11 +34,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
 #include "rt_host.h"
 #include "font.h"
 #include "win32_ext.h"
+#include "fetch_files.h"
+#include "http_jni.h"
+#include "data_list.h"                       /* g_data_list: the pieces of the data files, with their SHA-256 */
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "RECOMP", __VA_ARGS__)
 extern const unsigned char pe_blob[], pe_blob_end[];
@@ -387,11 +395,12 @@ static int find_data(void) {
       return 1;
     }
   }
-  char a[600];
+  char a[600], b[600];
+  snprintf(b, sizeof b, "%s/data", g_int);
   snprintf(a, sizeof a, "%s/game", g_ext);
-  const char *places[] = {a, "/data/local/tmp/ets2demo", 0};      /* the app's own folder, and one that test machines use */
+  const char *places[] = {b, a, "/data/local/tmp/ets2demo", 0};   /* what the app fetched itself (only when every file is whole), a folder copied by hand, and one that test machines use */
   for (int i = 0; places[i]; i++)
-    if (readable(places[i], "base.scs")) { snprintf(g_data, sizeof g_data, "%s", places[i]); return 1; }
+    if (readable(places[i], "base.scs") && (i != 0 || fetch_complete(g_data_list, G_DATA_LIST_N, b))) { snprintf(g_data, sizeof g_data, "%s", places[i]); return 1; }
   return 0;
 }
 /* Drive C: of the game lives in <internal files>/root/c. C:\game holds links to the data files and the
@@ -508,6 +517,8 @@ static void *worker(void *arg) {
   if (rt_diag_install) rt_diag_install();
   fprintf(stderr, "[app] frame %dx%d, window %dx%d, data %s\n", g_fw, g_fh, g_ww, g_wh, g_data);
   if (g_embedded) fprintf(stderr, "[app] game data: %d files, %llu bytes, read inside the package; nothing unpacked, nothing downloaded\n", g_embedded, (unsigned long long)g_embedded_bytes);
+  else fprintf(stderr, "[app] game data: not inside the package; read from %s (%llu bytes of the %llu the app fetches by itself are there)\n", g_data,
+               (unsigned long long)fetch_have(g_data_list, G_DATA_LIST_N, g_data), (unsigned long long)fetch_total(g_data_list, G_DATA_LIST_N));
   int code = rt_run(pe_blob, (size_t)(pe_blob_end - pe_blob), out, 0, "eurotrucks2.exe");
   fprintf(stderr, "[app] the game ended with code %d\n", code);
   LOGI("RECOMP_EXIT %d", code);
@@ -515,20 +526,173 @@ static void *worker(void *arg) {
   ANativeActivity_finish(g_act);
   return 0;
 }
-/* ---------- no game data ----------
- * Only a package built without the data gets here. The app has no network code and no network permission. */
-static void nodata_screen(void) {
-  snprintf(g_msg, sizeof g_msg,
-    "ETS 2 Demo R\n"
-    "Euro Truck Simulator 2 (demo 1.40.4.8) para ARM64\n\n"
-    "ESTE PACOTE FOI MONTADO SEM OS DADOS DO JOGO.\n\n"
-    "O pacote completo traz os dados dentro do proprio APK\n"
-    "(assets/game). Este aqui nao traz e o app nao baixa nada.\n\n"
-    "Pacote: %.200s\n\n"
-    "Para testar mesmo assim: copie os arquivos do jogo (base.scs\n"
-    "e os outros) para Android/data/dev.recomp.ets2/files/game\n"
-    "e toque na tela.", g_apk[0] ? g_apk : "(caminho desconhecido)");
+/* ---------- the game's data: fetched by the app itself ----------
+ * Only a package built without the data gets here. The data files of the official demo are files of a release of this
+ * project (pieces of at most 1 GiB: data_list.h). fetch_files.c writes them into <internal files>/data, piece by piece,
+ * each checked against its SHA-256; closing the app or losing the network costs nothing that was already checked. */
+#define DATA_BASE "https://github.com/Enzo-cyber2025/5/releases/download/ets2-demo-data-1.40.4.8/"
+static void start_game(void);
+static void fetch_begin(void);
+static HttpJni g_http;
+static char g_http_asset[160];
+static uint64_t g_http_conn, g_http_fail, g_http_bytes;
+static volatile int g_fetch;                  /* 0 offer on screen, 1 running, 2 stopped or failed, 3 done */
+static volatile int g_fetch_stop, g_fetch_checking;
+static volatile uint64_t g_fetch_done, g_fetch_total;
+static char g_fetch_file[48], g_fetch_err[400];
+static double g_fetch_speed;                  /* bytes per second, smoothed */
+
+static void data_dir(char *p, size_t n) { snprintf(p, n, "%s/data", g_int); }
+static double free_bytes(const char *dir) {
+  struct statvfs v;
+  if (statvfs(dir, &v)) return -1;
+  return (double)v.f_bavail * (double)v.f_frsize;
+}
+/* bytes still to be written to the device, and some air */
+static double fetch_need(const char *dir) {
+  return (double)(fetch_total(g_data_list, G_DATA_LIST_N) - fetch_have(g_data_list, G_DATA_LIST_N, dir)) + 300e6;
+}
+static pthread_mutex_t g_fetch_draw = PTHREAD_MUTEX_INITIALIZER;     /* the fetch task and the main thread both draw this screen */
+static void fetch_screen(void) {
+  char dir[700], bar[44];
+  data_dir(dir, sizeof dir);
+  pthread_mutex_lock(&g_fetch_draw);
+  int st = g_fetch;
+  if (st == 1) {
+    uint64_t done = g_fetch_done, total = g_fetch_total ? g_fetch_total : 1;
+    int pct = (int)(done * 100 / total), fill = (int)(done * 40 / total);
+    for (int i = 0; i < 40; i++) bar[i] = i < fill ? '#' : '.';
+    bar[40] = 0;
+    char rate[96] = "calculando...";
+    if (g_http.waiting > 0) snprintf(rate, sizeof rate, "sem rede; nova tentativa em %d s", g_http.waiting);
+    else if (g_fetch_checking) snprintf(rate, sizeof rate, "conferindo o que ja estava no aparelho...");
+    else if (g_fetch_speed > 1000) {
+      double left = (double)(total - done) / g_fetch_speed / 60.0;
+      snprintf(rate, sizeof rate, "%.1f MB/s  -  faltam uns %d min", g_fetch_speed / 1e6, (int)(left + 1));
+    }
+    snprintf(g_msg, sizeof g_msg,
+      "ETS 2 Demo R  -  baixando os dados do jogo\n\n"
+      "Origem: github.com/Enzo-cyber2025/5 (demo oficial 1.40.4.8)\n"
+      "Arquivo: %s\n\n"
+      "[%s] %d%%\n"
+      "%llu de %llu MB\n"
+      "%s\n\n"
+      "Cada trecho e conferido (SHA-256) antes do proximo.\n"
+      "Deixe o app aberto na tela, no Wi-Fi e na tomada.\n"
+      "Se fechar o app ou a rede cair: ao abrir de novo\n"
+      "ele continua sozinho de onde parou.",
+      g_fetch_file, bar, pct, (unsigned long long)(done / 1000000), (unsigned long long)(total / 1000000), rate);
+  } else {
+    double fr = free_bytes(dir), need = fetch_need(dir);
+    char space[160], tail[500];
+    if (fr < 0) snprintf(space, sizeof space, "Precisa de %.1f GB livres.", need / 1e9);
+    else snprintf(space, sizeof space, "Espaco livre: %.1f GB (precisa de %.1f GB).", fr / 1e9, need / 1e9);
+    if (st == 2) snprintf(tail, sizeof tail, "PAROU: %.300s\n\nTOQUE NA TELA PARA CONTINUAR DE ONDE PAROU", g_fetch_err);
+    else if (fr >= 0 && fr < need) snprintf(tail, sizeof tail, "FALTA ESPACO: libere %.1f GB e toque na tela.", (need - fr) / 1e9);
+    else snprintf(tail, sizeof tail, "TOQUE NA TELA PARA BAIXAR");
+    snprintf(g_msg, sizeof g_msg,
+      "ETS 2 Demo R\n"
+      "Euro Truck Simulator 2 (demo 1.40.4.8) para ARM64\n\n"
+      "Este APK e pequeno: os dados do jogo (6,2 GB) nao\n"
+      "vem dentro dele. O app baixa os dados sozinho, uma\n"
+      "vez so, e depois nao usa mais a internet.\n"
+      "Nao precisa de PC nem de juntar arquivos.\n\n"
+      "Download: 6,2 GB (use Wi-Fi).\n"
+      "%s\n\n"
+      "%s", space, tail);
+  }
   show(0, g_fw, g_fh, g_msg);
+  pthread_mutex_unlock(&g_fetch_draw);
+}
+static void fetch_log(const char *line) { LOGI("RECOMP_FETCH %s", line); }
+static int64_t fetch_read(void *ctx, const char *asset, uint64_t off, void *buf, size_t n) {
+  (void)ctx;
+  if (strcmp(asset, g_http_asset)) {                                 /* another piece: another link */
+    char url[512];
+    if (g_http_asset[0]) { g_http_conn += g_http.connections; g_http_fail += g_http.failures; g_http_bytes += g_http.bytes; http_jni_close(&g_http); }
+    snprintf(url, sizeof url, "%s%s", DATA_BASE, asset);
+    http_jni_init(&g_http, g_act->vm, url, &g_fetch_stop, fetch_log);
+    snprintf(g_http_asset, sizeof g_http_asset, "%s", asset);
+    LOGI("RECOMP_FETCH piece %s from byte %llu", asset, (unsigned long long)off);
+  }
+  return http_jni_read_at(&g_http, off, buf, n);
+}
+static int fetch_progress(void *ctx, const char *file, uint64_t done, uint64_t total, int checking) {
+  (void)ctx;
+  static struct timespec last, logged;
+  static uint64_t last_done;
+  struct timespec now;
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  double dt = (double)(now.tv_sec - last.tv_sec) + (double)(now.tv_nsec - last.tv_nsec) / 1e9;
+  g_fetch_done = done; g_fetch_total = total; g_fetch_checking = checking;
+  if (strcmp(g_fetch_file, file)) snprintf(g_fetch_file, sizeof g_fetch_file, "%s", file);
+  if (dt >= 1.0 || !last.tv_sec) {
+    if (last.tv_sec && done >= last_done && !checking) {
+      double v = (double)(done - last_done) / dt;
+      g_fetch_speed = g_fetch_speed > 0 ? g_fetch_speed * 0.8 + v * 0.2 : v;
+    }
+    last = now; last_done = done;
+    fetch_screen();
+    if (now.tv_sec - logged.tv_sec >= 15) {
+      logged = now;
+      LOGI("RECOMP_FETCH %s %llu of %llu MB%s, %.1f MB/s, %llu connections, %llu failures", file, (unsigned long long)(done / 1000000), (unsigned long long)(total / 1000000),
+           checking ? " (reading again what is there)" : "", g_fetch_speed / 1e6, (unsigned long long)(g_http_conn + g_http.connections), (unsigned long long)(g_http_fail + g_http.failures));
+    }
+  }
+  return g_fetch_stop;
+}
+static void *fetch_main(void *arg) {
+  (void)arg;
+  char dir[700], err[256] = "";
+  data_dir(dir, sizeof dir);
+  mkdirs(dir);
+  memset(&g_http, 0, sizeof g_http); g_http_asset[0] = 0;
+  struct timespec t0, t1;
+  clock_gettime(CLOCK_MONOTONIC, &t0);
+  uint64_t before = fetch_have(g_data_list, G_DATA_LIST_N, dir);
+  int rc = fetch_files(g_data_list, G_DATA_LIST_N, dir, fetch_read, 0, fetch_progress, 0, err, sizeof err);
+  if (g_http_asset[0]) { g_http_conn += g_http.connections; g_http_fail += g_http.failures; g_http_bytes += g_http.bytes; http_jni_close(&g_http); g_http_asset[0] = 0; }
+  clock_gettime(CLOCK_MONOTONIC, &t1);
+  LOGI("RECOMP_FETCH result %d %s; on the device before %llu bytes, now %llu of %llu; %llu bytes over %llu connections, %llu failures; %ld s", rc, err, (unsigned long long)before,
+       (unsigned long long)fetch_have(g_data_list, G_DATA_LIST_N, dir), (unsigned long long)fetch_total(g_data_list, G_DATA_LIST_N),
+       (unsigned long long)g_http_bytes, (unsigned long long)g_http_conn, (unsigned long long)g_http_fail, (long)(t1.tv_sec - t0.tv_sec));
+  if (rc == 0) {
+    g_fetch = 3;
+    start_game();
+  } else {
+    snprintf(g_fetch_err, sizeof g_fetch_err, "%s%s%s", err[0] ? err : "a rede nao respondeu", g_http.last_error[0] ? "\n" : "", g_http.last_error);
+    g_fetch = 2;
+    fetch_screen();
+  }
+  (*g_act->vm)->DetachCurrentThread(g_act->vm);
+  return 0;
+}
+/* a fetch that was started on an earlier run of the app left something behind */
+static int fetch_started_before(void) {
+  char dir[700];
+  data_dir(dir, sizeof dir);
+  return fetch_have(g_data_list, G_DATA_LIST_N, dir) > 0;
+}
+static void fetch_begin(void) {
+  if (g_fetch == 1 || g_fetch == 3) return;
+  char dir[700];
+  data_dir(dir, sizeof dir);
+  mkdirs(dir);
+  double fr = free_bytes(dir);
+  if (fr >= 0 && fr < fetch_need(dir)) { g_fetch = 0; LOGI("RECOMP_FETCH no room: %.1f GB free, %.1f GB needed", fr / 1e9, fetch_need(dir) / 1e9); fetch_screen(); return; }
+  g_fetch_stop = 0; g_fetch_err[0] = 0; g_fetch_speed = 0; g_fetch_checking = 0;
+  g_fetch_total = fetch_total(g_data_list, G_DATA_LIST_N); g_fetch_done = fetch_have(g_data_list, G_DATA_LIST_N, dir);
+  snprintf(g_fetch_file, sizeof g_fetch_file, "...");
+  g_fetch = 1;
+  LOGI("RECOMP_FETCH start, %.1f GB free in %s, %llu of %llu bytes there already", fr / 1e9, dir, (unsigned long long)g_fetch_done, (unsigned long long)g_fetch_total);
+  fetch_screen();
+  pthread_t t;
+  pthread_attr_t at;
+  pthread_attr_init(&at);
+  pthread_attr_setstacksize(&at, 4u << 20);
+  if (pthread_create(&t, &at, fetch_main, 0) == 0) pthread_detach(t);
+  else { g_fetch = 2; snprintf(g_fetch_err, sizeof g_fetch_err, "o aparelho nao deixou abrir a tarefa de download"); fetch_screen(); }
+  pthread_attr_destroy(&at);
 }
 
 static pthread_mutex_t g_start_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -538,7 +702,8 @@ static void start_game(void) {
   if (!find_data()) {
     pthread_mutex_unlock(&g_start_lock);
     LOGI("RECOMP_NODATA");
-    nodata_screen();
+    if (g_fetch == 0 && fetch_started_before()) fetch_begin();      /* the player already asked for it: go on by itself */
+    else fetch_screen();
     return;
   }
   g_started = 1;
@@ -779,7 +944,8 @@ static int on_event(AInputEvent *ev) {
   }
   if (!g_started) {                                      /* the "game data" screen */
     if ((AMotionEvent_getAction(ev) & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_UP) {
-      start_game();                                      /* looks again; shows the same screen when there is still no data */
+      if (find_data()) start_game();
+      else fetch_begin();                                /* first touch: fetch the data; later touches: go on after a stop */
     }
     return 1;
   }

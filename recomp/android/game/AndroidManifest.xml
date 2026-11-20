@@ -11,7 +11,9 @@
          the app draws with the device's OpenGL ES instead (runtime/vk_version.h). -->
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x403000" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <!-- no permissions: the game data is inside the package, the app has no network code and reads no shared storage -->
+    <!-- One permission, the network: a package built without the game data fetches it by itself on the first start
+         (fetch_files.c). The package with the data inside never opens a connection. No shared storage is read. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="ETS 2 Demo R"
         android:icon="@mipmap/ic_launcher"

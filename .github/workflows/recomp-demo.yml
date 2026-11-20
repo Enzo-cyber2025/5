@@ -419,6 +419,8 @@ jobs:
         run: |
           . recomp/ci/demo_live.conf
           echo "minutes=${live_minutes:-30}" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"
+          echo "small=${small:-0}" >> "$GITHUB_OUTPUT"            # 1: the small package (no data inside; the app fetches it) is made, tested and published instead of the large one
+          if [ "${small:-0}" = 1 ]; then echo "report=demo-small" >> "$GITHUB_OUTPUT"; else echo "report=demo-android" >> "$GITHUB_OUTPUT"; fi
       - name: The package from the build job
         uses: actions/cache/restore@v4
         with:
@@ -448,6 +450,7 @@ jobs:
           docker image prune -af > /dev/null 2>&1 || true
           df -h / | tail -1
       - name: Big game archive from the cached installer
+        if: steps.cfg.outputs.small != '1'
         run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
       - name: The game's shaders as Vulkan shaders (SPIR-V) into the package, for the renderer written on Vulkan
         run: |
@@ -459,23 +462,37 @@ jobs:
           else
             echo "no shader pack: the package goes without it (the renderer written on Vulkan cannot be used, the other two ways can)"
           fi
+      - name: The small package (no game data inside; the app fetches it by itself)
+        if: steps.cfg.outputs.small == '1'
+        run: |
+          bash recomp/ci/demo_small.sh make "$RUNNER_TEMP/apk" "$RUNNER_TEMP/small/ets2-demo.apk" "$RUNNER_TEMP/android-report"
+          rm -rf "$PWD/demo-data" "$RUNNER_TEMP/apk"/sign-key.pem      # from here on the runner has no game data at all
+          echo "TEST_APK=$RUNNER_TEMP/small/ets2-demo.apk" >> "$GITHUB_ENV"
+          echo "FETCH_LIST=$PWD/recomp/android/game/data_list.txt" >> "$GITHUB_ENV"
       - name: Put the game data inside the package
         id: full
+        if: steps.cfg.outputs.small != '1'
         run: |
           df -h / | tail -1
           bash recomp/ci/demo_fullapk.sh "$RUNNER_TEMP/apk" "$PWD/demo-data" "$RUNNER_TEMP/full/ets2-demo-full.apk" "$RUNNER_TEMP/android-report"
           rm -rf "$PWD/demo-data" "$RUNNER_TEMP/apk"/sign-key.pem      # from here on the runner has the game data only inside the package
           df -h / | tail -1
+          echo "TEST_APK=$RUNNER_TEMP/full/ets2-demo-full.apk" >> "$GITHUB_ENV"
       - name: Install on an Android 14 with no game data, start the game, live session
         id: live
         env:
           RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
-        run: bash recomp/ci/demo_android.sh "$RUNNER_TEMP/full/ets2-demo-full.apk" - "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
+        run: bash recomp/ci/demo_android.sh "$TEST_APK" - "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
+      - name: The small package into a release (a link that does not expire), only when the session above proved it
+        if: always() && steps.cfg.outputs.small == '1' && steps.live.outputs.installed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash recomp/ci/demo_small.sh publish "$RUNNER_TEMP/small/ets2-demo.apk" "$RUNNER_TEMP/android-report"
       - name: Upload the package with the data as it is (the download is the .apk itself, not a .zip)
         # The repository owner asked for a link that gives the .apk directly. It holds the publisher's data files, so
         # this upload is kept for a few days only and nothing of it goes into git. Uploaded only when the Android above
         # installed it. (A package goes into a release only when the owner asks for it: recomp-release.yml.)
-        if: always() && steps.live.outputs.installed == '1'
+        if: always() && steps.live.outputs.installed == '1' && steps.cfg.outputs.small != '1'
         id: up
         continue-on-error: true
         uses: actions/upload-artifact@v7
@@ -485,7 +502,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Upload the package inside a .zip (only if the upload above did not work)
-        if: always() && steps.live.outputs.installed == '1' && steps.up.outcome != 'success'
+        if: always() && steps.live.outputs.installed == '1' && steps.up.outcome != 'success' && steps.cfg.outputs.small != '1'
         id: upzip
         uses: actions/upload-artifact@v4
         with:
@@ -503,7 +520,7 @@ jobs:
           name: ets2-demo-full.apk
           path: ${{ runner.temp }}/back
       - name: Is the download byte for byte the package that was built and installed?
-        if: always() && steps.live.outputs.installed == '1'
+        if: always() && steps.live.outputs.installed == '1' && steps.cfg.outputs.small != '1'
         run: |
           R="$RUNNER_TEMP/android-report"; mkdir -p "$R"
           {
@@ -525,14 +542,14 @@ jobs:
           } 2>&1 | tee "$R/download-proof.txt"
           rm -rf "$RUNNER_TEMP/back"
       - name: Note the upload
-        if: always()
+        if: always() && steps.cfg.outputs.small != '1'
         run: |
           mkdir -p "$RUNNER_TEMP/android-report"
           echo "artifact: id '${{ steps.up.outputs.artifact-id }}' url '${{ steps.up.outputs.artifact-url }}' outcome '${{ steps.up.outcome }}'; install outcome '${{ steps.live.outputs.installed }}'" > "$RUNNER_TEMP/android-report/upload.txt"
       - name: Publish the report
         if: always()
         run: |
-          R=ci-results/recomp/demo-android
+          R=ci-results/recomp/${{ steps.cfg.outputs.report }}
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/android-report/* "$R/" 2>/dev/null || true
           echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
