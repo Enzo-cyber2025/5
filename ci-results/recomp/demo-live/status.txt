@@ -1,4 +1,4 @@
-ANDROID session second: 8 of 1200; app running: yes; screenshots published: 0
+ANDROID session second: 14 of 1200; app running: yes; screenshots published: 1
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -28,18 +28,18 @@ RECOMP_FRAMES 1
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-84.0 dev.recomp.ets2
-80.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+72.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.76 1.79 0.91; memory in MB: total 15941, used 1889, free 358, file cache 14111, available 14051
+--- the whole machine: processors 4, load 2.70 1.79 0.92; memory in MB: total 15941, used 1981, free 848, file cache 13529, available 13960
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -62,7 +62,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:07.989 : exit
 00:00:08.474 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
@@ -76,6 +75,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [vkr] REPORT frame 1: frames 2, draws 0, passes 3, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 3 (waited for 2), uploads 8 (30 bytes), clears 5, copies between framebuffers 0, descriptor sets 0
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 5 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk!/lib/arm64-v8a'
