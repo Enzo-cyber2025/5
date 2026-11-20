@@ -1,4 +1,4 @@
-ANDROID session second: 138 of 1200; app running: yes; screenshots published: 7
+ANDROID session second: 158 of 1200; app running: yes; screenshots published: 8
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -23,8 +23,8 @@ RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=
 --- OpenGL frames
 [gl] frame 500: pictures read back to the main processor so far: 4 (the others went to the screen straight from the graphics processor)
 [gl] frame 500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 500 (5.1 per second over the last 100; the program's clock runs at 0.40 of real time)
 [gl] frames presented: 600 (5.1 per second over the last 100; the program's clock runs at 0.40 of real time)
+[gl] frames presented: 700 (5.1 per second over the last 100; the program's clock runs at 0.39 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -40,7 +40,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.12 2.92 1.46; memory in MB: total 15941, used 2171, free 153, file cache 14034, available 13769
+--- the whole machine: processors 4, load 4.39 2.90 1.48; memory in MB: total 15941, used 2152, free 130, file cache 14078, available 13789
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -63,9 +63,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.451 : exit
 00:00:05.884 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0690 (1.0 is full scale), played through AAudio
-[gl] frames presented: 400 (5.5 per second over the last 100; the program's clock runs at 0.47 of real time)
-[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0799 (1.0 is full scale), played through AAudio
 [audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0746 (1.0 is full scale), played through AAudio
 [gl] frames presented: 500 (5.1 per second over the last 100; the program's clock runs at 0.40 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
@@ -77,6 +74,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frames presented: 600 (5.1 per second over the last 100; the program's clock runs at 0.40 of real time)
 [audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0792 (1.0 is full scale), played through AAudio
 [audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0764 (1.0 is full scale), played through AAudio
+[gl] frames presented: 700 (5.1 per second over the last 100; the program's clock runs at 0.39 of real time)
+[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0639 (1.0 is full scale), played through AAudio
+[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0622 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
