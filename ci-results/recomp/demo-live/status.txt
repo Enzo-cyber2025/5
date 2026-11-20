@@ -1,9 +1,11 @@
-ANDROID session second: 199 of 1200; app running: yes; screenshots published: 10
+ANDROID session second: 220 of 1200; app running: yes; screenshots published: 11
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
+second 213: done: wait 200
+second 213: done: tap 787 533
 --- app (logcat)
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
@@ -29,10 +31,10 @@ RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -40,43 +42,43 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.17 3.03 1.59; memory in MB: total 15941, used 2143, free 154, file cache 14062, available 13797
+--- the whole machine: processors 4, load 4.97 3.30 1.71; memory in MB: total 15941, used 2082, free 206, file cache 14076, available 13859
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
  0.0 top -b -n 1 -o %CPU,CMDLINE
- 4.0 system_server
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:03.342 : [disp] Detected color modes:
-00:00:03.343 : [disp] Mode 0 - SDR
-00:00:03.343 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
-00:00:03.343 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
-00:00:03.653 : [sound] Available drivers: #1
-00:00:03.653 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
 00:00:03.943 : [sound] Selecting default audio driver (0).
 00:00:03.963 : [Tobii] Tobii GameIntegration API unavailable
 00:00:04.132 : <ERROR> Unable to create readme.rtf link in the documents folder
 00:00:04.268 : dispatch
 00:00:05.451 : exit
 00:00:05.884 : [bullet] Starting physics server: Bullet
+00:01:33.385 : mm_flush_repeatedly
+00:01:33.398 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:33.398 : Local profiles backup complete
+00:01:33.398 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:33.399 : Steam profiles backup complete
+00:01:33.399 : Profiles backup complete
 --- runtime, last lines
-[gl] frames presented: 700 (5.1 per second over the last 100; the program's clock runs at 0.39 of real time)
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0639 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0622 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (5.1 per second over the last 100; the program's clock runs at 0.38 of real time)
-[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0786 (1.0 is full scale), played through AAudio
-[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0827 (1.0 is full scale), played through AAudio
-[gl] frames presented: 900 (5.0 per second over the last 100; the program's clock runs at 0.38 of real time)
-[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0470 (1.0 is full scale), played through AAudio
-[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0382 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1000 (5.0 per second over the last 100; the program's clock runs at 0.33 of real time)
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 1000: pictures read back to the main processor so far: 5 (the others went to the screen straight from the graphics processor)
-[gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[vkr] REPORT frame 1000: frames 1001, draws 21000, passes 7419, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 2006 (waited for 5), uploads 72 (11308866 bytes), clears 5928, copies between framebu
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1427,893)
+[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0731 (1.0 is full scale), played through AAudio
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
