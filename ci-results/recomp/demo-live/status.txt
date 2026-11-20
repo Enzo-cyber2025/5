@@ -1,10 +1,9 @@
-ANDROID session second: 716 of 1200; app running: yes; screenshots published: 33
+ANDROID session second: 739 of 1200; app running: yes; screenshots published: 34
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 554: done: wait 12
 second 614: done: wait 60
 second 674: done: wait 60
 second 674: done: tap 56 34
@@ -12,6 +11,7 @@ second 678: done: wait 4
 second 679: done: tap 1236 518
 second 694: done: wait 15
 second 694: done: hold 1197 637 70000
+second 729: done: wait 35
 --- app (logcat)
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -62,11 +62,11 @@ RECOMP_FRAMES 3500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-42.3 dev.recomp.ets2
-26.9 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -76,12 +76,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (50.3 s): 94.8% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (1201569 calls), 4.8% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 2.3 s of 50.3 s (5%: the rest of the time it waited), all threads of the process 172.7 s (3.44 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 47.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.17 4.68 3.01; memory in MB: total 15941, used 3217, free 504, file cache 12645, available 12723
+--- the whole machine: processors 4, load 6.59 5.05 3.17; memory in MB: total 15941, used 3233, free 487, file cache 12645, available 12707
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
  4.0 top -b -n 1 -o %CPU,CMDLINE
- 4.0 system_server
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -99,8 +99,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:25.725 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:25.725 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] processor time over the same 100 frames: this thread 2.1 s of 49.7 s (4%: the rest of the time it waited), all threads of the process 169.4 s (3.41 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 47.2 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
 [audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0112 (1.0 is full scale), played through AAudio
@@ -113,6 +111,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 3500: sampled pixels that are not black: 165 of 256 in the frame shown before, 166 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x405 read buffer 0x405 double-buffered 1;
 [audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.341, average level 0.0839 (1.0 is full scale), played through AAudio
+[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.329, average level 0.0774 (1.0 is full scale), played through AAudio
+[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.401, average level 0.0639 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
