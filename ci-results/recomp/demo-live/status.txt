@@ -1,19 +1,18 @@
-ANDROID session second: 398 of 1200; app running: yes; screenshots published: 17
+ANDROID session second: 420 of 1200; app running: yes; screenshots published: 18
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 323: done: wait 8
-second 323: done: tap 892 660
 second 383: done: wait 60
 second 383: done: tap 640 467
 second 388: done: wait 5
 second 388: done: tap 817 365
 second 392: done: wait 4
 second 392: done: tap 640 682
+second 398: done: wait 6
+second 398: done: tap 700 467
 --- app (logcat)
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_GFX way=mesa
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
@@ -21,6 +20,7 @@ RECOMP_FRAMES 500
 RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
+RECOMP_FRAMES 2500
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -92,17 +92,17 @@ RECOMP_FRAMES 2000
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 130145 (vkCmdBeginRendering 23136, vkCmdEndRendering 23136, vkCmdPipelineBarrier2 83873, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 162507 (vkCmdBeginRendering 28654, vkCmdEndRendering 28654, vkCmdPipelineBarrier2 105199, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 --- OpenGL frames
-[gl] frame 1500: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 2000: sampled pixels that are not black: 253 of 256 in the frame shown before, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
-[gl] frames presented: 2300 (5.5 per second over the last 100; the program's clock runs at 0.45 of real time)
+[gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frames presented: 2400 (5.5 per second over the last 100; the program's clock runs at 0.47 of real time)
+[gl] frames presented: 2500 (4.5 per second over the last 100; the program's clock runs at 0.10 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -113,7 +113,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.23 3.71 2.10; memory in MB: total 15941, used 2477, free 250, file cache 13634, available 13464
+--- the whole machine: processors 4, load 4.08 3.72 2.15; memory in MB: total 15941, used 2811, free 199, file cache 13351, available 13130
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -123,36 +123,37 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:02.679 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:03:02.995 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:03:03.002 : Map base sectors successfully loaded.
-00:03:03.011 : Map loaded
-00:03:03.024 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:03:03.025 : Route data generation started.
-00:03:03.044 : Route data generation finished.
-00:03:03.044 : Economy reset - company mismatch
 00:03:03.048 : Road network navigation caching started.
 00:03:03.820 : Garage update started.
 00:03:03.823 : Garage update finished.
 00:03:03.827 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:32.402 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:32.485 : First job selected from: eurogoodies.erfurt to tradeaux.kassel
+00:03:32.504 : <WARNING> Another save is under way!
+00:03:32.554 : Sector force started.
+00:03:32.583 : Sector force finished.
+00:03:32.654 : [actor] Initialized at [2502.9;44.1;-1820.0]
+00:03:32.663 : Sector force started.
+00:03:32.852 : Sector force finished.
 --- runtime, last lines
-[gl] frames presented: 2200 (4.2 per second over the last 100; the program's clock runs at 0.46 of real time)
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0343 (1.0 is full scale), played through AAudio
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0296 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (5.5 per second over the last 100; the program's clock runs at 0.45 of real time)
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0703 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2400 (5.5 per second over the last 100; the program's clock runs at 0.47 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1090 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.459, average level 0.1036 (1.0 is full scale), played through AAudio
+[glmap] shader 2018b732983e3207 13489 bytes in 1 pieces
+[glmap] shader f0cf163869b258ee 13034 bytes in 1 pieces
+[glmap] shader 03234368c00763ee 13796 bytes in 1 pieces
+[glmap] shader 163d06457e268675 13881 bytes in 1 pieces
+[glmap] shader 494a2d5969638857 11553 bytes in 1 pieces
+[glmap] shader 28fa0bb289e127ed 15350 bytes in 1 pieces
+[glmap] shader 48e50e13a5e300b4 12058 bytes in 1 pieces
+[glmap] shader 89545d05c65a7182 13146 bytes in 1 pieces
+[glmap] shader 7cddee2c65db415f 12075 bytes in 1 pieces
+[glmap] shader 62bdc6365da16f77 14006 bytes in 1 pieces
+[glmap] site glUnmapBuffer 0x14019a525
+[glmap] site glEnable 0x14019adec
+[glmap] site glDisable 0x14019afdb
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0852 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
       1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
