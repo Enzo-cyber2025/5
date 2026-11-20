@@ -11,6 +11,7 @@
  * the small layer and is entered in a name table, so GetProcAddress finds it even when the
  * program does not import it. */
 void x_register(const char *dll, const char *name, rt_fn fn);
+void x_glmap_dump(void);                   /* RECOMP_GL_MAP: logs how often each place of the program called OpenGL so far */
 #define API(dll, name) \
   void imp_##dll##_##name(CPU *c); \
   static void __attribute__((constructor)) reg_##dll##_##name(void) { x_register(#dll, #name, imp_##dll##_##name); } \

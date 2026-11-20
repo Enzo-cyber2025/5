@@ -77,6 +77,7 @@ static void os_DrawBuffers(int n, const unsigned *b) {
 
 void *gl_sym(const char *name);
 #include "gl_es.h"
+#include "vk_version.h"
 
 static void (*g_vk_report)(const char *);
 static int (*g_vk_device)(char *, int, unsigned *);
@@ -95,12 +96,22 @@ int rt_gl_device(char *name, int cap, unsigned *vendor) {
 int rt_gl_is_es(void) { return E.gles; }
 /* shaders of the program the device's OpenGL ES compiler refused, and how many it was given */
 unsigned long rt_gl_es_shaders(unsigned long *failed) { if (failed) *failed = G.shader_fail; return G.shaders; }
+/* For the app: the Vulkan versions found (0 when not looked at), the lowest one accepted, and whether Mesa was left
+ * out because the device's version is lower. Versions are major << 22 | minor << 12 | patch. */
+int rt_gl_vulkan(unsigned *loader, unsigned *device, unsigned *min) {
+  if (loader) *loader = g_vk_loader;
+  if (device) *device = g_vk_dev;
+  if (min) *min = g_vk_min;
+  return !g_vk_probed ? -1 : g_vk_too_old ? 0 : 1;
+}
 static int osmesa_init(void) {
   const char *lib = getenv("RECOMP_OSMESA");
   if (!lib || !*lib) return 0;
   void *vk = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
   if (!vk) vk = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
   if (!vk) { glog("no Vulkan library on this device: %s", dlerror()); return 0; }
+  const char *how = getenv("RECOMP_GALLIUM");
+  if ((!how || !*how || !strcmp(how, "zink")) && !vk_version_ok(vk)) return 0;   /* Mesa is going to draw through Vulkan: only with the wanted version */
   const char *pass = getenv("RECOMP_VKPASS");            /* vk_pass.c: sits between Mesa and the Vulkan library */
   if (pass && *pass && strcmp(pass, "0")) {
     void *h = dlopen(pass, RTLD_NOW | RTLD_LOCAL);
@@ -186,12 +197,20 @@ static int egl_init(void) {
   E.tried = 1;
   E.w = getenv("RECOMP_WIDTH") ? atoi(getenv("RECOMP_WIDTH")) : 1280;
   E.h = getenv("RECOMP_HEIGHT") ? atoi(getenv("RECOMP_HEIGHT")) : 720;
-  const char *gfx = getenv("RECOMP_GFX");                /* "gles": the device's own OpenGL ES; anything else: Mesa */
-  if (gfx && !strcmp(gfx, "gles")) {
+  const char *gfx = getenv("RECOMP_GFX");                /* "gles": the device's own OpenGL ES; anything else: Mesa on Vulkan */
+  int es_first = gfx && !strcmp(gfx, "gles");
+  if (es_first) {
     if (gles_init()) { E.ok = 1; return 1; }
     glog("OpenGL ES is not usable here: going on with Mesa");
   }
-  if (getenv("RECOMP_OSMESA")) { E.ok = osmesa_init(); return E.ok; }
+  if (getenv("RECOMP_OSMESA")) {
+    E.ok = osmesa_init();
+    if (!E.ok && !es_first) {                              /* no Vulkan of the wanted version, or Mesa did not load */
+      glog("Mesa on Vulkan is not usable here: going on with the device's own OpenGL ES");
+      if (gles_init()) E.ok = 1;
+    }
+    return E.ok;
+  }
   const char *names[] = {"libEGL.so.1", "libEGL.so", 0};
   for (int i = 0; names[i] && !E.lib_egl; i++) E.lib_egl = dlopen(names[i], RTLD_NOW | RTLD_GLOBAL);
   if (!E.lib_egl) { glog("no EGL library on this machine: %s", dlerror()); return 0; }
@@ -615,6 +634,7 @@ API(GDI32, SwapBuffers) {
            "framebuffer %d (read buffer %#x) holds %d of 256",
            g_frames, lit_os, lit_rb, dfb, rfb, dbuf, rbuf, dbl, errs[0], errs[1], errs[2], rerr, rfb, src_buf, lit_src);
     if (diag && g_vk_report) g_vk_report("so far");
+    if (g_frames % 1500 == 0) x_glmap_dump();
   }
   { double t0 = rt_prof_on > 0 ? swap_now() : 0; save_frame(); if (rt_prof_on > 0) g_swap_s[3] += swap_now() - t0; }
   g_frames++;

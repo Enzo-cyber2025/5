@@ -30,6 +30,10 @@ for arch in x64; do
     { strings -a -n 6 "$exe"; strings -a -n 6 -e l "$exe"; } | grep -i vulkan | head -10 | cut -c1-120 | sed 's/^/  /'
   } >> "$OUT/exe-${arch}.txt" 2>&1
   cat "$OUT/exe-${arch}.txt"
+  # The game's own renderer: the C++ classes of the executable that belong to drawing (names, base classes, tables of
+  # virtual functions). Text only; the start of a renderer written by hand (see ci/render_map.py).
+  python3 recomp/ci/render_map.py rtti "$exe" "$OUT" 2>&1 | tail -n 5
+  head -n 8 "$OUT/render-classes.txt" 2>/dev/null
   /usr/bin/time -v python3 recomp/lifter/lift.py "$exe" --out "$RUNNER_TEMP/lift-${arch}" --stats-only \
     > "$OUT/lift-${arch}.log" 2> "$OUT/lift-${arch}.err"
   echo "lift exit $?" | tee -a "$OUT/lift-${arch}.log"

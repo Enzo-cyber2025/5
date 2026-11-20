@@ -68,6 +68,8 @@ extern void *rt_host_window;           /* ANativeWindow* on Android, else NULL *
 extern const char *rt_host_file_dir;   /* where files created by the guest go */
 void *rt_teb_new(uint64_t stack_base, uint64_t stack_limit);
 int rt_gl_device(char *name, int cap, unsigned *vendor);   /* the device that draws (Vulkan device behind Mesa, or the OpenGL ES renderer): type 1 integrated GPU, 2 discrete, 3 virtual, 4 CPU; -1 unknown */
+int rt_gl_vulkan(unsigned *loader, unsigned *device, unsigned *min);   /* Vulkan versions of the device (major << 22 | minor << 12 | patch) and the lowest one the app draws with; 1 accepted, 0 too old (Mesa left out), -1 not looked at */
+extern void (*rt_gl_note)(const char *name, uint64_t return_address);   /* see rt.c */
 int rt_gl_is_es(void);                 /* 1: the device's own OpenGL ES draws (runtime/gl_es.h); 0: Mesa */
 unsigned long rt_gl_es_shaders(unsigned long *failed);   /* shaders given to the OpenGL ES compiler, and how many it refused */
 extern int rt_gl_selftest_wrong;       /* OpenGL self-test at the first modern context: -1 not run, else the number of failed checks */

@@ -7,7 +7,9 @@
          look for its newer signatures (v2/v3) in a ZIP64 file, and accepts a package with the JAR signature alone only
          when the app targets an SDK below 30. The app runs on Android 10 and newer, Android 14 included. -->
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29" />
-    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
+    <!-- Vulkan 1.3 (0x403000) is what the app draws with by itself. Not "required": where the device's Vulkan is older
+         the app draws with the device's OpenGL ES instead (runtime/vk_version.h). -->
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x403000" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <!-- no permissions: the game data is inside the package, the app has no network code and reads no shared storage -->
     <application

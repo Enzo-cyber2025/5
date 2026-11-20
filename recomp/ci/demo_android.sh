@@ -292,7 +292,7 @@ cat "$OUT/data-proof-android.txt" | tail -3 >> "$LOG"
 { echo; echo "--- what the game's library wrote about executable memory and about where the time goes (first and last lines)"
   grep -E "executable memory asked for" "$W/recomp.full.log" | sed -n '1p;$p' | cut -c1-300
   grep -E "time of the presenting thread|processor time over the same|inside the call that presents" "$W/recomp.full.log" | tail -n 36 | cut -c1-400; } >> "$OUT/nojit-runtime.txt" 2>&1
-grep -vE '^\[api\]|^\[tail\]' "$W/recomp.full.log" | cut -c1-1000 > "$W/recomp.short.log"
+grep -vE '^\[api\]|^\[tail\]|^\[glmap\] ' "$W/recomp.full.log" | cut -c1-1000 > "$W/recomp.short.log"
 if [ "$(wc -c < "$W/recomp.short.log")" -gt 160000 ]; then      # long session: the start and the end
   { head -c 90000 "$W/recomp.short.log"; printf '\n--- (middle left out) ---\n'; tail -c 70000 "$W/recomp.short.log"; } > "$OUT/recomp.log.txt"
 else cp "$W/recomp.short.log" "$OUT/recomp.log.txt"; fi
@@ -300,6 +300,15 @@ else cp "$W/recomp.short.log" "$OUT/recomp.log.txt"; fi
 save_crash
 head -c 600000 "$W/crashes.txt" > "$OUT/stops.txt"
 python3 "$(dirname "$0")/demo_symbolize.py" "$W/syms.txt" < "$OUT/recomp.log.txt" > "$W/named.txt" 2>/dev/null && [ -s "$W/named.txt" ] && cp "$W/named.txt" "$OUT/recomp.log.txt"
+# Which functions of the game call OpenGL (RECOMP_GL_MAP=1): from the whole log, not the shortened one.
+if grep -q '^\[glmap\] ' "$W/recomp.full.log" 2>/dev/null; then
+  python3 "$(dirname "$0")/render_map.py" sites "$W/recomp.full.log" "$W/syms.txt" "$OUT" 2>&1 | tail -n 5 >> "$LOG"
+  VT="$W/render-vtables.txt"
+  ( cd "$(dirname "$0")" && git fetch -q origin "${BRANCH:-${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-HEAD}}}" 2>/dev/null && git show FETCH_HEAD:ci-results/recomp/demo/render-vtables.txt ) > "$VT" 2>/dev/null
+  [ -s "$VT" ] && python3 "$(dirname "$0")/render_map.py" join "$VT" "$OUT/render-sites.txt" "$OUT/render-classes-used.txt" 2>&1 | tail -n 5 >> "$LOG"
+  grep -vE '^\[glmap\] ' "$OUT/recomp.log.txt" > "$W/noglmap.txt" && cp "$W/noglmap.txt" "$OUT/recomp.log.txt"
+  head -n 4 "$OUT/render-sites.txt" >> "$LOG" 2>/dev/null
+fi
 gamefile game.log.txt | head -c 150000 > "$OUT/game.log.txt"
 gamefile config.cfg | head -c 60000 > "$OUT/config.cfg.txt"
 adb exec-out screencap -p > "$W/last.png" 2>/dev/null

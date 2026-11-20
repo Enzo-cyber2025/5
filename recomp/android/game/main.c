@@ -185,14 +185,16 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
   }
   pthread_mutex_unlock(&g_wl);
 }
-/* Two ways to draw the game's OpenGL 3.3: "gles" = the device's own OpenGL ES library (runtime/gl_es.h), "mesa" = the
- * Mesa library inside the package, which draws through Vulkan. The choice for the next start is kept in a small file. */
-static int gfx_choice(void) {                              /* 1 gles (also when nothing was chosen yet), 0 mesa */
+/* Two ways to draw the game's OpenGL 3.3: "mesa" = the Mesa library inside the package, which draws through the
+ * device's Vulkan (version 1.3 or newer: runtime/vk_version.h), "gles" = the device's own OpenGL ES library
+ * (runtime/gl_es.h). Vulkan is what the app takes by itself; where the device's Vulkan is older than 1.3 the runtime
+ * goes on with OpenGL ES. The choice for the next start is kept in a small file. */
+static int gfx_choice(void) {                              /* 0 mesa on Vulkan (also when nothing was chosen yet), 1 gles */
   char p[700], v[16] = "";
   snprintf(p, sizeof p, "%s/gfx-choice", g_int);
   FILE *f = fopen(p, "r");
   if (f) { if (!fgets(v, sizeof v, f)) v[0] = 0; fclose(f); }
-  return strncmp(v, "mesa", 4) != 0;
+  return strncmp(v, "gles", 4) == 0;
 }
 static void gfx_choose(int gles) {
   char p[700];
@@ -213,11 +215,17 @@ static void check_selftest(void) {
   int kind = rt_gl_device(dev, sizeof dev, &vendor);
   LOGI("RECOMP_VULKAN_DEVICE kind=%d vendor=0x%04X name=%s", kind, vendor, dev);
   LOGI("RECOMP_GFX way=%s", rt_gl_is_es() ? "gles" : "mesa");
+  unsigned vl = 0, vd = 0, vmin = 0;
+  int vk_ok = rt_gl_vulkan(&vl, &vd, &vmin);       /* 1 new enough, 0 too old (the runtime went on with OpenGL ES), -1 not looked at */
+  LOGI("RECOMP_VULKAN_VERSION accepted=%d loader=%u.%u.%u device=%u.%u.%u lowest=%u.%u", vk_ok, vl >> 22, vl >> 12 & 0x3FF, vl & 0xFFF, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, vmin >> 22, vmin >> 12 & 0x3FF);
   if (rt_gl_is_es()) {                             /* the device's own OpenGL ES draws */
     if (rt_gl_selftest_wrong <= 0) {
-      snprintf(g_banner, sizeof g_banner, "OpenGL ES do aparelho: %.70s\n%s", dev,
-               kind == 4 ? "Este aparelho desenha por software (CPU): vai ficar lento." : "Biblioteca grafica do proprio sistema (GFX no menu troca).");
-      g_banner_until = g_presented + 150;
+      if (vk_ok == 0)
+        snprintf(g_banner, sizeof g_banner, "O Vulkan deste aparelho e %u.%u (o app pede %u.%u ou mais novo).\nDesenhando pelo OpenGL ES do aparelho: %.60s", vd >> 22, vd >> 12 & 0x3FF, vmin >> 22, vmin >> 12 & 0x3FF, dev);
+      else
+        snprintf(g_banner, sizeof g_banner, "OpenGL ES do aparelho: %.70s\n%s", dev,
+                 kind == 4 ? "Este aparelho desenha por software (CPU): vai ficar lento." : "Biblioteca grafica do proprio sistema (GFX no menu troca).");
+      g_banner_until = g_presented + (vk_ok == 0 ? 400 : 150);
     } else {
       gfx_choose(0);
       snprintf(g_banner, sizeof g_banner, "O OpenGL ES deste aparelho nao desenhou o teste inicial.\nFeche o app e abra de novo: ele vai desenhar pelo Mesa (Vulkan).");
@@ -226,16 +234,18 @@ static void check_selftest(void) {
     return;
   }
   if (rt_gl_selftest_wrong <= 0) {                 /* say which driver draws: the player sees that it is the phone's own */
-    if (kind == 4) snprintf(g_banner, sizeof g_banner, "Vulkan: %s\nEste aparelho so tem Vulkan por software (CPU): vai ficar lento.", dev);
-    else if (kind >= 0) snprintf(g_banner, sizeof g_banner, "Vulkan: %s\nDriver do sistema (GPU do aparelho)%s.", dev, safe ? ", modo seguro" : "");
+    if (kind == 4) snprintf(g_banner, sizeof g_banner, "Vulkan %u.%u.%u: %.80s\nEste aparelho so tem Vulkan por software (CPU): vai ficar lento.", vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, dev);
+    else if (kind >= 0) snprintf(g_banner, sizeof g_banner, "Vulkan %u.%u.%u: %.80s\nDriver do sistema (GPU do aparelho)%s.", vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, dev, safe ? ", modo seguro" : "");
     if (g_banner[0]) g_banner_until = g_presented + 150;
     return;
   }
   if (!safe) {
     FILE *f = fopen(p, "w"); if (f) { fputs("1\n", f); fclose(f); }
     snprintf(g_banner, sizeof g_banner, "O driver Vulkan deste aparelho nao desenhou o teste inicial.\nFeche o app (X) e abra de novo: ele vai usar o modo seguro.");
-  } else
-    snprintf(g_banner, sizeof g_banner, "Mesmo no modo seguro o driver Vulkan deste aparelho nao desenha\ncerto com o Mesa (zink). Detalhes em recomp.log.");
+  } else {                                         /* safe mode did not help either: the next start draws with the device's OpenGL ES */
+    gfx_choose(1);
+    snprintf(g_banner, sizeof g_banner, "Mesmo no modo seguro o driver Vulkan deste aparelho nao desenha certo\ncom o Mesa. Feche o app e abra de novo: ele vai desenhar pelo OpenGL ES.");
+  }
   g_banner_until = g_presented + 600;
 }
 static void present(const unsigned char *rgba, int w, int h) {
@@ -366,7 +376,7 @@ static void *worker(void *arg) {
   setenv("RECOMP_TOLERANT", "1", 1);
   setenv("RECOMP_LOG", "1", 1);
   setenv("RECOMP_MIN_FPS", "10", 1);
-  setenv("RECOMP_GFX", gfx_choice() ? "gles" : "mesa", 1);   /* gles: the device's own OpenGL ES; where it cannot be used the runtime goes on with Mesa */
+  setenv("RECOMP_GFX", gfx_choice() ? "gles" : "mesa", 1);   /* mesa: OpenGL on the device's Vulkan 1.3 or newer; gles: the device's own OpenGL ES. Each goes on with the other where it cannot be used */
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
   setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
   /* the game asks for OpenGL 3.3; where the Vulkan driver lacks something Mesa wants for that version,
@@ -547,8 +557,8 @@ static void btn_press(int i) {
     case B_GFX: {
       int next = !gfx_choice();
       gfx_choose(next);
-      snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)", next ? "OpenGL ES do aparelho" : "Mesa sobre Vulkan",
-               rt_gl_is_es() ? "OpenGL ES" : "Mesa");
+      snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)", next ? "OpenGL ES do aparelho" : "Vulkan (pelo Mesa)",
+               rt_gl_is_es() ? "OpenGL ES" : "Vulkan");
       g_banner_until = g_presented + 300;
       break;
     }

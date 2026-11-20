@@ -325,14 +325,50 @@ API(KERNEL32, DisableThreadLibraryCalls) { RET(1); }
 #define X_PROC_MAX 8192
 static struct { const char *dll, *name; rt_fn fn; } g_procs[X_PROC_MAX];
 static unsigned g_nprocs;
+/* ---- which places of the program call OpenGL (RECOMP_GL_MAP=1, test sessions only) ----
+ * The program's OpenGL renderer is the set of its functions that call OpenGL. Every call of an OpenGL function is
+ * noted here with the address it returns to, which lies inside the calling function of the program. A new place is
+ * logged once ("[glmap] site <function> <return address>"); x_glmap_dump() logs how often each was used so far.
+ * ci/render_map.py turns the log into the list of functions. */
+static struct { const char *name; uint64_t ret; unsigned long calls; } *g_glm;
+enum { GLM_CAP = 1 << 15 };
+static unsigned g_glm_n; static int g_glm_on = -1;
+static pthread_mutex_t g_glm_lock = PTHREAD_MUTEX_INITIALIZER;
+static void glmap_note(const char *name, uint64_t ret) {
+  if (g_glm_on < 0) g_glm_on = getenv("RECOMP_GL_MAP") != 0;
+  if (!g_glm_on) return;
+  pthread_mutex_lock(&g_glm_lock);
+  if (!g_glm) g_glm = calloc(GLM_CAP, sizeof *g_glm);
+  unsigned h = (unsigned)((ret * 0x9E3779B97F4A7C15ull) >> 40) & (GLM_CAP - 1);
+  for (unsigned n = 0; g_glm && n < GLM_CAP; n++, h = (h + 1) & (GLM_CAP - 1)) {
+    if (!g_glm[h].name) {
+      if (g_glm_n >= GLM_CAP - 64) break;                  /* full: stop taking new places */
+      g_glm[h].name = name; g_glm[h].ret = ret; g_glm[h].calls = 1; g_glm_n++;
+      fprintf(stderr, "[glmap] site %s %#llx\n", name, (unsigned long long)ret);
+      break;
+    }
+    if (g_glm[h].ret == ret && !strcmp(g_glm[h].name, name)) { g_glm[h].calls++; break; }
+  }
+  pthread_mutex_unlock(&g_glm_lock);
+}
+void x_glmap_dump(void) {
+  if (g_glm_on <= 0 || !g_glm) return;
+  pthread_mutex_lock(&g_glm_lock);
+  fprintf(stderr, "[glmap] dump begin: %u places\n", g_glm_n);
+  for (unsigned h = 0; h < GLM_CAP; h++) if (g_glm[h].name) fprintf(stderr, "[glmap] count %s %#llx %lu\n", g_glm[h].name, (unsigned long long)g_glm[h].ret, g_glm[h].calls);
+  fprintf(stderr, "[glmap] dump end\n");
+  pthread_mutex_unlock(&g_glm_lock);
+}
 static int proc_call(CPU *c, uint64_t target) {
   uint64_t k = (target - X_PROC_BASE) / 16;
   if (target < X_PROC_BASE || k >= g_nprocs) return 0;
+  if (g_glm_on && g_procs[k].dll[0] == 'O' && !strcmp(g_procs[k].dll, "OPENGL32")) glmap_note(g_procs[k].name, LD64(c->r[RSP]));
   g_procs[k].fn(c);
   return 1;
 }
 void x_register(const char *dll, const char *name, rt_fn fn) {
   rt_extra_call = proc_call;
+  rt_gl_note = glmap_note;
   if (g_nprocs < X_PROC_MAX) { g_procs[g_nprocs].dll = dll; g_procs[g_nprocs].name = name; g_procs[g_nprocs].fn = fn; g_nprocs++; }
 }
 uint64_t x_proc_address(const char *name) {
