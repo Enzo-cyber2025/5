@@ -449,6 +449,16 @@ jobs:
           df -h / | tail -1
       - name: Big game archive from the cached installer
         run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
+      - name: The game's shaders as Vulkan shaders (SPIR-V) into the package, for the renderer written on Vulkan
+        run: |
+          for n in 1 2 3; do sudo timeout 400 apt-get install -y -qq glslang-tools zip unzip >/dev/null && break; sleep 10; done
+          mkdir -p "$RUNNER_TEMP/vkr/assets/vkr" "$RUNNER_TEMP/android-report"
+          /usr/bin/time -f "%e s" python3 recomp/ci/shader_pack.py pack "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack" "$RUNNER_TEMP/android-report/vulkan-shaders.txt" demo-data/effect.scs 2>&1 | tail -n 4 || true
+          if [ -s "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack" ] && [ -s "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" ]; then
+            (cd "$RUNNER_TEMP/vkr" && zip -q -0 -X "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" assets/vkr/shaders.vkpack) && echo "in the package: $(unzip -lv "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" 'assets/vkr/*' | grep vkpack)"
+          else
+            echo "no shader pack: the package goes without it (the renderer written on Vulkan cannot be used, the other two ways can)"
+          fi
       - name: Put the game data inside the package
         id: full
         run: |

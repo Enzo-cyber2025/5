@@ -72,6 +72,10 @@ $CC -shared -O1 $CF "$RT"/vk_pass.c -Wl,-z,max-page-size=16384 -ldl -o "$W/lib/a
   echo "link exit: $rc in $(( $(date +%s) - t0 )) s"
   head -c 4000 "$W/link.err"
   [ -f "$W/lib/arm64-v8a/libets2.so" ] && echo "libets2.so: $(stat -c %s "$W/lib/arm64-v8a/libets2.so") bytes"
+  if [ -f "$W/lib/arm64-v8a/libets2.so" ]; then
+    if grep -qa "this build has no Vulkan renderer" "$W/lib/arm64-v8a/libets2.so"; then echo "renderer written on Vulkan (runtime/vkr.c): NOT in this build (no Vulkan 1.3 headers in the NDK)"
+    else echo "renderer written on Vulkan (runtime/vkr.c): in this build"; fi
+  fi
 } 2>&1 | tee -a "$LOG"
 [ -f "$W/lib/arm64-v8a/libets2.so" ] || exit 1
 

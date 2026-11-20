@@ -14,7 +14,7 @@ What is done to a text before the reference compiler (glslangValidator) gets it:
 The names of inputs, outputs, uniforms and samplers stay in the SPIR-V (the renderer finds them by name); everything
 else that is only for debugging is removed.
 
-File format (little endian): "VKSP0001", count; per shader: hash (FNV-1a 64 of the game's text), offset, packed size,
+File format (little endian): "VKSP0001", count; per shader: hash (FNV-1a 64 of the game's text from its "#version" to its last non-blank byte), offset, packed size,
 size, stage (0 vertex, 1 fragment); then the SPIR-V of each, zlib-compressed.
 Only counts and compiler messages go into the report; no shader text.
 """
@@ -41,6 +41,14 @@ def fnv64_fast(data):
     for b in data:
         h = ((h ^ b) * 0x100000001b3) & M
     return h
+
+
+def name_part(text):
+    """The bytes a shader is named by: from its "#version" to its last byte that is not blank or zero. The game hands the
+    archive's text to OpenGL with a byte before it (session 41, render-shaders.txt), so the bytes around must not count.
+    runtime/vkr.c (gl_ShaderSource) does the same."""
+    i = text.find(b"#version")
+    return text[max(i, 0):].rstrip(b"\0 \t\r\n")
 
 
 def transform(stage, text):
@@ -222,7 +230,7 @@ def pack(out_path, report_path, sources):
     hashes = set()
     for idx in sorted(done):
         spv, facts = done[idx]
-        h = fnv64_fast(shaders[idx][1])
+        h = fnv64_fast(name_part(shaders[idx][1]))
         if h in hashes:
             say("  two different texts with the same hash %016x: the second is left out" % h)
             continue

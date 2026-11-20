@@ -214,10 +214,15 @@ static void check_selftest(void) {
   char dev[200] = ""; unsigned vendor = 0;
   int kind = rt_gl_device(dev, sizeof dev, &vendor);
   LOGI("RECOMP_VULKAN_DEVICE kind=%d vendor=0x%04X name=%s", kind, vendor, dev);
-  LOGI("RECOMP_GFX way=%s", rt_gl_is_es() ? "gles" : "mesa");
+  LOGI("RECOMP_GFX way=%s", rt_gl_is_vkr() ? "vulkan" : rt_gl_is_es() ? "gles" : "mesa");
   unsigned vl = 0, vd = 0, vmin = 0;
   int vk_ok = rt_gl_vulkan(&vl, &vd, &vmin);       /* 1 new enough, 0 too old (the runtime went on with OpenGL ES), -1 not looked at */
   LOGI("RECOMP_VULKAN_VERSION accepted=%d loader=%u.%u.%u device=%u.%u.%u lowest=%u.%u", vk_ok, vl >> 22, vl >> 12 & 0x3FF, vl & 0xFFF, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF, vmin >> 22, vmin >> 12 & 0x3FF);
+  if (rt_gl_is_vkr()) {                            /* the renderer written on Vulkan draws (runtime/vkr.c) */
+    snprintf(g_banner, sizeof g_banner, "Renderizador proprio em Vulkan (sem Mesa, sem OpenGL): %.60s\n%s", dev, kind == 4 ? "Este aparelho desenha por software (CPU): vai ficar lento." : "Experimental.");
+    g_banner_until = g_presented + 150;
+    return;
+  }
   if (rt_gl_is_es()) {                             /* the device's own OpenGL ES draws */
     if (rt_gl_selftest_wrong <= 0) {
       if (vk_ok == 0)
@@ -379,6 +384,14 @@ static void *worker(void *arg) {
   setenv("RECOMP_GFX", gfx_choice() ? "gles" : "mesa", 1);   /* mesa: OpenGL on the device's Vulkan 1.3 or newer; gles: the device's own OpenGL ES. Each goes on with the other where it cannot be used */
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
   setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
+  if (g_apk[0]) {                                        /* the game's shaders as Vulkan shaders, made when the package was built (ci/shader_pack.py); used with RECOMP_GFX=vulkan */
+    char vdir[900], why[300] = "";
+    uint64_t vbytes = 0;
+    snprintf(vdir, sizeof vdir, "%s/vkr", g_int);
+    int vn = x_embed_mount(g_apk, "assets/vkr/", vdir, &vbytes, why, sizeof why);
+    LOGI("RECOMP_VKPACK %d files, %llu bytes%s%s", vn, (unsigned long long)vbytes, why[0] ? ": " : "", why);
+    if (vn > 0) { snprintf(p, sizeof p, "%s/shaders.vkpack", vdir); setenv("RECOMP_VKPACK", p, 1); }
+  }
   /* the game asks for OpenGL 3.3; where the Vulkan driver lacks something Mesa wants for that version,
    * Mesa would offer less: ask it to offer 3.3 anyway (what the game does not use is not missed) */
   setenv("MESA_GL_VERSION_OVERRIDE", "3.3", 1);

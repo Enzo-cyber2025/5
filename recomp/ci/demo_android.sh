@@ -297,6 +297,20 @@ if [ "$(wc -c < "$W/recomp.short.log")" -gt 160000 ]; then      # long session: 
   { head -c 90000 "$W/recomp.short.log"; printf '\n--- (middle left out) ---\n'; tail -c 70000 "$W/recomp.short.log"; } > "$OUT/recomp.log.txt"
 else cp "$W/recomp.short.log" "$OUT/recomp.log.txt"; fi
 { echo "--- last Windows calls recorded at a stop (newest last)"; grep -E '^\[tail\]' "$W/recomp.full.log" | tail -n 40; } >> "$OUT/recomp.log.txt"
+# the renderer written on Vulkan (RECOMP_GFX=vulkan, runtime/vkr.c): what it said about itself, from the whole log
+if grep -q '^\[vkr\] ' "$W/recomp.full.log" 2>/dev/null; then
+  { echo "what the renderer written on Vulkan (runtime/vkr.c) logged in this session"
+    grep -E '^\[vkr\] (renderer written|shader pack)' "$W/recomp.full.log" | head -4 | cut -c1-400
+    grep -E '^\[gl\] (drawing with|the renderer written|OpenGL on the host)' "$W/recomp.full.log" | head -5 | cut -c1-400
+    echo "--- asked for and not done (each kind is logged once)"; grep -E '^\[vkr\] NOT DONE' "$W/recomp.full.log" | sort | uniq -c | sort -rn | head -80 | cut -c1-300
+    echo "--- shaders the game sent that are not among those made ahead of time: $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
+    grep -E '^\[vkr\] SHADER MISSING' "$W/recomp.full.log" | head -12 | cut -c1-200
+    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
+    echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-800
+    grep -E 'drawn by the Vulkan renderer' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-200
+    echo "RESULT vulkan renderer: frames $(grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | tail -1 | sed -n 's/.*: frames \([0-9]*\),.*/\1/p'), kinds of things asked for and not done $(grep -E '^\[vkr\] NOT DONE' "$W/recomp.full.log" | sort -u | wc -l), shaders missing $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
+  } > "$OUT/render-vulkan.txt" 2>&1
+fi
 save_crash
 head -c 600000 "$W/crashes.txt" > "$OUT/stops.txt"
 python3 "$(dirname "$0")/demo_symbolize.py" "$W/syms.txt" < "$OUT/recomp.log.txt" > "$W/named.txt" 2>/dev/null && [ -s "$W/named.txt" ] && cp "$W/named.txt" "$OUT/recomp.log.txt"

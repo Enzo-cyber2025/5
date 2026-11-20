@@ -6,11 +6,14 @@
 #include <sys/resource.h>
 #include "win32_ext.h"
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 
 /* Two ways to get an OpenGL context from the host:
  *  - EGL with an off-screen surface (Linux: Mesa; which driver is underneath is the machine's choice,
@@ -20,7 +23,7 @@
  *    application shows in its window (rt_present_hook). */
 typedef void *EGLDisplay, *EGLConfig, *EGLSurface, *EGLContext;
 static struct {
-  int tried, ok, w, h, osmesa, gles;
+  int tried, ok, w, h, osmesa, gles, vkr;
   void *lib_egl, *lib_gl;
   EGLDisplay (*GetDisplay)(void *);
   EGLDisplay (*GetPlatformDisplay)(unsigned, void *, const intptr_t *);
@@ -76,6 +79,13 @@ static void os_DrawBuffers(int n, const unsigned *b) {
 }
 
 void *gl_sym(const char *name);
+/* runtime/vkr.c: the renderer written on Vulkan (no OpenGL library under the program) */
+int vkr_init(void *vulkan_library, int width, int height);
+void *vkr_sym(const char *name);
+void vkr_pack_set(const void *data, size_t size);
+int vkr_present(uint8_t *rgba_top_down);
+int vkr_device(char *name, int cap, unsigned *vendor);
+void vkr_report(const char *when);
 #include "gl_es.h"
 #include "vk_version.h"
 
@@ -84,6 +94,10 @@ static int (*g_vk_device)(char *, int, unsigned *);
 /* The device that draws: its name, and its type (1 integrated GPU, 2 discrete, 3 virtual, 4 CPU); -1 unknown.
  * With Mesa it is the Vulkan device behind OpenGL; with the device's own OpenGL ES it is what that library calls itself. */
 int rt_gl_device(char *name, int cap, unsigned *vendor) {
+  if (E.vkr) {
+    if (vkr_device(name, cap, vendor)) return -1;
+    return strstr(name, "SwiftShader") || strstr(name, "llvmpipe") || strstr(name, "lavapipe") ? 4 : 1;
+  }
   if (E.gles) {
     if (!G.ready) return -1;
     snprintf(name, (size_t)cap, "%s", G.renderer);
@@ -94,6 +108,8 @@ int rt_gl_device(char *name, int cap, unsigned *vendor) {
 }
 /* which of the two ways draws: 1 the device's own OpenGL ES, 0 Mesa (OpenGL on Vulkan, or desktop OpenGL) */
 int rt_gl_is_es(void) { return E.gles; }
+/* 1 when the renderer written on Vulkan draws (runtime/vkr.c): then there is no OpenGL library and no Mesa in use */
+int rt_gl_is_vkr(void) { return E.vkr; }
 /* shaders of the program the device's OpenGL ES compiler refused, and how many it was given */
 unsigned long rt_gl_es_shaders(unsigned long *failed) { if (failed) *failed = G.shader_fail; return G.shaders; }
 /* For the app: the Vulkan versions found (0 when not looked at), the lowest one accepted, and whether Mesa was left
@@ -192,6 +208,35 @@ static int gles_init(void) {
   return 1;
 }
 
+/* The renderer written on Vulkan: needs Vulkan 1.3 and the game's shaders made ahead of time (RECOMP_VKPACK, a file
+ * written by ci/shader_pack.py; inside the Android package it is read where it is). */
+static int vkr_host_init(void) {
+  const char *pack = getenv("RECOMP_VKPACK");
+  if (!pack || !*pack) { glog("the Vulkan renderer needs the shaders made ahead of time (RECOMP_VKPACK): not set"); return 0; }
+  struct stat st;
+  if (stat(pack, &st)) { glog("the shader pack %s is not there", pack); return 0; }
+  const XEmbed *e = x_embed_find((uint64_t)st.st_dev, (uint64_t)st.st_ino);
+  size_t size = e ? (size_t)e->size : (size_t)st.st_size;
+  uint8_t *data = malloc(size ? size : 1);
+  int fd = open(e ? e->box : pack, O_RDONLY | O_CLOEXEC);
+  int64_t got = -1;
+  if (fd >= 0 && data) {
+    if (e) got = x_embed_pread(e, fd, data, size, 0);
+    else { got = 0; for (ssize_t k; (size_t)got < size && (k = read(fd, data + got, size - (size_t)got)) > 0;) got += k; }
+  }
+  if (fd >= 0) close(fd);
+  if (got != (int64_t)size) { glog("the shader pack %s could not be read (%lld of %zu bytes)", pack, (long long)got, size); free(data); return 0; }
+  const char *lib = getenv("RECOMP_VULKAN_LIB");
+  void *vk = lib && *lib ? dlopen(lib, RTLD_NOW | RTLD_LOCAL) : 0;
+  if (!vk) vk = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
+  if (!vk) vk = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+  if (!vk) { glog("no Vulkan library on this device: %s", dlerror()); free(data); return 0; }
+  if (!vkr_init(vk, E.w, E.h)) { free(data); return 0; }
+  vkr_pack_set(data, size);                               /* kept for as long as the program runs */
+  E.vkr = 1;
+  glog("drawing with the renderer written on Vulkan (runtime/vkr.c): no Mesa, no OpenGL library, shaders from %s (%zu bytes%s)", pack, size, e ? ", read inside the package" : "");
+  return 1;
+}
 static int egl_init(void) {
   if (E.tried) return E.ok;
   E.tried = 1;
@@ -199,6 +244,10 @@ static int egl_init(void) {
   E.h = getenv("RECOMP_HEIGHT") ? atoi(getenv("RECOMP_HEIGHT")) : 720;
   const char *gfx = getenv("RECOMP_GFX");                /* "gles": the device's own OpenGL ES; anything else: Mesa on Vulkan */
   int es_first = gfx && !strcmp(gfx, "gles");
+  if (gfx && !strcmp(gfx, "vulkan")) {                   /* "vulkan": the renderer written on Vulkan */
+    if (vkr_host_init()) { E.ok = 1; return 1; }
+    glog("the renderer written on Vulkan is not usable here: going on with Mesa");
+  }
   if (es_first) {
     if (gles_init()) { E.ok = 1; return 1; }
     glog("OpenGL ES is not usable here: going on with Mesa");
@@ -236,12 +285,14 @@ static int egl_init(void) {
 /* does the library under the program have this function? (what wglGetProcAddress answers) */
 static int gl_has(const char *name) {
   if (!egl_init()) return 0;
+  if (E.vkr) return !strncmp(name, "gl", 2);                         /* every name gets an answer; what the renderer lacks says so when it is called */
   if (E.gles) return es_sym(name) != 0 || !es_vendor_name(name);     /* every OpenGL 3.3 name gets an answer; extension names only when the device has them */
   return gl_sym(name) != 0;
 }
 void *gl_sym(const char *name) {
   void *p = 0;
   if (!egl_init()) return 0;
+  if (E.vkr) return vkr_sym(name);
   if (E.gles) {
     p = es_sym(name);
     if (!p) {
@@ -384,6 +435,11 @@ static GCtx *ctx_new(GCtx *share, int major, int minor, int core, int debug) {
   if (!egl_init()) return 0;
   GCtx *g = calloc(1, sizeof *g);
   g->magic = GMAGIC;
+  if (E.vkr) {                                           /* one renderer for the whole program: a context is only its picture buffer */
+    (void)share; (void)major; (void)minor; (void)core; (void)debug;
+    g->px = calloc((size_t)E.w * (size_t)E.h, 4);
+    return g;
+  }
   if (E.osmesa) {
     int at[20], n = 0;
     at[n++] = 0x22; at[n++] = 0x1908;                    /* OSMESA_FORMAT = RGBA */
@@ -422,6 +478,7 @@ static GCtx *ctx_new(GCtx *share, int major, int minor, int core, int debug) {
   return g;
 }
 static int ctx_bind(GCtx *g) {
+  if (E.vkr) return 1;
   if (E.osmesa) {
     if (!g) return 1;                                    /* OSMesa cannot unbind; the next bind replaces it */
     if (!E.OsMakeCurrent(g->ctx, g->px, 0x1401, E.w, E.h)) return 0;
@@ -431,10 +488,11 @@ static int ctx_bind(GCtx *g) {
   return g ? (int)E.MakeCurrent(E.dpy, g->surf, g->surf, g->ctx) : (int)E.MakeCurrent(E.dpy, 0, 0, 0);
 }
 static void ctx_free(GCtx *g) {
+  if (E.vkr) { free(g->px); g->px = 0; return; }
   if (E.osmesa) { E.OsDestroy(g->ctx); free(g->px); g->px = 0; }
   else E.DestroyContext(E.dpy, g->ctx);
 }
-static int host_err(void) { return E.osmesa || !E.GetError ? 0 : E.GetError(); }
+static int host_err(void) { return E.osmesa || E.vkr || !E.GetError ? 0 : E.GetError(); }
 static GCtx *ctx_of(uint64_t h) { GCtx *g = P(h); return h > 0x10000 && !(h & 7) && g->magic == GMAGIC ? g : 0; }
 
 API(OPENGL32, wglCreateContext) {
@@ -465,7 +523,7 @@ API(OPENGL32, wglMakeCurrent) {
     if (E.gles) es_setup();
     const char *(*gs)(unsigned) = gl_sym("glGetString");
     if (gs) glog("OpenGL on the host: %s | %s | %s", gs(0x1F02), gs(0x1F01), gs(0x1F00));   /* version, renderer, vendor */
-    if (g->modern && !g_selftested && !getenv("RECOMP_NO_SELFTEST")) { g_selftested = 1; gl_selftest(); }
+    if (g->modern && !g_selftested && !E.vkr && !getenv("RECOMP_NO_SELFTEST")) { g_selftested = 1; gl_selftest(); }   /* the self-test hands GLSL text to a compiler; the Vulkan renderer has none (its own test: tests/vkr) */
   }
   RET(1);
 }
@@ -539,7 +597,7 @@ static void save_frame(void) {
   last = now;
   unsigned char *px = 0;
   int flip = 1;
-  if (E.osmesa || E.gles) { px = t_cur->px; flip = 0; goto write; }
+  if (E.osmesa || E.gles || E.vkr) { px = t_cur->px; flip = 0; goto write; }
   void (*GetIntegerv)(unsigned, int *) = gl_sym("glGetIntegerv");
   void (*BindFramebuffer)(unsigned, unsigned) = gl_sym("glBindFramebuffer");
   void (*BindBuffer)(unsigned, unsigned) = gl_sym("glBindBuffer");
@@ -571,7 +629,7 @@ write:;
     fclose(f);
     rename(tmp, path);                           /* readers never see a half-written frame */
   }
-  if (!E.osmesa && !E.gles) free(px);
+  if (!E.osmesa && !E.gles && !E.vkr) free(px);
 }
 /* RECOMP_GL_MAP: what the library under the program answers where the program asked (numbers only), and the list of
  * its extensions; logged for the sessions that measure what a renderer of our own has to offer. */
@@ -619,7 +677,18 @@ static void gl_census_host(void) {
 API(GDI32, SwapBuffers) {
   if (!t_cur) RET(1);
   const unsigned winbuf = E.gles ? 0x0405 : 0x0404;     /* the window's buffer to read: BACK with OpenGL ES, FRONT with OSMesa (it has one buffer) */
-  if (E.osmesa || E.gles) {
+  if (E.vkr) {                                           /* the finished picture comes straight from the renderer, rows top to bottom */
+    double t0 = rt_prof_on > 0 ? swap_now() : 0;
+    vkr_present(t_cur->px);
+    if (rt_prof_on > 0) g_swap_s[1] += swap_now() - t0;
+    if (g_frames < 3 || g_frames % 500 == 0) {
+      int lit = 0;
+      for (int i = 0; i < 256; i++) { const unsigned char *q = t_cur->px + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4; lit += q[0] > 8 || q[1] > 8 || q[2] > 8; }
+      glog("frame %lu drawn by the Vulkan renderer: %d of 256 sampled points are not black", g_frames, lit);
+      char when[40]; snprintf(when, sizeof when, "frame %lu", g_frames);
+      vkr_report(when);
+    }
+  } else if (E.osmesa || E.gles) {
     /* The finished image is read back from the window's framebuffer into the context's pixel buffer
      * (rows top to bottom). The program's own bindings are put back afterwards. */
     static void (*GetIntegerv)(unsigned, int *); static void (*BindFramebuffer)(unsigned, unsigned); static void (*BindBuffer)(unsigned, unsigned);
@@ -719,7 +788,7 @@ API(GDI32, SwapBuffers) {
     prev = now;
   }
   double t1 = rt_prof_on > 0 ? swap_now() : 0;
-  if (E.osmesa || E.gles) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }
+  if (E.osmesa || E.gles || E.vkr) { if (rt_present_hook) rt_present_hook(t_cur->px, E.w, E.h); }
   else E.SwapBuffers(E.dpy, t_cur->surf);
   if (rt_prof_on > 0) g_swap_s[2] += swap_now() - t1;
   RET(1);
