@@ -1,19 +1,18 @@
-ANDROID session second: 533 of 1200; app running: yes; screenshots published: 23
+ANDROID session second: 556 of 1200; app running: yes; screenshots published: 24
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 490: done: wait 12
-second 490: done: tap 646 685
-second 502: done: wait 12
-second 502: done: tap 640 683
 second 514: done: wait 12
 second 514: done: tap 646 685
 second 526: done: wait 12
 second 527: done: tap 640 683
+second 539: done: wait 12
+second 539: done: tap 646 685
+second 551: done: wait 12
+second 551: done: tap 640 683
 --- app (logcat)
-RECOMP_GFX way=mesa
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
 RECOMP_FRAMES 500
@@ -21,6 +20,7 @@ RECOMP_FRAMES 1000
 RECOMP_FRAMES 1500
 RECOMP_FRAMES 2000
 RECOMP_FRAMES 2500
+RECOMP_FRAMES 3000
 --- OpenGL
 [gl] OSMesa ready (OpenGL on Vulkan, zink), frame 1280x720
 [gl] OpenGL on the host: 3.3 (Compatibility Profile) Mesa 23.0.4 (git-b6b4c99605) | zink (SwiftShader Device (LLVM 10.0.0)) | Mesa
@@ -92,32 +92,32 @@ RECOMP_FRAMES 2500
 [vk] vkCmdSetViewport: 1, first 0.0 0.0 1280.0 720.0 depth 0.00..1.00
 [vk] vkCmdSetScissor: 1, first 0 0 1280 720
 [vk] vkCmdDraw(0x3, 0x1, 0x1, 0, 0x517f41c8)
-[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 162507 (vkCmdBeginRendering 28654, vkCmdEndRendering 28654, vkCmdPipelineBarrier2 105199, ); loader 1.3.0, instance 1.3.0, device 1.3.0
+[vk] so far: calls of commands that exist only from Vulkan 1.3 on: 351476 (vkCmdBeginRendering 39474, vkCmdEndRendering 39474, vkCmdPipelineBarrier2 272528, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 --- OpenGL frames
-[gl] frame 2000: sampled pixels that are not black: 253 of 256 in the frame shown before, 253 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 227 of 256
 [gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
-[gl] frames presented: 2800 (3.7 per second over the last 100; the program's clock runs at 0.04 of real time)
+[gl] frame 3000: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frames presented: 2900 (2.6 per second over the last 100; the program's clock runs at 0.23 of real time)
+[gl] frames presented: 3000 (2.8 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.54 3.98 2.43; memory in MB: total 15941, used 3683, free 205, file cache 12474, available 12258
+--- the whole machine: processors 4, load 4.51 4.01 2.47; memory in MB: total 15941, used 3766, free 220, file cache 12375, available 12174
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -136,25 +136,25 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:04.119 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:07.788 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[glmap] shader 3525409c2da7df11 14429 bytes in 1 pieces
-[glmap] shader 35dbfe9272ed95a5 12583 bytes in 1 pieces
-[glmap] shader b91b82b59fd807c4 13622 bytes in 1 pieces
-[glmap] shader d823b8f2c2d0f389 14463 bytes in 1 pieces
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[glmap] args glEnable 0x8db9 x1
+[glmap] args glDepthFunc 0x201 x521
+[glmap] args glFenceSync 0x9117 0 x3000
+[glmap] args glStencilFuncSeparate 0x408 0x202 0xf x503
+[glmap] args glDrawElementsInstancedBaseVertex 0x4 0x1403 x8832
+[glmap] args glUnmapBuffer 0x88ec x147
+[glmap] args glClear 0x4000 x1511
+[glmap] args glColorMask 0x1 0x1 0x1 0 x623
+[glmap] args glColorMask 0x1 0x1 0x1 0x1 x624
+[glmap] args glBlendFuncSeparate 0x302 0x303 0x302 0x303 x1292
+[glmap] args glFramebufferTexture2D 0x8d40 0x8ce2 0xde1 0 x1
+[glmap] dump end
 [w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 500 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0703 (1.0 is full scale), played through AAudio
-[audio] 510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0283 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[gl] frames presented: 2900 (2.6 per second over the last 100; the program's clock runs at 0.23 of real time)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.148, average level 0.0310 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
+[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.245, average level 0.0454 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      8 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-      2 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+     10 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
+      3 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
       2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
       2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
