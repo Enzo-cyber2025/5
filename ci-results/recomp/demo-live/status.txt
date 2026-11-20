@@ -1,4 +1,4 @@
-ANDROID session second: 311 of 1200; app running: yes; screenshots published: 14
+ANDROID session second: 333 of 1200; app running: yes; screenshots published: 15
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -53,27 +53,27 @@ RECOMP_FRAMES 2000
 --- OpenGL frames
 [gl] frame 1500: sampled pixels that are not black: 245 of 256 in the frame shown before, 238 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 2000 (7.3 per second over the last 100; the program's clock runs at 0.61 of real time)
 [gl] frames presented: 2100 (7.1 per second over the last 100; the program's clock runs at 0.59 of real time)
+[gl] frames presented: 2200 (4.4 per second over the last 100; the program's clock runs at 0.50 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-84.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (14.0 s): 98.7% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (133854 calls), 1.2% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.0 s (2%: the rest of the time it waited), all threads of the process 47.8 s (3.42 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 13.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.30 3.43 1.83; memory in MB: total 15941, used 2317, free 1647, file cache 12400, available 13623
+[gl] time of the presenting thread over the last 100 frames (22.7 s): 47.3% inside the graphics functions (100 calls), 11.8% inside other Windows functions, waiting included (7843619 calls), 40.9% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 10.7 s of 22.7 s (47%: the rest of the time it waited), all threads of the process 62.2 s (2.74 processors busy on average); pages read back from the disk: 136
+[gl] inside the call that presents a frame, over the same 100 frames: 10.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 5.70 3.83 2.00; memory in MB: total 15941, used 2402, free 1557, file cache 12405, available 13538
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -83,9 +83,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:04.296 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FB21CE5070000
-00:03:04.296 : <WARNING> Unable to find 'City' 'olbia' for 0x2C4FBC04BE870000
-00:03:04.297 : <WARNING> Unable to find 'City' 'bonifacio' for 0x2F99EB34DD070001
 00:03:04.325 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
 00:03:04.680 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
 00:03:04.687 : Map base sectors successfully loaded.
@@ -95,21 +92,24 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:04.725 : Route data generation finished.
 00:03:04.725 : Economy reset - company mismatch
 00:03:04.728 : Road network navigation caching started.
+00:03:05.458 : Garage update started.
+00:03:05.461 : Garage update finished.
+00:03:05.463 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1532,1020)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
-[audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0545 (1.0 is full scale), played through AAudio
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
-[gl] OpenGL ES: format census: compressed texture internal 0x8c4c format 0 type 0 with data: passed as it is
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[gl] frames presented: 2200 (4.4 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] time of the presenting thread over the last 100 frames (22.7 s): 47.3% inside the graphics functions (100 calls), 11.8% inside other Windows functions, waiting included (7843619 calls), 40.9% in the program's own tr
+[gl] processor time over the same 100 frames: this thread 10.7 s of 22.7 s (47%: the rest of the time it waited), all threads of the process 62.2 s (2.74 processors busy on average); pages read back from the disk: 136
+[gl] inside the call that presents a frame, over the same 100 frames: 10.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1059 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
