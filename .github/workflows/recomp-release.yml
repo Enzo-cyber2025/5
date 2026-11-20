@@ -37,6 +37,7 @@ jobs:
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           echo "artifact_name=$artifact_name" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "keep=${keep_artifact:-0}" >> "$GITHUB_OUTPUT"
       - name: Room on the disk, tools
         run: |
           df -h / | tail -1
@@ -63,6 +64,7 @@ jobs:
           bash recomp/ci/release_apk.sh get "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
       - name: The same .apk in one piece as an artifact, kept as long as GitHub allows
         id: up
+        if: steps.cfg.outputs.keep == '1'
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
@@ -74,14 +76,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          {
+          if [ "${{ steps.cfg.outputs.keep }}" = 1 ]; then
             echo "--- the .apk in one piece (an artifact: it has an end date and needs a GitHub login)"
             echo "upload: ${{ steps.up.outcome }}; artifact id ${{ steps.up.outputs.artifact-id }}; link ${{ steps.up.outputs.artifact-url }}"
             echo "sha256 GitHub recorded for it: ${{ steps.up.outputs.artifact-digest }}"
             if [ -n "${{ steps.up.outputs.artifact-id }}" ]; then
               gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ steps.up.outputs.artifact-id }}" --jq '"GitHub keeps it until \(.expires_at) (\(.size_in_bytes) bytes, name \(.name))"' || true
             fi
-          } 2>&1 | tee -a "$RUNNER_TEMP/release-report/release.txt"
+          else
+            echo "--- the .apk in one piece: not uploaded again in this run (release.conf names the artifact that holds it)"
+          fi 2>&1 | tee -a "$RUNNER_TEMP/release-report/release.txt"
           bash recomp/ci/release_apk.sh publish "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
       - name: Publish the report
         if: always()

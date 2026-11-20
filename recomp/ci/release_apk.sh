@@ -4,7 +4,9 @@
 #   release_apk.sh get <folder> <report folder>      the package of that run into <folder>/<artifact_name>, checked
 #   release_apk.sh publish <folder> <report folder>  cut into parts, the release, and every part downloaded back
 # A file of a release can be at most 2 GiB, so the package goes as a 7z archive without compression in volumes of
-# 2000 MiB (ets2-demo-full.7z.001, .002, ...): 7-Zip, and ZArchiver on Android, open the .001 and give the .apk back.
+# part_mib MiB (<set_name>.7z.001, .002, ...): 7-Zip, and ZArchiver on Android, open the .001 and give the .apk back.
+# One part is stopped on purpose while it is downloaded back and continued through the same link, to show that a
+# download that stopped can go on from where it was.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/release.conf"
@@ -14,7 +16,9 @@ mkdir -p "$DIR" "$OUT"
 LOG="$OUT/release.txt"
 say() { echo "$*" | tee -a "$LOG"; }
 APK="$DIR/$artifact_name"
-BASE="${artifact_name%.apk}"
+BASE="${set_name:-${artifact_name%.apk}}"
+MIB="${part_mib:-2000}"
+URL="https://github.com/$REPO/releases/download/$tag"
 
 if [ "$MODE" = get ]; then
   : > "$LOG"
@@ -45,14 +49,16 @@ fi
 [ -s "$APK" ] || { say "RESULT release: NOT MADE, no package in $DIR"; exit 1; }
 P="$DIR/parts"; rm -rf "$P"; mkdir -p "$P"
 say "--- parts"
-( cd "$DIR" && 7z a -t7z -mx=0 -v2000m -bso0 -bsp0 "$P/$BASE.7z" "$artifact_name" ) 2>&1 | tail -n 5 | tee -a "$LOG"
+say "one part: $MIB MiB"
+( cd "$DIR" && 7z a -t7z -mx=0 "-v${MIB}m" -bso0 -bsp0 "$P/$BASE.7z" "$artifact_name" ) 2>&1 | tail -n 5 | tee -a "$LOG"
 ls "$P"/"$BASE".7z.* > /dev/null 2>&1 || { say "RESULT release: NOT MADE, 7z made no parts"; exit 1; }
-: > "$OUT/parts.sha256"
+: > "$OUT/parts.sha256"; : > "$DIR/parts.size"
 for f in "$P"/"$BASE".7z.*; do
   s="$(stat -c %s "$f")"
   [ "$s" -lt 2147483648 ] || { say "RESULT release: NOT MADE, part $(basename "$f") has $s bytes, a release takes less than 2 GiB in one file"; exit 1; }
   h="$(sha256sum "$f" | cut -d' ' -f1)"
   echo "$h  $(basename "$f")" >> "$OUT/parts.sha256"
+  echo "$s $(basename "$f")" >> "$DIR/parts.size"
   say "$(basename "$f"): $s bytes, sha256 $h"
 done
 NPARTS="$(wc -l < "$OUT/parts.sha256")"
@@ -60,18 +66,27 @@ rm -f "$APK"                                           # room on the disk: from 
 say "free space after cutting: $(df -BM --output=avail "$DIR" | tail -1 | tr -d ' ')"
 
 head_sha="$(gh api "repos/$REPO/actions/runs/$run_id" --jq .head_sha 2>/dev/null)"
+LAST="$(tail -n 1 "$OUT/parts.sha256" | awk '{print $2}')"
+# files the release holds already under other names (an earlier cut of the same package): they stay, the notes name them
+OTHER="$(gh api "repos/$REPO/releases/tags/$tag" --jq '.assets[] | "\(.name) \(.size) \(.digest // "")"' 2>/dev/null | grep -v "^$BASE\.7z\." || true)"
 N="$OUT/notes.md"
 {
   echo "APK da demo oficial gratuita do Euro Truck Simulator 2 recompilada para Android ARM64 (sessão $session; execução \`$run_id\`, commit \`${head_sha:0:8}\`). Experimental: só foi testado em um Android 14 emulado, sem placa de vídeo; nunca em um celular."
   echo
-  echo "O GitHub aceita no máximo 2 GiB por arquivo de release, então o APK ($bytes bytes) vem em $NPARTS partes de um arquivo 7z **sem compressão e sem senha**."
+  echo "O GitHub aceita no máximo 2 GiB por arquivo de release, então o APK ($bytes bytes) vem em $NPARTS partes de até $MIB MiB de um arquivo 7z **sem compressão e sem senha**. Os links não expiram e não pedem login."
+  echo
+  echo "**Partes** (baixe uma de cada vez; se uma parar, baixe só ela de novo)"
+  echo
+  while read -r sz name; do echo "- [\`$name\`]($URL/$name) ($sz bytes)"; done < "$DIR/parts.size"
   echo
   echo "**Como juntar**"
-  echo "1. Baixe as $NPARTS partes (\`$BASE.7z.001\` até \`$BASE.7z.00$NPARTS\`) para a mesma pasta."
+  echo "1. Deixe as $NPARTS partes (\`$BASE.7z.001\` até \`$LAST\`) na mesma pasta, inteiras (confira o tamanho de cada uma)."
   echo "2. No Android: abra \`$BASE.7z.001\` com o ZArchiver e extraia. No PC: abra o \`.001\` com o 7-Zip e extraia (ou \`7z x $BASE.7z.001\`)."
-  echo "3. Sai o arquivo \`$artifact_name\`. Instale-o."
+  echo "3. Sai o arquivo \`$artifact_name\`. Apague as partes e instale-o."
   echo
-  echo "Espaço: as partes somam 5,84 GiB, o APK extraído mais 5,84 GiB (as partes podem ser apagadas depois de extrair) e o app instalado outros 5,84 GiB."
+  echo "Espaço livre necessário: 5,84 GiB para as partes mais 5,84 GiB para o APK extraído (11,7 GiB ao mesmo tempo); depois de apagar as partes, a instalação ocupa outros 5,84 GiB."
+  echo
+  echo "Com um programa que continua downloads (no PC ou no Termux: \`curl -L -C - -O $URL/$BASE.7z.001\`), uma parte que parou segue de onde estava."
   echo
   echo "**Conferência**"
   echo
@@ -80,14 +95,23 @@ N="$OUT/notes.md"
   echo '```'
   cat "$OUT/parts.sha256"
   echo '```'
+  if [ -n "$OTHER" ]; then
+    echo
+    echo "**Corte anterior do mesmo APK** (partes maiores; continua válido para quem já baixou partes dele, mas não misture com as partes acima: abra o \`.001\` do mesmo conjunto)"
+    echo
+    echo '```'
+    echo "$OTHER"
+    echo '```'
+  fi
   echo
   echo "O APK contém os arquivos de dados da demo oficial, que são da SCS Software; este projeto não é da SCS nem tem ligação com ela. Código e relatórios: pasta \`recomp/\` do repositório."
 } > "$N"
+[ -z "$OTHER" ] || say "files of the release under other names, left where they are: $(echo "$OTHER" | awk '{print $1}' | tr '\n' ' ')"
 
 say "--- the release"
 TITLE="ETS2 demo para Android ARM64 (recomp), APK com os dados, sessao $session"
 if gh release view "$tag" -R "$REPO" > /dev/null 2>&1; then
-  say "the release '$tag' is there already: its notes and files are replaced"
+  say "the release '$tag' is there already: its notes are replaced, the parts named $BASE.7z.* are put in (replaced if there)"
   gh release edit "$tag" -R "$REPO" --title "$TITLE" --notes-file "$N" --prerelease 2>&1 | tail -n 2 | tee -a "$LOG"
 else
   if [ -n "$head_sha" ] && gh release create "$tag" -R "$REPO" --target "$head_sha" --title "$TITLE" --notes-file "$N" --prerelease > "$DIR/create.txt" 2>&1; then
@@ -117,14 +141,28 @@ gh api "repos/$REPO/releases/tags/$tag" --jq '"release id \(.id), draft \(.draft
 
 say "--- downloaded back from the public links, with no login (plain curl, no token)"
 B="$DIR/back"; rm -rf "$B"; mkdir -p "$B"
-bad=0
+bad=0; first=1
 while read -r h name; do
-  url="https://github.com/$REPO/releases/download/$tag/$name"
+  url="$URL/$name"
   t0=$(date +%s)
-  code="$(curl -sS -L --fail --retry 4 --retry-delay 15 -o "$B/$name" -w '%{http_code}' "$url" 2>> "$LOG")" || true
+  cont=""
+  if [ "$first" = 1 ]; then                              # a download that stops, then goes on from where it was
+    first=0
+    want="$(awk -v n="$name" '$2 == n {print $1}' "$DIR/parts.size")"
+    curl -sS -L --max-time 4 -o "$B/$name" "$url" > /dev/null 2>&1 || true
+    cut="$(stat -c %s "$B/$name" 2> /dev/null || echo 0)"
+    if [ "$cut" -gt 0 ] && [ "$cut" -lt "${want:-0}" ]; then
+      sleep 5
+      say "$name: stopped on purpose after $cut of $want bytes; continued through the same link, asking only for the rest (curl -C -)"
+      cont="-C -"
+    else
+      say "$name: the download could not be stopped half way ($cut of $want bytes after 4 s); downloaded whole"; rm -f "$B/$name"
+    fi
+  fi
+  code="$(curl $cont -sS -L --fail --retry 4 --retry-delay 15 -o "$B/$name" -w '%{http_code}' "$url" 2>> "$LOG")" || true
   if [ -s "$B/$name" ]; then
     g="$(sha256sum "$B/$name" | cut -d' ' -f1)"
-    if [ "$g" = "$h" ]; then say "$name: HTTP $code, $(stat -c %s "$B/$name") bytes in $(( $(date +%s) - t0 )) s, sha256 the same as the part uploaded"; else say "$name: HTTP $code, sha256 $g is NOT the part uploaded"; bad=1; fi
+    if [ "$g" = "$h" ]; then say "$name: HTTP $code${cont:+ (206: the server sent only the rest)}, $(stat -c %s "$B/$name") bytes in $(( $(date +%s) - t0 )) s, sha256 the same as the part uploaded"; else say "$name: HTTP $code, sha256 $g is NOT the part uploaded"; bad=1; fi
   else
     say "$name: HTTP $code, nothing downloaded from $url"; bad=1
   fi
