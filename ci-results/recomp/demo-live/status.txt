@@ -1,17 +1,17 @@
-ANDROID session second: 556 of 1200; app running: yes; screenshots published: 24
+ANDROID session second: 578 of 1200; app running: yes; screenshots published: 25
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 514: done: wait 12
-second 514: done: tap 646 685
-second 526: done: wait 12
 second 527: done: tap 640 683
 second 539: done: wait 12
 second 539: done: tap 646 685
 second 551: done: wait 12
 second 551: done: tap 640 683
+second 563: done: wait 12
+second 563: done: tap 646 685
+second 575: done: wait 12
 --- app (logcat)
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
@@ -102,8 +102,7 @@ RECOMP_FRAMES 3000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -112,19 +111,18 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.51 4.01 2.47; memory in MB: total 15941, used 3766, free 220, file cache 12375, available 12174
+--- the whole machine: processors 4, load 4.58 4.06 2.53; memory in MB: total 15941, used 4360, free 190, file cache 11812, available 11581
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:32.504 : <WARNING> Another save is under way!
-00:03:32.554 : Sector force started.
 00:03:32.583 : Sector force finished.
 00:03:32.654 : [actor] Initialized at [2502.9;44.1;-1820.0]
 00:03:32.663 : Sector force started.
@@ -135,29 +133,32 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:04.119 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
 00:04:04.119 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:07.788 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
+00:04:18.944 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+00:04:18.944 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[glmap] args glEnable 0x8db9 x1
-[glmap] args glDepthFunc 0x201 x521
-[glmap] args glFenceSync 0x9117 0 x3000
-[glmap] args glStencilFuncSeparate 0x408 0x202 0xf x503
-[glmap] args glDrawElementsInstancedBaseVertex 0x4 0x1403 x8832
-[glmap] args glUnmapBuffer 0x88ec x147
-[glmap] args glClear 0x4000 x1511
-[glmap] args glColorMask 0x1 0x1 0x1 0 x623
-[glmap] args glColorMask 0x1 0x1 0x1 0x1 x624
-[glmap] args glBlendFuncSeparate 0x302 0x303 0x302 0x303 x1292
-[glmap] args glFramebufferTexture2D 0x8d40 0x8ce2 0xde1 0 x1
-[glmap] dump end
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.245, average level 0.0454 (1.0 is full scale), played through AAudio
+[glmap] shader 4404fc54777fde8c 12582 bytes in 1 pieces
+[glmap] shader e272f70831c503d8 13108 bytes in 1 pieces
+[glmap] shader f14f069f30cdf30e 15539 bytes in 1 pieces
+[glmap] shader 373d88ec9b9e83ec 13339 bytes in 1 pieces
+[glmap] shader 142f43ce8746d4de 18227 bytes in 1 pieces
+[glmap] shader 88a646444b31a7ad 18157 bytes in 1 pieces
+[glmap] shader c340ec152ff30c0e 21242 bytes in 1 pieces
+[glmap] shader 70e988228df5f837 15135 bytes in 1 pieces
+[glmap] shader a340433b145d19bb 9531 bytes in 1 pieces
+[glmap] site glBindBuffer 0x14019a7b9
+[glmap] shader 72e63e0844fbe3b6 15708 bytes in 1 pieces
+Mesa: 10 similar GL_INVALID_ENUM errors
+Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.219, average level 0.0075 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+     23 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-     10 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
-      3 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
-      2 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
-      2 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+      4 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 69
+      3 E Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
+      3 E Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
       1 E Mesa    : 39 similar GL_INVALID_ENUM errors
+      1 E Mesa    : 10 similar GL_INVALID_ENUM errors
       1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~ae3wXfb-Uuxlaa_i6rxjtw==/dev.recomp.ets2-2bitf5ooMrCjGv35BwsF6w==/base.apk!/lib/arm64-v8a'
 --- crashes reported by Android
