@@ -1,17 +1,17 @@
-ANDROID session second: 373 of 1200; app running: yes; screenshots published: 17
+ANDROID session second: 393 of 1200; app running: yes; screenshots published: 18
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 303: done: wait 8
-second 303: done: tap 892 660
 second 363: done: wait 60
 second 363: done: tap 640 467
 second 368: done: wait 5
 second 368: done: tap 817 365
 second 372: done: wait 4
 second 372: done: tap 640 682
+second 378: done: wait 6
+second 378: done: tap 700 467
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x0000 name=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)
 RECOMP_GFX way=gles
@@ -53,16 +53,16 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000: sampled pixels that are not black: 99 of 256 in the frame shown before, 99 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2500: sampled pixels that are not black: 47 of 256 in the frame shown before, 47 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 9 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 2400 (6.1 per second over the last 100; the program's clock runs at 0.51 of real time)
 [gl] frames presented: 2500 (6.3 per second over the last 100; the program's clock runs at 0.53 of real time)
+[gl] frames presented: 2600 (4.8 per second over the last 100; the program's clock runs at 0.46 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -70,10 +70,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (15.9 s): 99.0% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (30493 calls), 0.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 15.9 s (1%: the rest of the time it waited), all threads of the process 55.7 s (3.51 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 15.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.34 3.97 2.13; memory in MB: total 15941, used 2399, free 1558, file cache 12407, available 13541
+[gl] time of the presenting thread over the last 100 frames (20.8 s): 84.6% inside the graphics functions (100 calls), 5.7% inside other Windows functions, waiting included (3720550 calls), 9.7% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.2 s of 20.8 s (11%: the rest of the time it waited), all threads of the process 64.5 s (3.10 processors busy on average); pages read back from the disk: 105
+[gl] inside the call that presents a frame, over the same 100 frames: 17.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.73 3.91 2.14; memory in MB: total 15941, used 2596, free 1340, file cache 12429, available 13345
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -83,33 +83,33 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:03:04.325 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:03:04.680 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:03:04.687 : Map base sectors successfully loaded.
-00:03:04.698 : Map loaded
-00:03:04.707 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:03:04.708 : Route data generation started.
-00:03:04.725 : Route data generation finished.
-00:03:04.725 : Economy reset - company mismatch
 00:03:04.728 : Road network navigation caching started.
 00:03:05.458 : Garage update started.
 00:03:05.461 : Garage update finished.
 00:03:05.463 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:36.873 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:03:36.954 : First job selected from: euroacres.erfurt to eurogoodies.erfurt
+00:03:36.982 : <WARNING> Another save is under way!
+00:03:37.041 : Sector force started.
+00:03:37.075 : Sector force finished.
+00:03:37.141 : [actor] Initialized at [2772.5;43.2;-1292.4]
+00:03:37.151 : Sector force started.
+00:03:37.363 : Sector force finished.
 --- runtime, last lines
-[gl] inside the call that presents a frame, over the same 100 frames: 16.2 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0297 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[gl] frames presented: 2500 (6.3 per second over the last 100; the program's clock runs at 0.53 of real time)
-[gl] time of the presenting thread over the last 100 frames (15.9 s): 99.0% inside the graphics functions (100 calls), 0.1% inside other Windows functions, waiting included (30493 calls), 0.9% in the program's own transl
-[gl] processor time over the same 100 frames: this thread 0.2 s of 15.9 s (1%: the rest of the time it waited), all threads of the process 55.7 s (3.51 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 15.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 2500: sampled pixels that are not black: 47 of 256 in the frame shown before, 47 of 256 read back; bound at the swap: draw framebuffer 0, read 9; window draw buffer 0x405 read buffer 0x405 double-buffered 1; O
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1088 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2600 (4.8 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] time of the presenting thread over the last 100 frames (20.8 s): 84.6% inside the graphics functions (100 calls), 5.7% inside other Windows functions, waiting included (3720550 calls), 9.7% in the program's own tran
+[gl] processor time over the same 100 frames: this thread 2.2 s of 20.8 s (11%: the rest of the time it waited), all threads of the process 64.5 s (3.10 processors busy on average); pages read back from the disk: 105
+[gl] inside the call that presents a frame, over the same 100 frames: 17.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
