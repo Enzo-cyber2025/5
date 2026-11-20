@@ -1,4 +1,4 @@
-ANDROID session second: 950 of 1200; app running: yes; screenshots published: 44
+ANDROID session second: 972 of 1200; app running: yes; screenshots published: 45
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -55,7 +55,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 --- processor use per thread
  0.0 perfetto_hprof_
 20.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -68,7 +68,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (53.7 s): 95.0% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (363513 calls), 4.7% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 2.4 s of 53.7 s (5%: the rest of the time it waited), all threads of the process 183.0 s (3.41 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 50.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 6.13 5.80 3.88; memory in MB: total 15941, used 3336, free 380, file cache 12649, available 12605
+--- the whole machine: processors 4, load 5.49 5.68 3.88; memory in MB: total 15941, used 3333, free 383, file cache 12649, available 12608
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -91,8 +91,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:25.725 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:25.725 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] time of the presenting thread over the last 100 frames (58.9 s): 95.6% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (362138 calls), 4.0% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 2.4 s of 58.9 s (4%: the rest of the time it waited), all threads of the process 182.0 s (3.09 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 55.9 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 [audio] 880 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.086, average level 0.0076 (1.0 is full scale), played through AAudio
 [audio] 890 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0073 (1.0 is full scale), played through AAudio
@@ -105,5 +103,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] inside the call that presents a frame, over the same 100 frames: 50.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 [audio] 930 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0075 (1.0 is full scale), played through AAudio
 [audio] 940 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0075 (1.0 is full scale), played through AAudio
+[audio] 950 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0076 (1.0 is full scale), played through AAudio
+[audio] 960 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0076 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
