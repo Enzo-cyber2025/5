@@ -1,38 +1,38 @@
 host: aarch64, 4 cores, 15 GiB
 package: 6275782348 bytes
 game data: no folder is given to the device; only the package is installed
-free space on the runner: 115804M
-Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
+free space on the runner: 115788M
+Android image redroid/redroid:14.0.0_64only-latest booted after 6 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
 tr: write error: Broken pipe
 tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
-free space on the device: overlay         144G  33G  112G  23% /storage/emulated/0/Android/obb
-install: adb install -r of 6275782348 bytes, exit 0 after 27 s
+free space on the device: overlay         144G  33G  112G  23% /data/user/0
+install: adb install -r of 6275782348 bytes, exit 0 after 26 s
 install: Performing Streamed Install
 install: Success
 RESULT install: Android accepted the package
-installed package file: package:/data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/base.apk, 6275782348 bytes
+installed package file: package:/data/app/~~kdrzCof7PQ6uhqVkRWZhAg==/dev.recomp.ets2-4Vsr-F54u5uBHwpBaV19IQ==/base.apk, 6275782348 bytes
   primaryCpuAbi=arm64-v8a
   versionCode=1 minSdk=29 targetSdk=29
   versionName=0.1
   apkSigningVersion=1
   requested permissions:
 free space on the device after the install: overlay         144G  39G  106G  27% /storage/emulated/0/Android/obb
-sha256 of the package as built:              763c2df68b072bc7fd4822105cbbd8446b7fa7cb0669cb149906263e6116d251
-sha256 of the file Android keeps installed:  763c2df68b072bc7fd4822105cbbd8446b7fa7cb0669cb149906263e6116d251 (computed on the device in 14 s)
+sha256 of the package as built:              1fa961fdb027eb94168d9fd28a81a209b6f47b22d89d92a96fd59f3467d7a27f
+sha256 of the file Android keeps installed:  1fa961fdb027eb94168d9fd28a81a209b6f47b22d89d92a96fd59f3467d7a27f (computed on the device in 12 s)
 RESULT installed file: byte for byte the package that was built (6275782348 bytes)
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
 symbols for stop reports: 109739
 --- where the app found the game's data (45 s after the start)
-RECOMP_PACKAGE /data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/base.apk, 6275782348 bytes
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~p-CFQMDYN6r0bT4nCmHbHA==/dev.recomp.ets2-lyBoQpJ1nAokGUwoRj1A-g==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+RECOMP_PACKAGE /data/app/~~kdrzCof7PQ6uhqVkRWZhAg==/dev.recomp.ets2-4Vsr-F54u5uBHwpBaV19IQ==/base.apk, 6275782348 bytes
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~kdrzCof7PQ6uhqVkRWZhAg==/dev.recomp.ets2-4Vsr-F54u5uBHwpBaV19IQ==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~kdrzCof7PQ6uhqVkRWZhAg==/dev.recomp.ets2-4Vsr-F54u5uBHwpBaV19IQ==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
 the app's files on the device (KiB really used): 25748	files 
 C:\game as the game sees it: base.scs=6143823061 base_cfg.scs=12016 bin=4096 core.scs=12940 def.scs=9248281 effect.scs=18448870 licenses=4096 locale.scs=31708085 manual.pdf=1962885 readme.rtf=5355 
 live session: time is up
---- end of the session: second 1206, app running: yes
+--- end of the session: second 1212, app running: yes
 --- game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- files of the game opened inside the package: 8
 [w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 81690624)
@@ -45,7 +45,7 @@ RECOMP_GFX_CHOICE next start: mesa
 RECOMP_GFX_CHOICE next start: gles
 RECOMP_GFX_CHOICE next start: vulkan
 RECOMP_FRAMES 3500
-RECOMP_SCREEN frames=3500 shown_by_gpu=3499 screen_remade=0 memory_blocks=30 most=31 pieces=518
+RECOMP_SCREEN frames=3500 shown_by_gpu=3499 screen_remade=0 memory_blocks=33 most=36 pieces=395
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
 readme.rtf | 5355 bytes | identical | 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425

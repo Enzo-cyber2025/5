@@ -1,4 +1,4 @@
-machine: aarch64, 4 cores; free space for the package: 115901M
+machine: aarch64, 4 cores; free space for the package: 115885M
 game data on the runner: 13 files, 6205230949 bytes
   6143823061 base.scs
   12016 base_cfg.scs
@@ -42,7 +42,7 @@ jarsigner exit 0
 jar verified.
 --- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)
 base.scs: 6143823061 bytes; table of contents: 116166 entries (116166 distinct names; 3287 folders, 112879 files), 115259 stored packed
-  every entry read and unpacked in 41 s: 6140101653 bytes stored -> 17147925006 bytes of content
+  every entry read and unpacked in 42 s: 6140101653 bytes stored -> 17147925006 bytes of content
   entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
   bytes of the archive that no entry accounts for: 4076 of 6143823061 (padding between files counts here); bytes claimed twice: 0
   RESULT base.scs: whole: 116166 of 116166 entries are there, unpack and match their CRC-32
@@ -72,7 +72,7 @@ locale.scs: 31708085 bytes; table of contents: 214 entries (214 distinct names; 
   bytes of the archive that no entry accounts for: 4076 of 31708085 (padding between files counts here); bytes claimed twice: 0
   RESULT locale.scs: whole: 214 of 214 entries are there, unpack and match their CRC-32
 --- check 5: byte for byte. Every data file read out of the package by unzip and compared with the file from the installer by cmp; checksums the installer carries
-package: 6275782348 bytes, sha256 763c2df68b072bc7fd4822105cbbd8446b7fa7cb0669cb149906263e6116d251
+package: 6275782348 bytes, sha256 1fa961fdb027eb94168d9fd28a81a209b6f47b22d89d92a96fd59f3467d7a27f
 read out of the package by: UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP; compared by: cmp (GNU diffutils) 3.10
 installer on this machine (the file the publisher's server gives: EuroTruckSimulator2_1_40_4_8_setup.zip): 5965775665 bytes, sha256 2f366848ede678e4326de0e2ff0a7bcea60f7063d9ba876d8ad30902b8fea23b
 files taken out of the installer by: innoextract 1.9
@@ -99,5 +99,5 @@ RESULT byte for byte: 13 of 13 files identical, 6205230949 bytes compared one by
 RESULT installer checksums: 13 of 13 files give the checksum the installer carries for them
 --- the package
 entries: 33 entries, largest 1073741824 bytes
-made and checked in 208 s
-RESULT: package with the data inside: 6275782348 bytes, sha256 763c2df68b072bc7fd4822105cbbd8446b7fa7cb0669cb149906263e6116d251
+made and checked in 205 s
+RESULT: package with the data inside: 6275782348 bytes, sha256 1fa961fdb027eb94168d9fd28a81a209b6f47b22d89d92a96fd59f3467d7a27f
