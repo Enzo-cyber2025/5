@@ -1,4 +1,4 @@
-machine: aarch64, 4 cores; free space for the package: 115919M
+machine: aarch64, 4 cores; free space for the package: 115918M
 game data on the runner: 13 files, 6205230949 bytes
   6143823061 base.scs
   12016 base_cfg.scs
@@ -13,8 +13,8 @@ game data on the runner: 13 files, 6205230949 bytes
   31708085 locale.scs
   1962885 manual.pdf
   5355 readme.rtf
-package without data: 66525851 bytes
-package with the data inside: 6267623024 bytes (5.84 GiB), 32 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 24 s
+package without data: 66526452 bytes
+package with the data inside: 6267623024 bytes (5.84 GiB), 32 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 21 s
   assets/game/licenses/imgui.txt                   1106 bytes at offset 62177280
   assets/game/licenses/BulletLicense.txt           1199 bytes at offset 62193664
   assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 62210048
@@ -42,7 +42,7 @@ jarsigner exit 0
 jar verified.
 --- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)
 base.scs: 6143823061 bytes; table of contents: 116166 entries (116166 distinct names; 3287 folders, 112879 files), 115259 stored packed
-  every entry read and unpacked in 42 s: 6140101653 bytes stored -> 17147925006 bytes of content
+  every entry read and unpacked in 41 s: 6140101653 bytes stored -> 17147925006 bytes of content
   entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
   bytes of the archive that no entry accounts for: 4076 of 6143823061 (padding between files counts here); bytes claimed twice: 0
   RESULT base.scs: whole: 116166 of 116166 entries are there, unpack and match their CRC-32
@@ -72,7 +72,7 @@ locale.scs: 31708085 bytes; table of contents: 214 entries (214 distinct names; 
   bytes of the archive that no entry accounts for: 4076 of 31708085 (padding between files counts here); bytes claimed twice: 0
   RESULT locale.scs: whole: 214 of 214 entries are there, unpack and match their CRC-32
 --- check 5: byte for byte. Every data file read out of the package by unzip and compared with the file from the installer by cmp; checksums the installer carries
-package: 6267623024 bytes, sha256 559547c1c18d5828b7f94d7ed6d747f220923731565206f908d1d29dbaac0746
+package: 6267623024 bytes, sha256 a790b1db52bf854443f82df692f25dfd27f0b65de964cbd7dd4e83db5e51b02f
 read out of the package by: UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP; compared by: cmp (GNU diffutils) 3.10
 installer on this machine (the file the publisher's server gives: EuroTruckSimulator2_1_40_4_8_setup.zip): 5965775665 bytes, sha256 2f366848ede678e4326de0e2ff0a7bcea60f7063d9ba876d8ad30902b8fea23b
 files taken out of the installer by: innoextract 1.9
@@ -99,5 +99,5 @@ RESULT byte for byte: 13 of 13 files identical, 6205230949 bytes compared one by
 RESULT installer checksums: 13 of 13 files give the checksum the installer carries for them
 --- the package
 entries: 32 entries, largest 1073741824 bytes
-made and checked in 206 s
-RESULT: package with the data inside: 6267623024 bytes, sha256 559547c1c18d5828b7f94d7ed6d747f220923731565206f908d1d29dbaac0746
+made and checked in 202 s
+RESULT: package with the data inside: 6267623024 bytes, sha256 a790b1db52bf854443f82df692f25dfd27f0b65de964cbd7dd4e83db5e51b02f
