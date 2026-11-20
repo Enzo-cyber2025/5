@@ -1,11 +1,17 @@
-ANDROID session second: 224 of 1200; app running: yes; screenshots published: 10
+ANDROID session second: 246 of 1200; app running: yes; screenshots published: 11
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 215: done: wait 200
-second 215: done: tap 787 533
+second 235: done: wait 3
+second 235: done: text Enzo Transportes
+second 237: done: wait 2
+second 237: done: tap 472 310
+second 241: done: wait 4
+second 241: done: tap 366 382
+second 245: done: wait 4
+second 245: done: tap 664 310
 --- app (logcat)
 RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_SELFTEST wrong=-1 safe=0
@@ -25,13 +31,13 @@ RECOMP_FRAMES 1000
 --- OpenGL frames
 [gl] frame 500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1100 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
 [gl] frames presented: 1200 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 1300 (5.1 per second over the last 100; the program's clock runs at 0.48 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-33.3 dev.recomp.ets2
+40.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -42,7 +48,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.23 2.65 1.43; memory in MB: total 15941, used 2025, free 186, file cache 14149, available 13915
+--- the whole machine: processors 4, load 3.09 2.66 1.47; memory in MB: total 15941, used 2016, free 195, file cache 14150, available 13925
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -65,20 +71,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:01:46.221 : Steam profiles backup complete
 00:01:46.221 : Profiles backup complete
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1427,893)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0800 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (5.1 per second over the last 100; the program's clock runs at 0.48 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1362,721)
+[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0743 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1112,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1006,742)
+[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.403, average level 0.0811 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1304,670)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~NT4u7GBn389SrkGqrYQbMw==/dev.recomp.ets2-00sa4nOPkhSJz45Owixn-g==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~NT4u7GBn389SrkGqrYQbMw==/dev.recomp.ets2-00sa4nOPkhSJz45Owixn-g==/base.apk!/lib/arm64-v8a'
