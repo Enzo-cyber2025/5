@@ -38,6 +38,7 @@ jobs:
           echo "artifact_name=$artifact_name" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "keep=${keep_artifact:-0}" >> "$GITHUB_OUTPUT"
+          echo "kind=${kind:-parts}" >> "$GITHUB_OUTPUT"
       - name: Room on the disk, tools
         run: |
           df -h / | tail -1
@@ -48,6 +49,7 @@ jobs:
           7z | head -3
       - name: The package of that demo run
         id: get
+        if: steps.cfg.outputs.kind == 'parts'
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
@@ -57,6 +59,7 @@ jobs:
           path: ${{ runner.temp }}/rel
       - name: Is it the package named in release.conf?
         id: check
+        if: steps.cfg.outputs.kind == 'parts'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -64,7 +67,7 @@ jobs:
           bash recomp/ci/release_apk.sh get "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
       - name: The same .apk in one piece as an artifact, kept as long as GitHub allows
         id: up
-        if: steps.cfg.outputs.keep == '1'
+        if: steps.cfg.outputs.kind == 'parts' && steps.cfg.outputs.keep == '1'
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
@@ -73,6 +76,7 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
       - name: Parts, release, and the parts downloaded back
+        if: steps.cfg.outputs.kind == 'parts'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -87,11 +91,16 @@ jobs:
             echo "--- the .apk in one piece: not uploaded again in this run (release.conf names the artifact that holds it)"
           fi 2>&1 | tee -a "$RUNNER_TEMP/release-report/release.txt"
           bash recomp/ci/release_apk.sh publish "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
+      - name: The game's data files into a release, fetched back by the app's own code
+        if: steps.cfg.outputs.kind == 'data'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash recomp/ci/release_data.sh "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
       - name: Publish the report
         if: always()
         run: |
-          R=ci-results/recomp/release
+          R=ci-results/recomp/release-${{ steps.cfg.outputs.kind }}
           rm -rf "$R" && mkdir -p "$R"
           cp "$RUNNER_TEMP"/release-report/* "$R/" 2>/dev/null || true
-          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"tag\": \"${{ steps.cfg.outputs.tag }}\"}" > "$R/run.json"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"kind\": \"${{ steps.cfg.outputs.kind }}\"}" > "$R/run.json"
           bash recomp/ci/publish.sh "$R" "ci(recomp): release of the Android package, report for run ${GITHUB_RUN_ID}"

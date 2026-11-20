@@ -184,7 +184,7 @@ o `ets2-demo-full.apk` da tabela abaixo. Se uma parte parar no meio, é só ela 
 Espaço: 5,84 GiB das partes mais 5,84 GiB do APK extraído ao mesmo tempo; depois de apagar as
 partes, a instalação ocupa outros 5,84 GiB.
 
-Conferido pelo CI (execução `44835448591`, `ci-results/recomp/release/release.txt`): as 6 partes
+Conferido pelo CI (execução `44835448591`, `ci-results/recomp/release-parts/release.txt`): as 6 partes
 foram baixadas de volta pelos links públicos, sem login; uma delas foi interrompida de propósito
 em 262.144.000 bytes e continuada pelo mesmo link (resposta 206, o servidor mandou só o resto); o
 SHA-256 de cada parte é o da parte enviada (`parts.sha256`) e o `.apk` que elas dão é byte a byte
