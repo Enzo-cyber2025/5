@@ -1,17 +1,17 @@
-ANDROID session second: 255 of 1200; app running: yes; screenshots published: 13
+ANDROID session second: 275 of 1200; app running: yes; screenshots published: 14
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 236: done: wait 4
-second 236: done: tap 737 382
 second 240: done: wait 4
 second 240: done: tap 858 310
 second 244: done: wait 4
 second 245: done: tap 526 382
 second 249: done: wait 4
 second 249: done: tap 626 499
+second 269: done: wait 20
+second 269: done: pad 106
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -96,15 +96,15 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
-[gl] frames presented: 1500 (6.8 per second over the last 100; the program's clock runs at 0.54 of real time)
 [gl] frames presented: 1600 (6.6 per second over the last 100; the program's clock runs at 0.53 of real time)
+[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GL_MAP=1 RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
 16.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -113,10 +113,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (15.2 s): 98.5% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (182108 calls), 1.0% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.3 s of 15.2 s (2%: the rest of the time it waited), all threads of the process 51.4 s (3.38 processors busy on average); pages read back from the disk: 2
-[gl] inside the call that presents a frame, over the same 100 frames: 14.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.29 3.10 1.60; memory in MB: total 15941, used 2051, free 527, file cache 13784, available 13890
+[gl] time of the presenting thread over the last 100 frames (15.4 s): 97.8% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (264914 calls), 1.1% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 0.3 s of 15.4 s (2%: the rest of the time it waited), all threads of the process 52.2 s (3.39 processors busy on average); pages read back from the disk: 4
+[gl] inside the call that presents a frame, over the same 100 frames: 15.0 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.24 3.16 1.65; memory in MB: total 15941, used 2060, free 516, file cache 13785, available 13880
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -126,9 +126,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:20.828 : [inp] Applying input.steer.xinput.gamepad
-00:02:20.828 : [inp] Applying input.pedals.xinput.gamepad
-00:02:20.828 : [inp] Applying input.clutch.default
 00:02:20.828 : [inp] Applying input.look.xinput.gamepad
 00:02:20.829 : [inp] Applying input.gearbox.updown.xinput.gamepad
 00:02:20.829 : [inp] Applying input.gearbox.drive.default
@@ -138,13 +135,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:20.830 : [inp] Applying input.misc.xinput.gamepad
 00:02:20.830 : [inp] Applying input.info.xinput.gamepad
 00:02:21.293 : [inp] Looking for new devices
+00:02:24.312 : [inp] Looking for new devices
+00:02:27.371 : [inp] Looking for new devices
+00:02:30.428 : [inp] Looking for new devices
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
@@ -153,6 +147,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
 [audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0628 (1.0 is full scale), played through AAudio
+[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0993 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1700 (6.5 per second over the last 100; the program's clock runs at 0.56 of real time)
+[gl] time of the presenting thread over the last 100 frames (15.4 s): 97.8% inside the graphics functions (100 calls), 1.1% inside other Windows functions, waiting included (264914 calls), 1.1% in the program's own trans
+[gl] processor time over the same 100 frames: this thread 0.3 s of 15.4 s (2%: the rest of the time it waited), all threads of the process 52.2 s (3.39 processors busy on average); pages read back from the disk: 4
+[gl] inside the call that presents a frame, over the same 100 frames: 15.0 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1021 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
