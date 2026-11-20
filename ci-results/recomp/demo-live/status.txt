@@ -1,4 +1,4 @@
-ANDROID session second: 1144 of 1200; app running: yes; screenshots published: 54
+ANDROID session second: 1167 of 1200; app running: yes; screenshots published: 55
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -57,11 +57,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 --- processor use per thread
  0.0 perfetto_hprof_
 32.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -70,11 +70,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (57.4 s): 94.9% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (510596 calls), 4.7% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 2.6 s of 57.4 s (5%: the rest of the time it waited), all threads of the process 193.5 s (3.37 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 54.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.59 5.55 4.10; memory in MB: total 15941, used 3726, free 210, file cache 12423, available 12215
+--- the whole machine: processors 4, load 5.70 5.58 4.15; memory in MB: total 15941, used 3733, free 202, file cache 12424, available 12207
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -93,8 +93,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:10.585 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:10.585 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 4000: sampled pixels that are not black: 145 of 256 in the frame shown before, 145 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x405 read buffer 0x405 double-buffered 1;
 [audio] 1070 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.041, average level 0.0090 (1.0 is full scale), played through AAudio
 [audio] 1080 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.041, average level 0.0093 (1.0 is full scale), played through AAudio
 [audio] 1090 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0084 (1.0 is full scale), played through AAudio
@@ -107,5 +105,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] inside the call that presents a frame, over the same 100 frames: 54.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 [audio] 1130 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.036, average level 0.0087 (1.0 is full scale), played through AAudio
 [audio] 1140 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.032, average level 0.0078 (1.0 is full scale), played through AAudio
+[audio] 1150 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.032, average level 0.0072 (1.0 is full scale), played through AAudio
+[audio] 1160 s of sound from the program so far, 0.1 s of gaps; last 10 s: peak level 0.031, average level 0.0071 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
