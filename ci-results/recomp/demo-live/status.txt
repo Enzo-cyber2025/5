@@ -1,4 +1,4 @@
-ANDROID session second: 994 of 1200; app running: yes; screenshots published: 46
+ANDROID session second: 1016 of 1200; app running: yes; screenshots published: 47
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -57,10 +57,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 --- processor use per thread
  0.0 perfetto_hprof_
 24.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -70,7 +70,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (53.1 s): 95.0% inside the graphics functions (100 calls), 0.3% inside other Windows functions, waiting included (360905 calls), 4.7% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 2.4 s of 53.1 s (5%: the rest of the time it waited), all threads of the process 182.9 s (3.44 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 50.3 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 5.64 5.69 3.93; memory in MB: total 15941, used 3337, free 379, file cache 12650, available 12604
+--- the whole machine: processors 4, load 5.13 5.58 3.93; memory in MB: total 15941, used 3335, free 380, file cache 12650, available 12605
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -93,8 +93,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:25.725 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:25.725 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] inside the call that presents a frame, over the same 100 frames: 50.8 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
-[audio] 930 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0075 (1.0 is full scale), played through AAudio
 [audio] 940 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0075 (1.0 is full scale), played through AAudio
 [audio] 950 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0076 (1.0 is full scale), played through AAudio
 [audio] 960 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0076 (1.0 is full scale), played through AAudio
@@ -107,5 +105,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 4000: sampled pixels that are not black: 174 of 256 in the frame shown before, 174 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x405 read buffer 0x405 double-buffered 1;
 [audio] 990 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0076 (1.0 is full scale), played through AAudio
+[audio] 1000 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0076 (1.0 is full scale), played through AAudio
+[audio] 1010 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0076 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
