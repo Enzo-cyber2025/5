@@ -1,17 +1,17 @@
-ANDROID session second: 235 of 1200; app running: yes; screenshots published: 12
+ANDROID session second: 255 of 1200; app running: yes; screenshots published: 13
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 222: done: wait 3
-second 222: done: text Enzo Transportes
-second 224: done: wait 2
-second 224: done: tap 472 310
-second 228: done: wait 4
-second 228: done: tap 366 382
-second 232: done: wait 4
-second 232: done: tap 664 310
+second 236: done: wait 4
+second 236: done: tap 737 382
+second 240: done: wait 4
+second 240: done: tap 858 310
+second 244: done: wait 4
+second 245: done: tap 526 382
+second 249: done: wait 4
+second 249: done: tap 626 499
 --- app (logcat)
 RECOMP_SELFTEST wrong=0 safe=0
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
@@ -96,15 +96,15 @@ RECOMP_FRAMES 1500
 --- OpenGL frames
 [gl] frame 1000: sampled pixels that are not black: 256 of 256 in the frame shown before, 256 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
 [gl] frame 1500: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 228 of 256
-[gl] frames presented: 1400 (5.6 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frames presented: 1500 (6.8 per second over the last 100; the program's clock runs at 0.54 of real time)
+[gl] frames presented: 1600 (6.6 per second over the last 100; the program's clock runs at 0.53 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GL_MAP=1 RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-11.1 dev.recomp.ets2
- 7.4 dev.recomp.ets2
- 3.7 dev.recomp.ets2
+16.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -113,46 +113,46 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (14.8 s): 99.0% inside the graphics functions (100 calls), 0.2% inside other Windows functions, waiting included (42294 calls), 0.9% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 0.2 s of 14.8 s (2%: the rest of the time it waited), all threads of the process 51.1 s (3.45 processors busy on average); pages read back from the disk: 1
-[gl] inside the call that presents a frame, over the same 100 frames: 14.5 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.20 3.00 1.54; memory in MB: total 15941, used 2062, free 518, file cache 13781, available 13878
+[gl] time of the presenting thread over the last 100 frames (15.2 s): 98.5% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (182108 calls), 1.0% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 0.3 s of 15.2 s (2%: the rest of the time it waited), all threads of the process 51.4 s (3.38 processors busy on average); pages read back from the disk: 2
+[gl] inside the call that presents a frame, over the same 100 frames: 14.7 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 4.29 3.10 1.60; memory in MB: total 15941, used 2051, free 527, file cache 13784, available 13890
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:04.572 : [sound] Selecting default audio driver (0).
-00:00:04.594 : [Tobii] Tobii GameIntegration API unavailable
-00:00:04.802 : <ERROR> Unable to create readme.rtf link in the documents folder
-00:00:04.875 : dispatch
-00:00:06.032 : exit
-00:00:06.555 : [bullet] Starting physics server: Bullet
-00:01:53.473 : mm_flush_repeatedly
-00:01:53.489 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
-00:01:53.490 : Local profiles backup complete
-00:01:53.490 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
-00:01:53.490 : Steam profiles backup complete
-00:01:53.490 : Profiles backup complete
+00:02:20.828 : [inp] Applying input.steer.xinput.gamepad
+00:02:20.828 : [inp] Applying input.pedals.xinput.gamepad
+00:02:20.828 : [inp] Applying input.clutch.default
+00:02:20.828 : [inp] Applying input.look.xinput.gamepad
+00:02:20.829 : [inp] Applying input.gearbox.updown.xinput.gamepad
+00:02:20.829 : [inp] Applying input.gearbox.drive.default
+00:02:20.829 : [inp] Applying input.gearbox.hshifter.default
+00:02:20.829 : [inp] Applying input.gearbox.hshifter.switch.default
+00:02:20.829 : [inp] Applying input.menu.xinput.gamepad
+00:02:20.830 : [inp] Applying input.misc.xinput.gamepad
+00:02:20.830 : [inp] Applying input.info.xinput.gamepad
+00:02:21.293 : [inp] Looking for new devices
 --- runtime, last lines
-[glmap] count wglGetProcAddress 0x1401938c7 1
-[glmap] count wglChoosePixelFormatARB 0x140199cee 1
-[glmap] count glUseProgram 0x14018e3c2 18715
-[glmap] count wglGetExtensionsStringARB 0x1401991f6 1
-[glmap] count glBindFramebuffer 0x14019df79 36
-[glmap] count wglGetProcAddress 0x14019266b 1
-[glmap] count wglGetProcAddress 0x140192edd 1
-[glmap] count glEnable 0x14019ad96 1481
-[glmap] count glBlitFramebuffer 0x14019e66c 5924
-[glmap] count wglGetProcAddress 0x140197eed 1
-[glmap] count wglGetProcAddress 0x14019484a 1
-[glmap] count wglGetProcAddress 0x140196c37 1
-[glmap] count wglGetProcAddress 0x14019374f 1
-[glmap] dump end
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
+[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0628 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
