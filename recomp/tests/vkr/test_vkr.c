@@ -230,6 +230,13 @@ int main(int argc, char **argv) {
     expect(srgb ? "9 sRGB target, conversion on: read as a texture" : "9 sRGB target, conversion off: read as a texture", 56, 32, srgb ? 128 : 55, srgb ? 128 : 55, srgb ? 128 : 55);
   }
 
+  /* 9b: the window itself takes the conversion while GL_FRAMEBUFFER_SRGB is on (as desktop OpenGL windows do), and not while it is off */
+  bindfb(0x8D40, 0);
+  enable(0x8DB9); clearcolor(0, 0, 0, 1); clear(0x4000 | 0x100); u4(l_tint, 1, grey); u1(l_use, 1, &f0); draw(4, 6, 0x1403, 0, 0);
+  vkr_present(px); expect("9b window, conversion on", 48, 32, 188, 188, 188);
+  disable(0x8DB9); clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0);
+  vkr_present(px); expect("9b window, conversion off", 48, 32, 128, 128, 128);
+
   /* 10: a compressed texture (BC1, one 4x4 block of pure green) with its smaller levels made by glGenerateMipmap of a plain one beside it */
   uint8_t bc1[8] = {0xE0, 0x07, 0xE0, 0x07, 0, 0, 0, 0};
   GL(void, glBindTexture, unsigned, unsigned)(0x0DE1, tex[1]);

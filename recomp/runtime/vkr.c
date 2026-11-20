@@ -482,12 +482,13 @@ static void buf_storage(Buf *b, size_t size, const void *data, uint32_t flags) {
 }
 /* the program is about to write into the buffer from its own side while recorded commands may still read it */
 static void buf_before_write(Buf *b, int discard, int unsynchronized) {
-  if (!b->d.buf || b->busy <= V.done || unsynchronized) return;
+  if (!b->d.buf || b->busy <= V.done) return;
   if (discard) {                                           /* the program said the old content can go: new memory, the old stays for what was recorded */
     DevBuf old = b->d;
     if (devbuf_new(&b->d, old.size, BUF_USAGE)) { vk.UnmapMemory(V.dev, old.mem); trash(1, (uint64_t)old.buf, (uint64_t)old.mem); b->busy = 0; V.buf_orphans++; S.texset_dirty = 1; return; }
     b->d = old;
   }
+  if (unsynchronized) return;                              /* the program takes care itself that it does not write what is still to be read */
   V.buf_stalls++;
   if (b->busy >= V.serial) flush(1); else serial_wait(b->busy, UINT64_MAX);
 }
@@ -1743,7 +1744,7 @@ static void gl_BlitFramebuffer(int sx0, int sy0, int sx1, int sy1, int dx0, int 
       vk.CmdCopyImage(V.cmd, src->img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &c);
     } else {
       if (depth && src->fmt != dst->fmt) { once("depth copy between different formats"); continue; }
-      if (!depth && !S.fb_srgb && src->fmt != dst->fmt && fmt_same_bits(src->fmt, dst->fmt)) once("a scaled copy between an sRGB and a plain image with the conversion off: converted all the same");
+      int raw = !depth && !S.fb_srgb && src->fmt != dst->fmt && fmt_same_bits(src->fmt, dst->fmt);   /* sRGB and plain with the conversion off: the numbers as they are */
       if (!inside) {                                       /* Vulkan wants both rectangles inside their images: cut to the images, keeping the scale */
         #define CUT(s0, s1, d0, d1, smax, dmax) do { double sc_ = (double)(d1 - d0) / (double)(s1 - s0); \
           if (s0 < 0) { d0 -= (int)lround(s0 * sc_); s0 = 0; } if (s1 < 0) { d1 -= (int)lround(s1 * sc_); s1 = 0; } \
@@ -1755,6 +1756,20 @@ static void gl_BlitFramebuffer(int sx0, int sy0, int sx1, int sy1, int dx0, int 
         #undef CUT
       }
       if (sx0 == sx1 || sy0 == sy1 || dx0 == dx1 || dy0 == dy1) continue;
+      if (raw) {                                           /* Vulkan converts between the two formats when it scales: scaled into an image of the source's format, then copied as it is */
+        Img tmp;
+        if (!img_new(&tmp, src->fmt, dw, dh, 1, 0, 0)) continue;
+        img_layout(&tmp, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        VkImageBlit b = {{as, (uint32_t)sl, (uint32_t)sf, 1}, {{sx0, sy0, 0}, {sx1, sy1, 1}}, {as, 0, 0, 1}, {{dx0, dy0, 0}, {dx1, dy1, 1}}};
+        vk.CmdBlitImage(V.cmd, src->img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, tmp.img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, filter == 0x2601 ? VK_FILTER_LINEAR : VK_FILTER_NEAREST);
+        img_layout(&tmp, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+        int x0 = dx0 < dx1 ? dx0 : dx1, x1 = dx0 < dx1 ? dx1 : dx0, y0 = dy0 < dy1 ? dy0 : dy1, y1 = dy0 < dy1 ? dy1 : dy0;
+        VkImageCopy c = {{as, 0, 0, 1}, {x0, y0, 0}, {as, (uint32_t)da->level, (uint32_t)da->face, 1}, {x0, y0, 0}, {(uint32_t)(x1 - x0), (uint32_t)(y1 - y0), 1}};
+        vk.CmdCopyImage(V.cmd, tmp.img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &c);
+        img_free(&tmp);
+        V.blits++;
+        continue;
+      }
       VkImageBlit b = {{as, (uint32_t)sl, (uint32_t)sf, 1}, {{sx0, sy0, 0}, {sx1, sy1, 1}}, {as, (uint32_t)da->level, (uint32_t)da->face, 1}, {{dx0, dy0, 0}, {dx1, dy1, 1}}};
       vk.CmdBlitImage(V.cmd, src->img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, (filter == 0x2601 && !depth) ? VK_FILTER_LINEAR : VK_FILTER_NEAREST);
     }
@@ -2075,7 +2090,9 @@ int vkr_init(void *lib, int width, int height) {
   for (int k = 0; k < 16; k++) { S.vao0.attr[k].binding = (uint32_t)k; S.vao0.attr[k].size = 4; S.vao0.attr[k].type = 0x1406; }
   S.fbo_dirty = S.texset_dirty = 1;
   /* the window: a colour image and a depth and stencil image of the window's size */
-  g_win_color = g_rb_new(); rb_storage(&g_rb[g_win_color], 0x8058, width, height);
+  /* The window takes the sRGB conversion when the program turns GL_FRAMEBUFFER_SRGB on, as the windows of desktop OpenGL drivers do
+     (and Mesa's): the game turns it on once and copies its finished sRGB picture into the window. */
+  g_win_color = g_rb_new(); rb_storage(&g_rb[g_win_color], 0x8C43, width, height);
   g_win_ds = g_rb_new(); rb_storage(&g_rb[g_win_ds], 0x88F0, width, height);
   if (!g_rb[g_win_color].im.img || !g_rb[g_win_ds].im.img) { vlog("the window's images could not be made"); V.ok = 0; return 0; }
   /* stand-ins: a white texture, a white cube, a depth texture holding 1; and the values of a missing vertex array */
