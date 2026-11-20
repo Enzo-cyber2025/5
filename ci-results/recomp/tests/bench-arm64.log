@@ -7,17 +7,17 @@ no-ordering: 16 functions, 16 with the registers in local variables; machine cod
 
 best of three runs, milliseconds (test program, not the game)
 workload                  structure          all-ordered                local                check          no-ordering
-hash                          198.1                 74.3                 74.3                 74.3                 74.4
-sort                          591.8                381.4                371.4                372.6                330.5
-matrix                       1095.8                714.2                398.1                396.3                393.0
-copy                          129.8                106.4                 16.8                 16.7                 16.7
-calls                         182.7                 98.4                 66.6                 71.8                 66.6
-pointer-calls                 512.5                451.0                396.6                386.8                217.4
-list                          362.0                351.3                387.4                375.1                337.5
-bodies                        193.9                146.9                 55.7                 55.7                 55.6
-text                          280.7                169.6                168.4                171.9                158.4
-all nine                     3547.3               2493.5               1935.2               1921.3               1650.2
+hash                          198.1                 74.4                 74.4                 74.3                 74.3
+sort                          592.1                381.1                371.0                372.5                330.0
+matrix                       1098.8                709.4                398.1                396.1                393.1
+copy                          133.5                109.5                 16.3                 16.5                 16.4
+calls                         182.7                 98.3                 67.1                 71.7                 66.9
+pointer-calls                 512.5                451.0                396.7                387.1                217.0
+list                          380.5                366.8                340.7                368.3                365.9
+bodies                        193.3                146.6                 55.7                 55.8                 55.6
+text                          280.2                170.5                167.2                172.3                158.7
+all nine                     3571.7               2507.6               1887.1               1914.6               1677.9
 
-registers in local variables against registers in the structure: hash 2.67x, sort 1.59x, matrix 2.75x, copy 7.73x, calls 2.74x, pointer-calls 1.29x, list 0.93x, bodies 3.48x, text 1.67x
+registers in local variables against registers in the structure: hash 2.66x, sort 1.60x, matrix 2.76x, copy 8.21x, calls 2.72x, pointer-calls 1.29x, list 1.12x, bodies 3.47x, text 1.68x
 
 RESULT: every run gave the results of the original code (15 runs of 9 workloads)
