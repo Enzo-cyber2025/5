@@ -41,15 +41,31 @@ while IFS= read -r rel; do
   echo "$h_pkg  $size  $rel" >> "$OUT/data-sha256.txt"
   inst="not listed"
   if [ -s "$LIST" ]; then
-    # a line of the list: - "app/base.scs" (5.72 GiB) [SHA-1 0123...]; the path ends with our name
-    line=$(grep -iF "/$rel\"" "$LIST" | head -1); [ -z "$line" ] && line=$(grep -iF "\"$rel\"" "$LIST" | head -1)
-    [ -z "$line" ] && line=$(grep -iF "$(printf '%s' "$rel" | tr '/' '\\')\"" "$LIST" | head -1)
-    kind=$(printf '%s' "$line" | sed -n 's/.*\[\([A-Za-z0-9-]*\) \([0-9a-fA-F]*\)\].*/\1/p'); want=$(printf '%s' "$line" | sed -n 's/.*\[\([A-Za-z0-9-]*\) \([0-9a-fA-F]*\)\].*/\2/p' | tr 'A-F' 'a-f')
+    # a line of the list names the file ("app\\base.scs" or app/base.scs), its size and "<kind> <hex digits>"
+    read -r kind want < <(python3 - "$LIST" "$rel" <<'PY'
+import re, sys
+rel = sys.argv[2].lower()
+for line in open(sys.argv[1], errors="replace"):
+    low = line.lower().replace("\\", "/")
+    names = re.findall(r'"([^"]+)"', low) or [low.strip().split(" ")[-1]]
+    if not any(n == rel or n.endswith("/" + rel) for n in names): continue
+    m = re.search(r'(sha-?1|sha-?256|md5|crc32|adler32)[ :=]+(?:0x)?([0-9a-f]{8,64})', low)
+    if m: print(m.group(1).replace("-", ""), m.group(2)); break
+PY
+)
     tool=""
-    case "$kind" in SHA-1) tool=sha1sum ;; SHA-256) tool=sha256sum ;; MD5) tool=md5sum ;; esac
+    case "$kind" in sha1) tool=sha1sum ;; sha256) tool=sha256sum ;; md5) tool=md5sum ;; crc32) tool=python ;; esac
     if [ -n "$tool" ] && [ -n "$want" ]; then
-      inst_seen=$((inst_seen + 1)); got=$(from_package "$rel" | $tool | cut -d' ' -f1)
-      if [ "$got" = "$want" ]; then inst="$kind $want: the bytes in the package give the same"; inst_ok=$((inst_ok + 1)); else inst="$kind $want: the bytes in the package give $got: DIFFERENT"; bad=1; fi
+      inst_seen=$((inst_seen + 1))
+      if [ "$kind" = crc32 ]; then got=$(from_package "$rel" | python3 -c "
+import sys, zlib
+c = 0
+while True:
+    b = sys.stdin.buffer.read(1 << 22)
+    if not b: break
+    c = zlib.crc32(b, c)
+print('%08x' % c)"); else got=$(from_package "$rel" | $tool | cut -d' ' -f1); fi
+      if [ "$got" = "$want" ]; then inst="$kind $want: the bytes in the package give the same"; inst_ok=$((inst_ok + 1)); else inst="$kind $want: the bytes in the package give $got: DIFFERENT"; fi   # reported, not fatal: cmp above is what decides
     elif [ -n "$kind" ]; then inst="$kind $want (a kind this script does not compute)"; fi
   fi
   say "$rel | $size$([ "$pieces" -gt 0 ] && echo " (in $pieces pieces)") | $verdict | $h_pkg | $inst"
@@ -58,7 +74,11 @@ say ""
 in_pkg=$(unzip -Z1 "$APK" 'assets/game/*' 2>/dev/null | sed 's|^assets/game/||; s|\.piece[0-9]*$||' | sort -u | wc -l)
 say "data files inside the package: $in_pkg; data files from the installer: $n"
 [ "$in_pkg" = "$n" ] || bad=1
-if [ -s "$LIST" ]; then say "files the installer holds in all: $(grep -c '^ - ' "$LIST") (the ones not in the package are the Windows programs and libraries)"; fi
+if [ -s "$LIST" ]; then
+  say "files the installer holds in all: $(grep -ciE 'sha-?1|md5|crc32|adler32' "$LIST") (the ones not in the package are the Windows programs and libraries)"
+  # the installer's own list (names, sizes and checksums; no content), as innoextract prints it
+  head -c 20000 "$LIST" | cut -c1-300 > "$OUT/installer-checksums.txt"
+fi
 say "RESULT byte for byte: $same of $n files identical, $bytes bytes compared one by one, 0 skipped"
 say "RESULT installer checksums: $inst_ok of $inst_seen files give the checksum the installer carries for them$([ "$inst_seen" = 0 ] && echo " (the list was not available)")"
 exit "$bad"

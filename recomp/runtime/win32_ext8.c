@@ -118,9 +118,9 @@ static void *hash_all(void *arg) {
     char hex[65]; uint64_t got = 0;
     x_embed_sha256(list[i], hex, &got);
     all += got;
-    x_log("proof: %s: %llu of %llu bytes read through the game's file layer, sha256 %s", list[i]->name ? list[i]->name : "?", (unsigned long long)got, (unsigned long long)list[i]->size, hex);
+    fprintf(stderr, "[w32] proof: %s: %llu of %llu bytes read through the game's file layer, sha256 %s\n", list[i]->name ? list[i]->name : "?", (unsigned long long)got, (unsigned long long)list[i]->size, hex);
   }
-  x_log("proof: done: %d files, %llu bytes", n, (unsigned long long)all);
+  fprintf(stderr, "[w32] proof: done: %d files, %llu bytes\n", n, (unsigned long long)all);
   free(list);
   return 0;
 }
@@ -281,7 +281,7 @@ int x_embed_mount(const char *box, const char *prefix, const char *dir, uint64_t
     char rel[1000];
     memcpy(rel, name + plen, nl - plen); rel[nl - plen] = 0;
     if (strstr(rel, "..") || rel[0] == '/') continue;
-    if (method != 0 || csize != usize) { x_log("data inside the package: %s is compressed there, left out", rel); continue; }
+    if (method != 0 || csize != usize) { if (getenv("RECOMP_LOG")) fprintf(stderr, "[w32] data inside the package: %s is compressed there, left out\n", rel); continue; }   /* not x_log(): it remembers its first answer, and this runs before the app sets RECOMP_LOG */
     unsigned char lh[30];
     if (!read_at(fd, lho, lh, 30) || rd32(lh) != 0x04034b50u) FAIL2("%s: bad header of %s", box, rel);
     uint64_t data = lho + 30 + rd16(lh + 26) + rd16(lh + 28);
@@ -321,7 +321,7 @@ int x_embed_mount(const char *box, const char *prefix, const char *dir, uint64_t
     int ok = x_embed_add(path, box, ext, (int)np);
     free(ext);
     if (!ok) FAIL2("stand-in %s: not usable", path);
-    if (np > 1) x_log("data inside the package: %s, %llu bytes in %zu pieces", it[i].rel, (unsigned long long)size, np);
+    if (np > 1 && getenv("RECOMP_LOG")) fprintf(stderr, "[w32] data inside the package: %s, %llu bytes in %zu pieces\n", it[i].rel, (unsigned long long)size, np);
     found++;
     if (total) *total += size;
     i = j;
