@@ -1,4 +1,4 @@
-ANDROID session second: 772 of 1200; app running: yes; screenshots published: 37
+ANDROID session second: 794 of 1200; app running: yes; screenshots published: 38
 commands taken so far: 87
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -37,8 +37,9 @@ RECOMP_SCREEN frames=3000 shown_by_gpu=2999 screen_remade=0 memory_blocks=29 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_VALIDATE=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
-24.0 dev.recomp.ets2
+32.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -46,13 +47,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.55 4.13 2.73; memory in MB: total 15941, used 3323, free 238, file cache 12804, available 12618
+--- the whole machine: processors 4, load 4.60 4.17 2.78; memory in MB: total 15941, used 3326, free 234, file cache 12804, available 12615
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -71,9 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:14.437 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:18.138 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.153, average level 0.0454 (1.0 is full scale), played through AAudio
-[audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.154, average level 0.0442 (1.0 is full scale), played through AAudio
-[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0349 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2900 (2.5 per second over the last 100; the program's clock runs at 0.18 of real time)
 [audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0315 (1.0 is full scale), played through AAudio
 [audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.147, average level 0.0240 (1.0 is full scale), played through AAudio
@@ -85,6 +82,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 3000 drawn by the Vulkan renderer: 253 of 256 sampled points are not black
 [vkr] REPORT frame 3000: frames 3001, draws 979640, passes 41133, pipelines 142, programs linked 92, shaders 184 (missing 0), command buffers 6010 (waited for 9), uploads 2925 (124583974 bytes), clears 18189, copies betw
 [vkr] VALIDATION REPORT frame 3000: messages of the validation layer so far: 0 (the control at the start was reported)
+[audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.158, average level 0.0431 (1.0 is full scale), played through AAudio
+[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.159, average level 0.0332 (1.0 is full scale), played through AAudio
+[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.176, average level 0.0317 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      16 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      16 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
