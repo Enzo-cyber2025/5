@@ -1,4 +1,4 @@
-ANDROID session second: 739 of 1200; app running: yes; screenshots published: 34
+ANDROID session second: 759 of 1200; app running: yes; screenshots published: 35
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -56,8 +56,8 @@ RECOMP_FRAMES 3500
 --- OpenGL frames
 [gl] frame 3000: sampled pixels that are not black: 244 of 256 in the frame shown before, 243 of 256 read back; bound at the swap: draw framebuffer 0, read 37; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 37 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 3500: sampled pixels that are not black: 165 of 256 in the frame shown before, 166 of 256 read back; bound at the swap: draw framebuffer 0, read 0; window draw buffer 0x405 read buffer 0x405 double-buffered 1; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 0 (read buffer 0) holds -1 of 256
-[gl] frames presented: 3400 (2.0 per second over the last 100; the program's clock runs at 0.17 of real time)
 [gl] frames presented: 3500 (2.0 per second over the last 100; the program's clock runs at 0.16 of real time)
+[gl] frames presented: 3600 (1.9 per second over the last 100; the program's clock runs at 0.15 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -66,21 +66,21 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 24.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
-[gl] time of the presenting thread over the last 100 frames (50.3 s): 94.8% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (1201569 calls), 4.8% in the program's own translated code
-[gl] processor time over the same 100 frames: this thread 2.3 s of 50.3 s (5%: the rest of the time it waited), all threads of the process 172.7 s (3.44 processors busy on average); pages read back from the disk: 0
-[gl] inside the call that presents a frame, over the same 100 frames: 47.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 6.59 5.05 3.17; memory in MB: total 15941, used 3233, free 487, file cache 12645, available 12707
+[gl] time of the presenting thread over the last 100 frames (52.6 s): 94.7% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (402604 calls), 4.8% in the program's own translated code
+[gl] processor time over the same 100 frames: this thread 2.4 s of 52.6 s (5%: the rest of the time it waited), all threads of the process 180.7 s (3.44 processors busy on average); pages read back from the disk: 1
+[gl] inside the call that presents a frame, over the same 100 frames: 49.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+--- the whole machine: processors 4, load 6.14 5.05 3.21; memory in MB: total 15941, used 3242, free 478, file cache 12646, available 12698
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -99,12 +99,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:25.725 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:25.725 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
-[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0001 (1.0 is full scale), played through AAudio
-[audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0112 (1.0 is full scale), played through AAudio
-[audio] 690 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.185, average level 0.0490 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3500 (2.0 per second over the last 100; the program's clock runs at 0.16 of real time)
 [gl] time of the presenting thread over the last 100 frames (50.3 s): 94.8% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (1201569 calls), 4.8% in the program's own tran
 [gl] processor time over the same 100 frames: this thread 2.3 s of 50.3 s (5%: the rest of the time it waited), all threads of the process 172.7 s (3.44 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 47.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
@@ -113,6 +107,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.341, average level 0.0839 (1.0 is full scale), played through AAudio
 [audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.329, average level 0.0774 (1.0 is full scale), played through AAudio
 [audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.401, average level 0.0639 (1.0 is full scale), played through AAudio
+[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.383, average level 0.1041 (1.0 is full scale), played through AAudio
+[audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.355, average level 0.0858 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3600 (1.9 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] time of the presenting thread over the last 100 frames (52.6 s): 94.7% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (402604 calls), 4.8% in the program's own trans
+[gl] processor time over the same 100 frames: this thread 2.4 s of 52.6 s (5%: the rest of the time it waited), all threads of the process 180.7 s (3.44 processors busy on average); pages read back from the disk: 1
+[gl] inside the call that presents a frame, over the same 100 frames: 49.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
