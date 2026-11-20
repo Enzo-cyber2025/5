@@ -174,15 +174,15 @@ Resultados de 18/11/2026 com esse código:
 ### Download: o `.apk` direto, e a prova byte a byte (20/11/2026)
 
 **Link (é o `.apk`, não um `.zip`):**
-<https://github.com/Enzo-cyber2025/5/actions/runs/44725750745/artifacts/14625807103>
+<https://github.com/Enzo-cyber2025/5/actions/runs/44752541500/artifacts/14641180664>
 
 | | |
 |---|---|
 | Nome do arquivo baixado | `ets2-demo-full.apk` |
-| Tamanho | 6.258.644.521 bytes (5,83 GiB) |
-| SHA-256 | `cb9e049d234314a32113e691415eb3a010c60731027e8c181e5b8007c69ab12b` |
-| Validade | até 27/11/2026 11:45 UTC (7 dias); precisa estar logado no GitHub |
-| Execução que gerou | `44725750745`, commit `4311ecc2` (sessão 40: desenha por Vulkan 1.3) |
+| Tamanho | 6.267.623.024 bytes (5,84 GiB) |
+| SHA-256 | `a790b1db52bf854443f82df692f25dfd27f0b65de964cbd7dd4e83db5e51b02f` |
+| Validade | até 27/11/2026 14:55 UTC (7 dias); precisa estar logado no GitHub |
+| Execução que gerou | `44752541500`, commit `ddd1efc4` (sessão 44: traz os três caminhos de desenho; o botão GFX escolhe, o padrão é Vulkan pelo Mesa) |
 
 O envio usa `actions/upload-artifact@v7` com `archive: false`: o GitHub guarda o arquivo como ele é,
 sem `.zip` em volta. Cada execução nova do workflow gera outro APK, com outro link e outro SHA-256
@@ -491,7 +491,7 @@ Estado desses passos em 20/11/2026 (detalhes na seção seguinte):
 4. Comparar as imagens com as do caminho pelo Mesa: feito a olho em duas telas (ativação e cabine);
    comparação ponto a ponto **não feita**.
 
-### Renderizador próprio em Vulkan 1.3 (sessões 42 e 43, 20/11/2026)
+### Renderizador próprio em Vulkan 1.3 (sessões 42 a 44, 20/11/2026)
 
 `runtime/vkr.c` (cerca de 2.100 linhas de C) é um renderizador escrito à mão sobre Vulkan 1.3. Com
 `RECOMP_GFX=vulkan` as chamadas de desenho do jogo vão direto para ele: **não há Mesa, não há
@@ -517,17 +517,17 @@ Como funciona:
 Medido com o jogo (Android 14 ARM64 no redroid, Vulkan por software SwiftShader 1.3.0, sem placa de
 vídeo; `ci-results/recomp/demo-android/render-vulkan.txt`):
 
-| | Sessão 42 | Sessão 43 |
-|---|---|---|
-| Duração, paradas do jogo | 1.207 s, 0 | 1.206 s, 0 |
-| Quadros / desenhos | 4.001 / 1.696.503 | 3.501 / 1.284.887 (no último registro) |
-| Programas de shader ligados / pipelines | 137 / 218 | 150 / 227 |
-| Shaders pedidos que faltavam no pacote | 0 | 0 |
-| Operações pedidas e não feitas | 0 | 0 |
-| Menus, quadros por segundo | 6,6 a 6,7 | 4,8 a 6,0 |
-| Mundo 3D (cabine em Erfurt) | 1,8 | 1,6 a 1,9 |
-| Som | - | 1.200 s, 0,0 s de falhas |
-| Imagem | cabine desenhada, **escura demais** | brilho corrigido |
+| | Sessão 42 | Sessão 43 | Sessão 44 (APK do link) |
+|---|---|---|---|
+| Duração, paradas do jogo | 1.207 s, 0 | 1.206 s, 0 | 1.206 s, 0 |
+| Quadros / desenhos | 4.001 / 1.696.503 | 3.501 / 1.284.887 (no último registro) | 3.501 / 1.343.698 (no último registro) |
+| Programas de shader ligados / pipelines | 137 / 218 | 150 / 227 | 150 / 227 |
+| Shaders pedidos que faltavam no pacote | 0 | 0 | 0 |
+| Operações pedidas e não feitas | 0 | 0 | 0 |
+| Menus, quadros por segundo | 6,6 a 6,7 | 4,8 a 6,0 | 5,1 a 6,0 |
+| Mundo 3D (cabine em Erfurt) | 1,8 | 1,6 a 1,9 | 1,6 a 1,9 |
+| Som | - | 1.200 s, 0,0 s de falhas | 1.200 s, 0,0 s de falhas |
+| Imagem | cabine desenhada, **escura demais** | brilho corrigido | igual à 43 |
 
 - Sessão 42: primeira vez que o jogo rodou neste renderizador. A imagem saiu escura: o jogo liga
   `GL_FRAMEBUFFER_SRGB` e copia a imagem final sRGB para a janela, e a janela não fazia a conversão.
