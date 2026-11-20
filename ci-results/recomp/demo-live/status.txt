@@ -1,17 +1,17 @@
-ANDROID session second: 433 of 1200; app running: yes; screenshots published: 21
+ANDROID session second: 453 of 1200; app running: yes; screenshots published: 22
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 355: done: wait 60
-second 355: done: tap 640 467
 second 360: done: wait 5
 second 360: done: tap 817 365
 second 364: done: wait 4
 second 364: done: tap 640 682
 second 370: done: wait 6
 second 370: done: tap 700 467
+second 450: done: wait 80
+second 450: done: tap 640 683
 --- app (logcat)
 RECOMP_GFX way=mesa
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
@@ -102,13 +102,13 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GL_MAP=1 RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -116,11 +116,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (23.6 s): 96.4% inside the graphics functions (100 calls), 0.6% inside other Windows functions, waiting included (187095 calls), 2.9% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 0.8 s of 23.6 s (3%: the rest of the time it waited), all threads of the process 73.0 s (3.10 processors busy on average); pages read back from the disk: 16
 [gl] inside the call that presents a frame, over the same 100 frames: 22.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.84 3.92 2.19; memory in MB: total 15941, used 2864, free 174, file cache 13323, available 13076
+--- the whole machine: processors 4, load 4.14 3.83 2.19; memory in MB: total 15941, used 3458, free 158, file cache 12745, available 12482
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -139,20 +139,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:16.144 : Sector force started.
 00:03:16.339 : Sector force finished.
 --- runtime, last lines
-[glmap] site glActiveTexture 0x14019d97b
-[glmap] site glUnmapBuffer 0x14019a525
-[glmap] site glEnable 0x14019adec
-[glmap] site glDisable 0x14019afdb
-[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0199 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2500 (4.2 per second over the last 100; the program's clock runs at 0.35 of real time)
-[gl] time of the presenting thread over the last 100 frames (23.6 s): 96.4% inside the graphics functions (100 calls), 0.6% inside other Windows functions, waiting included (187095 calls), 2.9% in the program's own trans
-[gl] processor time over the same 100 frames: this thread 0.8 s of 23.6 s (3%: the rest of the time it waited), all threads of the process 73.0 s (3.10 processors busy on average); pages read back from the disk: 16
 [gl] inside the call that presents a frame, over the same 100 frames: 22.6 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 2500: sampled pixels that are not black: 128 of 256 in the frame shown before, 128 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0
 [vk] so far: pipelines created 71, pipeline binds 56657, render passes begun 31244, draws issued 97625, failed calls 0
 [vk] so far: calls of commands that exist only from Vulkan 1.3 on: 176062 (vkCmdBeginRendering 31244, vkCmdEndRendering 31244, vkCmdPipelineBarrier2 113574, ); loader 1.3.0, instance 1.3.0, device 1.3.0
 Mesa: User error: GL_INVALID_ENUM in glVertexAttribFormat(type = GL_INT_2_10_10_10_REV)
+[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0152 (1.0 is full scale), played through AAudio
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0230 (1.0 is full scale), played through AAudio
+[glmap] site glUnmapBuffer 0x14019a2e9
+[glmap] site glTexSubImage2D 0x14019d623
+[glmap] site glBindBuffer 0x14019d643
+[glmap] site glActiveTexture 0x14019d43b
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
