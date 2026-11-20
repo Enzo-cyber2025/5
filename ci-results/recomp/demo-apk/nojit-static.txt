@@ -1,12 +1,12 @@
 1. files of the package (14)
-   AndroidManifest.xml                                          3028 bytes  data
+   AndroidManifest.xml                                          3208 bytes  data
    res/mipmap-mdpi-v4/ic_launcher.png                           4937 bytes  data
    res/mipmap-hdpi-v4/ic_launcher.png                           9787 bytes  data
    res/mipmap-xhdpi-v4/ic_launcher.png                         15938 bytes  data
    res/mipmap-xxhdpi-v4/ic_launcher.png                        31466 bytes  data
    res/mipmap-xxxhdpi-v4/ic_launcher.png                       50826 bytes  data
    resources.arsc                                               1176 bytes  data
-   lib/arm64-v8a/libets2.so                                137058320 bytes  library, aarch64
+   lib/arm64-v8a/libets2.so                                137076888 bytes  library, aarch64
    lib/arm64-v8a/libOSMesa.so                               13322080 bytes  library, aarch64
    lib/arm64-v8a/libvkpass.so                                  52208 bytes  library, aarch64
    lib/arm64-v8a/libVkLayer_khronos_validation.so           27686464 bytes  library, aarch64
@@ -66,7 +66,7 @@
 
 3. the libraries of the package
    lib/arm64-v8a/libets2.so   <- the translated game and its Windows functions
-      loaded parts: r--:35244720 r-x:92853344 rw-:1716464 rw-:1894456; executable: 92853344 bytes, all of them read from the file and never writable: yes
+      loaded parts: r--:35249664 r-x:92865088 rw-:1720256 rw-:1896016; executable: 92865088 bytes, all of them read from the file and never writable: yes
       stack: rw-; uses of the system functions that hand out or change memory, or load or start code: dlopen, memfd_create, mmap, mmap64, mprotect
       checks of rt.c linked in front of mmap, mmap64 and mprotect (they refuse executable memory): yes
    lib/arm64-v8a/libOSMesa.so
