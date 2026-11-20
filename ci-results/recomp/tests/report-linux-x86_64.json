@@ -2,8 +2,8 @@
  "tag": "linux-x86_64",
  "machine": "x86_64",
  "programs": 90,
- "identical": 84,
- "output_bytes_compared": 489828,
+ "identical": 90,
+ "output_bytes_compared": 597954,
  "instructions_translated": 868928,
  "references": [
   "native",
@@ -351,7 +351,7 @@
   {
    "variant": "clang-O0",
    "test": "t14_avx2",
-   "ok": false,
+   "ok": true,
    "functions": 646,
    "instructions": 22103,
    "unsupported": 0,
@@ -363,20 +363,14 @@
    },
    "compare": {
     "native": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     },
     "wine": {
-     "identical": false,
-     "bytes": 6734,
-     "sha256": "f90cf0b055dcec44d94bb836de3060f8d938165d642affe863eada3df861a1dd",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9dCouldn't get first exception for process 0020 Z:\\home\\runner",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     }
    }
   },
@@ -395,6 +389,11 @@
    },
    "compare": {
     "native": {
+     "identical": true,
+     "bytes": 19795,
+     "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
+    },
+    "wine": {
      "identical": true,
      "bytes": 19795,
      "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
@@ -742,7 +741,7 @@
   {
    "variant": "clang-O2",
    "test": "t14_avx2",
-   "ok": false,
+   "ok": true,
    "functions": 625,
    "instructions": 18577,
    "unsupported": 0,
@@ -754,20 +753,14 @@
    },
    "compare": {
     "native": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     },
     "wine": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     }
    }
   },
@@ -786,6 +779,11 @@
    },
    "compare": {
     "native": {
+     "identical": true,
+     "bytes": 19795,
+     "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
+    },
+    "wine": {
      "identical": true,
      "bytes": 19795,
      "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
@@ -1133,7 +1131,7 @@
   {
    "variant": "clang-Os",
    "test": "t14_avx2",
-   "ok": false,
+   "ok": true,
    "functions": 628,
    "instructions": 16619,
    "unsupported": 0,
@@ -1145,20 +1143,14 @@
    },
    "compare": {
     "native": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     },
     "wine": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     }
    }
   },
@@ -1177,6 +1169,11 @@
    },
    "compare": {
     "native": {
+     "identical": true,
+     "bytes": 19795,
+     "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
+    },
+    "wine": {
      "identical": true,
      "bytes": 19795,
      "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
@@ -1524,7 +1521,7 @@
   {
    "variant": "gcc-O0",
    "test": "t14_avx2",
-   "ok": false,
+   "ok": true,
    "functions": 646,
    "instructions": 19743,
    "unsupported": 0,
@@ -1536,20 +1533,14 @@
    },
    "compare": {
     "native": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     },
     "wine": {
-     "identical": false,
-     "bytes": 8363,
-     "sha256": "19cd12f09b1e5fe597e10506b91c1f81c4baf9335a1e4cbc666a69d0fca55802",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9dUnhandled exception: illegal instruction in 64-bit code (0x0",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     }
    }
   },
@@ -1568,6 +1559,11 @@
    },
    "compare": {
     "native": {
+     "identical": true,
+     "bytes": 19795,
+     "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
+    },
+    "wine": {
      "identical": true,
      "bytes": 19795,
      "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
@@ -1915,7 +1911,7 @@
   {
    "variant": "gcc-O2",
    "test": "t14_avx2",
-   "ok": false,
+   "ok": true,
    "functions": 643,
    "instructions": 16923,
    "unsupported": 0,
@@ -1927,20 +1923,14 @@
    },
    "compare": {
     "native": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     },
     "wine": {
-     "identical": false,
-     "bytes": 6764,
-     "sha256": "eafc081c08cca2178c6b085fbeaa6cf30bb5db3fbf055876e23023ccf14b545d",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9dCouldn't get first exception for process 0020 Z:\\home\\runner",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     }
    }
   },
@@ -1959,6 +1949,11 @@
    },
    "compare": {
     "native": {
+     "identical": true,
+     "bytes": 19795,
+     "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
+    },
+    "wine": {
      "identical": true,
      "bytes": 19795,
      "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
@@ -2306,7 +2301,7 @@
   {
    "variant": "gcc-O3",
    "test": "t14_avx2",
-   "ok": false,
+   "ok": true,
    "functions": 643,
    "instructions": 18170,
    "unsupported": 0,
@@ -2318,20 +2313,14 @@
    },
    "compare": {
     "native": {
-     "identical": false,
-     "bytes": 4096,
-     "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     },
     "wine": {
-     "identical": false,
-     "bytes": 8335,
-     "sha256": "167025a2feae8afc2322ddf716065028b44ca54c6452aea0110d2fb0f9cc60b9",
-     "first_difference_at_byte": 4096,
-     "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9dUnhandled exception: illegal instruction in 64-bit code (0x0",
-     "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d1a45e7\nvpcmpgtd_r bab665bd25694a37\nvpcmpgtd_m bab665bd25694a"
+     "identical": true,
+     "bytes": 18021,
+     "sha256": "55e38afc940f2676a3557fd90fdef1f14ff67612d6cc920972e9ba49f4550218"
     }
    }
   },
@@ -2350,6 +2339,11 @@
    },
    "compare": {
     "native": {
+     "identical": true,
+     "bytes": 19795,
+     "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
+    },
+    "wine": {
      "identical": true,
      "bytes": 19795,
      "sha256": "d4867576bfb325e95f5c9a202590d023dd0558e1a204b34d145477ed0107c8ea"
