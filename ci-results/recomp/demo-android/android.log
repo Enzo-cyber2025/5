@@ -1,45 +1,49 @@
 host: aarch64, 4 cores, 15 GiB
 package: 6258628137 bytes
 game data: no folder is given to the device; only the package is installed
-free space on the runner: 115904M
-Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
+free space on the runner: 115942M
+Android image redroid/redroid:14.0.0_64only-latest booted after 6 s
 android 14, abi arm64-v8a, display Physical size: 1280x720
 tr: write error: Broken pipe
 tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
-free space on the device: overlay         144G  33G  112G  23% /storage/emulated/0/Android/obb
-install: adb install -r of 6258628137 bytes, exit 0 after 30 s
+free space on the device: overlay         144G  33G  112G  23% /data/user/0
+install: adb install -r of 6258628137 bytes, exit 0 after 29 s
 install: Performing Streamed Install
 install: Success
 RESULT install: Android accepted the package
-installed package file: package:/data/app/~~eZuB4D9zUU7JZWt_eNcLEA==/dev.recomp.ets2-8Lus2Pmj8gurDvaikD84qw==/base.apk, 6258628137 bytes
+installed package file: package:/data/app/~~7MzWqilwbrzulv92HMqeew==/dev.recomp.ets2-UCYAkY60qKbofyv_YGkH_A==/base.apk, 6258628137 bytes
   primaryCpuAbi=arm64-v8a
   versionCode=1 minSdk=29 targetSdk=29
   versionName=0.1
   apkSigningVersion=1
   requested permissions:
 free space on the device after the install: overlay         144G  39G  106G  27% /storage/emulated/0/Android/obb
-sha256 of the package as built:              edcd5b4eb0a4e52f1b25a2930799b446cf4943536801465086324c2d66b53b83
-sha256 of the file Android keeps installed:  edcd5b4eb0a4e52f1b25a2930799b446cf4943536801465086324c2d66b53b83 (computed on the device in 14 s)
+sha256 of the package as built:              98ced39005e3b0eab222a68f949f9fe8ae3b846d47ce418dadb518b82ed538eb
+sha256 of the file Android keeps installed:  98ced39005e3b0eab222a68f949f9fe8ae3b846d47ce418dadb518b82ed538eb (computed on the device in 14 s)
 RESULT installed file: byte for byte the package that was built (6258628137 bytes)
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
-symbols for stop reports: 109323
+symbols for stop reports: 109317
 --- where the app found the game's data (45 s after the start)
-RECOMP_PACKAGE /data/app/~~eZuB4D9zUU7JZWt_eNcLEA==/dev.recomp.ets2-8Lus2Pmj8gurDvaikD84qw==/base.apk, 6258628137 bytes
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~eZuB4D9zUU7JZWt_eNcLEA==/dev.recomp.ets2-8Lus2Pmj8gurDvaikD84qw==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~eZuB4D9zUU7JZWt_eNcLEA==/dev.recomp.ets2-8Lus2Pmj8gurDvaikD84qw==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+RECOMP_PACKAGE /data/app/~~7MzWqilwbrzulv92HMqeew==/dev.recomp.ets2-UCYAkY60qKbofyv_YGkH_A==/base.apk, 6258628137 bytes
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~7MzWqilwbrzulv92HMqeew==/dev.recomp.ets2-UCYAkY60qKbofyv_YGkH_A==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~7MzWqilwbrzulv92HMqeew==/dev.recomp.ets2-UCYAkY60qKbofyv_YGkH_A==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
 the app's files on the device (KiB really used): 25744	files 
 C:\game as the game sees it: base.scs=6143823061 base_cfg.scs=12016 bin=4096 core.scs=12940 def.scs=9248281 effect.scs=18448870 licenses=4096 locale.scs=31708085 manual.pdf=1962885 readme.rtf=5355 
 live session: time is up
---- end of the session: second 1206, app running: yes
+--- end of the session: second 1205, app running: yes
 --- game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
---- files of the game opened inside the package: 1
+--- files of the game opened inside the package: 7
+[w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 64536576)
+[w32] CreateFile C:\game\base.scs -> ok (read, 6143823061 bytes inside the package, 6 pieces, first at offset 114720768)
+[w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 53297152)
+[w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 55279616)
 --- app (logcat)
 --------- beginning of main
 RECOMP_FRAMES 4000
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
-manual.pdf | 1962885 bytes | not read by the app (no line in its log)
-readme.rtf | 5355 bytes | not read by the app (no line in its log)
-RESULT read on Android: 0 of 13 files byte for byte the files of the installer
+readme.rtf | 5355 bytes | identical | 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
+[w32] proof: done: 13 files, 6205230949 bytes
+RESULT read on Android: 13 of 13 files byte for byte the files of the installer
