@@ -1,4 +1,4 @@
-ANDROID session second: 601 of 1200; app running: yes; screenshots published: 26
+ANDROID session second: 624 of 1200; app running: yes; screenshots published: 27
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -96,28 +96,28 @@ RECOMP_FRAMES 3000
 --- OpenGL frames
 [gl] frame 2500: sampled pixels that are not black: 126 of 256 in the frame shown before, 126 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 180 of 256
 [gl] frame 3000: sampled pixels that are not black: 251 of 256 in the frame shown before, 251 of 256 read back; bound at the swap: draw framebuffer 0, read 10; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0x500 0 0, reading back 0; framebuffer 10 (read buffer 0x8ce0) holds 256 of 256
-[gl] frames presented: 3000 (2.8 per second over the last 100; the program's clock runs at 0.14 of real time)
 [gl] frames presented: 3100 (2.5 per second over the last 100; the program's clock runs at 0.28 of real time)
+[gl] frames presented: 3200 (3.3 per second over the last 100; the program's clock runs at 0.27 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
-16.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.23 4.02 2.55; memory in MB: total 15941, used 4753, free 175, file cache 11434, available 11188
+--- the whole machine: processors 4, load 4.57 4.10 2.61; memory in MB: total 15941, used 4814, free 212, file cache 11335, available 11127
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -136,10 +136,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:18.944 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:18.944 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[glmap] shader 373d88ec9b9e83ec 13339 bytes in 1 pieces
-[glmap] shader 142f43ce8746d4de 18227 bytes in 1 pieces
-[glmap] shader 88a646444b31a7ad 18157 bytes in 1 pieces
-[glmap] shader c340ec152ff30c0e 21242 bytes in 1 pieces
 [glmap] shader 70e988228df5f837 15135 bytes in 1 pieces
 [glmap] shader a340433b145d19bb 9531 bytes in 1 pieces
 [glmap] site glBindBuffer 0x14019a7b9
@@ -150,6 +146,10 @@ Mesa: User error: GL_INVALID_OPERATION in glVertexBindingDivisor()
 [audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.002, average level 0.0003 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3100 (2.5 per second over the last 100; the program's clock runs at 0.28 of real time)
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3200 (3.3 per second over the last 100; the program's clock runs at 0.27 of real time)
+[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      23 W SwiftShader: external/swiftshader/src/Pipeline/SpirvShader.cpp:440 WARNING: UNSUPPORTED: Unsupported capability 28
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
