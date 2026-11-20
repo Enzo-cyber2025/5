@@ -1,4 +1,4 @@
-ANDROID session second: 821 of 1200; app running: yes; screenshots published: 38
+ANDROID session second: 842 of 1200; app running: yes; screenshots published: 39
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -56,7 +56,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 perfetto_hprof_
 20.0 dev.recomp.ets2
 20.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -68,7 +68,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (62.7 s): 95.0% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (369836 calls), 4.6% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 2.4 s of 62.7 s (4%: the rest of the time it waited), all threads of the process 182.0 s (2.90 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 59.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 7.26 5.61 3.53; memory in MB: total 15941, used 3345, free 373, file cache 12647, available 12596
+--- the whole machine: processors 4, load 7.54 5.78 3.63; memory in MB: total 15941, used 3366, free 352, file cache 12648, available 12575
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -91,8 +91,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:04:25.725 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:04:25.725 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frames presented: 3600 (1.9 per second over the last 100; the program's clock runs at 0.15 of real time)
-[gl] time of the presenting thread over the last 100 frames (52.6 s): 94.7% inside the graphics functions (100 calls), 0.4% inside other Windows functions, waiting included (402604 calls), 4.8% in the program's own trans
 [gl] processor time over the same 100 frames: this thread 2.4 s of 52.6 s (5%: the rest of the time it waited), all threads of the process 180.7 s (3.44 processors busy on average); pages read back from the disk: 1
 [gl] inside the call that presents a frame, over the same 100 frames: 49.6 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
 [audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.363, average level 0.0916 (1.0 is full scale), played through AAudio
@@ -105,5 +103,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] time of the presenting thread over the last 100 frames (62.7 s): 95.0% inside the graphics functions (100 calls), 0.5% inside other Windows functions, waiting included (369836 calls), 4.6% in the program's own trans
 [gl] processor time over the same 100 frames: this thread 2.4 s of 62.7 s (4%: the rest of the time it waited), all threads of the process 182.0 s (2.90 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 59.5 s waiting for the graphics library to finish drawing, 0.1 s reading the image back, 0.1 s handing it to the window, 0.0 s saving screenshots
+[audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.027, average level 0.0066 (1.0 is full scale), played through AAudio
+[audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0066 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
