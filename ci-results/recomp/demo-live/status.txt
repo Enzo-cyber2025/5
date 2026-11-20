@@ -1,4 +1,4 @@
-ANDROID session second: 60 of 1200; app running: yes; screenshots published: 2
+ANDROID session second: 82 of 1200; app running: yes; screenshots published: 3
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -88,15 +88,15 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
 [gl] frame 2: sampled pixels that are not black: 0 of 256 in the frame shown before, 0 of 256 read back; bound at the swap: draw framebuffer 0, read 34; window draw buffer 0x404 read buffer 0x404 double-buffered 0; OpenGL errors before the swap 0 0 0, reading back 0; framebuffer 34 (read buffer 0x8ce0) holds 0 of 256
-[gl] frames presented: 200 (6.2 per second over the last 100; the program's clock runs at 0.57 of real time)
 [gl] frames presented: 300 (6.8 per second over the last 100; the program's clock runs at 0.57 of real time)
+[gl] frames presented: 400 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GL_MAP=1 RECOMP_SHADER_DUMP=/sdcard/Android/data/dev.recomp.ets2/files/shaders-seen 
 --- processor use per thread
  0.0 perfetto_hprof_
 12.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -105,7 +105,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.21 2.24 1.08; memory in MB: total 15941, used 2084, free 487, file cache 13787, available 13856
+--- the whole machine: processors 4, load 4.15 2.36 1.14; memory in MB: total 15941, used 2051, free 520, file cache 13787, available 13889
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -128,9 +128,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.302 : exit
 00:00:05.731 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[glmap] args glFramebufferTexture2D 0x8d40 0x8ce2 0x8517 0 x4
-[glmap] args glTexImage2D 0xde1 0x8c3a 0 0x1907 0x8c3b 0x1 x12
-[glmap] args glBindFramebuffer 0x8ca8 x1
 [glmap] args glBindFramebuffer 0x8ca9 x2251
 [glmap] args glPolygonOffsetClamp 0xbf800000 0 0xb77ba882 x1
 [glmap] args glSamplerParameteri 0x2802 0x812f x1
@@ -142,6 +139,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [glmap] args glColorMask 0x1 0x1 0x1 0x1 x1
 [glmap] args glFramebufferTexture2D 0x8d40 0x8ce2 0xde1 0 x1
 [glmap] dump end
+[audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
+[gl] frames presented: 400 (6.8 per second over the last 100; the program's clock runs at 0.58 of real time)
+[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0690 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      12 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
