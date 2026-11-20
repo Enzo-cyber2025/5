@@ -1,17 +1,17 @@
-ANDROID session second: 441 of 1200; app running: yes; screenshots published: 20
+ANDROID session second: 463 of 1200; app running: yes; screenshots published: 21
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 361: done: wait 60
-second 361: done: tap 640 467
 second 366: done: wait 5
 second 366: done: tap 817 365
 second 370: done: wait 4
 second 370: done: tap 640 682
 second 376: done: wait 6
 second 376: done: tap 700 467
+second 456: done: wait 80
+second 456: done: tap 640 683
 --- app (logcat)
 RECOMP_GFX way=vulkan
 RECOMP_VULKAN_VERSION accepted=-1 loader=0.0.0 device=0.0.0 lowest=0.0
@@ -31,28 +31,28 @@ RECOMP_FRAMES 2500
 --- OpenGL frames
 [gl] frame 2000 drawn by the Vulkan renderer: 27 of 256 sampled points are not black
 [gl] frame 2500 drawn by the Vulkan renderer: 75 of 256 sampled points are not black
-[gl] frames presented: 2400 (5.3 per second over the last 100; the program's clock runs at 0.45 of real time)
 [gl] frames presented: 2500 (5.3 per second over the last 100; the program's clock runs at 0.42 of real time)
+[gl] frames presented: 2600 (4.3 per second over the last 100; the program's clock runs at 0.30 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
-16.0 dev.recomp.ets2
-12.0 dev.recomp.ets2
+ 8.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.94 3.42 2.04; memory in MB: total 15941, used 2716, free 143, file cache 13501, available 13224
+--- the whole machine: processors 4, load 4.22 3.52 2.10; memory in MB: total 15941, used 2995, free 200, file cache 13165, available 12945
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -71,11 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:19.167 : Sector force started.
 00:03:19.344 : Sector force finished.
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
-[gl] frames presented: 2300 (4.6 per second over the last 100; the program's clock runs at 0.19 of real time)
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1088 (1.0 is full scale), played through AAudio
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1035 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2400 (5.3 per second over the last 100; the program's clock runs at 0.45 of real time)
 [audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1008 (1.0 is full scale), played through AAudio
 [audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0862 (1.0 is full scale), played through AAudio
@@ -85,6 +80,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [vkr] REPORT frame 2500: frames 2501, draws 87058, passes 22476, pipelines 23, programs linked 19, shaders 38 (missing 0), command buffers 5001 (waited for 2501), uploads 308 (41267874 bytes), clears 14859, copies betwee
 [audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0200 (1.0 is full scale), played through AAudio
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0154 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2600 (4.3 per second over the last 100; the program's clock runs at 0.30 of real time)
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0229 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0723 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~bU119nBZrk-CFTLLaoKD5Q==/dev.recomp.ets2-t4Uj5p_ZIgee-cEJy8blxg==/base.apk!/lib/arm64-v8a'
