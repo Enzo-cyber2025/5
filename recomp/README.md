@@ -30,7 +30,8 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 | Linux ARM64, Mesa zink sobre Vulkan lavapipe | menus 26 a 28; mundo 3D 6,2 a 6,3 |
 | Android 14 ARM64 (redroid), zink sobre Vulkan SwiftShader | menus 6,7 a 6,9; mundo 3D na cabine 1,8 a 1,9 (sessão 34, 19/11/2026; era 1,5 a 1,6 na sessão 32); caminhão a 39 km/h |
 | Android 14 ARM64 (redroid), **OpenGL ES do aparelho** (ANGLE sobre Vulkan SwiftShader), sem Mesa | menus 7,0 a 7,4; mundo 3D na cabine 1,7 a 1,9 (sessão 37, 19/11/2026); 0 shaders recusados, 1.800 s de som sem falhas |
-| Android 14 ARM64 (redroid), **padrão atual: Vulkan 1.3** (Mesa zink sobre Vulkan SwiftShader 1.3.0) | menus 6,5 a 6,9; mundo 3D na cabine 0,7 a 1,0 (sessão 40, 20/11/2026, com o registro `RECOMP_GL_MAP` ligado); 0 chamadas Vulkan com erro, 0 paradas |
+| Android 14 ARM64 (redroid), **padrão atual: Vulkan 1.3 nativo** (`runtime/vkr.c`, sem Mesa e sem OpenGL; imagem entregue à tela por `VkSwapchain`; Vulkan SwiftShader 1.3.0, sem placa de vídeo) | menus 5,0 a 5,6; mundo 3D na cabine 1,5 a 1,8 (sessão 45, 20/11/2026, o app escolhendo sozinho); 3.500 de 3.501 quadros entregues à tela sem passar pelo processador; 518 texturas e buffers em 31 blocos de memória; 0 shaders faltando, 0 operações não feitas, 0 paradas; 1.200 s de som, 0,1 s de falhas |
+| Android 14 ARM64 (redroid), Vulkan 1.3 pelo Mesa (zink sobre Vulkan SwiftShader 1.3.0; era o padrão das sessões 40 a 44) | menus 6,5 a 6,9; mundo 3D na cabine 0,7 a 1,0 (sessão 40, 20/11/2026, com o registro `RECOMP_GL_MAP` ligado); 0 chamadas Vulkan com erro, 0 paradas |
 | Android 14 ARM64 (redroid), **renderizador próprio em Vulkan 1.3** (`runtime/vkr.c`, sem Mesa e sem biblioteca OpenGL; Vulkan SwiftShader 1.3.0) | menus 4,8 a 6,0; mundo 3D na cabine 1,6 a 1,9 (sessão 43, 20/11/2026); 1.284.887 desenhos em 3.501 quadros, 0 shaders faltando, 0 operações não feitas, 0 paradas; na sessão 42: menus 6,6 a 6,7, 3D 1,8 |
 | Renderizador do próprio jogo | 64 funções do jogo chamam OpenGL (69.328 bytes de código x86-64), usando 95 funções OpenGL; desde a sessão 42 essas chamadas podem cair direto no renderizador Vulkan escrito à mão (seção "Renderizador próprio em Vulkan") |
 
@@ -174,15 +175,15 @@ Resultados de 18/11/2026 com esse código:
 ### Download: o `.apk` direto, e a prova byte a byte (20/11/2026)
 
 **Link (é o `.apk`, não um `.zip`):**
-<https://github.com/Enzo-cyber2025/5/actions/runs/44752541500/artifacts/14641180664>
+<https://github.com/Enzo-cyber2025/5/actions/runs/44763887558/artifacts/14646074430>
 
 | | |
 |---|---|
 | Nome do arquivo baixado | `ets2-demo-full.apk` |
-| Tamanho | 6.267.623.024 bytes (5,84 GiB) |
-| SHA-256 | `a790b1db52bf854443f82df692f25dfd27f0b65de964cbd7dd4e83db5e51b02f` |
-| Validade | até 27/11/2026 14:55 UTC (7 dias); precisa estar logado no GitHub |
-| Execução que gerou | `44752541500`, commit `ddd1efc4` (sessão 44: traz os três caminhos de desenho; o botão GFX escolhe, o padrão é Vulkan pelo Mesa) |
+| Tamanho | 6.275.782.348 bytes (5,84 GiB) |
+| SHA-256 | `763c2df68b072bc7fd4822105cbbd8446b7fa7cb0669cb149906263e6116d251` |
+| Validade | até 27/11/2026 16:03 UTC (7 dias); precisa estar logado no GitHub |
+| Execução que gerou | `44763887558`, commit `4e553258` (sessão 45: **o padrão é o Vulkan nativo**, `runtime/vkr.c`; o botão GFX troca para "Vulkan pelo Mesa" ou "OpenGL ES do aparelho") |
 
 O envio usa `actions/upload-artifact@v7` com `archive: false`: o GitHub guarda o arquivo como ele é,
 sem `.zip` em volta. Cada execução nova do workflow gera outro APK, com outro link e outro SHA-256
@@ -343,9 +344,9 @@ Limites, sem enfeite:
 
 ### Gráficos pelo OpenGL ES do aparelho (19/11/2026)
 
-Desde a sessão 35 o app tem **dois caminhos de gráficos**. **Desde a sessão 40 (20/11/2026) o padrão
-voltou a ser o Vulkan** (seção "Vulkan 1.3 ou mais novo", abaixo); o OpenGL ES descrito aqui é a
-reserva e a outra opção do botão **GFX**. O texto desta seção descreve a camada OpenGL ES como ela
+Desde a sessão 35 o app tem mais de um caminho de gráficos. **Desde a sessão 45 (20/11/2026) o padrão
+é o renderizador próprio em Vulkan 1.3** (seção "Renderizador próprio em Vulkan 1.3"); o OpenGL ES
+descrito aqui é a última reserva e uma das opções do botão **GFX**. O texto desta seção descreve a camada OpenGL ES como ela
 foi medida nas sessões 35 a 39, quando era o padrão:
 
 1. **OpenGL ES do aparelho** (padrão; `runtime/gl_es.h`, usado por `runtime/gl_host.c`). O OpenGL 3.3 do
@@ -415,7 +416,10 @@ aqui. O motivo da precaução são relatos de texturas quebradas com zink em Xcl
 
 ### Vulkan 1.3 ou mais novo (sessão 40, 20/11/2026)
 
-O app agora desenha, por conta própria, **através do Vulkan do aparelho, versão 1.3 ou mais nova**.
+Esta seção descreve o caminho **pelo Mesa** (OpenGL convertido para Vulkan), que foi o padrão das
+sessões 40 a 44. Desde a sessão 45 o padrão é o renderizador próprio (seção "Renderizador próprio em
+Vulkan 1.3"); este caminho é a primeira reserva e a opção "Vulkan pelo Mesa" do botão GFX. Por ele o
+app desenha **através do Vulkan do aparelho, versão 1.3 ou mais nova**.
 
 - Antes de carregar o Mesa, `runtime/vk_version.h` cria uma instância Vulkan só para ler duas versões:
   a que o carregador do sistema oferece e a que o aparelho oferece. Se alguma for menor que 1.3
@@ -491,12 +495,39 @@ Estado desses passos em 20/11/2026 (detalhes na seção seguinte):
 4. Comparar as imagens com as do caminho pelo Mesa: feito a olho em duas telas (ativação e cabine);
    comparação ponto a ponto **não feita**.
 
-### Renderizador próprio em Vulkan 1.3 (sessões 42 a 44, 20/11/2026)
+### Renderizador próprio em Vulkan 1.3: o padrão do APK (sessões 42 a 45, 20/11/2026)
 
-`runtime/vkr.c` (cerca de 2.100 linhas de C) é um renderizador escrito à mão sobre Vulkan 1.3. Com
-`RECOMP_GFX=vulkan` as chamadas de desenho do jogo vão direto para ele: **não há Mesa, não há
-biblioteca OpenGL nem OpenGL ES carregada, e nenhum shader é compilado no aparelho**. Os outros dois
-caminhos (Mesa sobre Vulkan e OpenGL ES do aparelho) continuam no APK.
+`runtime/vkr.c` (cerca de 2.650 linhas de C) é um renderizador escrito à mão sobre Vulkan 1.3. **Desde
+a sessão 45 é o que o app usa quando nada foi escolhido.** As chamadas de desenho do jogo vão direto
+para ele: **não há Mesa, não há biblioteca OpenGL nem OpenGL ES carregada, e nenhum shader é compilado
+no aparelho**. Os outros dois caminhos (Mesa sobre Vulkan e OpenGL ES do aparelho) continuam no APK,
+como reserva e como opções do botão GFX.
+
+**Aviso sobre "na GPU":** o código escolhe a placa de vídeo do aparelho e desenha e apresenta por ela,
+mas isso **nunca foi executado em uma placa de vídeo de verdade**. A máquina de teste (CI) não tem
+placa de vídeo nem celular: o "aparelho Vulkan" dela é o SwiftShader, que calcula tudo no processador.
+O que está medido abaixo prova que o caminho funciona no Android com Vulkan 1.3; não prova que
+funciona nem quão rápido é em um Adreno, Mali ou Xclipse.
+
+O que foi feito para o padrão ser "Vulkan nativo na GPU" (sessão 45):
+
+- **Escolha do aparelho Vulkan:** quando há mais de um, o renderizador prefere placa de vídeo
+  separada, depois integrada, depois virtual, e só por último um que desenhe pelo processador
+  (`RECOMP_VKR_DEVICE=<parte do nome>` força um). O registro e a faixa na tela dizem o nome e o tipo;
+  se o aparelho só tiver Vulkan por software, a faixa avisa.
+- **Imagem direto para a tela:** o renderizador cria uma `VkSwapchain` sobre a janela do Android
+  (`VK_KHR_android_surface`) e desenha nela a imagem pronta do jogo e, por cima, os botões do app.
+  A imagem não é mais lida de volta nem copiada pelo processador a cada quadro. Se o aparelho não
+  aceitar (ou parar de aceitar), o app volta sozinho para a cópia pelo processador.
+- **Memória em blocos:** texturas e buffers recebem pedaços de blocos grandes (32 MB) em vez de uma
+  alocação Vulkan cada (aparelhos limitam o número de alocações, em geral a 4.096).
+- **Reserva automática:** sem Vulkan 1.3 o app segue pelo Mesa e depois pelo OpenGL ES, com uma faixa
+  dizendo o motivo. Se o app fechar duas vezes seguidas antes de desenhar 30 quadros neste caminho,
+  a abertura seguinte usa o Mesa e avisa (GFX escolhe o Vulkan nativo de novo).
+- **Verificação das regras do Vulkan:** com `RECOMP_VKR_VALIDATE=1` o renderizador roda sob a camada
+  de validação da Khronos (vai dentro do APK, 27,7 MB, usada só nesse caso), que confere cada chamada
+  Vulkan contra a especificação, inclusive regras que um Vulkan por software tolera e o driver de um
+  celular pode não tolerar.
 
 Como funciona:
 
@@ -511,23 +542,28 @@ Como funciona:
   rendering`, conjuntos de descritores, buffers mapeados, cópias entre imagens).
 - Texturas BC (DXT/RGTC): usadas como estão quando o Vulkan do aparelho aceita; quando não aceita, o
   renderizador as descomprime no processador (só verificado no programa de teste).
-- A imagem pronta ainda é copiada para a tela pelo processador, como nos outros caminhos; apresentar
-  direto por `VkSwapchain` **não está feito**.
+- A imagem pronta vai para a tela por `VkSwapchain` (desde a sessão 45; nas sessões 42 a 44 era
+  copiada pelo processador).
 
 Medido com o jogo (Android 14 ARM64 no redroid, Vulkan por software SwiftShader 1.3.0, sem placa de
 vídeo; `ci-results/recomp/demo-android/render-vulkan.txt`):
 
-| | Sessão 42 | Sessão 43 | Sessão 44 (APK do link) |
-|---|---|---|---|
-| Duração, paradas do jogo | 1.207 s, 0 | 1.206 s, 0 | 1.206 s, 0 |
-| Quadros / desenhos | 4.001 / 1.696.503 | 3.501 / 1.284.887 (no último registro) | 3.501 / 1.343.698 (no último registro) |
-| Programas de shader ligados / pipelines | 137 / 218 | 150 / 227 | 150 / 227 |
-| Shaders pedidos que faltavam no pacote | 0 | 0 | 0 |
-| Operações pedidas e não feitas | 0 | 0 | 0 |
-| Menus, quadros por segundo | 6,6 a 6,7 | 4,8 a 6,0 | 5,1 a 6,0 |
-| Mundo 3D (cabine em Erfurt) | 1,8 | 1,6 a 1,9 | 1,6 a 1,9 |
-| Som | - | 1.200 s, 0,0 s de falhas | 1.200 s, 0,0 s de falhas |
-| Imagem | cabine desenhada, **escura demais** | brilho corrigido | igual à 43 |
+| | Sessão 42 | Sessão 43 | Sessão 44 | Sessão 45 (APK do link) |
+|---|---|---|---|---|
+| Como o caminho foi escolhido | `RECOMP_GFX=vulkan` | `RECOMP_GFX=vulkan` | `RECOMP_GFX=vulkan` | **pelo app, sozinho (padrão)** |
+| Duração, paradas do jogo | 1.207 s, 0 | 1.206 s, 0 | 1.206 s, 0 | 1.206 s, 0 |
+| Quadros / desenhos | 4.001 / 1.696.503 | 3.501 / 1.284.887 (no último registro) | 3.501 / 1.343.698 (no último registro) | 3.501 / 1.352.359 (no último registro) |
+| Programas de shader ligados / pipelines | 137 / 218 | 150 / 227 | 150 / 227 | 166 / 258 |
+| Shaders pedidos que faltavam no pacote | 0 | 0 | 0 | 0 |
+| Operações pedidas e não feitas | 0 | 0 | 0 | 0 |
+| Quadros entregues à tela pela `VkSwapchain` | 0 (cópia pelo processador) | 0 | 0 | **3.500 de 3.501**; a tela não precisou ser refeita |
+| Quadros lidos de volta pelo processador | todos | todos | todos | 10 (só para o registro) |
+| Blocos de memória Vulkan | um por textura/buffer | idem | idem | **31 no máximo, para 518 texturas e buffers** |
+| Menus, quadros por segundo | 6,6 a 6,7 | 4,8 a 6,0 | 5,1 a 6,0 | 5,0 a 5,6 |
+| Mundo 3D (cabine em Erfurt) | 1,8 | 1,6 a 1,9 | 1,6 a 1,9 | 1,5 a 1,8 |
+| Som | - | 1.200 s, 0,0 s de falhas | 1.200 s, 0,0 s de falhas | 1.200 s, 0,1 s de falhas |
+| Imagem | cabine desenhada, **escura demais** | brilho corrigido | igual à 43 | igual à 43, com os botões do app desenhados pela placa por cima |
+| Botão GFX | - | - | compilado, não apertado | **apertado 3 vezes**: a escolha gravada passou por Mesa, OpenGL ES e voltou ao Vulkan nativo (`demo-shots/45-vulkan-nativo-padrao-botao-gfx.jpg`) |
 
 - Sessão 42: primeira vez que o jogo rodou neste renderizador. A imagem saiu escura: o jogo liga
   `GL_FRAMEBUFFER_SRGB` e copia a imagem final sRGB para a janela, e a janela não fazia a conversão.
@@ -538,19 +574,31 @@ vídeo; `ci-results/recomp/demo-android/render-vulkan.txt`):
   celular**: a máquina de teste desenha pelo processador, então quase todo o tempo é do SwiftShader
   calculando os pontos, em qualquer caminho.
 
-Programa de teste (**não é o ETS2**): `tests/vkr` desenha cenas com resultado conhecido usando só o
-renderizador. 41 verificações, 0 erradas, em três implementações de Vulkan por software (SwiftShader;
-lavapipe x86-64 e ARM64 no CI), também com as texturas BC descomprimidas pelo renderizador.
+- Sessão 45: a velocidade não mudou em relação às sessões 43 e 44 (dentro da variação entre sessões),
+  como esperado nesta máquina: sem placa de vídeo, o tempo é do SwiftShader calculando os pontos, e a
+  cópia que a `VkSwapchain` evita era uma parte pequena dele. O ganho de não ler a imagem de volta só
+  pode aparecer em uma placa de vídeo de verdade, e isso não foi medido.
 
-Como usar no APK: botão **GFX** no menu do app troca, para a próxima abertura, entre "Vulkan (pelo
-Mesa)" (padrão), "renderizador proprio em Vulkan" e "OpenGL ES do aparelho". Se o aparelho não tiver
-Vulkan 1.3, o app segue pelos outros caminhos.
+Programa de teste (**não é o ETS2**): `tests/vkr` desenha cenas com resultado conhecido usando só o
+renderizador. **65 verificações, 0 erradas**, em três implementações de Vulkan por software
+(SwiftShader; lavapipe x86-64 e ARM64 no CI), também com as texturas BC descomprimidas pelo
+renderizador. Desde a sessão 45 o teste inclui: 8.000 texturas e buffers vivos ao mesmo tempo em 2
+blocos de memória; a imagem e os botões entregues a uma `VkSwapchain` e conferidos ponto a ponto; a
+janela sendo tirada e devolvida. No CI o mesmo teste roda mais uma vez sob a camada de validação da
+Khronos: 0 mensagens (`ci-results/recomp/tests/vkr-x86_64.log`, `vkr-arm64.log`).
+
+Como usar no APK: nada a fazer, é o padrão. A faixa no início diz "Vulkan 1.3 nativo" e o nome do
+aparelho Vulkan. O botão **GFX** no menu do app troca, para a próxima abertura, entre "Vulkan nativo
+(padrao)", "Vulkan pelo Mesa" e "OpenGL ES do aparelho". Se a imagem sair errada no seu celular, é
+por aí que se volta ao caminho anterior.
 
 O que não foi medido ou não está feito:
 
-- Nunca rodou em um celular nem em nenhuma placa de vídeo de verdade.
-- Cada textura e cada buffer usa uma alocação de memória Vulkan própria; aparelhos limitam o número
-  de alocações (em geral 4.096) e o jogo pode passar disso.
+- **Nunca rodou em um celular nem em nenhuma placa de vídeo de verdade** (ver o aviso no começo
+  desta seção). Sem medida: se funciona, se a imagem sai certa e a que velocidade.
+- A janela mudando de tamanho ou o app indo para o fundo e voltando com a `VkSwapchain` ligada: o
+  código trata, o programa de teste tira e devolve a janela, mas com o jogo no Android não foi testado.
+- A reserva automática depois de duas aberturas sem imagem nunca foi acionada em teste.
 - Sem suporte: consultas de oclusão, texturas 3D, multiamostragem, `glReadPixels` fora de RGBA8.
 - Chuva, noite, outras cidades e as telas não visitadas nas sessões não foram vistas.
 
