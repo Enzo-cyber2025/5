@@ -1,11 +1,10 @@
-ANDROID session second: 80 of 1200; app running: yes; screenshots published: 4
+ANDROID session second: 103 of 1200; app running: yes; screenshots published: 5
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
 --- app (logcat)
-RECOMP_ENV RECOMP_HASH_DATA=1
 RECOMP_ENV RECOMP_GFX=vulkan
 RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_SELFTEST wrong=-1 safe=0
@@ -13,6 +12,7 @@ RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_GFX way=vulkan
 RECOMP_VULKAN_VERSION accepted=-1 loader=0.0.0 device=0.0.0 lowest=0.0
 RECOMP_FRAMES 1
+RECOMP_FRAMES 500
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -21,17 +21,17 @@ RECOMP_FRAMES 1
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
-[gl] frames presented: 300 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
+[gl] frame 500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [gl] frames presented: 400 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 500 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -40,7 +40,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.42 1.75 0.94; memory in MB: total 15941, used 2013, free 170, file cache 14168, available 13928
+--- the whole machine: processors 4, load 2.86 1.89 1.00; memory in MB: total 15941, used 2017, free 166, file cache 14169, available 13924
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -63,12 +63,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:06.093 : exit
 00:00:06.529 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/nvapi.txt: 3102 of 3102 bytes read through the game's file layer, sha256 e5e50229282d31797c6167b914646f50bf14ef2e665a6db984de020f0ef6a98b
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/wxwidgets.txt: 2555 of 2555 bytes read through the game's file layer, sha256 a0a161c167ea6d3170da5a204367f68a0c89958bb18af8e45f0ffb1df512b305
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/locale.scs: 31708085 of 31708085 bytes read through the game's file layer, sha256 255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/manual.pdf: 1962885 of 1962885 bytes read through the game's file layer, sha256 46150b609bc8fe1fcf29c688a61db08139361b37d7d828e45cf68cb28e443c05
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/readme.rtf: 5355 of 5355 bytes read through the game's file layer, sha256 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
-[w32] proof: /data/user/0/dev.recomp.ets2/files/vkr/shaders.vkpack: 8926852 of 8926852 bytes read through the game's file layer, sha256 52c30d9b82f88af9d22ce145cf06f87bcf145c50672e7dad36c202e1032db3e0
 [w32] proof: done: 14 files, 6214157801 bytes
 [gl] frames presented: 200 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
 [audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0741 (1.0 is full scale), played through AAudio
@@ -77,6 +71,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
 [audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0683 (1.0 is full scale), played through AAudio
 [gl] frames presented: 400 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0803 (1.0 is full scale), played through AAudio
+[gl] frames presented: 500 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0749 (1.0 is full scale), played through AAudio
+[gl] frame 500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[vkr] REPORT frame 500: frames 501, draws 10334, passes 3672, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 1001 (waited for 501), uploads 70 (3936066 bytes), clears 2928, copies between framebuf
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/base.apk!/lib/arm64-v8a'
