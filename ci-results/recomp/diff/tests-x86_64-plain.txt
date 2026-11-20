@@ -28,8 +28,23 @@ clang-O0__t11_x87             287          5          268            0
         invalid memory access                  -> processor trap (division, int3, ud2)   5
 clang-O0__t12_icall         65745          0          143            0
 clang-O0__t13_avx           11532          0          148            0
-clang-O0__t14_avx2          10185          0          151            0
-clang-O0__t15_avx512        11471          0          145            0
+clang-O0__t14_avx2          10041          0          151          144
+      0x14000a040 state 0: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 1: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 2: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 3: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 4: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 5: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 6: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 7: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 8: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 9: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 10: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000a040 state 11: original: processor trap (division, int3, ud2); recompiled: returned
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        invalid memory access                  -> call or jump to a non-function         11
+        processor trap (division, int3, ud2)   -> returned                               144
+        processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   4
 clang-O2__t01_int             116          0           44            0
 clang-O2__t02_hash             55          0           89            0
 clang-O2__t03_sort             59          0          101            0
@@ -61,8 +76,21 @@ clang-O2__t11_x87             109          8          139            0
       calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
 clang-O2__t12_icall         65556          0           44            0
 clang-O2__t13_avx           11321          0           23            0
-clang-O2__t14_avx2           9978          0           22            0
-clang-O2__t15_avx512        11258          0           22            0
+clang-O2__t14_avx2           9834          0           22          144
+      0x140012640 state 0: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 1: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 2: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 3: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 4: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 5: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 6: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 7: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 8: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 9: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 10: original: processor trap (division, int3, ud2); recompiled: returned
+      0x140012640 state 11: original: processor trap (division, int3, ud2); recompiled: returned
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        processor trap (division, int3, ud2)   -> returned                               144
 clang-Os__t01_int             132          0           60            0
 clang-Os__t02_hash             66          0           94            0
 clang-Os__t03_sort             78          0          114            0
@@ -100,9 +128,22 @@ clang-Os__t11_x87             138         12          138            0
         processor trap (division, int3, ud2)   -> processor trap (division, int3, ud2)   2
 clang-Os__t12_icall         65577          0           55            0
 clang-Os__t13_avx           11353          0           39            0
-clang-Os__t14_avx2          10013          0           35            0
-clang-Os__t15_avx512        11293          0           35            0
-TOTAL (45 programs)        301798         25         4796           18
+clang-Os__t14_avx2           9869          0           35          144
+      0x14000e697 state 0: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 1: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 2: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 3: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 4: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 5: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 6: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 7: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 8: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 9: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 10: original: processor trap (division, int3, ud2); recompiled: returned
+      0x14000e697 state 11: original: processor trap (division, int3, ud2); recompiled: returned
+      calls left out: 0 (time limit in the original, or the test process died) and 0 that differed after an instruction with no single right answer across processors (cpuid, rdtsc, rcpps/rsqrtps, partial fprem)
+        processor trap (division, int3, ud2)   -> returned                               144
+TOTAL (42 programs)        267344         25         4594          450
 build: cc -O1 -g0 -fno-strict-aliasing -fwrapv -ffp-contract=off -foptimize-sibling-calls -w 
 processor of this run: x86_64. identical = the original returned and so did the recompiled code, with every compared bit equal;
 both stop = neither returned normally from that starting state; the two capital columns are disagreements.
