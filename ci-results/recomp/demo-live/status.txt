@@ -1,17 +1,17 @@
-ANDROID session second: 438 of 1200; app running: yes; screenshots published: 20
+ANDROID session second: 458 of 1200; app running: yes; screenshots published: 21
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 361: done: wait 60
-second 361: done: tap 640 467
 second 366: done: wait 5
 second 366: done: tap 817 365
 second 370: done: wait 4
 second 370: done: tap 640 682
 second 376: done: wait 6
 second 376: done: tap 700 467
+second 456: done: wait 80
+second 456: done: tap 640 683
 --- app (logcat)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_GFX way=vulkan
@@ -37,18 +37,18 @@ RECOMP_FRAMES 2000
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+40.7 dev.recomp.ets2
+37.0 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
+ 3.7 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.79 3.26 1.89; memory in MB: total 15941, used 2593, free 165, file cache 13595, available 13347
+--- the whole machine: processors 4, load 3.63 3.26 1.92; memory in MB: total 15941, used 2923, free 182, file cache 13248, available 13018
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,10 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:57.276 : Sector force started.
 00:02:57.449 : Sector force finished.
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
 [audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1088 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2100 (4.1 per second over the last 100; the program's clock runs at 0.39 of real time)
@@ -85,6 +81,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0199 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2300 (4.8 per second over the last 100; the program's clock runs at 0.36 of real time)
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0154 (1.0 is full scale), played through AAudio
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0229 (1.0 is full scale), played through AAudio
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0723 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/base.apk!/lib/arm64-v8a'
