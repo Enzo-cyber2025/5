@@ -1,4 +1,4 @@
-ANDROID session second: 436 of 1200; app running: yes; screenshots published: 20
+ANDROID session second: 457 of 1200; app running: yes; screenshots published: 21
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -26,7 +26,7 @@ RECOMP_FRAMES 2500
 [gl] wglCreateContext -> ok
 [gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
 [gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
---- OpenGL ES of the device (when the app draws that way): 21 lines; the first ones
+--- OpenGL ES of the device (when the app draws that way): 23 lines; the first ones
 [gl] OpenGL ES ready (the device's own library, no Mesa), EGL 1.5, frame 1280x720
 [gl] OpenGL ES: shader extensions switched on in every shader: GL_EXT_clip_cull_distance 
 [gl] OpenGL ES of the device: OpenGL ES 3.2.0 (ANGLE 2.1.1 git hash: 35552d8fca88) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0) | Google Inc. (Google)
@@ -48,6 +48,8 @@ RECOMP_FRAMES 2500
 [gl] OpenGL ES: format census: texture internal 0x8229 format 0x1903 type 0x1401 with data: passed as it is
 [gl] OpenGL ES: format census: compressed texture internal 0x8c4c format 0 type 0 with data: passed as it is
 [gl] OpenGL ES: format census: compressed texture internal 0x8c4f format 0 type 0 with data: passed as it is
+[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 with data: passed as it is
+[gl] OpenGL ES: format census: texture part internal 0 format 0x1908 type 0x1406 with data: passed as it is
 [gl] extensions: 13
 [gl] self-test: window cleared ok (51,102,153 wanted 51,102,153); plain colour, glDrawArrays ok (255,128,0 wanted 255,128,0); glDrawElementsBaseVertex ok (0,255,128 wanted 0,255,128); texture ok (200,100,50 wanted 200,100,50); DXT1 texture ok (255,0,0 wanted 255,0,0); DXT5 texture ok (0,0,255 wanted 0,0,255); blended draw into a texture ok (50,50,25 wanted 50,50,25); copied to the window ok (50,50,25 wanted 50,50,25); OpenGL errors 0 0
 --- Vulkan, as Mesa uses it
@@ -60,21 +62,21 @@ RECOMP_FRAMES 2500
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_PROFILE=1 RECOMP_GFX=gles RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-28.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
 [gl] time of the presenting thread over the last 100 frames (18.3 s): 95.7% inside the graphics functions (100 calls), 0.9% inside other Windows functions, waiting included (191667 calls), 3.4% in the program's own translated code
 [gl] processor time over the same 100 frames: this thread 0.7 s of 18.3 s (4%: the rest of the time it waited), all threads of the process 61.9 s (3.38 processors busy on average); pages read back from the disk: 17
 [gl] inside the call that presents a frame, over the same 100 frames: 17.4 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
---- the whole machine: processors 4, load 4.70 4.01 2.26; memory in MB: total 15941, used 2768, free 995, file cache 12602, available 13173
+--- the whole machine: processors 4, load 4.73 4.06 2.31; memory in MB: total 15941, used 2999, free 746, file cache 12621, available 12942
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -97,10 +99,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:37.151 : Sector force started.
 00:03:37.363 : Sector force finished.
 --- runtime, last lines
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1036 (1.0 is full scale), played through AAudio
-[audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1004 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2700 (6.0 per second over the last 100; the program's clock runs at 0.49 of real time)
-[gl] time of the presenting thread over the last 100 frames (16.8 s): 96.5% inside the graphics functions (100 calls), 0.7% inside other Windows functions, waiting included (146190 calls), 2.8% in the program's own trans
 [gl] processor time over the same 100 frames: this thread 0.6 s of 16.8 s (3%: the rest of the time it waited), all threads of the process 59.5 s (3.54 processors busy on average); pages read back from the disk: 0
 [gl] inside the call that presents a frame, over the same 100 frames: 16.1 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0857 (1.0 is full scale), played through AAudio
@@ -111,6 +109,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] processor time over the same 100 frames: this thread 0.7 s of 18.3 s (4%: the rest of the time it waited), all threads of the process 61.9 s (3.38 processors busy on average); pages read back from the disk: 17
 [gl] inside the call that presents a frame, over the same 100 frames: 17.4 s waiting for the graphics library to finish drawing, 0.0 s reading the image back, 0.0 s handing it to the window, 0.0 s saving screenshots
 [audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0152 (1.0 is full scale), played through AAudio
+[gl] OpenGL ES: format census: texture internal 0x8814 format 0x1908 type 0x1406 with data: passed as it is
+[gl] OpenGL ES: format census: texture part internal 0 format 0x1908 type 0x1406 with data: passed as it is
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0231 (1.0 is full scale), played through AAudio
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0731 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
