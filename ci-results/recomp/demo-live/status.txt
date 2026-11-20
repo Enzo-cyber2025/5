@@ -1,4 +1,4 @@
-ANDROID session second: 37 of 1200; app running: yes; screenshots published: 2
+ANDROID session second: 57 of 1200; app running: yes; screenshots published: 3
 commands taken so far: 77
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -23,8 +23,8 @@ RECOMP_FRAMES 1
 --- OpenGL frames
 [gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
-[gl] frames presented: 1
 [gl] frames presented: 100 (5.1 per second over the last 100; the program's clock runs at 0.44 of real time)
+[gl] frames presented: 200 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_GFX=vulkan 
 --- processor use per thread
@@ -32,7 +32,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 36.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -40,7 +40,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.90 1.69 0.88; memory in MB: total 15941, used 1996, free 187, file cache 14168, available 13944
+--- the whole machine: processors 4, load 2.85 1.76 0.92; memory in MB: total 15941, used 1996, free 187, file cache 14168, available 13944
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -63,9 +63,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:06.093 : exit
 00:00:06.529 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/base_cfg.scs: 12016 of 12016 bytes read through the game's file layer, sha256 ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/core.scs: 12940 of 12940 bytes read through the game's file layer, sha256 a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c
-[w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/def.scs: 9248281 of 9248281 bytes read through the game's file layer, sha256 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/effect.scs: 18448870 of 18448870 bytes read through the game's file layer, sha256 c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/BulletLicense.txt: 1199 of 1199 bytes read through the game's file layer, sha256 ca8c7c2aa24aa00558070f5627f6f3c53563371db97648fcaa7c3a11251fff67
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/licenses/Xiph.Org-license-bsd.txt: 1494 of 1494 bytes read through the game's file layer, sha256 b9f10d6962082f383f52368bfe8fd41cc63c34ea13af473a4e6bf6c86e50e76
@@ -77,6 +74,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] proof: /data/user/0/dev.recomp.ets2/files/root/c/game/readme.rtf: 5355 of 5355 bytes read through the game's file layer, sha256 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
 [w32] proof: /data/user/0/dev.recomp.ets2/files/vkr/shaders.vkpack: 8926852 of 8926852 bytes read through the game's file layer, sha256 52c30d9b82f88af9d22ce145cf06f87bcf145c50672e7dad36c202e1032db3e0
 [w32] proof: done: 14 files, 6214157801 bytes
+[gl] frames presented: 200 (5.4 per second over the last 100; the program's clock runs at 0.46 of real time)
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0741 (1.0 is full scale), played through AAudio
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0618 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/lib/arm64'
       1 D vulkan  : searching for layers in '/data/app/~~fdnXO17ktk173rXgG5zh8Q==/dev.recomp.ets2-3PWt3h4fZJpoAS_2aaPPrg==/base.apk!/lib/arm64-v8a'
