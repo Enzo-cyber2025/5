@@ -1,4 +1,4 @@
-ANDROID session second: 95 of 1800; app running: yes; screenshots published: 5
+ANDROID session second: 117 of 1800; app running: yes; screenshots published: 6
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -8,21 +8,22 @@ second 21: done: wait 20
 second 21: done: tap 640 360
 second 71: done: wait 50
 second 76: done: restart
+second 101: done: wait 25
 --- the app fetching its data (last lines)
-11-21 00:01:14.859 I/RECOMP  ( 2210): RECOMP_FETCH start, 122.8 GB free in /data/user/0/dev.recomp.ets2/files/data, 2929382704 of 6203253253 bytes there already
-11-21 00:01:14.870 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 2207 of 6203 MB (reading again what is there), 0.0 MB/s, 0 connections, 0 failures
 11-21 00:01:17.442 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece002 from byte 722468864
 11-21 00:01:26.503 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece003 from byte 0
 11-21 00:01:29.716 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 3458 of 6203 MB, 70.4 MB/s, 2 connections, 0 failures
+11-21 00:01:44.718 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece004 from byte 0
+11-21 00:01:44.857 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
 --- app (logcat)
-RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk
-RECOMP_NODATA
 RECOMP_FETCH start, 122.8 GB free in /data/user/0/dev.recomp.ets2/files/data, 2929382704 of 6203253253 bytes there already
 RECOMP_FETCH base.scs 2207 of 6203 MB (reading again what is there), 0.0 MB/s, 0 connections, 0 failures
 RECOMP_PAD input devices: 1, controller attached: no
 RECOMP_FETCH piece base.scs.piece002 from byte 722468864
 RECOMP_FETCH piece base.scs.piece003 from byte 0
 RECOMP_FETCH base.scs 3458 of 6203 MB, 70.4 MB/s, 2 connections, 0 failures
+RECOMP_FETCH piece base.scs.piece004 from byte 0
+RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
 --- OpenGL
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
@@ -37,16 +38,16 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
- 100 Thread-2
+ 0.0 Thread-2
  0.0 SurfaceSyncGrou
  0.0 Signal Catcher
  0.0 RenderThread
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.52 1.03 0.45; memory in MB: total 15941, used 1904, free 5217, file cache 9233, available 14036
+--- the whole machine: processors 4, load 1.56 1.08 0.48; memory in MB: total 15941, used 1657, free 4088, file cache 10609, available 14283
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
