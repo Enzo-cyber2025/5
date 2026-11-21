@@ -3,8 +3,17 @@ parts downloaded: 6, 6275782494 bytes
 package: 6275782348 bytes, sha256 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a
 md5 of the package (the checksum this host reports): 7bc8e990a2a4642f4c31c4ec8cb21e8a
 --- 2. upload to gofile.io, no account
-upload-sa-sao.gofile.io: curl exit 0 after 178 s; HTTP 502, 386531328 bytes sent, 2172475 bytes/s 
-  the host's answer: Error forwarding request to upload server 
-upload.gofile.io: curl exit 0 after 10 s; HTTP 502, 23199744 bytes sent, 2229821 bytes/s 
-  the host's answer: Error forwarding request to upload server 
-RESULT host: NOT UPLOADED, the host did not take the file
+try 1, upload.gofile.io: curl exit 0 after 138 s; HTTP 200, 6275782585 bytes sent, 45550225 bytes/s 
+the host's answer (fields: code createTime downloadPage id md5 mimetype modTime name parentFolder parentFolderCode servers size type)
+link (the host's download page): https://gofile.io/d/wDlbEDeJ
+the host computed: 6275782348 bytes, md5 7bc8e990a2a4642f4c31c4ec8cb21e8a
+what the host holds: the length and MD5 of the package
+the download page asked for with no account: HTTP 200, 3358 bytes, text/html; charset=utf-8 (a page with a script; a program cannot press its button)
+--- 3. the whole file back from the host's storage server (the uploader's guest account), stopped once on purpose
+first request: HTTP 200, cut after 25 s at 3358 bytes; first bytes:  < ! d o
+the storage server did not hand the file to a program: <!doctype html> <html lang="en" class="h-full"> <head>   <meta charset="UTF-8" />   <meta name="viewport" content="width=device-width, initial-scale=1.0" />   <title>Gofile     Cloud Storage Made Simp
+download back: NOT TESTED
+--- 4. as another visitor (a second guest account, https://gofile.io/api: POST /accounts): bytes 2,700,000,000 to 2,700,999,999
+HTTP 200, 3358 bytes
+another visitor, a range beyond 2.7 GB: NOT as expected (HTTP 200)
+RESULT host: uploaded; link https://gofile.io/d/wDlbEDeJ; the host's own MD5 and length are the package's; whole download back: NOT TESTED; another visitor's range: NOT as expected (HTTP 200)
