@@ -96,6 +96,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash recomp/ci/release_data.sh "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
+      - name: The package in one piece on a file host outside GitHub (no account there), checked
+        if: steps.cfg.outputs.kind == 'host'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash recomp/ci/release_host.sh "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
       - name: Publish the report
         if: always()
         run: |
