@@ -1,26 +1,18 @@
-ANDROID session second: 721 of 900; app running: yes; screenshots published: 33
+ANDROID session second: 744 of 900; app running: yes; screenshots published: 34
 commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 706: done: wait 3
-second 707: done: swipe 500 300 700 300 600
-second 712: done: wait 5
-second 712: done: swipe 700 320 500 320 600
-second 717: done: wait 5
-second 717: done: tap 332 34
-second 719: done: wait 2
-second 719: done: tap 332 34
+second 724: done: wait 2
+second 724: done: tap 332 34
+second 727: done: wait 3
+second 727: done: swipe 600 250 600 350 600
+second 732: done: wait 5
+second 732: done: hold 1197 637 25000
+second 740: done: wait 8
+second 741: done: swipe 500 300 600 300 400
 --- app (logcat)
-RECOMP_CAM view while driving: 4.0x the finger's way
-RECOMP_CAM gesture: the finger went 190,0 frame pixels, the game got 760,0 mouse steps (4.0x)
-RECOMP_CAM gesture: the finger went -186,0 frame pixels, the game got -744,0 mouse steps (4.0x)
-RECOMP_CAM view while driving: 6.0x the finger's way
-RECOMP_CAM gesture: the finger went 182,0 frame pixels, the game got 1092,0 mouse steps (6.0x)
-RECOMP_CAM gesture: the finger went -180,0 frame pixels, the game got -1080,0 mouse steps (6.0x)
-RECOMP_CAM view while driving: 9.0x the finger's way
-RECOMP_CAM view while driving: 2.0x the finger's way
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -37,23 +29,23 @@ RECOMP_CAM view while driving: 2.0x the finger's way
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-34.6 dev.recomp.ets2
-15.3 dev.recomp.ets2
- 7.6 dev.recomp.ets2
- 7.6 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+24.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.10 3.73 2.49; memory in MB: total 15941, used 3302, free 158, file cache 12903, available 12639
+--- the whole machine: processors 4, load 5.54 4.09 2.64; memory in MB: total 15941, used 3373, free 185, file cache 12805, available 12567
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
- 0.0 system_server
+ 3.8 top -b -n 1 -o %CPU,CMDLINE
+76.9 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -71,12 +63,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:15.539 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:19.392 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.154, average level 0.0324 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2800 (2.6 per second over the last 100; the program's clock runs at 0.21 of real time)
-[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0298 (1.0 is full scale), played through AAudio
-[audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.161, average level 0.0282 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at 1136,360)
-[audio] 690 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.162, average level 0.0436 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at 160,360)
 [audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.168, average level 0.0449 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at 1192,360)
@@ -85,10 +71,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] SetCursorPos 640,360 (pointer was at 94,360)
 [w32] SetCursorPos 640,360 (pointer was at 106,360)
 [audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.155, average level 0.0386 (1.0 is full scale), played through AAudio
+[audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0319 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 640,716)
+[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0282 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -668,-316)
+[w32] SetCursorPos 640,360 (pointer was at 2332,1036)
+[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.153, average level 0.0322 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      1 D vulkan  : searching for layers in '/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/base.apk!/lib/arm64-v8a'
-      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
