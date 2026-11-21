@@ -720,6 +720,31 @@ API(GDI32, SwapBuffers) {
       tmp = malloc((size_t)E.w * (size_t)E.h * 4);
     }
     int diag = g_frames < 3 || g_frames % 500 == 0;
+    /* RECOMP_MESA_ASYNC=1 (Mesa only; the app's setting "Mesa rapido"): the finished picture is asked for into a buffer of the
+     * graphics library and taken one picture later. Reading it at once (below) makes the main processor wait until the graphics
+     * processor has drawn everything, every picture; this way the two work at the same time. The picture shown is one behind. */
+    static int async = -1; static unsigned apbo[2]; static int ahave[2];
+    static void (*GenBuffers)(int, unsigned *); static void (*BufferData)(unsigned, intptr_t, const void *, unsigned);
+    static void *(*MapBufferRange)(unsigned, intptr_t, intptr_t, unsigned); static unsigned char (*UnmapBuffer)(unsigned);
+    static void *(*FenceSync)(unsigned, unsigned); static unsigned (*ClientWaitSync)(void *, unsigned, uint64_t); static void (*DeleteSync)(void *);
+    if (async < 0) {
+      const char *e = getenv("RECOMP_MESA_ASYNC");
+      async = 0;
+      if (E.osmesa && e && atoi(e) > 0) {
+        GenBuffers = gl_sym("glGenBuffers"); BufferData = gl_sym("glBufferData"); MapBufferRange = gl_sym("glMapBufferRange"); UnmapBuffer = gl_sym("glUnmapBuffer");
+        FenceSync = gl_sym("glFenceSync"); ClientWaitSync = gl_sym("glClientWaitSync"); DeleteSync = gl_sym("glDeleteSync");
+        if (GenBuffers && BufferData && MapBufferRange && UnmapBuffer && FenceSync && ClientWaitSync && DeleteSync) {
+          int was = 0;
+          GetIntegerv(0x88ED, &was);
+          GenBuffers(2, apbo);
+          for (int i = 0; i < 2; i++) { BindBuffer(0x88EB, apbo[i]); BufferData(0x88EB, (intptr_t)E.w * E.h * 4, 0, 0x88E1); }
+          BindBuffer(0x88EB, (unsigned)was);
+          async = 1;
+        }
+      }
+      glog("the finished picture is read back %s", async ? "one picture behind, without waiting for the graphics processor (RECOMP_MESA_ASYNC)" : "at once (the main processor waits for the graphics processor every picture)");
+    }
+    int later = async && !diag;                          /* the pictures looked at (every 500th) are read at once, as before */
     unsigned errs[4] = {0, 0, 0, 0}; int nerr = 0;
     if (diag) for (unsigned e; nerr < 4 && (e = GetError()) != 0;) errs[nerr++] = e;     /* errors the program's own calls left behind */
     int dfb = 0, rfb = 0, pbo = 0, align = 4, rowlen = 0, skipr = 0, skipp = 0, rbuf = 0, dbuf = 0, dbl = -1;
@@ -741,7 +766,7 @@ API(GDI32, SwapBuffers) {
     GetIntegerv(0x0C02, &rbuf);
     if (diag) { GetIntegerv(0x0C01, &dbuf); GetIntegerv(0x0C32, &dbl); }
     double t0 = rt_prof_on > 0 ? swap_now() : 0;
-    E.Finish();
+    if (!later) E.Finish();
     if (rt_prof_on > 0) g_swap_s[0] += swap_now() - t0;
     int lit_os = 0, lit_rb = 0;
     #define SAMPLE(buf, lit) for (int i = 0; i < 256; i++) { const unsigned char *q = (buf) + ((size_t)(E.h * (i / 16 * 2 + 1) / 32) * (size_t)E.w + (size_t)(E.w * (i % 16 * 2 + 1) / 32)) * 4; lit += q[0] > 8 || q[1] > 8 || q[2] > 8; }
@@ -750,7 +775,26 @@ API(GDI32, SwapBuffers) {
     PixelStorei(0x0D05, 1); PixelStorei(0x0D02, 0); PixelStorei(0x0D03, 0); PixelStorei(0x0D04, 0);
     if ((unsigned)rbuf != winbuf) E.ReadBuffer(winbuf);
     t0 = rt_prof_on > 0 ? swap_now() : 0;
-    ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, tmp);
+    if (later) {
+      int cur = (int)(g_frames & 1), prev = cur ^ 1;
+      BindBuffer(0x88EB, apbo[cur]);
+      ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, (void *)0);          /* into the library's buffer: returns without waiting */
+      ahave[cur] = 1;
+      void *sy = FenceSync(0x9117, 0);                                /* hands the commands to the graphics processor now (a fence asked about with FLUSH_COMMANDS) */
+      if (sy) { ClientWaitSync(sy, 1, 0); DeleteSync(sy); }
+      if (ahave[prev]) {
+        BindBuffer(0x88EB, apbo[prev]);
+        const unsigned char *m = MapBufferRange(0x88EB, 0, (intptr_t)E.w * E.h * 4, 1);
+        if (m) {
+          for (int y = 0; y < E.h; y++) memcpy(t_cur->px + (size_t)y * (size_t)E.w * 4, m + (size_t)(E.h - 1 - y) * (size_t)E.w * 4, (size_t)E.w * 4);
+          UnmapBuffer(0x88EB);
+        }
+      }
+      BindBuffer(0x88EB, 0);
+    } else {
+      ReadPixels(0, 0, E.w, E.h, 0x1908, 0x1401, tmp);
+      ahave[0] = ahave[1] = 0;
+    }
     if (rt_prof_on > 0) g_swap_s[1] += swap_now() - t0;
     unsigned rerr = diag ? GetError() : 0;
     if ((unsigned)rbuf != winbuf && rbuf) E.ReadBuffer((unsigned)rbuf);
@@ -760,7 +804,7 @@ API(GDI32, SwapBuffers) {
     if (dfb) BindFramebuffer(0x8CA9, (unsigned)dfb);
     if (diag) SAMPLE(tmp, lit_rb)
     #undef SAMPLE
-    for (int y = 0; y < E.h; y++) memcpy(t_cur->px + (size_t)y * (size_t)E.w * 4, tmp + (size_t)(E.h - 1 - y) * (size_t)E.w * 4, (size_t)E.w * 4);
+    if (!later) for (int y = 0; y < E.h; y++) memcpy(t_cur->px + (size_t)y * (size_t)E.w * 4, tmp + (size_t)(E.h - 1 - y) * (size_t)E.w * 4, (size_t)E.w * 4);
     if (diag)
       glog("frame %lu: sampled pixels that are not black: %d of 256 in the frame shown before, %d of 256 read back; bound at the swap: draw framebuffer %d, read %d; "
            "window draw buffer %#x read buffer %#x double-buffered %d; OpenGL errors before the swap %#x %#x %#x, reading back %#x; "

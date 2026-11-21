@@ -3867,3 +3867,143 @@ shot
 tap 56 34
 wait 3
 shot
+# session 53
+wait 200
+tap 787 533
+wait 15
+text Enzo
+wait 2
+tap 722 361
+wait 3
+text Enzo Transportes
+wait 2
+tap 402 34
+wait 3
+tap 562 688
+wait 1
+tap 66 630
+wait 1
+tap 425 514
+wait 1
+tap 467 456
+wait 2
+shot
+tap 402 34
+wait 3
+tap 472 310
+wait 4
+tap 366 382
+wait 4
+tap 664 310
+wait 4
+tap 737 382
+wait 4
+tap 858 310
+wait 4
+tap 526 382
+wait 4
+tap 626 499
+wait 20
+pad 106
+wait 8
+tap 421 419
+wait 10
+tap 421 211
+wait 8
+tap 892 660
+wait 60
+tap 640 467
+wait 5
+tap 817 365
+wait 4
+tap 640 682
+wait 6
+tap 700 467
+wait 80
+shot
+tap 640 683
+wait 12
+tap 646 685
+wait 12
+tap 640 683
+wait 12
+tap 646 685
+wait 12
+tap 640 683
+wait 12
+tap 646 685
+wait 12
+tap 640 683
+wait 12
+tap 646 685
+wait 12
+wait 30
+shot
+tap 512 34
+wait 3
+shot
+tap 324 392
+wait 3
+shot
+tap 640 500
+wait 1
+tap 324 200
+wait 1
+tap 324 328
+wait 2
+shot
+tap 512 34
+wait 2
+tap 402 34
+wait 2
+tap 1175 572
+wait 8
+tap 1175 572
+wait 8
+tap 402 34
+wait 2
+swipe 500 400 620 340 500
+wait 3
+shot
+tap 300 300
+wait 3
+shot
+tap 512 34
+wait 2
+tap 324 200
+wait 1
+tap 512 34
+wait 2
+tap 83 34
+wait 3
+tap 1236 518
+wait 12
+swipe 700 300 560 300 600
+wait 5
+shot
+swipe 560 320 700 320 600
+wait 4
+hold 1197 637 20000
+wait 6
+shot
+tap 83 34
+wait 2
+unenv RECOMP_VKR_DIRTY
+unenv RECOMP_VKR_LATE
+unenv RECOMP_HASH_DATA
+env RECOMP_VKR_VALIDATE=2
+restart
+wait 240
+shot
+tap 302 34
+wait 50
+shot
+unenv RECOMP_VKR_VALIDATE
+env RECOMP_GFX=mesa
+env RECOMP_MESA_ASYNC=1
+restart
+wait 240
+shot
+tap 302 34
+wait 50
+shot

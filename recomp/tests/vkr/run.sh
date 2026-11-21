@@ -25,6 +25,10 @@ RECOMP_VKR_LATE=2 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.fra
 grep -E "^WRONG|^RESULT|^\[vkr\] (LATE|BUFFERS|RECOMP_VKR_LATE)" "$W/out-late.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, device taken as 2 frames behind:/' | cut -c1-900
 [ $rc4 = 0 ] || [ $rc4 = 3 ] || echo "RESULT vkr test, device taken as 2 frames behind: status $rc4"
 grep -E "^\[vkr\] (COPIES|COPYLATE)" "$W/out-late.txt" | sed -n '1,3p;$p' | cut -c1-700
+# new memory made loud (RECOMP_VKR_DIRTY=1): does any picture of the test depend on memory nobody wrote? Reported, not counted for the status.
+RECOMP_VKR_DIRTY=1 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-dirty.txt" 2>&1; rc6=$?
+grep -E "^WRONG|^RESULT|^\[vkr\] (DIRTY|RECOMP_VKR_DIRTY)" "$W/out-dirty.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, new memory made loud:/; s/^WRONG/new memory loud: WRONG/' | head -12 | cut -c1-300
+[ $rc6 = 0 ] || [ $rc6 = 1 ] || echo "RESULT vkr test, new memory made loud: status $rc6"
 # the control of check 14: copies between buffers done as before (RECOMP_VKR_COPY_PLAIN=1). The check must then be WRONG,
 # or it could not tell the renderer of before from the one of now. Its result does not count for the status.
 RECOMP_VKR_COPY_PLAIN=1 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-plain.txt" 2>&1; rc5=$?

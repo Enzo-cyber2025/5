@@ -154,7 +154,8 @@ save_crash() {
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
       unenv) grep -v "^$2=" "$W/ets2-env.txt" > "$W/ets2-env.new"; mv "$W/ets2-env.new" "$W/ets2-env.txt"
            adb push "$W/ets2-env.txt" /data/local/tmp/ets2-env.txt > /dev/null 2>&1 < /dev/null ;;
-      restart) save_crash; : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1
+      restart) save_crash; : > "$W/restarting"; applog > "$W/phase-$(( $(ls "$W"/phase-*.log 2> /dev/null | wc -l) + 1 )).log" 2> /dev/null   # the app starts its log anew: what it said so far is kept
+           adb shell am force-stop "$PKG" < /dev/null; sleep 1
            adb shell am start -n "$PKG/android.app.NativeActivity" < /dev/null > /dev/null 2>&1; sleep 4; rm -f "$W/restarting" ;;
       wipe) save_crash; : > "$W/restarting"; adb shell am force-stop "$PKG" < /dev/null; sleep 1      # forget the profile and settings, start again
            adb shell "run-as $PKG rm -rf 'files/root/c/Users/player/Documents/Euro Truck Simulator 2'" < /dev/null > /dev/null 2>&1
@@ -276,7 +277,7 @@ kill "$EXEC" 2>/dev/null
   adb logcat -d 2>/dev/null | grep -iE "mesa|zink|swiftshader|vulkan|SPIR" | grep -vE "RECOMP *:" | sed -E 's/^[0-9-]+ +[0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -80 | cut -c1-400
   echo "--- crashes reported by Android"; adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|dlopen failed" | tail -n 60 | cut -c1-240
 } >> "$LOG" 2>&1
-applog > "$W/recomp.full.log" 2>/dev/null
+{ cat "$W"/phase-*.log 2> /dev/null; applog; } > "$W/recomp.full.log" 2>/dev/null     # every start of the app in this session (the command "restart" keeps the log so far)
 # The small package: the data files the app fetched by itself, as they are on the device, against the list of pieces
 # (SHA-256 of each piece, computed on the device) and against the SHA-256 of the whole files of the installer.
 if [ -n "${FETCH_LIST:-}" ] && [ -s "${FETCH_LIST:-}" ]; then
@@ -351,12 +352,16 @@ if grep -q '^\[vkr\] ' "$W/recomp.full.log" 2>/dev/null; then
     echo "--- asked for and not done (each kind is logged once)"; grep -E '^\[vkr\] NOT DONE' "$W/recomp.full.log" | sort | uniq -c | sort -rn | head -80 | cut -c1-300
     echo "--- shaders the game sent that are not among those made ahead of time: $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
     grep -E '^\[vkr\] SHADER MISSING' "$W/recomp.full.log" | head -12 | cut -c1-200
-    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack|^\[vkr\] (BUFFERS|LATE|COPIES|BUFUSE|COPYLATE)' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
+    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack|^\[vkr\] (BUFFERS|LATE|COPIES|BUFUSE|COPYLATE|DIRTY)' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
     echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1300
     echo "--- how the game writes its buffers (first three, last)"; grep -E '^\[vkr\] BUFFERS' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1500
     echo "--- copies between buffers and texture uploads out of a buffer (first two, last)"; grep -E '^\[vkr\] COPIES' "$W/recomp.full.log" | sed -n '1,2p;$p' | cut -c1-900
     echo "--- what each of the most used buffers is used for (last report)"; grep -E '^\[vkr\] BUFUSE' "$W/recomp.full.log" | tail -1 | cut -c1-2400
     echo "--- sources of a copy the game changed before the device had copied: $(grep -cE '^\[vkr\] COPYLATE' "$W/recomp.full.log") lines"; grep -E '^\[vkr\] COPYLATE' "$W/recomp.full.log" | head -12 | cut -c1-500
+    echo "--- starts of the app in this session: $(( $(ls "$W"/phase-*.log 2> /dev/null | wc -l) + 1 )); switches each start had:"; grep -E '^\[vkr\] (RECOMP_VKR_[A-Z_]*|validation layer)' "$W/recomp.full.log" | cut -c1-200 | head -12
+    grep -E '^\[gl\] the finished picture is read back' "$W/recomp.full.log" | sort | uniq -c | cut -c1-240
+    echo "--- new memory made loud (RECOMP_VKR_DIRTY)"; grep -E '^\[vkr\] DIRTY' "$W/recomp.full.log" | tail -1 | cut -c1-300
+    echo "--- the app's settings, mouse and pictures per second (the app's own lines)"; grep -E 'RECOMP_(SETTINGS|MOUSE|FPS|QUIT)' "$W/app-logcat.txt" 2> /dev/null | sed 's/.*RECOMP_/RECOMP_/' | head -40 | cut -c1-260
     echo "--- the app's keyboard (the app's own lines): $(grep -c 'RECOMP_KEYB' "$W/app-logcat.txt" 2> /dev/null)"; grep 'RECOMP_KEYB' "$W/app-logcat.txt" 2> /dev/null | sed 's/.*RECOMP_KEYB/RECOMP_KEYB/' | head -60 | tr '\n' ';' | cut -c1-3000; echo
     echo "--- the device taken as behind (RECOMP_VKR_LATE): $(grep -cE '^\[vkr\] LATE' "$W/recomp.full.log") lines about memory the game changed while draws still had to read it"
     grep -E '^\[vkr\] (RECOMP_VKR_LATE|LATE)' "$W/recomp.full.log" | head -44 | cut -c1-500

@@ -134,7 +134,7 @@ static void once(const char *fmt, ...) {
   X(CmdBeginRendering) X(CmdEndRendering) X(CmdBindPipeline) X(CmdSetViewport) X(CmdSetScissor) X(CmdSetDepthBias) X(CmdSetStencilReference) \
   X(CmdSetStencilCompareMask) X(CmdSetStencilWriteMask) X(CmdSetBlendConstants) X(CmdBindVertexBuffers) X(CmdBindIndexBuffer) X(CmdBindDescriptorSets) \
   X(CmdDraw) X(CmdDrawIndexed) X(CmdClearAttachments) X(CmdPipelineBarrier) X(CmdCopyBuffer) X(CmdCopyBufferToImage) X(CmdCopyImageToBuffer) \
-  X(CmdBlitImage) X(CmdCopyImage) X(CmdPushConstants) X(CreateSemaphore) X(DestroySemaphore)
+  X(CmdBlitImage) X(CmdCopyImage) X(CmdPushConstants) X(CreateSemaphore) X(DestroySemaphore) X(CmdClearColorImage) X(CmdClearDepthStencilImage)
 /* for the screen and for checking: used only when the library has them */
 #define VKR_OPT_INSTANCE_FUNCS(X) \
   X(DestroySurfaceKHR) X(GetPhysicalDeviceSurfaceSupportKHR) X(GetPhysicalDeviceSurfaceCapabilitiesKHR) X(GetPhysicalDeviceSurfaceFormatsKHR) \
@@ -283,6 +283,11 @@ static int g_set_stale;                       /* something a descriptor set may 
  * spare pieces of the rings, descriptor pools kept back) is ever carried out on a test machine; a telephone does it all the time. */
 static int g_late;
 static char g_lack[900];                      /* formats the game uses and this device does not take as they are (found at the start) */
+/* RECOMP_VKR_DIRTY=1 (test sessions): what a graphics processor leaves in new memory is whatever was there before; a software
+ * device hands out zeros, so a picture that depends on memory nobody wrote looks right there and wrong on a telephone. With this
+ * switch every new image starts as loud magenta (depth 0.37, stencil 0x5A) and every new buffer as bytes 0xA5: what shows
+ * never-written memory shows it on the software device too. */
+static int g_dirty; static unsigned long g_dirty_imgs, g_dirty_bufs;
 static int g_copy_plain;                      /* RECOMP_VKR_COPY_PLAIN=1 (tests): copies between buffers as they were before (see gl_CopyBufferSubData) */
 /* how the program writes its buffers (the second REPORT line) */
 static struct { unsigned long storage, storage_persist, data_same, data_new, sub, sub_busy, map_w, map_unsync, map_persist, map_inv_buf, map_inv_range, map_busy_noguard,
@@ -474,6 +479,7 @@ static int devbuf_new(DevBuf *b, size_t size, VkBufferUsageFlags usage) {
   if (t == UINT32_MAX || !(b->mem = mem_alloc(&mr, t, 0))) { vk.DestroyBuffer(V.dev, b->buf, 0); memset(b, 0, sizeof *b); vlog("no memory for a buffer of %zu bytes", size); return 0; }
   CHECK(vk.BindBufferMemory(V.dev, b->buf, g_mb[b->mem->block].mem, b->mem->off));
   b->map = g_mb[b->mem->block].map + b->mem->off; b->size = size;
+  if (g_dirty && b->map && size) { memset(b->map, 0xA5, size); g_dirty_bufs++; }
   return 1;
 }
 #define BUF_USAGE (VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)
@@ -515,6 +521,17 @@ static int img_new(Img *im, VkFormat fmt, int w, int h, int levels, int cube, in
                               {(im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) ? VK_IMAGE_ASPECT_DEPTH_BIT : im->aspect, 0, (uint32_t)levels, 0, (uint32_t)im->layers}};
   CHECK(vk.CreateImageView(V.dev, &vi, 0, &im->view));
   im->layout = VK_IMAGE_LAYOUT_UNDEFINED;
+  if (g_dirty && !fmt_is_block(fmt) && V.cmd) {            /* see g_dirty: the new image starts as something nobody can take for a picture */
+    pass_end();
+    VkImageSubresourceRange all = {im->aspect, 0, (uint32_t)levels, 0, (uint32_t)im->layers};
+    VkImageMemoryBarrier b = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, 0, 0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                              VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, im->img, all};
+    vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, 0, 0, 0, 1, &b);
+    if (im->aspect & VK_IMAGE_ASPECT_COLOR_BIT) { VkClearColorValue c = {.float32 = {1.0f, 0.0f, 1.0f, 1.0f}}; vk.CmdClearColorImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &c, 1, &all); }
+    else { VkClearDepthStencilValue d = {0.37f, 0x5A}; vk.CmdClearDepthStencilImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &d, 1, &all); }
+    im->layout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL; im->busy = V.serial;
+    g_dirty_imgs++;
+  }
   return 1;
 }
 static void img_free(Img *im) {
@@ -2711,6 +2728,7 @@ void vkr_report(const char *when) {
     }
     vlog("BUFUSE %s:%s", when, line[0] ? line : " no buffer was mapped for writing or copied");
   }
+  if (g_dirty) vlog("DIRTY %s: %lu new images started magenta, %lu new buffers as 0xA5", when, g_dirty_imgs, g_dirty_bufs);
   if (V.validate) vlog("VALIDATION REPORT %s: messages of the validation layer so far: %lu (the control at the start was %s)", when, g_validation_msgs, g_validation_control == 1 ? "reported" : "NOT reported");
 }
 static int fmt_ok(VkFormat f, VkFormatFeatureFlags need) { VkFormatProperties fp; vk.GetPhysicalDeviceFormatProperties(V.pd, f, &fp); return (fp.optimalTilingFeatures & need) == need; }
@@ -2870,6 +2888,7 @@ int vkr_init(void *lib, int width, int height) {
   V.w = width; V.h = height;
   g_has_bc = V.feats.textureCompressionBC != 0 && !getenv("RECOMP_VKR_NO_BC");   /* RECOMP_VKR_NO_BC: for tests, as on a device without BC textures */
   { const char *e_cp = getenv("RECOMP_VKR_COPY_PLAIN"); g_copy_plain = e_cp && atoi(e_cp) > 0; if (g_copy_plain) vlog("RECOMP_VKR_COPY_PLAIN: copies between buffers as before (no barriers, the source read when the device gets to it)"); }
+  { const char *e_d = getenv("RECOMP_VKR_DIRTY"); g_dirty = e_d && atoi(e_d) > 0; if (g_dirty) vlog("RECOMP_VKR_DIRTY: every new image starts magenta and every new buffer as bytes 0xA5 (what never-written memory shows on a graphics processor, made visible here)"); }
   { const char *e_late = getenv("RECOMP_VKR_LATE"); g_late = e_late ? atoi(e_late) : 0; if (g_late < 0) g_late = 0; if (g_late > 8) g_late = 8;
     if (g_late) vlog("RECOMP_VKR_LATE=%d: a command buffer counts as finished %d frames after it was handed over (as on a graphics processor that is behind)", g_late, g_late); }
   if (!fmt_ok(VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) g_d24s8 = VK_FORMAT_D32_SFLOAT_S8_UINT;

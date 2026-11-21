@@ -100,10 +100,33 @@ static void text(Canvas *cv, int x, int y, const char *s, int scale, unsigned rg
   }
 }
 static int text_w(const char *s, int scale) { return (int)strlen(s) * FONT_W * scale; }
+/* a box with rounded corners: its body, a line of two pixels around it, the lower half of the body a little denser */
+static void box(Canvas *cv, int x, int y, int w, int h, unsigned body, int body_a, unsigned line, int line_a, int r) {
+  if (r * 2 > h) r = h / 2;
+  if (r * 2 > w) r = w / 2;
+  int low_a = body_a + (255 - body_a) / 6;
+  for (int j = 0; j < h; j++) {
+    int yy = y + j;
+    if (yy < 0 || yy >= cv->h) continue;
+    for (int i = 0; i < w; i++) {
+      int xx = x + i;
+      if (xx < 0 || xx >= cv->w) continue;
+      int cx = i < r ? r - i : i >= w - r ? i - (w - r - 1) : 0, cy = j < r ? r - j : j >= h - r ? j - (h - r - 1) : 0, edge;
+      if (cx && cy) { int d2 = cx * cx + cy * cy; if (d2 > r * r) continue; edge = d2 > (r - 2) * (r - 2); }
+      else edge = i < 2 || j < 2 || i >= w - 2 || j >= h - 2;
+      unsigned rgb = edge && line_a ? line : body; int alpha = edge && line_a ? line_a : j < h / 2 ? body_a : low_a;
+      unsigned char *p = cv->px + ((size_t)yy * (size_t)cv->stride + (size_t)xx) * 4;
+      p[0] = (unsigned char)((p[0] * (255 - alpha) + ((rgb >> 16) & 255) * alpha) / 255);
+      p[1] = (unsigned char)((p[1] * (255 - alpha) + ((rgb >> 8) & 255) * alpha) / 255);
+      p[2] = (unsigned char)((p[2] * (255 - alpha) + (rgb & 255) * alpha) / 255);
+      p[3] = (unsigned char)(p[3] * (255 - alpha) / 255 + alpha);
+    }
+  }
+}
 
 /* ---------- on-screen controls (positions in frame pixels, computed for the frame size) ---------- */
 enum { M_MENU, M_DRIVE };
-enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_PC, B_GFX, B_CAM, B_INFO };
+enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_PC, B_CAM, B_CFG, B_SET };
 /* ---- the app's own keyboard (ABC): every key of a PC keyboard, on two pages ----
  * Page 1: Esc, F1-F12, Del; the digit row; Tab and the letters; Caps, Enter; Shift, the punctuation, the arrows, Home, End;
  * Ctrl, Alt, Space. Page 2 (key 123): Ins, Home, PgUp, Del, End, PgDn, PrtSc, ScrLk, Pause and the number pad.
@@ -137,9 +160,46 @@ static const KeyDef k_p3[] = {KN("<", 0xBC, '<', 12), KN(">", 0xBE, '>', 12), KG
 static const KeyDef k_p4[] = {KGAP(44), KN("1", 0x61, '1', 12), KN("2", 0x62, '2', 12), KN("3", 0x63, '3', 12), KK("Enter", 0x0D, 12), KEND};
 static const KeyDef k_p5[] = {KGAP(44), KN("0", 0x60, '0', 24), KN(".", 0x6E, '.', 12), KEND};
 static const KeyDef *const g_kb_rows[2][6] = {{k_fn, k_r1, k_r2, k_r3, k_r4, k_r5}, {k_fn, k_p1, k_p2, k_p3, k_p4, k_p5}};
-typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; const KeyDef *kd; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the keyboard's page 1, bit 3 its page 2 */
+typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; const KeyDef *kd; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the keyboard's page 1, bit 3 its page 2, bit 4 the settings */
 static Btn g_btn[220];
 static int g_nbtn, g_mode = M_MENU, g_hidden, g_keyb, g_shift, g_caps, g_ctrl, g_alt, g_kpage, g_kb_top, g_info;
+/* ---- the app's own settings (CONFIG in the top row), kept in the file "settings" ----
+ * mouse: how a finger moves the game's pointer in the menus. 0 "Touchpad": the pointer goes to where the finger touches and
+ * clicks there. 1 "Confort": the pointer stays where it is; dragging moves it by the finger's way from where it was, a short
+ * touch clicks where the pointer is. */
+enum { S_GFX, S_RES, S_MOUSE, S_PTR, S_CAM, S_OPAC, S_FPS, S_MESA, S_INFO, S_QUIT, S_N };
+static struct { int loaded, mouse, ptr, opac, fps, resh, mesafast; } g_set = {0, 0, 1, 1, 0, 720, 0};
+static const int g_ptr_x10[4] = {10, 15, 20, 30};          /* Confort: the pointer's way for the finger's way, in tenths */
+static int g_cfg, g_cfg_help_y, g_quit_armed, g_gfx_next = -1;
+static long long g_quit_t;
+static int g_fps_x10;                                     /* pictures per second, measured over the last 20 */
+static void set_load(void) {
+  if (g_set.loaded || !g_int[0]) return;
+  g_set.loaded = 1;
+  char p[700], line[80];
+  snprintf(p, sizeof p, "%s/settings", g_int);
+  FILE *f = fopen(p, "r");
+  if (!f) return;
+  while (fgets(line, sizeof line, f)) {
+    char k[24]; int v = 0;
+    if (sscanf(line, "%23[a-z]=%d", k, &v) != 2) continue;
+    if (!strcmp(k, "mouse")) g_set.mouse = v == 1;
+    else if (!strcmp(k, "ptr")) g_set.ptr = v >= 0 && v < 4 ? v : 1;
+    else if (!strcmp(k, "opac")) g_set.opac = v >= 0 && v < 3 ? v : 1;
+    else if (!strcmp(k, "fps")) g_set.fps = v == 1;
+    else if (!strcmp(k, "resh")) g_set.resh = v == 600 || v == 540 ? v : 720;
+    else if (!strcmp(k, "mesafast")) g_set.mesafast = v == 1;
+  }
+  fclose(f);
+}
+static void set_save(void) {
+  char p[700];
+  snprintf(p, sizeof p, "%s/settings", g_int);
+  FILE *f = fopen(p, "w");
+  if (f) { fprintf(f, "mouse=%d\nptr=%d\nopac=%d\nfps=%d\nresh=%d\nmesafast=%d\n", g_set.mouse, g_set.ptr, g_set.opac, g_set.fps, g_set.resh, g_set.mesafast); fclose(f); }
+  LOGI("RECOMP_SETTINGS mouse=%s pointer=%d.%dx buttons=%d fps=%d rows=%d mesafast=%d", g_set.mouse ? "confort" : "touchpad", g_ptr_x10[g_set.ptr] / 10, g_ptr_x10[g_set.ptr] % 10, g_set.opac, g_set.fps, g_set.resh, g_set.mesafast);
+}
+static void set_label(int id, char *cap, size_t ncap, char *val, size_t nval);
 static char g_info_text[4200];                /* the INFO panel: what the app and the renderer know about this device, for a screenshot */
 static void info_fill(void);
 static void add_btn(const char *label, int kind, int vk, int modes, int x, int y, int w, int h) {
@@ -150,13 +210,12 @@ static void layout(void) {
   int W = g_fw, H = g_fh, s = 72, g = 8;
   g_nbtn = 0;
   /* top row, both modes */
-  add_btn("MODO", B_MODE, 0, 3, g, g, 96, 52);
-  add_btn("Esc", B_KEY, 0x1B, 3, g + 104, g, 72, 52);
-  add_btn("Enter", B_KEY, 0x0D, 3, g + 184, g, 96, 52);
-  add_btn("ABC", B_KEYB, 0, 3, g + 288, g, 72, 52);                     /* the keyboard, in both modes (F keys while driving) */
-  add_btn("GFX", B_GFX, 0, 1, g + 368, g, 72, 52);                      /* which way the picture is drawn at the next start */
-  add_btn("CAM", B_CAM, 0, 2, g + 368, g, 72, 52);                      /* how far the view turns for a finger's way (driving) */
-  add_btn("INFO", B_INFO, 0, 1, g + 448, g, 92, 52);                    /* what the renderer found on this device, to photograph */
+  add_btn("MODO", B_MODE, 0, 3, g, g, 150, 52);                         /* MENU (a finger is the mouse) <-> DIRIGIR (the driving buttons, a finger turns the view) */
+  add_btn("Esc", B_KEY, 0x1B, 3, g + 158, g, 72, 52);
+  add_btn("Enter", B_KEY, 0x0D, 3, g + 238, g, 112, 52);
+  add_btn("ABC", B_KEYB, 0, 3, g + 358, g, 72, 52);                     /* the keyboard, in both modes (F keys while driving) */
+  add_btn("CONFIG", B_CFG, 0, 1, g + 438, g, 132, 52);                  /* the app's own settings: renderer, size of the picture, mouse, buttons, FPS, device report */
+  add_btn("CAM", B_CAM, 0, 2, g + 438, g, 72, 52);                      /* how far the view turns for a finger's way (driving) */
   add_btn("X", B_HIDE, 0, 3, W - g - 52, g, 52, 52);
   /* driving */
   add_btn("<", B_KEY, 0x41, 2, g, H - 150 - g, 150, 150);
@@ -187,39 +246,87 @@ static void layout(void) {
         g_btn[g_nbtn - 1].kd = k;
       }
     }
+  /* the settings: two columns of rows under the top row */
+  int rh = H >= 700 ? 56 : 46, rg = 8, cw = (W - 3 * 16) / 2, y0 = 64 + 44;
+  for (int i = 0; i < S_N && g_nbtn < (int)(sizeof g_btn / sizeof g_btn[0]); i++)
+    add_btn("", B_SET, i, 16, 16 + (i % 2) * (cw + 16), y0 + (i / 2) * (rh + rg), cw, rh);
+  g_cfg_help_y = y0 + ((S_N + 1) / 2) * (rh + rg) + 6;
 }
 static int btn_visible(const Btn *b) {
   if (g_hidden) return b->kind == B_HIDE;
-  if (g_info && b->y >= 64) return 0;                      /* the INFO panel covers everything under the top row */
+  if (b->modes & 16) return g_cfg && !g_info;
+  if ((g_info || g_cfg) && b->y >= 64) return 0;           /* a panel covers everything under the top row */
   if (b->modes & 12) return g_keyb && ((b->modes >> (2 + g_kpage)) & 1);
-  if (g_keyb && b->y + b->h > g_kb_top) return 0;          /* the keyboard covers these */
+  if (g_keyb && b->y + b->h > g_kb_top - 6) return 0;      /* the keyboard covers these */
   return (b->modes >> g_mode) & 1;
 }
+#define C_AMBER 0xE8A013
+#define C_NIGHT 0x060B12
+static void draw_panel(Canvas *cv, const char *title) {
+  fill(cv, 0, 64, g_fw, g_fh - 64, C_NIGHT, 236);
+  fill(cv, 0, 64, g_fw, 3, C_AMBER, 255);
+  text(cv, 16, 74, title, 1, C_AMBER);
+}
 static void draw_controls(Canvas *cv) {
+  static const int body_a[3] = {185, 115, 60}, line_a[3] = {150, 100, 60};
+  set_load();
+  int op = g_set.opac, panel = !g_hidden && (g_info || g_cfg);
+  if (panel) draw_panel(cv, g_info ? "INFO DO APARELHO   (toque na tela para fechar; tire uma foto desta tela)" : "CONFIGURACOES   (toque em uma linha para mudar; CONFIG fecha)");
+  if (!g_hidden && g_info) text(cv, 12, 100, g_info_text, 1, 0xFFFFFF);
+  if (!g_hidden && g_keyb && !panel) fill(cv, 0, g_kb_top - 6, g_fw, g_fh - g_kb_top + 6, C_NIGHT, 150);   /* the keys stand on a dark strip: readable over any picture */
   for (int i = 0; i < g_nbtn; i++) {
     Btn *b = &g_btn[i];
     if (!btn_visible(b)) continue;
-    const char *label = b->kind == B_MODE ? (g_mode == M_MENU ? "MENU" : "DIRIGIR") : b->kind == B_HIDE && g_hidden ? "+" : b->label;
     int on = b->held > 0;
-    if (b->kind == B_PC) {
+    if (b->kind == B_SET) {                                /* a row of the settings: what it is on the left, how it stands on the right */
+      char cap[48], val[48];
+      set_label(b->vk, cap, sizeof cap, val, sizeof val);
+      int armed = b->vk == S_QUIT && g_quit_armed;
+      box(cv, b->x, b->y, b->w, b->h, armed ? 0xB3261E : on ? C_AMBER : 0x13202F, 240, 0xFFFFFF, 70, 10);
+      int sc = text_w(cap, 2) + text_w(val, 2) + 44 <= b->w ? 2 : 1, ty = b->y + (b->h - FONT_H * sc) / 2;
+      text(cv, b->x + 16, ty, cap, sc, 0xFFFFFF);
+      text(cv, b->x + b->w - 16 - text_w(val, sc), ty, val, sc, on || armed ? 0xFFFFFF : 0xFFC548);
+      continue;
+    }
+    const char *label = b->kind == B_MODE ? (g_mode == M_MENU ? "MENU" : "DIRIGIR") : b->kind == B_HIDE && g_hidden ? "+" : b->label;
+    int key = b->kind == B_PC;
+    if (key) {
       const KeyDef *k = b->kd;
       int letter = k->kind == K_CHAR && k->ch >= 'a' && k->ch <= 'z';
       if (k->kind == K_CHAR && k->lab2 && (letter ? (g_shift != g_caps) : g_shift)) label = k->lab2;
       if (k->kind == K_PAGE) label = g_kpage ? "ABC" : "123";
       on = on || (k->kind == K_SHIFT && g_shift) || (k->kind == K_CAPS && g_caps) || (k->kind == K_CTRL && g_ctrl) || (k->kind == K_ALT && g_alt);
     }
-    if ((b->kind == B_INFO && g_info) || (b->kind == B_KEYB && g_keyb)) on = 1;
-    fill(cv, b->x, b->y, b->w, b->h, on ? 0xFFB000 : 0x101820, on ? 170 : b->kind == B_PC ? 150 : 95);
-    fill(cv, b->x, b->y, b->w, 2, 0xFFFFFF, 120); fill(cv, b->x, b->y + b->h - 2, b->w, 2, 0xFFFFFF, 120);
-    fill(cv, b->x, b->y, 2, b->h, 0xFFFFFF, 120); fill(cv, b->x + b->w - 2, b->y, 2, b->h, 0xFFFFFF, 120);
-    int sc = b->w >= 150 && strlen(label) <= 1 ? 4 : strlen(label) > 5 ? 1 : 2;
-    if (b->kind == B_PC) sc = text_w(label, 2) <= b->w - 6 ? 2 : 1;
-    text(cv, b->x + (b->w - text_w(label, sc)) / 2, b->y + (b->h - FONT_H * sc) / 2, label, sc, 0xFFFFFF);
+    if ((b->kind == B_CFG && g_cfg) || (b->kind == B_KEYB && g_keyb)) on = 1;
+    box(cv, b->x, b->y, b->w, b->h, on ? C_AMBER : key ? 0x17283D : 0x0B1622, on ? 225 : key ? 205 : body_a[op], 0xFFFFFF, on ? 210 : key ? 75 : line_a[op], key ? 7 : b->y < 64 ? 9 : 16);
+    int sc = b->w >= 150 && strlen(label) <= 1 ? 4 : text_w(label, 2) <= b->w - 8 ? 2 : 1;
+    text(cv, b->x + (b->w - text_w(label, sc)) / 2, b->y + (b->h - FONT_H * sc) / 2, label, sc, on || key || op < 2 ? 0xFFFFFF : 0xD8DEE6);
   }
-  if (g_info && !g_hidden) {                               /* small letters on a dark panel: lines of at most 124 characters */
-    fill(cv, 0, 64, g_fw, g_fh - 64, 0x000000, 225);
-    text(cv, 12, 72, g_info_text, 1, 0xFFFFFF);
+  if (!g_hidden && g_cfg && !g_info)
+    text(cv, 20, g_cfg_help_y,
+         "* vale na proxima abertura: toque duas vezes em \"Fechar o jogo\" e abra o app de novo.\n"
+         "Mouse Touchpad: a seta vai para onde o dedo toca e clica ali.\n"
+         "Mouse Confort: a seta fica onde esta. Arrastar o dedo move a seta na direcao do arrasto, a partir de onde ela estava.\n"
+         "   Toque curto = clique onde a seta esta. Dois toques e arrastar = arrastar segurando. Toque longo = botao direito.\n"
+         "Resolucao menor = menos pixels para desenhar. Graficos: Vulkan nativo e o mais rapido; o Mesa copia cada imagem pela CPU.\n"
+         "Mesa rapido (teste): com o Mesa, a imagem pronta e lida um quadro depois, sem esperar a GPU. Se a tela ficar errada, desligue.", 1, 0xC9D2DC);
+  if (!g_hidden && g_set.fps && g_fps_x10 > 0) {
+    char t[24];
+    snprintf(t, sizeof t, "%d.%d FPS", g_fps_x10 / 10, g_fps_x10 % 10);
+    int w = text_w(t, 2) + 20, x = g_fw - 8 - 52 - 8 - w;
+    box(cv, x, 8, w, 52, C_NIGHT, 150, 0xFFFFFF, 0, 9);
+    text(cv, x + 10, 14, t, 2, g_fps_x10 >= 250 ? 0x7CE38B : g_fps_x10 >= 150 ? 0xFFD877 : 0xFF8A7A);
   }
+}
+/* what the app has to say, on a panel in the middle */
+static void draw_banner(Canvas *cv) {
+  if (!g_banner[0] || g_presented >= g_banner_until) return;
+  int lines = 1, cols = 0, cur = 0;
+  for (const char *c = g_banner; *c; c++) { if (*c == '\n') { lines++; cur = 0; } else if (++cur > cols) cols = cur; }
+  int sc = cols * FONT_W * 2 + 56 <= cv->w ? 2 : 1;
+  int bw = cols * FONT_W * sc + 48, bh = lines * (FONT_H + 2) * sc + 28, bx = (cv->w - bw) / 2, by = (cv->h - bh) / 2;
+  box(cv, bx, by, bw, bh, C_NIGHT, 228, C_AMBER, 255, 14);
+  text(cv, bx + 24, by + 14, g_banner, sc, 0xFFE3A0);
 }
 
 /* ---------- showing a frame ---------- */
@@ -237,7 +344,7 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
       if (message) text(&cv, 40, 40, message, 2, 0xFFFFFF);
       else {
         draw_controls(&cv);
-        if (g_banner[0] && g_presented < g_banner_until) { fill(&cv, 0, buf.height / 2 - 50, buf.width, 100, 0x000000, 200); text(&cv, 40, buf.height / 2 - 30, g_banner, 2, 0xFFD040); }
+        draw_banner(&cv);
       }
       ANativeWindow_unlockAndPost(g_win);
     }
@@ -251,11 +358,14 @@ static void show(const unsigned char *rgba, int w, int h, const char *message) {
 static unsigned char *g_over;                /* w * h, R G B and coverage, colours already multiplied by the coverage */
 static unsigned long g_over_sig;
 static int g_direct = -1;                    /* guarded by g_wl: -1 not tried with this window, 1 pictures go straight to it, 0 the main processor copies them */
+static int g_cam = -1;                       /* the view's gain while driving (level 0-4; -1: not read yet) */
 static unsigned long controls_signature(void) {
   unsigned long h = 1469598103934665603ul;
 #define MIX(v) h = (h ^ (unsigned long)(v)) * 1099511628211ul
   for (int i = 0; i < g_nbtn; i++) { Btn *b = &g_btn[i]; MIX(btn_visible(b) ? 2 + (b->held ? 1 : 0) : 0); }
   MIX(g_mode); MIX(g_hidden); MIX(g_shift); MIX(g_keyb); MIX(g_caps); MIX(g_ctrl); MIX(g_alt); MIX(g_kpage); MIX(g_info);
+  MIX(g_cfg); MIX(g_quit_armed); MIX(g_set.mesafast); MIX(g_gfx_next); MIX(g_set.mouse); MIX(g_set.ptr); MIX(g_set.opac); MIX(g_set.fps); MIX(g_set.resh); MIX(g_cam);
+  if (g_set.fps) MIX(g_fps_x10);
   if (g_info) for (const char *c = g_info_text; *c; c++) MIX(*c);
   if (g_banner[0] && g_presented < g_banner_until) for (const char *c = g_banner; *c; c++) MIX(*c);
 #undef MIX
@@ -280,7 +390,7 @@ static int show_direct(int w, int h) {
         Canvas cv = {g_over, w, h, w};
         memset(g_over, 0, (size_t)w * (size_t)h * 4);
         draw_controls(&cv);
-        if (g_banner[0] && g_presented < g_banner_until) { fill(&cv, 0, h / 2 - 50, w, 100, 0x000000, 200); text(&cv, 40, h / 2 - 30, g_banner, 2, 0xFFD040); }
+        draw_banner(&cv);
         g_over_sig = sig;
       }
       int r = vkr_show(g_over, changed, 0);
@@ -396,6 +506,14 @@ static void check_selftest(void) {
 static void present(const unsigned char *rgba, int w, int h) {
   if (!g_presented) check_selftest();
   g_presented++;
+  { static struct timespec t0; static unsigned long f0;   /* pictures per second over the last 20 pictures */
+    if (g_presented % 20 == 0) {
+      struct timespec t1; clock_gettime(CLOCK_MONOTONIC, &t1);
+      double dt = (double)(t1.tv_sec - t0.tv_sec) + (double)(t1.tv_nsec - t0.tv_nsec) / 1e9;
+      if (f0 && dt > 0) g_fps_x10 = (int)((double)(g_presented - f0) * 10.0 / dt + 0.5);
+      t0 = t1; f0 = g_presented;
+      if (g_presented % 600 == 0) LOGI("RECOMP_FPS %d.%d", g_fps_x10 / 10, g_fps_x10 % 10);
+    } }
   if (g_presented % 300 == 0 && rt_gl_is_es()) {   /* shaders of the game that the device's compiler refused: say it once, the picture may miss things */
     static unsigned long told;
     unsigned long bad = 0, all = rt_gl_es_shaders(&bad);
@@ -531,6 +649,8 @@ static void *worker(void *arg) {
   setenv("RECOMP_MIN_FPS", "10", 1);
   setenv("RECOMP_GFX", gfx_choice() == 2 ? "vulkan" : gfx_choice() ? "gles" : "mesa", 1);   /* vulkan (what the app takes by itself): the renderer written on Vulkan 1.3, on the device's graphics processor; mesa: OpenGL on the device's Vulkan through Mesa; gles: the device's own OpenGL ES. Each goes on with the next where it cannot be used */
   setenv("RECOMP_OSMESA", "libOSMesa.so", 1);
+  set_load();
+  if (g_set.mesafast) setenv("RECOMP_MESA_ASYNC", "1", 1);   /* gl_host.c: the finished picture is read back one picture behind */
   setenv("RECOMP_VKPASS", "libvkpass.so", 1);            /* runtime/vk_pass.c, between Mesa and the device's Vulkan library */
   if (g_apk[0]) {                                        /* the game's shaders as Vulkan shaders, made when the package was built (ci/shader_pack.py); used with RECOMP_GFX=vulkan */
     char vdir[900], why[300] = "";
@@ -851,7 +971,6 @@ static void show_keyboard(ANativeActivity *a) {
  * finger's way is multiplied. CAM chooses by how much; the choice is kept in the file cam-sens. Parts of a step that do not
  * make a whole one are carried to the next move, so a slow finger still turns the view evenly. */
 static const int g_cam_x10[5] = {20, 30, 40, 60, 90};    /* tenths: 2x 3x 4x 6x 9x */
-static int g_cam = -1;
 static float g_look_fx, g_look_fy;
 static int g_look_px, g_look_py, g_look_sx, g_look_sy;    /* one gesture: the finger's way in frame pixels, the steps the game got */
 static int cam_level(void) {
@@ -894,6 +1013,31 @@ static int hit(int x, int y) {
   }
   return -1;
 }
+static long long app_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000; }
+/* a row of the settings: what it is, and how it stands now ("*": differs from what is running, taken at the next opening) */
+static void set_label(int id, char *cap, size_t ncap, char *val, size_t nval) {
+  static const char *const gfx[3] = {"Vulkan (Mesa)", "OpenGL ES", "Vulkan nativo"};
+  cap[0] = val[0] = 0;
+  switch (id) {
+    case S_GFX: {
+      if (g_gfx_next < 0) g_gfx_next = gfx_choice();
+      int run = rt_gl_is_vkr() ? 2 : rt_gl_is_es() ? 1 : 0;
+      snprintf(cap, ncap, "Graficos"); snprintf(val, nval, "%s%s", gfx[g_gfx_next], g_gfx_next != run ? " *" : "");
+      break;
+    }
+    case S_RES: snprintf(cap, ncap, "Resolucao"); snprintf(val, nval, "%dp%s", g_set.resh, g_set.resh != g_fh ? " *" : ""); break;
+    case S_MOUSE: snprintf(cap, ncap, "Mouse nos menus"); snprintf(val, nval, "%s", g_set.mouse ? "Confort" : "Touchpad"); break;
+    case S_PTR: snprintf(cap, ncap, "Seta (Confort)"); snprintf(val, nval, "%d.%dx", g_ptr_x10[g_set.ptr] / 10, g_ptr_x10[g_set.ptr] % 10); break;
+    case S_CAM: { int c = g_cam_x10[cam_level()]; snprintf(cap, ncap, "Camera (dirigir)"); snprintf(val, nval, "%d.%dx", c / 10, c % 10); break; }
+    case S_OPAC: snprintf(cap, ncap, "Botoes"); snprintf(val, nval, "%s", g_set.opac == 0 ? "Fortes" : g_set.opac == 1 ? "Normais" : "Discretos"); break;
+    case S_FPS: snprintf(cap, ncap, "Mostrar FPS"); snprintf(val, nval, "%s", g_set.fps ? "Sim" : "Nao"); break;
+    case S_MESA: { const char *e = getenv("RECOMP_MESA_ASYNC"); int run = e && atoi(e) > 0; snprintf(cap, ncap, "Mesa rapido (teste)"); snprintf(val, nval, "%s%s", g_set.mesafast ? "Sim" : "Nao", g_set.mesafast != run ? " *" : ""); break; }
+    case S_INFO: snprintf(cap, ncap, "Info do aparelho"); snprintf(val, nval, ">"); break;
+    case S_QUIT: snprintf(cap, ncap, "Fechar o jogo"); snprintf(val, nval, "%s", g_quit_armed ? "Toque de novo" : "X"); break;
+  }
+}
+/* "Confort": the finger that moves the pointer */
+static struct { int sx, sy, moved, drag; long long t0, last_tap; float fx, fy; } g_cf;
 static void kb_mods_off(void) {                /* the keyboard goes away: nothing stays held behind it */
   if (g_shift) { x_host_key(0x10, 0); g_shift = 0; }
   if (g_ctrl) { x_host_key(0x11, 0); g_ctrl = 0; }
@@ -906,17 +1050,17 @@ static void info_fill(void) {
   char dev[200] = ""; unsigned vendor = 0, vl = 0, vd = 0, vmin = 0;
   int kind = rt_gl_device(dev, sizeof dev, &vendor);
   rt_gl_vulkan(&vl, &vd, &vmin);
-  int n = snprintf(raw, sizeof raw, "ETS 2 Demo R - INFO (toque na tela para fechar; tire uma foto desta tela)\n"
-                   "Desenho: %s   aparelho: %s (tipo %d, fabricante 0x%04X)   Vulkan %u.%u.%u\n"
+  int n = snprintf(raw, sizeof raw, "Desenho: %s   aparelho: %s (tipo %d, fabricante 0x%04X)   Vulkan %u.%u.%u\n"
                    "Imagem do jogo %dx%d, janela %dx%d, quadros mostrados %lu, camera %.1fx\n",
                    rt_gl_is_vkr() ? "Vulkan nativo" : rt_gl_is_es() ? "OpenGL ES" : "Vulkan pelo Mesa", dev, kind, vendor, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF,
                    g_fw, g_fh, g_ww, g_wh, g_presented, (double)g_cam_x10[cam_level()] / 10.0);
   if (n < 0) n = 0;
   if (n < (int)sizeof raw - 1 && rt_gl_is_vkr()) vkr_info(raw + n, (int)sizeof raw - n);
-  size_t o = 0; int col = 0;
+  size_t o = 0; int col = 0, wrap = (g_fw - 24) / FONT_W;
+  if (wrap > 150) wrap = 150;
   for (const char *c = raw; *c && o < sizeof g_info_text - 2; c++) {
     if (*c == '\n') { g_info_text[o++] = '\n'; col = 0; continue; }
-    if (col == 124) { g_info_text[o++] = '\n'; col = 0; }
+    if (col == wrap) { g_info_text[o++] = '\n'; col = 0; }
     g_info_text[o++] = *c; col++;
   }
   g_info_text[o] = 0;
@@ -925,9 +1069,32 @@ static void btn_press(int i) {
   Btn *b = &g_btn[i];
   switch (b->kind) {
     case B_KEY: if (!b->held++) x_host_key((unsigned)b->vk, 1); break;
-    case B_MODE: g_mode = g_mode == M_MENU ? M_DRIVE : M_MENU; g_info = 0; break;
-    case B_KEYB: g_keyb = !g_keyb; if (!g_keyb) kb_mods_off(); break;
-    case B_INFO: g_info = !g_info; if (g_info) info_fill(); break;
+    case B_MODE: g_mode = g_mode == M_MENU ? M_DRIVE : M_MENU; g_info = 0; g_cfg = 0; break;
+    case B_KEYB: g_keyb = !g_keyb; g_cfg = 0; g_info = 0; if (!g_keyb) kb_mods_off(); break;
+    case B_CFG: g_cfg = !g_cfg; g_info = 0; g_quit_armed = 0; if (g_cfg && g_keyb) { g_keyb = 0; kb_mods_off(); } break;
+    case B_SET:
+      switch (b->vk) {
+        case S_GFX: { int now = g_gfx_next >= 0 ? g_gfx_next : gfx_choice(); g_gfx_next = now == 2 ? 0 : now == 0 ? 1 : 2; gfx_choose(g_gfx_next); break; }   /* Vulkan -> Mesa -> OpenGL ES -> Vulkan */
+        case S_RES: g_set.resh = g_set.resh == 720 ? 600 : g_set.resh == 600 ? 540 : 720; set_save(); break;
+        case S_MOUSE: g_set.mouse = !g_set.mouse; set_save(); break;
+        case S_PTR: g_set.ptr = (g_set.ptr + 1) % 4; set_save(); break;
+        case S_CAM: cam_next(); g_banner_until = 0; break;
+        case S_OPAC: g_set.opac = (g_set.opac + 1) % 3; set_save(); break;
+        case S_FPS: g_set.fps = !g_set.fps; set_save(); break;
+        case S_MESA: g_set.mesafast = !g_set.mesafast; set_save(); break;
+        case S_INFO: g_info = 1; info_fill(); break;
+        case S_QUIT:
+          if (g_quit_armed && app_ms() - g_quit_t < 5000) {  /* the second touch: the app closes; the next opening takes the new settings */
+            LOGI("RECOMP_QUIT asked for in the settings");
+            ANativeActivity_finish(g_act);
+            usleep(300000);
+            _exit(0);
+          }
+          g_quit_armed = 1; g_quit_t = app_ms();
+          break;
+      }
+      if (b->vk != S_QUIT) g_quit_armed = 0;
+      break;
     case B_PC: {
       const KeyDef *k = b->kd;
       switch (k->kind) {
@@ -956,15 +1123,6 @@ static void btn_press(int i) {
     }
     case B_HIDE: g_hidden = !g_hidden; break;
     case B_CAM: cam_next(); break;
-    case B_GFX: {
-      int now = gfx_choice(), next = now == 2 ? 0 : now == 0 ? 1 : 2;   /* the renderer written on Vulkan -> Mesa on Vulkan -> OpenGL ES -> the renderer ... */
-      gfx_choose(next);
-      snprintf(g_banner, sizeof g_banner, "Graficos na proxima abertura: %s.\nFeche o app e abra de novo. (Agora: %s)",
-               next == 2 ? "Vulkan nativo (padrao)" : next ? "OpenGL ES do aparelho" : "Vulkan pelo Mesa",
-               rt_gl_is_vkr() ? "Vulkan nativo" : rt_gl_is_es() ? "OpenGL ES" : "Vulkan pelo Mesa");
-      g_banner_until = g_presented + 300;
-      break;
-    }
   }
 }
 static void btn_release(int i) {
@@ -987,11 +1145,20 @@ static void finger_down(int id, int x, int y) {
   g_ptr[slot].btn = b;
   if (b >= 0) { btn_press(b); return; }
   if (g_info) { g_info = 0; g_ptr[slot].btn = -2; return; }            /* a touch on the INFO panel closes it and is nothing else */
+  if (g_cfg && !g_hidden) { g_ptr[slot].btn = -2; return; }            /* the settings are open: nothing goes to the game underneath */
   if (g_keyb && y >= g_kb_top) { g_ptr[slot].btn = -2; return; }       /* between two keys of the keyboard: nothing (not a click for the game underneath) */
   if (g_mode == M_DRIVE) { g_ptr[slot].btn = -3; g_look_px = g_look_py = g_look_sx = g_look_sy = 0; return; }   /* driving: every finger beside the buttons turns the view, also while others hold buttons */
   if (g_pointer_finger >= 0) { g_ptr[slot].btn = -2; return; }          /* a second free finger does nothing */
   g_pointer_finger = id;
-  if (g_mode == M_MENU) x_host_touch(0, x, y);
+  if (g_set.mouse == 1) {                                  /* Confort: the pointer stays where it is until the finger moves */
+    long long now = app_ms();
+    g_ptr[slot].btn = -4;
+    g_cf.sx = x; g_cf.sy = y; g_cf.moved = 0; g_cf.t0 = now; g_cf.fx = g_cf.fy = 0;
+    g_cf.drag = now - g_cf.last_tap < 350;                 /* a touch right after a short one: the left button is held while this finger is down */
+    if (g_cf.drag) x_host_button(0, 1);
+    return;
+  }
+  if (g_mode == M_MENU) x_host_touch(0, x, y);             /* Touchpad: the pointer goes to the finger and presses there */
 }
 static void finger_move(int id, int x, int y) {
   for (int i = 0; i < MAXP; i++) {
@@ -1003,6 +1170,17 @@ static void finger_move(int id, int x, int y) {
     } else if (g_ptr[i].btn == -1) {
       if (g_mode == M_MENU) x_host_touch(1, x, y);
     } else if (g_ptr[i].btn == -3) look_by(x - g_ptr[i].lx, y - g_ptr[i].ly);
+    else if (g_ptr[i].btn == -4) {                         /* Confort: the pointer goes the finger's way, from where it was */
+      int ax = x - g_cf.sx, ay = y - g_cf.sy;
+      if (!g_cf.moved && (ax < 0 ? -ax : ax) + (ay < 0 ? -ay : ay) > 12) g_cf.moved = 1;   /* a finger that only trembles is a touch, not a move */
+      if (g_cf.moved) {
+        float k = (float)g_ptr_x10[g_set.ptr] / 10.0f;
+        g_cf.fx += (float)(x - g_ptr[i].lx) * k; g_cf.fy += (float)(y - g_ptr[i].ly) * k;
+        int sx = (int)g_cf.fx, sy = (int)g_cf.fy;
+        g_cf.fx -= (float)sx; g_cf.fy -= (float)sy;
+        if (sx || sy) x_host_rel(sx, sy);
+      }
+    }
     g_ptr[i].lx = x; g_ptr[i].ly = y;
     return;
   }
@@ -1013,6 +1191,15 @@ static void finger_up(int id, int x, int y) {
     if (g_ptr[i].btn >= 0) btn_release(g_ptr[i].btn);
     else if (g_ptr[i].btn == -3) LOGI("RECOMP_CAM gesture: the finger went %d,%d frame pixels, the game got %d,%d mouse steps (%d.%dx)", g_look_px, g_look_py, g_look_sx, g_look_sy, g_cam_x10[cam_level()] / 10, g_cam_x10[cam_level()] % 10);
     else if (g_ptr[i].btn == -1) { x_host_touch(2, x, y); g_pointer_finger = -1; }   /* the press the menu got is let go, whatever the mode is now */
+    else if (g_ptr[i].btn == -4) {
+      long long now = app_ms();
+      const char *what = "moved the pointer";
+      if (g_cf.drag) { x_host_button(0, 0); what = g_cf.moved ? "dragged with the left button held" : "second click"; }
+      else if (!g_cf.moved && now - g_cf.t0 < 450) { x_host_button(0, 1); x_host_button(0, 0); g_cf.last_tap = now; what = "click where the pointer is"; }
+      else if (!g_cf.moved) { x_host_button(1, 1); x_host_button(1, 0); what = "right click (long touch)"; }
+      g_pointer_finger = -1;
+      LOGI("RECOMP_MOUSE confort: %s (finger went %d,%d frame pixels in %lld ms, pointer gain %d.%dx)", what, x - g_cf.sx, y - g_cf.sy, now - g_cf.t0, g_ptr_x10[g_set.ptr] / 10, g_ptr_x10[g_set.ptr] % 10);
+    }
     g_ptr[i].used = 0;
     return;
   }
@@ -1133,8 +1320,9 @@ static void on_window_created(ANativeActivity *a, ANativeWindow *w) {
   int ww = ANativeWindow_getWidth(w), wh = ANativeWindow_getHeight(w);
   if (!g_started && ww > 0 && wh > 0) {                  /* frame: 720 rows, as wide as the screen's shape asks */
     if (ww < wh) { int t = ww; ww = wh; wh = t; }
-    g_fh = 720; g_fw = (720 * ww / wh + 4) / 8 * 8;
-    if (g_fw < 960) g_fw = 960; if (g_fw > 1920) g_fw = 1920;
+    set_load();                                          /* the rows the player chose in the settings (720, 600 or 540) */
+    g_fh = g_set.resh; g_fw = (g_fh * ww / wh + 4) / 8 * 8;
+    if (g_fw < g_fh * 4 / 3) g_fw = g_fh * 4 / 3; if (g_fw > g_fh * 8 / 3) g_fw = g_fh * 8 / 3;
     layout();
   }
   pthread_mutex_lock(&g_wl);
