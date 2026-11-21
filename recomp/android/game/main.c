@@ -103,7 +103,7 @@ static int text_w(const char *s, int scale) { return (int)strlen(s) * FONT_W * s
 
 /* ---------- on-screen controls (positions in frame pixels, computed for the frame size) ---------- */
 enum { M_MENU, M_DRIVE };
-enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_CHAR, B_SHIFT, B_SYSKEYB, B_GFX };
+enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_CHAR, B_SHIFT, B_SYSKEYB, B_GFX, B_CAM };
 typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the app's own keyboard */
 static Btn g_btn[80];
 static char g_keylab[48][2];
@@ -121,6 +121,7 @@ static void layout(void) {
   add_btn("Enter", B_KEY, 0x0D, 3, g + 184, g, 96, 52);
   add_btn("ABC", B_KEYB, 0, 1, g + 288, g, 72, 52);
   add_btn("GFX", B_GFX, 0, 1, g + 368, g, 72, 52);                      /* which way the picture is drawn at the next start */
+  add_btn("CAM", B_CAM, 0, 2, g + 288, g, 72, 52);                      /* how far the view turns for a finger's way (driving) */
   add_btn("X", B_HIDE, 0, 3, W - g - 52, g, 52, 52);
   /* driving */
   add_btn("<", B_KEY, 0x41, 2, g, H - 150 - g, 150, 150);
@@ -793,8 +794,47 @@ static void show_keyboard(ANativeActivity *a) {
 }
 
 /* ---------- input (runs on the activity's main thread) ---------- */
+/* ---- the view while driving ----
+ * The game turns the view by mouse movement, counted in the mouse's steps. A hand moves a mouse thousands of steps; a finger
+ * crosses a few hundred frame pixels. One step per pixel (what the first package did) turned the view far too little: the
+ * finger's way is multiplied. CAM chooses by how much; the choice is kept in the file cam-sens. Parts of a step that do not
+ * make a whole one are carried to the next move, so a slow finger still turns the view evenly. */
+static const int g_cam_x10[5] = {20, 30, 40, 60, 90};    /* tenths: 2x 3x 4x 6x 9x */
+static int g_cam = -1;
+static float g_look_fx, g_look_fy;
+static int g_look_px, g_look_py, g_look_sx, g_look_sy;    /* one gesture: the finger's way in frame pixels, the steps the game got */
+static int cam_level(void) {
+  if (g_cam < 0) {
+    char p[700], v[16] = "";
+    snprintf(p, sizeof p, "%s/cam-sens", g_int);
+    FILE *f = fopen(p, "r");
+    if (f) { if (!fgets(v, sizeof v, f)) v[0] = 0; fclose(f); }
+    g_cam = v[0] >= '0' && v[0] <= '4' ? v[0] - '0' : 2;
+    LOGI("RECOMP_CAM view while driving: %d.%dx the finger's way", g_cam_x10[g_cam] / 10, g_cam_x10[g_cam] % 10);
+  }
+  return g_cam;
+}
+static void cam_next(void) {
+  char p[700];
+  g_cam = (cam_level() + 1) % 5;
+  snprintf(p, sizeof p, "%s/cam-sens", g_int);
+  FILE *f = fopen(p, "w");
+  if (f) { fprintf(f, "%d\n", g_cam); fclose(f); }
+  LOGI("RECOMP_CAM view while driving: %d.%dx the finger's way", g_cam_x10[g_cam] / 10, g_cam_x10[g_cam] % 10);
+  snprintf(g_banner, sizeof g_banner, "Camera: %d.%dx o caminho do dedo.\nToque em CAM de novo para mudar (2x 3x 4x 6x 9x).", g_cam_x10[g_cam] / 10, g_cam_x10[g_cam] % 10);
+  g_banner_until = g_presented + 120;
+}
+/* a finger that looks around moved by dx, dy frame pixels */
+static void look_by(int dx, int dy) {
+  float k = (float)g_cam_x10[cam_level()] / 10.0f;
+  g_look_fx += (float)dx * k; g_look_fy += (float)dy * k;
+  int sx = (int)g_look_fx, sy = (int)g_look_fy;            /* whole steps; the rest stays for the next move */
+  g_look_fx -= (float)sx; g_look_fy -= (float)sy;
+  g_look_px += dx; g_look_py += dy; g_look_sx += sx; g_look_sy += sy;
+  if (sx || sy) x_host_rel(sx, sy);
+}
 #define MAXP 10
-static struct { int used, id, btn, lx, ly; } g_ptr[MAXP];    /* btn: index of the held button, -1 pointer/view finger */
+static struct { int used, id, btn, lx, ly; } g_ptr[MAXP];    /* btn: index of the held button, -1 the menu's pointer finger, -2 a finger that does nothing, -3 a finger that turns the view (driving) */
 static int g_pointer_finger = -1;
 static int hit(int x, int y) {
   for (int i = 0; i < g_nbtn; i++) {
@@ -820,6 +860,7 @@ static void btn_press(int i) {
       }
       break;
     case B_HIDE: g_hidden = !g_hidden; break;
+    case B_CAM: cam_next(); break;
     case B_GFX: {
       int now = gfx_choice(), next = now == 2 ? 0 : now == 0 ? 1 : 2;   /* the renderer written on Vulkan -> Mesa on Vulkan -> OpenGL ES -> the renderer ... */
       gfx_choose(next);
@@ -843,6 +884,7 @@ static void finger_down(int id, int x, int y) {
   int b = hit(x, y);
   g_ptr[slot].btn = b;
   if (b >= 0) { btn_press(b); return; }
+  if (g_mode == M_DRIVE) { g_ptr[slot].btn = -3; g_look_px = g_look_py = g_look_sx = g_look_sy = 0; return; }   /* driving: every finger beside the buttons turns the view, also while others hold buttons */
   if (g_pointer_finger >= 0) { g_ptr[slot].btn = -2; return; }          /* a second free finger does nothing */
   g_pointer_finger = id;
   if (g_mode == M_MENU) x_host_touch(0, x, y);
@@ -856,8 +898,7 @@ static void finger_move(int id, int x, int y) {
       if (b >= 0 && b != g_ptr[i].btn && g_btn[b].kind == B_KEY && g_btn[g_ptr[i].btn].kind == B_KEY) { btn_release(g_ptr[i].btn); btn_press(b); g_ptr[i].btn = b; }
     } else if (g_ptr[i].btn == -1) {
       if (g_mode == M_MENU) x_host_touch(1, x, y);
-      else x_host_rel(x - g_ptr[i].lx, y - g_ptr[i].ly);
-    }
+    } else if (g_ptr[i].btn == -3) look_by(x - g_ptr[i].lx, y - g_ptr[i].ly);
     g_ptr[i].lx = x; g_ptr[i].ly = y;
     return;
   }
@@ -866,7 +907,8 @@ static void finger_up(int id, int x, int y) {
   for (int i = 0; i < MAXP; i++) {
     if (!g_ptr[i].used || g_ptr[i].id != id) continue;
     if (g_ptr[i].btn >= 0) btn_release(g_ptr[i].btn);
-    else if (g_ptr[i].btn == -1) { if (g_mode == M_MENU) x_host_touch(2, x, y); g_pointer_finger = -1; }
+    else if (g_ptr[i].btn == -3) LOGI("RECOMP_CAM gesture: the finger went %d,%d frame pixels, the game got %d,%d mouse steps (%d.%dx)", g_look_px, g_look_py, g_look_sx, g_look_sy, g_cam_x10[cam_level()] / 10, g_cam_x10[cam_level()] % 10);
+    else if (g_ptr[i].btn == -1) { x_host_touch(2, x, y); g_pointer_finger = -1; }   /* the press the menu got is let go, whatever the mode is now */
     g_ptr[i].used = 0;
     return;
   }

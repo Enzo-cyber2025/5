@@ -343,6 +343,38 @@ int main(int argc, char **argv) {
     } else printf("the screen: NOT CHECKED: this Vulkan has no window to show pictures on\n");
     clearcolor(0, 0, 1, 1);
   }
+  /* 13: only with RECOMP_VKR_LATE=n, where the renderer takes the device to be n frames behind (a software device finishes at
+     once; a telephone's does not). A fence is then not there at once, and what the program writes into a buffer that stays
+     mapped before the device had finished with it is found and counted. */
+  if (vkr_stat(9) > 0) {
+    void *(*fence)(unsigned, unsigned) = GL(void *, glFenceSync, unsigned, unsigned);
+    unsigned (*cws)(void *, unsigned, uint64_t) = GL(unsigned, glClientWaitSync, void *, unsigned, uint64_t);
+    long ch0 = vkr_stat(7), rg0 = vkr_stat(8);
+    Vtx keep = mapped[0];
+    clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0);
+    void *sy = fence(0x9117, 0);
+    unsigned r0 = cws(sy, 0, 0);
+    expect_true("13 the fence of a device that is behind is not there at once", r0 == 0x911B, (long)r0, 0);
+    int st[1] = {0}; GL(void, glGetSynciv, void *, unsigned, int, int *, int *)(sy, 0x9114, 1, 0, st);
+    expect_true("13 glGetSynciv says the same", st[0] == 0x9118, st[0], 0);
+    unsigned r1 = cws(sy, 1, 1000000000ull);
+    expect_true("13 waiting for the fence works", r1 == 0x911C || r1 == 0x911A, (long)r1, 0);
+    GL(void, glGetSynciv, void *, unsigned, int, int *, int *)(sy, 0x9114, 1, 0, st);
+    expect_true("13 glGetSynciv after the wait", st[0] == 0x9119, st[0], 0);
+    mapped[0].pos[0] = -0.5f;                             /* allowed: the program waited */
+    vkr_present(px);
+    expect_true("13 a write after the fence is not counted", vkr_stat(7) == ch0 && vkr_stat(8) > rg0, vkr_stat(7) - ch0, vkr_stat(8) - rg0);
+    mapped[0] = keep;
+    clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0);
+    fence(0x9117, 0);
+    mapped[0].pos[0] = -0.5f;                             /* a mistake: nobody waited */
+    vkr_present(px);
+    expect_true("13 a write before the device had finished is counted", vkr_stat(7) == ch0 + 1, vkr_stat(7) - ch0, 0);
+    mapped[0] = keep;
+    for (int k = 0; k < 3; k++) { clear(0x4000 | 0x100); draw(4, 6, 0x1403, 0, 0); vkr_present(px); }
+    expect("13 drawing goes on", 48, 32, 128, 0, 128);
+    expect_true("13 nothing more was counted", vkr_stat(7) == ch0 + 1, vkr_stat(7) - ch0, 0);
+  }
   { unsigned lv = 0, dv = 0; int t = vkr_device_type(&lv, &dv); printf("device type %d (1, 2: a graphics processor; 4: the main processor), Vulkan library %u.%u, device %u.%u; validation messages: %ld; validation control: %ld (1 reported, 0 not reported, -1 no layer)\n", t, lv >> 22, lv >> 12 & 0x3FF, dv >> 22, dv >> 12 & 0x3FF, vkr_stat(3), vkr_stat(6)); }
 
   if (argc > 5) { FILE *f = fopen(argv[5], "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", W, H); for (int i = 0; i < W * H; i++) fwrite(&px[i * 4], 1, 3, f); fclose(f); } }

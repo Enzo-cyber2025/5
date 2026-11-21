@@ -138,7 +138,7 @@ static struct {
 } vk;
 
 /* ---- the device ---- */
-typedef struct { VkCommandBuffer cmd; VkFence fence; uint64_t serial; } Flight;
+typedef struct { VkCommandBuffer cmd; VkFence fence; uint64_t serial; unsigned long frame; } Flight;
 typedef struct { int kind; uint64_t serial; uint64_t a, b; } Trash;   /* kind: 1 buffer+memory, 2 image+memory, 3 image view, 4 pipeline, 5 shader module, 6 sampler */
 static struct {
   int ok, w, h;
@@ -262,6 +262,59 @@ static uint32_t mem_type(uint32_t bits, VkMemoryPropertyFlags want) {
   return UINT32_MAX;
 }
 static int g_set_stale;                       /* something a descriptor set may name was given up: the set kept from the last draw is not used again */
+/* RECOMP_VKR_LATE=n (tests): the device is taken to be n frames behind. A command buffer counts as finished only n frames
+ * after it was handed over, unless somebody waits for it. A software device finishes at once, so without this nothing of
+ * what the renderer does while the device is still busy (new memory for a buffer in use, a fence that is not there yet,
+ * spare pieces of the rings, descriptor pools kept back) is ever carried out on a test machine; a telephone does it all the time. */
+static int g_late;
+/* how the program writes its buffers (the second REPORT line) */
+static struct { unsigned long storage, storage_persist, data_same, data_new, sub, sub_busy, map_w, map_unsync, map_persist, map_inv_buf, map_inv_range, map_busy_noguard,
+                inval, inval_mapped, inval_sub, fences, sync_asked, sync_notyet, copied, copied_bytes, persist_most, ck_ranges, ck_bytes, ck_changed; } BS;
+/* With RECOMP_VKR_LATE: the parts of the program's buffers that the draws of a command buffer read are kept as they were when
+ * the command buffer was handed over, and compared with the program's memory at the moment the command buffer counts as
+ * finished (before the program can learn that it is). A difference: the program wrote over what a device that is behind
+ * had still to read, and nothing the renderer answered had allowed it. On such a device the draw gets the new numbers. */
+typedef struct { uint32_t name, flags; uint8_t *mem, *copy; size_t size, lo[32], hi[32]; int n, coarse; uint64_t serial; unsigned long frame; } Ck;
+static Ck *g_ck_cur, *g_ck_wait;
+static int g_nck_cur, g_cck_cur, g_nck_wait, g_cck_wait;
+static void ck_flush(void) {                  /* the command buffer is handed over: keep what its draws read */
+  for (int i = 0; i < g_nck_cur; i++) {
+    Ck *c = &g_ck_cur[i];
+    size_t total = 0;
+    for (int j = 0; j < c->n; j++) total += c->hi[j] - c->lo[j];
+    c->copy = malloc(total ? total : 1);
+    if (!c->copy) continue;
+    size_t at = 0;
+    for (int j = 0; j < c->n; j++) { memcpy(c->copy + at, c->mem + c->lo[j], c->hi[j] - c->lo[j]); at += c->hi[j] - c->lo[j]; }
+    BS.ck_ranges += (unsigned long)c->n; BS.ck_bytes += total;
+    if (g_nck_wait == g_cck_wait) { g_cck_wait = g_cck_wait ? g_cck_wait * 2 : 256; g_ck_wait = realloc(g_ck_wait, (size_t)g_cck_wait * sizeof *g_ck_wait); }
+    g_ck_wait[g_nck_wait++] = *c;
+  }
+  g_nck_cur = 0;
+}
+static void ck_verify(void) {                 /* V.done has moved: before anything else happens, is the memory still what the draws were given? */
+  int k = 0;
+  for (int i = 0; i < g_nck_wait; i++) {
+    Ck *c = &g_ck_wait[i];
+    if (c->serial > V.done) { g_ck_wait[k++] = *c; continue; }
+    size_t at = 0;
+    for (int j = 0; j < c->n; j++) {
+      size_t len = c->hi[j] - c->lo[j];
+      if (memcmp(c->copy + at, c->mem + c->lo[j], len)) {
+        size_t d = 0, nd = 0;
+        while (d < len && c->copy[at + d] == c->mem[c->lo[j] + d]) d++;
+        for (size_t q = d; q < len; q++) nd += c->copy[at + q] != c->mem[c->lo[j] + q];
+        if (BS.ck_changed++ < 40)
+          vlog("LATE: buffer %u (%zu bytes, storage flags %#x): bytes %zu..%zu were read by draws of command buffer %llu (frame %lu) and the program changed %zu of them, "
+               "the first at %zu, before that command buffer counted as finished (frame %lu now)%s",
+               c->name, c->size, c->flags, c->lo[j], c->hi[j], (unsigned long long)c->serial, c->frame, nd, c->lo[j] + d, V.frames, c->coarse ? " [ranges joined: may be more than the draws read]" : "");
+      }
+      at += len;
+    }
+    free(c->copy);
+  }
+  g_nck_wait = k;
+}
 static void trash(int kind, uint64_t a, uint64_t b) {
   if (!a && !b) return;
   if (kind == 3 || kind == 6 || kind == 1) g_set_stale = 1;
@@ -290,7 +343,8 @@ static void flights_poll(int wait_all) {
   int k = 0;
   for (int i = 0; i < V.nflight; i++) {
     Flight *f = &V.flight[i];
-    int fin = k == 0 && (wait_all ? (vk.WaitForFences(V.dev, 1, &f->fence, VK_TRUE, UINT64_MAX), 1) : vk.GetFenceStatus(V.dev, f->fence) == VK_SUCCESS);
+    int fin = k == 0 && (wait_all ? (vk.WaitForFences(V.dev, 1, &f->fence, VK_TRUE, UINT64_MAX), 1)
+                                  : (!g_late || V.frames >= f->frame + (unsigned long)g_late) && vk.GetFenceStatus(V.dev, f->fence) == VK_SUCCESS);
     if (fin) {
       V.done = f->serial;
       vk.ResetFences(V.dev, 1, &f->fence);
@@ -300,6 +354,7 @@ static void flights_poll(int wait_all) {
     } else V.flight[k++] = *f;
   }
   V.nflight = k;
+  if (g_nck_wait) ck_verify();
   trash_empty();
   pools_recycle();
 }
@@ -322,6 +377,7 @@ static pthread_mutex_t g_qlock;
 static uint64_t flush(int wait) {
   pass_end();
   uint64_t s = V.serial;
+  if (g_nck_cur) ck_flush();
   CHECK(vk.EndCommandBuffer(V.cmd));
   if (V.nflight == 64) flights_poll(1);
   VkFence fence;
@@ -332,7 +388,7 @@ static uint64_t flush(int wait) {
   pthread_mutex_lock(&g_qlock);
   CHECK(vk.QueueSubmit(V.queue, 1, &si, fence));
   pthread_mutex_unlock(&g_qlock);
-  V.flight[V.nflight++] = (Flight){V.cmd, fence, s};
+  V.flight[V.nflight++] = (Flight){V.cmd, fence, s, V.frames};
   V.sem_wait = V.sem_signal = VK_NULL_HANDLE;
   V.flushes++;
   if (wait) { V.waits++; flights_poll(1); } else flights_poll(0);
@@ -345,6 +401,7 @@ static int serial_wait(uint64_t serial, uint64_t timeout) {
   if (V.done >= serial) return 1;
   for (int i = 0; i < V.nflight; i++)
     if (V.flight[i].serial == serial) {
+      if (g_late && !timeout) { flights_poll(0); return V.done >= serial; }
       if (vk.WaitForFences(V.dev, 1, &V.flight[i].fence, VK_TRUE, timeout) != VK_SUCCESS) return 0;
       flights_poll(0);
       if (V.done < serial) flights_poll(1);
@@ -477,7 +534,7 @@ static uint8_t *ring_get(Ring *r, size_t size, size_t align, VkBuffer *buf, VkDe
 static uint8_t *stage_get(size_t size, VkBuffer *buf, VkDeviceSize *off) { return ring_get(&g_stage, size, 16, buf, off); }
 
 /* ---- what OpenGL calls objects: tables by name ---- */
-typedef struct { int used; DevBuf d; uint32_t flags; uint64_t busy; int mapped; } Buf;
+typedef struct { int used; DevBuf d; uint32_t flags; uint64_t busy; int mapped; int drawn, rewrites, ck; uint64_t ck_serial; } Buf;   /* drawn: a draw has read it; rewrites: written again after that */
 typedef struct Pending { struct Pending *next; int level, face, w, h; size_t size; uint8_t data[]; } Pending;
 typedef struct { int w, h; uint32_t ifmt; } LevelDef;
 typedef struct {
@@ -626,6 +683,29 @@ static uint32_t *buf_binding(uint32_t target) {
   return 0;
 }
 static Buf *buf_at(uint32_t target) { uint32_t *b = buf_binding(target); return b ? g_buf_get(*b) : 0; }
+/* RECOMP_VKR_LATE: a draw of the command buffer being filled reads bytes lo..hi of this buffer. Only buffers the program
+ * can still write are followed: made to stay mapped, mapped right now, or written again after a draw had read them. */
+static void ck_use(Buf *b, uint32_t name, size_t lo, size_t hi) {
+  if (!b->d.map || !((b->flags & 0x40) || b->mapped || b->rewrites)) return;
+  if (hi > b->d.size) hi = b->d.size;
+  if (lo >= hi) return;
+  Ck *c = 0;
+  if (b->ck_serial == V.serial && b->ck > 0 && b->ck <= g_nck_cur && g_ck_cur[b->ck - 1].mem == b->d.map && g_ck_cur[b->ck - 1].name == name) c = &g_ck_cur[b->ck - 1];
+  if (!c) {
+    if (g_nck_cur == g_cck_cur) { g_cck_cur = g_cck_cur ? g_cck_cur * 2 : 64; g_ck_cur = realloc(g_ck_cur, (size_t)g_cck_cur * sizeof *g_ck_cur); }
+    c = &g_ck_cur[g_nck_cur++];
+    memset(c, 0, sizeof *c);
+    c->name = name; c->flags = b->flags; c->mem = b->d.map; c->size = b->d.size; c->serial = V.serial; c->frame = V.frames;
+    b->ck = g_nck_cur; b->ck_serial = V.serial;
+  }
+  for (int j = 0; j < c->n; j++)
+    if (lo <= c->hi[j] && hi >= c->lo[j]) { if (lo < c->lo[j]) c->lo[j] = lo; if (hi > c->hi[j]) c->hi[j] = hi; return; }
+  if (c->n < 32) { c->lo[c->n] = lo; c->hi[c->n] = hi; c->n++; return; }
+  c->coarse = 1;
+  if (lo < c->lo[31]) c->lo[31] = lo;
+  if (hi > c->hi[31]) c->hi[31] = hi;
+}
+static struct { int indexed, first, count, instances, base, have; uint32_t type; size_t index_off, vmin, vmax; } DR;   /* the draw being recorded, for ck_use */
 static void buf_storage(Buf *b, size_t size, const void *data, uint32_t flags) {
   if (b->d.buf) { trash(1, (uint64_t)b->d.buf, (uint64_t)(uintptr_t)b->d.mem); memset(&b->d, 0, sizeof b->d); }
   devbuf_new(&b->d, size, BUF_USAGE);
@@ -654,23 +734,30 @@ static void gl_DeleteBuffers(int n, const uint32_t *names) {
   }
 }
 static void gl_BindBuffer(uint32_t target, uint32_t name) { uint32_t *b = buf_binding(target); if (b) *b = name; }
-static void gl_BufferStorage(uint32_t target, intptr_t size, const void *data, uint32_t flags) { Buf *b = buf_at(target); if (b) buf_storage(b, (size_t)size, data, flags); }
+static void gl_BufferStorage(uint32_t target, intptr_t size, const void *data, uint32_t flags) { Buf *b = buf_at(target); BS.storage++; if (flags & 0x40) { BS.storage_persist++; if ((unsigned long)size > BS.persist_most) BS.persist_most = (unsigned long)size; } if (b) buf_storage(b, (size_t)size, data, flags); }
 static void gl_BufferData(uint32_t target, intptr_t size, const void *data, uint32_t usage) {
   Buf *b = buf_at(target); (void)usage;
   if (!b) return;
-  if (b->d.buf && b->d.size == (size_t)size) { buf_before_write(b, 1, 0); if (data) memcpy(b->d.map, data, (size_t)size); }
-  else buf_storage(b, (size_t)size, data, 0x100 | 0x2);
+  if (b->d.buf && b->d.size == (size_t)size) { BS.data_same++; if (b->drawn) b->rewrites++; buf_before_write(b, 1, 0); if (data) memcpy(b->d.map, data, (size_t)size); }
+  else { BS.data_new++; buf_storage(b, (size_t)size, data, 0x100 | 0x2); }
 }
 static void gl_BufferSubData(uint32_t target, intptr_t off, intptr_t size, const void *data) {
   Buf *b = buf_at(target);
   if (!b || !b->d.map || (size_t)(off + size) > b->d.size) return;
+  BS.sub++; if (b->busy > V.done) BS.sub_busy++;
+  if (b->drawn) b->rewrites++;
   buf_before_write(b, 0, 0);
   memcpy(b->d.map + off, data, (size_t)size);
 }
 static void *gl_MapBufferRange(uint32_t target, intptr_t off, intptr_t len, uint32_t access) {
   Buf *b = buf_at(target);
   if (!b || !b->d.map || (size_t)(off + len) > b->d.size) { S.err = 0x0502; return 0; }
-  if (access & 0x2) buf_before_write(b, (access & 0x8) != 0, (access & 0x20) || (access & 0x40));   /* write; INVALIDATE_BUFFER; UNSYNCHRONIZED or PERSISTENT */
+  if (access & 0x2) {
+    if (b->drawn) b->rewrites++;
+    BS.map_w++; if (access & 0x20) BS.map_unsync++; if (access & 0x40) BS.map_persist++; if (access & 0x8) BS.map_inv_buf++; if (access & 0x4) BS.map_inv_range++;
+    if (!(access & 0x8) && (access & 0x60) && b->busy > V.done) BS.map_busy_noguard++;
+    buf_before_write(b, (access & 0x8) != 0, (access & 0x20) || (access & 0x40));   /* write; INVALIDATE_BUFFER; UNSYNCHRONIZED or PERSISTENT */
+  }
   else if (b->busy > V.done) { if (b->busy >= V.serial) flush(1); else serial_wait(b->busy, UINT64_MAX); }   /* reading: what was recorded has to be in */
   b->mapped = 1;
   return b->d.map + off;
@@ -679,7 +766,12 @@ static void *gl_MapBuffer(uint32_t target, uint32_t access) { Buf *b = buf_at(ta
 static uint8_t gl_UnmapBuffer(uint32_t target) { Buf *b = buf_at(target); if (b) b->mapped = 0; return 1; }
 static void gl_FlushMappedBufferRange(uint32_t target, intptr_t off, intptr_t len) { (void)target; (void)off; (void)len; }
 /* the old content may go. A buffer the program holds mapped keeps its memory (the program writes through the address it has); the program then guards its writes with fences. */
-static void gl_InvalidateBufferData(uint32_t name) { Buf *b = g_buf_get(name); if (b && !b->mapped) buf_before_write(b, 1, 0); }
+static void gl_InvalidateBufferData(uint32_t name) { Buf *b = g_buf_get(name); BS.inval++; if (b && b->mapped) BS.inval_mapped++; if (b && !b->mapped) buf_before_write(b, 1, 0); }
+/* a part of the content may go: only when the part is the whole buffer is there anything to gain (new memory holds nothing of the rest) */
+static void gl_InvalidateBufferSubData(uint32_t name, intptr_t off, intptr_t len) {
+  Buf *b = g_buf_get(name); BS.inval_sub++;
+  if (b && !b->mapped && off == 0 && (size_t)len >= b->d.size) buf_before_write(b, 1, 0);
+}
 static void gl_CopyBufferSubData(uint32_t rt, uint32_t wt, intptr_t ro, intptr_t wo, intptr_t size) {
   Buf *r = buf_at(rt), *w = buf_at(wt);
   if (!r || !w || !r->d.buf || !w->d.buf || size <= 0 || (size_t)(ro + size) > r->d.size || (size_t)(wo + size) > w->d.size) { S.err = 0x0501; return; }
@@ -1786,6 +1878,18 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
   if (k.stencil) for (int i = 0; i < 2; i++) { k.st[i].func = (uint16_t)S.st[i].func; k.st[i].sfail = (uint16_t)S.st[i].sfail; k.st[i].zfail = (uint16_t)S.st[i].zfail; k.st[i].zpass = (uint16_t)S.st[i].zpass; }
   k.po = (uint8_t)S.po_fill; k.depth_clamp = (uint8_t)S.depth_clamp;
   Vao *v = cur_vao();
+  if (g_late && DR.have) {                                 /* which vertices does this draw read? (tests only: the indices are looked through) */
+    DR.vmin = (size_t)(DR.first > 0 ? DR.first : 0); DR.vmax = DR.vmin + (size_t)DR.count - 1;
+    Buf *e = indexed ? g_buf_get(v->element) : 0;
+    size_t isz = index_type == 0x1403 ? 2 : 4;
+    if (indexed && e && e->d.map && (index_type == 0x1403 || index_type == 0x1405) && DR.index_off + (size_t)DR.count * isz <= e->d.size) {
+      uint32_t lo = UINT32_MAX, hi = 0;
+      const uint8_t *ip = e->d.map + DR.index_off;
+      for (int i = 0; i < DR.count; i++) { uint32_t x; if (isz == 2) { uint16_t t; memcpy(&t, ip + (size_t)i * 2, 2); x = t; } else memcpy(&x, ip + (size_t)i * 4, 4); if (x < lo) lo = x; if (x > hi) hi = x; }
+      int64_t a0 = (int64_t)lo + DR.base, a1 = (int64_t)hi + DR.base;
+      DR.vmin = a0 > 0 ? (size_t)a0 : 0; DR.vmax = a1 > 0 ? (size_t)a1 : 0;
+    } else if (indexed) DR.have = 0;
+  }
   VkBuffer vbuf[16]; VkDeviceSize voff[16]; uint32_t vmask = 0, missing = 0;
   for (int i = 0; i < p->m[0].nin && i < 16; i++) {
     int loc = p->attr_loc[i];
@@ -1803,7 +1907,12 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
     k.bind[a->binding].rate = b->divisor ? 2 : 1; k.bind[a->binding].stride = (uint32_t)b->stride;
     if (b->divisor > 1) once("instance data stepping every %d instances: stepped every instance", b->divisor);
     vbuf[a->binding] = buf->d.buf; voff[a->binding] = (VkDeviceSize)b->offset; vmask |= 1u << a->binding;
-    buf->busy = V.serial;
+    buf->busy = V.serial; buf->drawn = 1;
+    if (g_late && DR.have) {
+      size_t st = (size_t)b->stride, o = (size_t)b->offset;
+      if (b->divisor) ck_use(buf, b->buffer, o, o + (size_t)DR.instances * (st ? st : 64));
+      else ck_use(buf, b->buffer, o + DR.vmin * st, o + DR.vmax * st + (st ? st : 64));
+    }
   }
   if (missing) {                                           /* inputs without an array read 0, 0, 0, 1 from a binding nothing else uses */
     int zb = 15; while (zb >= 0 && (vmask >> zb & 1)) zb--;
@@ -1839,15 +1948,24 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
     if (!e || !e->d.buf) return 0;
     if (index_type != 0x1403 && index_type != 0x1405) { once("index type %#x", index_type); return 0; }
     vk.CmdBindIndexBuffer(V.cmd, e->d.buf, 0, index_type == 0x1403 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32);
-    e->busy = V.serial;
+    e->busy = V.serial; e->drawn = 1;
+    if (g_late && DR.have) ck_use(e, v->element, DR.index_off, DR.index_off + (size_t)DR.count * (index_type == 0x1403 ? 2 : 4));
   }
   V.draws++;
   return 1;
 }
-static void gl_DrawArraysInstanced(uint32_t mode, int first, int count, int instances) { if (count > 0 && instances > 0 && draw_ready(mode, 0, 0)) vk.CmdDraw(V.cmd, (uint32_t)count, (uint32_t)instances, (uint32_t)first, 0); }
+static void gl_DrawArraysInstanced(uint32_t mode, int first, int count, int instances) {
+  if (count <= 0 || instances <= 0) return;
+  DR.indexed = 0; DR.first = first; DR.count = count; DR.instances = instances; DR.base = 0; DR.type = 0; DR.index_off = 0; DR.have = 1;
+  if (draw_ready(mode, 0, 0)) vk.CmdDraw(V.cmd, (uint32_t)count, (uint32_t)instances, (uint32_t)first, 0);
+  DR.have = 0;
+}
 static void gl_DrawArrays(uint32_t mode, int first, int count) { gl_DrawArraysInstanced(mode, first, count, 1); }
 static void gl_DrawElementsInstancedBaseVertex(uint32_t mode, int count, uint32_t type, const void *indices, int instances, int base) {
-  if (count > 0 && instances > 0 && draw_ready(mode, 1, type)) vk.CmdDrawIndexed(V.cmd, (uint32_t)count, (uint32_t)instances, (uint32_t)((uintptr_t)indices / (type == 0x1403 ? 2 : 4)), base, 0);
+  if (count <= 0 || instances <= 0) return;
+  DR.indexed = 1; DR.first = 0; DR.count = count; DR.instances = instances; DR.base = base; DR.type = type; DR.index_off = (size_t)(uintptr_t)indices; DR.have = 1;
+  if (draw_ready(mode, 1, type)) vk.CmdDrawIndexed(V.cmd, (uint32_t)count, (uint32_t)instances, (uint32_t)((uintptr_t)indices / (type == 0x1403 ? 2 : 4)), base, 0);
+  DR.have = 0;
 }
 static void gl_DrawElementsBaseVertex(uint32_t mode, int count, uint32_t type, const void *indices, int base) { gl_DrawElementsInstancedBaseVertex(mode, count, type, indices, 1, base); }
 static void gl_DrawElements(uint32_t mode, int count, uint32_t type, const void *indices) { gl_DrawElementsInstancedBaseVertex(mode, count, type, indices, 1, 0); }
@@ -1954,16 +2072,29 @@ static void gl_ReadPixels(int x, int y, int w, int h, uint32_t format, uint32_t 
 }
 static void gl_Flush(void) { flush(0); }
 static void gl_Finish(void) { flush(1); }
-static void *gl_FenceSync(uint32_t cond, uint32_t flags) { (void)cond; (void)flags; Sync *s = malloc(sizeof *s); if (s) s->serial = flush(0); return s; }
+static void *gl_FenceSync(uint32_t cond, uint32_t flags) { (void)cond; (void)flags; BS.fences++; Sync *s = malloc(sizeof *s); if (s) s->serial = flush(0); return s; }
 static void gl_DeleteSync(void *s) { free(s); }
 static uint8_t gl_IsSync(void *s) { return s != 0; }
 static uint32_t gl_ClientWaitSync(void *sp, uint32_t flags, uint64_t timeout) {
   Sync *s = sp; (void)flags;
   if (!s) return 0x911D;
+  BS.sync_asked++;
   if (V.done >= s->serial) return 0x911A;
   flights_poll(0);
   if (V.done >= s->serial) return 0x911A;
+  BS.sync_notyet++;
   return serial_wait(s->serial, timeout) ? 0x911C : 0x911B;
+}
+static void gl_GetSynciv(void *sp, uint32_t pname, int size, int *len, int *out) {
+  Sync *s = sp;
+  if (!s || size < 1 || !out) return;
+  if (pname == 0x9114) {                                   /* SYNC_STATUS: SIGNALED / UNSIGNALED */
+    BS.sync_asked++;
+    if (V.done < s->serial) flights_poll(0);
+    if (V.done < s->serial) BS.sync_notyet++;
+    out[0] = V.done >= s->serial ? 0x9119 : 0x9118;
+  } else out[0] = pname == 0x9112 ? 0x9116 : pname == 0x9113 ? 0x9117 : 0;   /* OBJECT_TYPE: SYNC_FENCE; SYNC_CONDITION: SYNC_GPU_COMMANDS_COMPLETE; SYNC_FLAGS: 0 */
+  if (len) *len = 1;
 }
 static void gl_WaitSync(void *sp, uint32_t flags, uint64_t timeout) { gl_ClientWaitSync(sp, flags, timeout); }
 
@@ -2085,7 +2216,7 @@ S64(0) S64(1) S64(2)
 static void *const g_stub_fn[NSTUB] = {P64(0) P64(1) P64(2)};
 
 #define VKR_GL(X) \
-  X(GenBuffers) X(DeleteBuffers) X(BindBuffer) X(BufferStorage) X(BufferData) X(BufferSubData) X(MapBufferRange) X(MapBuffer) X(UnmapBuffer) X(FlushMappedBufferRange) X(InvalidateBufferData) X(CopyBufferSubData) \
+  X(GenBuffers) X(DeleteBuffers) X(BindBuffer) X(BufferStorage) X(BufferData) X(BufferSubData) X(MapBufferRange) X(MapBuffer) X(UnmapBuffer) X(FlushMappedBufferRange) X(InvalidateBufferData) X(InvalidateBufferSubData) X(CopyBufferSubData) \
   X(GenTextures) X(DeleteTextures) X(ActiveTexture) X(BindTexture) X(TexImage2D) X(CompressedTexImage2D) X(TexSubImage2D) X(CompressedTexSubImage2D) X(GenerateMipmap) X(TexParameteri) X(TexParameterf) \
   X(GenSamplers) X(DeleteSamplers) X(BindSampler) X(SamplerParameteri) X(SamplerParameterf) X(SamplerParameterfv) \
   X(CreateShader) X(DeleteShader) X(ShaderSource) X(CompileShader) X(GetShaderiv) X(GetShaderInfoLog) X(CreateProgram) X(DeleteProgram) X(AttachShader) X(DetachShader) X(BindFragDataLocation) X(BindAttribLocation) \
@@ -2099,7 +2230,7 @@ static void *const g_stub_fn[NSTUB] = {P64(0) P64(1) P64(2)};
   X(GenVertexArrays) X(DeleteVertexArrays) X(BindVertexArray) X(EnableVertexAttribArray) X(DisableVertexAttribArray) X(VertexAttribFormat) X(VertexAttribIFormat) X(VertexAttribBinding) \
   X(VertexBindingDivisor) X(BindVertexBuffer) X(BindVertexBuffers) X(VertexAttribPointer) X(VertexAttribDivisor) \
   X(Clear) X(DrawArrays) X(DrawArraysInstanced) X(DrawElements) X(DrawElementsInstanced) X(DrawElementsBaseVertex) X(DrawElementsInstancedBaseVertex) X(DrawRangeElements) X(DrawRangeElementsBaseVertex) \
-  X(BlitFramebuffer) X(ReadPixels) X(Flush) X(Finish) X(FenceSync) X(DeleteSync) X(IsSync) X(ClientWaitSync) X(WaitSync) \
+  X(BlitFramebuffer) X(ReadPixels) X(Flush) X(Finish) X(FenceSync) X(DeleteSync) X(IsSync) X(ClientWaitSync) X(WaitSync) X(GetSynciv) \
   X(GetString) X(GetStringi) X(GetIntegerv) X(GetInteger64v) X(GetFloatv) X(GetBooleanv) X(GetIntegeri_v) X(GetInternalformativ) X(GetFramebufferAttachmentParameteriv) X(GetBufferParameteriv) \
   X(GetTexLevelParameteriv) X(IsTexture) X(IsBuffer) X(IsProgram) X(IsShader)
 void *vkr_sym(const char *name) {
@@ -2425,6 +2556,7 @@ long vkr_stat(int which) {
   switch (which) {
     case 0: return V.mem_blocks; case 1: return V.mem_blocks_most; case 2: return V.mem_pieces; case 3: return (long)g_validation_msgs;
     case 4: return (long)W.shown; case 5: return (long)W.remade; case 6: return g_validation_control;
+    case 7: return (long)BS.ck_changed; case 8: return (long)BS.ck_ranges; case 9: return g_late; case 10: return (long)V.buf_orphans;
     default: return 0;
   }
 }
@@ -2441,6 +2573,13 @@ void vkr_report(const char *when) {
        "memory blocks taken from the device %ld (most at once %ld) holding %ld textures and buffers, pictures put on the screen by the graphics processor %lu (screen made again %lu times)%s",
        when, V.frames, V.draws, V.passes, V.pipelines, V.programs, V.shaders, V.shader_misses, V.flushes, V.waits, V.uploads, V.upload_bytes, V.clears, V.blits, V.desc_sets, V.buf_orphans, V.buf_stalls, g_bc_unpacked, g_unsupported,
        V.mem_blocks, V.mem_blocks_most, V.mem_pieces, W.shown, W.remade, V.validate ? ", checked by Khronos' validation layer" : "");
+  vlog("BUFFERS %s: storage made %lu times (to stay mapped %lu), BufferData %lu of the same size and %lu of another, BufferSubData %lu (%lu into a buffer in use), "
+       "mapped for writing %lu (unsynchronized %lu, to stay mapped %lu, whole content given up %lu, a range given up %lu; %lu into a buffer in use with no guard of the renderer's), "
+       "InvalidateBufferData %lu (%lu while mapped), InvalidateBufferSubData %lu, fences %lu, asked about %lu times (%lu not finished yet), "
+       "vertex data copied at the draw %lu times (%lu bytes), command buffers in flight now %d, largest storage made to stay mapped %lu bytes; "
+       "with the device taken as behind: %lu ranges (%lu bytes) read by draws were compared when their command buffer counted as finished, %lu had been CHANGED by the program before that%s",
+       when, BS.storage, BS.storage_persist, BS.data_same, BS.data_new, BS.sub, BS.sub_busy, BS.map_w, BS.map_unsync, BS.map_persist, BS.map_inv_buf, BS.map_inv_range, BS.map_busy_noguard,
+       BS.inval, BS.inval_mapped, BS.inval_sub, BS.fences, BS.sync_asked, BS.sync_notyet, BS.copied, BS.copied_bytes, V.nflight, BS.persist_most, BS.ck_ranges, BS.ck_bytes, BS.ck_changed, g_late ? "; RECOMP_VKR_LATE: the device is taken to be frames behind" : "");
   if (V.validate) vlog("VALIDATION REPORT %s: messages of the validation layer so far: %lu (the control at the start was %s)", when, g_validation_msgs, g_validation_control == 1 ? "reported" : "NOT reported");
 }
 static int fmt_ok(VkFormat f, VkFormatFeatureFlags need) { VkFormatProperties fp; vk.GetPhysicalDeviceFormatProperties(V.pd, f, &fp); return (fp.optimalTilingFeatures & need) == need; }
@@ -2588,6 +2727,8 @@ int vkr_init(void *lib, int width, int height) {
   CHECK(vk.CreateCommandPool(V.dev, &pci, 0, &V.pool));
   V.w = width; V.h = height;
   g_has_bc = V.feats.textureCompressionBC != 0 && !getenv("RECOMP_VKR_NO_BC");   /* RECOMP_VKR_NO_BC: for tests, as on a device without BC textures */
+  { const char *e_late = getenv("RECOMP_VKR_LATE"); g_late = e_late ? atoi(e_late) : 0; if (g_late < 0) g_late = 0; if (g_late > 8) g_late = 8;
+    if (g_late) vlog("RECOMP_VKR_LATE=%d: a command buffer counts as finished %d frames after it was handed over (as on a graphics processor that is behind)", g_late, g_late); }
   if (!fmt_ok(VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) g_d24s8 = VK_FORMAT_D32_SFLOAT_S8_UINT;
   if (!fmt_ok(VK_FORMAT_X8_D24_UNORM_PACK32, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) g_d24 = VK_FORMAT_D32_SFLOAT;
   {                                                        /* what the game is known to use (session 41, render-args.txt) and this device does not take: said once, at the start */

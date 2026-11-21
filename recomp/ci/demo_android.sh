@@ -351,8 +351,13 @@ if grep -q '^\[vkr\] ' "$W/recomp.full.log" 2>/dev/null; then
     echo "--- asked for and not done (each kind is logged once)"; grep -E '^\[vkr\] NOT DONE' "$W/recomp.full.log" | sort | uniq -c | sort -rn | head -80 | cut -c1-300
     echo "--- shaders the game sent that are not among those made ahead of time: $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
     grep -E '^\[vkr\] SHADER MISSING' "$W/recomp.full.log" | head -12 | cut -c1-200
-    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
+    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack|^\[vkr\] (BUFFERS|LATE)' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
     echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1300
+    echo "--- how the game writes its buffers (first three, last)"; grep -E '^\[vkr\] BUFFERS' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1500
+    echo "--- the device taken as behind (RECOMP_VKR_LATE): $(grep -cE '^\[vkr\] LATE' "$W/recomp.full.log") lines about memory the game changed while draws still had to read it"
+    grep -E '^\[vkr\] (RECOMP_VKR_LATE|LATE)' "$W/recomp.full.log" | head -44 | cut -c1-500
+    echo "--- the view while driving (the app's own lines): $(grep -c 'RECOMP_CAM' "$W/app-logcat.txt" 2> /dev/null)"
+    grep 'RECOMP_CAM' "$W/app-logcat.txt" 2> /dev/null | head -30 | cut -c1-260
     echo "--- Khronos' validation layer (RECOMP_VKR_VALIDATE=1): kinds of messages $(grep -cE '^\[vkr\] VALIDATION (error|warning)' "$W/recomp.full.log")"
     grep -E '^\[vkr\] (validation layer|RECOMP_VKR_VALIDATE)' "$W/recomp.full.log" | head -3 | cut -c1-300
     grep -E '^\[vkr\] VALIDATION (error|warning)' "$W/recomp.full.log" | head -60 | cut -c1-760

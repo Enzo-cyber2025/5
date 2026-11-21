@@ -19,6 +19,11 @@ grep -E "^\[vkr\] (renderer|REPORT|NOT DONE|SHADER|Vulkan|the screen|device|VALI
 # once more as on a device whose Vulkan cannot sample BC (S3TC) textures: the renderer unpacks them itself
 RECOMP_VKR_NO_BC=1 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-nobc.txt" 2>&1; rc2=$?
 grep -E "^WRONG|^RESULT" "$W/out-nobc.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, without BC textures:/' | cut -c1-300
+# once more with the device taken as 2 frames behind (RECOMP_VKR_LATE): a software device finishes every command buffer at
+# once, so what the renderer does while the device is busy never runs here otherwise. Every check above again, and check 13.
+RECOMP_VKR_LATE=2 "$W/test_vkr" "$LIB" "$W/t.vkpack" "$HERE/t.vert" "$HERE/t.frag" > "$W/out-late.txt" 2>&1; rc4=$?
+grep -E "^WRONG|^RESULT|^\[vkr\] (LATE|BUFFERS|RECOMP_VKR_LATE)" "$W/out-late.txt" | sed 's/^RESULT vkr test:/RESULT vkr test, device taken as 2 frames behind:/' | cut -c1-900
+[ $rc4 = 0 ] || [ $rc4 = 3 ] || echo "RESULT vkr test, device taken as 2 frames behind: status $rc4"
 # and once more under Khronos' checking layer, where the machine has it (VKR_VALIDATE=1): it reads every Vulkan call the renderer
 # makes and says where one breaks the rules, also rules that a software device does not mind and a phone's driver may
 if [ "${VKR_VALIDATE:-0}" = 1 ]; then
@@ -32,4 +37,5 @@ if [ "${VKR_VALIDATE:-0}" = 1 ]; then
   else echo "RESULT vkr validation: NOT RUN (no validation layer on this machine)"; grep -E 'RECOMP_VKR_VALIDATE' "$W/out-val.txt" | head -2; fi
 fi
 [ $rc != 0 ] && exit $rc
-exit $rc2
+[ $rc2 != 0 ] && exit $rc2
+exit $rc4
