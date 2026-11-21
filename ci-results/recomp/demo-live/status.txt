@@ -1,4 +1,4 @@
-ANDROID session second: 516 of 780; app running: yes; screenshots published: 24
+ANDROID session second: 536 of 780; app running: yes; screenshots published: 25
 commands taken so far: 98
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -37,8 +37,8 @@ RECOMP_SCREEN frames=2000 shown_by_gpu=0 screen_remade=0 memory_blocks=12 most=1
 --- OpenGL frames
 [gl] frame 2000: pictures read back to the main processor so far: 2001 (every one: the main processor copies them to the window)
 [gl] frame 2000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1900 (4.9 per second over the last 100; the program's clock runs at 0.41 of real time)
 [gl] frames presented: 2000 (5.0 per second over the last 100; the program's clock runs at 0.40 of real time)
+[gl] frames presented: 2100 (4.1 per second over the last 100; the program's clock runs at 0.38 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -50,11 +50,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2213_2
  0.0 binder:2213_2
  0.0 binder:2213_1
-64.0 Thread<03>
-68.0 Thread<02>
-68.0 Thread<01>
+80.0 Thread<03>
+80.0 Thread<02>
+80.0 Thread<01>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.02 3.15 1.64; memory in MB: total 15941, used 2466, free 2460, file cache 11433, available 13475
+--- the whole machine: processors 4, load 4.23 3.24 1.70; memory in MB: total 15941, used 2657, free 2268, file cache 11434, available 13284
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -64,33 +64,33 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:27.563 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:02:27.860 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:02:27.867 : Map base sectors successfully loaded.
-00:02:27.876 : Map loaded
-00:02:27.889 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:02:27.890 : Route data generation started.
-00:02:27.912 : Route data generation finished.
-00:02:27.912 : Economy reset - company mismatch
 00:02:27.916 : Road network navigation caching started.
 00:02:28.795 : Garage update started.
 00:02:28.798 : Garage update finished.
 00:02:28.802 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:02:54.171 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:02:54.248 : First job selected from: euroacres.erfurt to tradeaux.kassel
+00:02:54.269 : <WARNING> Another save is under way!
+00:02:54.317 : Sector force started.
+00:02:54.346 : Sector force finished.
+00:02:54.400 : [actor] Initialized at [2772.5;43.2;-1292.4]
+00:02:54.409 : Sector force started.
+00:02:54.590 : Sector force finished.
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0296 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (5.0 per second over the last 100; the program's clock runs at 0.40 of real time)
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 2000: pictures read back to the main processor so far: 2001 (every one: the main processor copies them to the window)
 [gl] frame 2000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [vkr] REPORT frame 2000: frames 2001, draws 60669, passes 14999, pipelines 5, programs linked 5, shaders 10 (missing 0), command buffers 4002 (waited for 2001), uploads 229 (34242670 bytes), clears 11801, copies between 
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0717 (1.0 is full scale), played through AAudio
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1089 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2100 (4.1 per second over the last 100; the program's clock runs at 0.38 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
