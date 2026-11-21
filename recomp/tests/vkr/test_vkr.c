@@ -375,6 +375,68 @@ int main(int argc, char **argv) {
     expect("13 drawing goes on", 48, 32, 128, 0, 128);
     expect_true("13 nothing more was counted", vkr_stat(7) == ch0 + 1, vkr_stat(7) - ch0, 0);
   }
+  /* 14: vertices brought in as the game's 2D screens do it: written into one buffer through an unsynchronized mapping, copied
+     into the buffer the draws read (glCopyBufferSubData), drawn; the same places of both buffers again for the next piece.
+     A device carries the copy out when it gets to it, not at the call: the copy must still take the bytes of the call, and
+     the draws must come in the program's order between the copies. With RECOMP_VKR_COPY_PLAIN=1 (the renderer as it was)
+     the two "kept" checks are expected to be WRONG: that run is the control that this check can tell the difference. */
+  {
+    void *(*map)(unsigned, intptr_t, intptr_t, unsigned) = GL(void *, glMapBufferRange, unsigned, intptr_t, intptr_t, unsigned);
+    uint8_t (*unmap)(unsigned) = GL(uint8_t, glUnmapBuffer, unsigned);
+    void (*copy)(unsigned, unsigned, intptr_t, intptr_t, intptr_t) = GL(void, glCopyBufferSubData, unsigned, unsigned, intptr_t, intptr_t, intptr_t);
+    void (*bvb)(unsigned, int, const unsigned *, const intptr_t *, const int *) = GL(void, glBindVertexBuffers, unsigned, int, const unsigned *, const intptr_t *, const int *);
+    Vtx left[4], right[4];
+    memcpy(left, quad, sizeof quad); memcpy(right, quad, sizeof quad);
+    for (int i = 0; i < 4; i++) right[i].pos[0] += 1.0f;                 /* the same quad over the right half */
+    unsigned cb[2]; GL(void, glGenBuffers, int, unsigned *)(2, cb);
+    bindbuf(0x8F36, cb[0]); GL(void, glBufferStorage, unsigned, intptr_t, const void *, unsigned)(0x8F36, sizeof quad, 0, 0x2 | 0x100);     /* written through mappings */
+    bindbuf(0x8F37, cb[1]); GL(void, glBufferStorage, unsigned, intptr_t, const void *, unsigned)(0x8F37, sizeof quad, left, 0x100);        /* read by the draws */
+    bvb(0, 1, &cb[1], offs, strides);
+    GL(void, glBindFramebuffer, unsigned, unsigned)(0x8D40, 0); GL(void, glViewport, int, int, int, int)(0, 0, W, H);
+    disable(0x0BE2); disable(0x0B71); disable(0x0B44); disable(0x0C11); disable(0x0B90);
+    float green[4] = {0, 1, 0, 1};
+    u4(l_mvp, 4, ident); u4(l_off, 1, zero4); u1(l_use, 1, &f0);
+    long n0 = vkr_stat(11), k0 = vkr_stat(12);
+#define STAGE(q) do { Vtx *m_ = map(0x8F36, 0, sizeof quad, 0x2 | 0x4 | 0x20); memcpy(m_, q, sizeof quad); unmap(0x8F36); } while (0)
+    /* a: the draw sees what the copy brought */
+    clearcolor(0, 0, 1, 1); clear(0x4000 | 0x100);
+    STAGE(right); copy(0x8F36, 0x8F37, 0, 0, sizeof quad);
+    u4(l_tint, 1, red); draw(4, 6, 0x1403, 0, 0);
+    vkr_present(px);
+    expect("14 the draw reads what the copy brought", 48, 32, 255, 0, 0); expect("14 and nothing of what was there before", 16, 32, 0, 0, 255);
+    /* b: the program writes its buffer again right after the copy, before anything was handed to the device */
+    clear(0x4000 | 0x100);
+    STAGE(right); copy(0x8F36, 0x8F37, 0, 0, sizeof quad);
+    draw(4, 6, 0x1403, 0, 0);
+    STAGE(left);
+    vkr_present(px);
+    expect("14 the copy kept the bytes of the call (expected WRONG with RECOMP_VKR_COPY_PLAIN)", 48, 32, 255, 0, 0); expect("14 the later bytes did not reach it", 16, 32, 0, 0, 255);
+    /* c: two pieces in one picture through the same places: copy, draw, copy, draw */
+    clear(0x4000 | 0x100);
+    STAGE(right); copy(0x8F36, 0x8F37, 0, 0, sizeof quad); u4(l_tint, 1, red); draw(4, 6, 0x1403, 0, 0);
+    STAGE(left); copy(0x8F36, 0x8F37, 0, 0, sizeof quad); u4(l_tint, 1, green); draw(4, 6, 0x1403, 0, 0);
+    vkr_present(px);
+    expect("14 first piece where it was drawn (expected WRONG with RECOMP_VKR_COPY_PLAIN)", 48, 32, 255, 0, 0); expect("14 second piece where it was drawn", 16, 32, 0, 255, 0);
+    /* d: many pictures of it, each piece moved a little, as an animation does */
+    int bad = 0;
+    for (int k = 0; k < 24; k++) {
+      Vtx a[4], b2[4]; memcpy(a, right, sizeof a); memcpy(b2, left, sizeof b2);
+      for (int i = 0; i < 4; i++) { a[i].pos[1] *= 0.5f + 0.02f * (float)k; b2[i].pos[1] *= 0.5f + 0.02f * (float)k; }
+      clear(0x4000 | 0x100);
+      STAGE(a); copy(0x8F36, 0x8F37, 0, 0, sizeof quad); u4(l_tint, 1, red); draw(4, 6, 0x1403, 0, 0);
+      STAGE(b2); copy(0x8F36, 0x8F37, 0, 0, sizeof quad); u4(l_tint, 1, green); draw(4, 6, 0x1403, 0, 0);
+      vkr_present(px);
+      const uint8_t *pr = &px[((H - 1 - 32) * W + 48) * 4], *pl = &px[((H - 1 - 32) * W + 16) * 4], *pt = &px[((H - 1 - 63) * W + 48) * 4];
+      if (!(pr[0] > 250 && pr[1] < 5) || !(pl[1] > 250 && pl[0] < 5) || !(pt[2] > 250 && pt[0] < 5)) bad++;   /* red right, green left, the top row still the background (k < 24: the quads end below it) */
+    }
+    expect_true("14 an animation of 24 pictures: every one right", bad == 0, bad, 24);
+#undef STAGE
+    expect_true("14 the copies were counted", vkr_stat(11) - n0 == 2 + 2 + 48, vkr_stat(11) - n0, 0);
+    if (vkr_stat(9) > 0) expect_true("14 with the device taken as behind: the sources written again too early were found", vkr_stat(13) >= 25, vkr_stat(13), 0);
+    if (!vkr_stat(14)) expect_true("14 every copy took its bytes at the call", vkr_stat(12) - k0 == vkr_stat(11) - n0, vkr_stat(12) - k0, vkr_stat(11) - n0);
+    bvb(0, 1, &buf[0], offs, strides);
+    u4(l_tint, 1, white);
+  }
   { unsigned lv = 0, dv = 0; int t = vkr_device_type(&lv, &dv); printf("device type %d (1, 2: a graphics processor; 4: the main processor), Vulkan library %u.%u, device %u.%u; validation messages: %ld; validation control: %ld (1 reported, 0 not reported, -1 no layer)\n", t, lv >> 22, lv >> 12 & 0x3FF, dv >> 22, dv >> 12 & 0x3FF, vkr_stat(3), vkr_stat(6)); }
 
   if (argc > 5) { FILE *f = fopen(argv[5], "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", W, H); for (int i = 0; i < W * H; i++) fwrite(&px[i * 4], 1, 3, f); fclose(f); } }

@@ -351,9 +351,13 @@ if grep -q '^\[vkr\] ' "$W/recomp.full.log" 2>/dev/null; then
     echo "--- asked for and not done (each kind is logged once)"; grep -E '^\[vkr\] NOT DONE' "$W/recomp.full.log" | sort | uniq -c | sort -rn | head -80 | cut -c1-300
     echo "--- shaders the game sent that are not among those made ahead of time: $(grep -c '^\[vkr\] SHADER MISSING' "$W/recomp.full.log")"
     grep -E '^\[vkr\] SHADER MISSING' "$W/recomp.full.log" | head -12 | cut -c1-200
-    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack|^\[vkr\] (BUFFERS|LATE)' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
+    echo "--- other messages (how often)"; grep -E '^\[vkr\] ' "$W/recomp.full.log" | grep -vE 'NOT DONE|SHADER MISSING|REPORT|renderer written|shader pack|^\[vkr\] (BUFFERS|LATE|COPIES|BUFUSE|COPYLATE)' | sort | uniq -c | sort -rn | head -40 | cut -c1-300
     echo "--- counters (first three, last)"; grep -E '^\[vkr\] REPORT' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1300
     echo "--- how the game writes its buffers (first three, last)"; grep -E '^\[vkr\] BUFFERS' "$W/recomp.full.log" | sed -n '1,3p;$p' | cut -c1-1500
+    echo "--- copies between buffers and texture uploads out of a buffer (first two, last)"; grep -E '^\[vkr\] COPIES' "$W/recomp.full.log" | sed -n '1,2p;$p' | cut -c1-900
+    echo "--- what each of the most used buffers is used for (last report)"; grep -E '^\[vkr\] BUFUSE' "$W/recomp.full.log" | tail -1 | cut -c1-2400
+    echo "--- sources of a copy the game changed before the device had copied: $(grep -cE '^\[vkr\] COPYLATE' "$W/recomp.full.log") lines"; grep -E '^\[vkr\] COPYLATE' "$W/recomp.full.log" | head -12 | cut -c1-500
+    echo "--- the app's keyboard (the app's own lines): $(grep -c 'RECOMP_KEYB' "$W/app-logcat.txt" 2> /dev/null)"; grep 'RECOMP_KEYB' "$W/app-logcat.txt" 2> /dev/null | sed 's/.*RECOMP_KEYB/RECOMP_KEYB/' | head -60 | tr '\n' ';' | cut -c1-3000; echo
     echo "--- the device taken as behind (RECOMP_VKR_LATE): $(grep -cE '^\[vkr\] LATE' "$W/recomp.full.log") lines about memory the game changed while draws still had to read it"
     grep -E '^\[vkr\] (RECOMP_VKR_LATE|LATE)' "$W/recomp.full.log" | head -44 | cut -c1-500
     echo "--- the view while driving (the app's own lines): $(grep -c 'RECOMP_CAM' "$W/app-logcat.txt" 2> /dev/null)"

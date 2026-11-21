@@ -103,14 +103,48 @@ static int text_w(const char *s, int scale) { return (int)strlen(s) * FONT_W * s
 
 /* ---------- on-screen controls (positions in frame pixels, computed for the frame size) ---------- */
 enum { M_MENU, M_DRIVE };
-enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_CHAR, B_SHIFT, B_SYSKEYB, B_GFX, B_CAM };
-typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the app's own keyboard */
-static Btn g_btn[80];
-static char g_keylab[48][2];
-static int g_nbtn, g_mode = M_MENU, g_hidden, g_keyb, g_shift;
+enum { B_KEY, B_MODE, B_KEYB, B_HIDE, B_PC, B_GFX, B_CAM, B_INFO };
+/* ---- the app's own keyboard (ABC): every key of a PC keyboard, on two pages ----
+ * Page 1: Esc, F1-F12, Del; the digit row; Tab and the letters; Caps, Enter; Shift, the punctuation, the arrows, Home, End;
+ * Ctrl, Alt, Space. Page 2 (key 123): Ins, Home, PgUp, Del, End, PgDn, PrtSc, ScrLk, Pause and the number pad.
+ * Shift lasts for one key; Caps, Ctrl and Alt stay until touched again. Widths in eighths of a key; a row is 120 eighths. */
+enum { K_CHAR, K_KEY, K_SHIFT, K_CAPS, K_CTRL, K_ALT, K_PAGE, K_SYS, K_GAP };
+typedef struct { const char *lab, *lab2; unsigned char kind, vk; char ch, ch2; unsigned char w8; } KeyDef;   /* lab2, ch2: with Shift (letters: also with Caps) */
+#define KC(l, l2, vk, c, c2) {l, l2, K_CHAR, vk, c, c2, 8}
+#define KL(c) {(const char[]){c, 0}, (const char[]){(char)(c - 32), 0}, K_CHAR, (unsigned char)(c - 32), c, (char)(c - 32), 8}
+#define KK(l, vk, w) {l, 0, K_KEY, vk, 0, 0, w}
+#define KGAP(w) {0, 0, K_GAP, 0, 0, 0, w}
+#define KEND {0, 0, K_GAP, 0, 0, 0, 0}
+static const KeyDef k_fn[] = {KK("Esc", 0x1B, 8), KK("F1", 0x70, 8), KK("F2", 0x71, 8), KK("F3", 0x72, 8), KK("F4", 0x73, 8), KK("F5", 0x74, 8), KK("F6", 0x75, 8), KK("F7", 0x76, 8),
+  KK("F8", 0x77, 8), KK("F9", 0x78, 8), KK("F10", 0x79, 8), KK("F11", 0x7A, 8), KK("F12", 0x7B, 8), KK("Del", 0x2E, 8), {"123", 0, K_PAGE, 0, 0, 0, 8}, KEND};
+static const KeyDef k_r1[] = {KC("`", "~", 0xC0, '`', '~'), KC("1", "!", '1', '1', '!'), KC("2", "@", '2', '2', '@'), KC("3", "#", '3', '3', '#'), KC("4", "$", '4', '4', '$'), KC("5", "%", '5', '5', '%'),
+  KC("6", "^", '6', '6', '^'), KC("7", "&", '7', '7', '&'), KC("8", "*", '8', '8', '*'), KC("9", "(", '9', '9', '('), KC("0", ")", '0', '0', ')'), KC("-", "_", 0xBD, '-', '_'), KC("=", "+", 0xBB, '=', '+'),
+  {"Bksp", 0, K_CHAR, 0x08, 8, 0, 16}, KEND};
+static const KeyDef k_r2[] = {KK("Tab", 0x09, 12), KL('q'), KL('w'), KL('e'), KL('r'), KL('t'), KL('y'), KL('u'), KL('i'), KL('o'), KL('p'), KC("[", "{", 0xDB, '[', '{'), KC("]", "}", 0xDD, ']', '}'),
+  {"\\", "|", K_CHAR, 0xDC, '\\', '|', 12}, KEND};
+static const KeyDef k_r3[] = {{"Caps", 0, K_CAPS, 0x14, 0, 0, 14}, KL('a'), KL('s'), KL('d'), KL('f'), KL('g'), KL('h'), KL('j'), KL('k'), KL('l'), KC(";", ":", 0xBA, ';', ':'), KC("'", "\"", 0xDE, '\'', '"'),
+  KK("Enter", 0x0D, 18), KEND};
+static const KeyDef k_r4[] = {{"Shift", 0, K_SHIFT, 0x10, 0, 0, 12}, KL('z'), KL('x'), KL('c'), KL('v'), KL('b'), KL('n'), KL('m'), KC(",", "<", 0xBC, ',', '<'), KC(".", ">", 0xBE, '.', '>'), KC("/", "?", 0xBF, '/', '?'),
+  KK("^", 0x26, 8), KK("Home", 0x24, 10), KK("End", 0x23, 10), KEND};
+static const KeyDef k_r5[] = {{"Ctrl", 0, K_CTRL, 0x11, 0, 0, 12}, {"Alt", 0, K_ALT, 0x12, 0, 0, 12}, {"Space", 0, K_CHAR, 0x20, ' ', 0, 58}, KK("<-", 0x25, 8), KK("v", 0x28, 8), KK("->", 0x27, 8),
+  {"sist", 0, K_SYS, 0, 0, 0, 14}, KEND};
+#define KN(l, vk, c, w) {l, 0, K_CHAR, vk, c, 0, w}
+static const KeyDef k_p1[] = {KK("Ins", 0x2D, 12), KK("Home", 0x24, 12), KK("PgUp", 0x21, 12), KGAP(8), KK("NumLk", 0x90, 12), KN("/", 0x6F, '/', 12), KN("*", 0x6A, '*', 12), KN("-", 0x6D, '-', 12), KGAP(8),
+  KK("PrtSc", 0x2C, 12), KEND};
+static const KeyDef k_p2[] = {KK("Del", 0x2E, 12), KK("End", 0x23, 12), KK("PgDn", 0x22, 12), KGAP(8), KN("7", 0x67, '7', 12), KN("8", 0x68, '8', 12), KN("9", 0x69, '9', 12), KN("+", 0x6B, '+', 12), KGAP(8),
+  KK("ScrLk", 0x91, 12), KEND};
+static const KeyDef k_p3[] = {KN("<", 0xBC, '<', 12), KN(">", 0xBE, '>', 12), KGAP(20), KN("4", 0x64, '4', 12), KN("5", 0x65, '5', 12), KN("6", 0x66, '6', 12), KGAP(20), KK("Pause", 0x13, 12), KEND};
+static const KeyDef k_p4[] = {KGAP(44), KN("1", 0x61, '1', 12), KN("2", 0x62, '2', 12), KN("3", 0x63, '3', 12), KK("Enter", 0x0D, 12), KEND};
+static const KeyDef k_p5[] = {KGAP(44), KN("0", 0x60, '0', 24), KN(".", 0x6E, '.', 12), KEND};
+static const KeyDef *const g_kb_rows[2][6] = {{k_fn, k_r1, k_r2, k_r3, k_r4, k_r5}, {k_fn, k_p1, k_p2, k_p3, k_p4, k_p5}};
+typedef struct { const char *label; int kind, vk, modes, x, y, w, h, held; const KeyDef *kd; } Btn;   /* modes: bit 0 menu, bit 1 drive, bit 2 the keyboard's page 1, bit 3 its page 2 */
+static Btn g_btn[220];
+static int g_nbtn, g_mode = M_MENU, g_hidden, g_keyb, g_shift, g_caps, g_ctrl, g_alt, g_kpage, g_kb_top, g_info;
+static char g_info_text[4200];                /* the INFO panel: what the app and the renderer know about this device, for a screenshot */
+static void info_fill(void);
 static void add_btn(const char *label, int kind, int vk, int modes, int x, int y, int w, int h) {
   Btn *b = &g_btn[g_nbtn++];
-  b->label = label; b->kind = kind; b->vk = vk; b->modes = modes; b->x = x; b->y = y; b->w = w; b->h = h; b->held = 0;
+  b->label = label; b->kind = kind; b->vk = vk; b->modes = modes; b->x = x; b->y = y; b->w = w; b->h = h; b->held = 0; b->kd = 0;
 }
 static void layout(void) {
   int W = g_fw, H = g_fh, s = 72, g = 8;
@@ -119,9 +153,10 @@ static void layout(void) {
   add_btn("MODO", B_MODE, 0, 3, g, g, 96, 52);
   add_btn("Esc", B_KEY, 0x1B, 3, g + 104, g, 72, 52);
   add_btn("Enter", B_KEY, 0x0D, 3, g + 184, g, 96, 52);
-  add_btn("ABC", B_KEYB, 0, 1, g + 288, g, 72, 52);
+  add_btn("ABC", B_KEYB, 0, 3, g + 288, g, 72, 52);                     /* the keyboard, in both modes (F keys while driving) */
   add_btn("GFX", B_GFX, 0, 1, g + 368, g, 72, 52);                      /* which way the picture is drawn at the next start */
-  add_btn("CAM", B_CAM, 0, 2, g + 288, g, 72, 52);                      /* how far the view turns for a finger's way (driving) */
+  add_btn("CAM", B_CAM, 0, 2, g + 368, g, 72, 52);                      /* how far the view turns for a finger's way (driving) */
+  add_btn("INFO", B_INFO, 0, 1, g + 448, g, 92, 52);                    /* what the renderer found on this device, to photograph */
   add_btn("X", B_HIDE, 0, 3, W - g - 52, g, 52, 52);
   /* driving */
   add_btn("<", B_KEY, 0x41, 2, g, H - 150 - g, 150, 150);
@@ -139,23 +174,25 @@ static void layout(void) {
   add_btn("M", B_KEY, 0x4D, 2, x, y, s, s); x -= s + g;                 /* map */
   add_btn("F", B_KEY, 0x46, 2, x, y, s, s);                             /* hazard lights */
   /* the app's own keyboard (ABC): works whatever keyboard app the device has */
-  static const char *const rows[4] = {"1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
-  int kw = (W - 11 * g) / 10, kh = H >= 700 ? 56 : 44, nl = 0;
-  int ky = H - 5 * (kh + g);
-  for (int r = 0; r < 4; r++, ky += kh + g) {
-    int n = (int)strlen(rows[r]), kx = (W - n * (kw + g) + g) / 2;
-    for (int i = 0; i < n; i++, kx += kw + g) { g_keylab[nl][0] = rows[r][i]; g_keylab[nl][1] = 0; add_btn(g_keylab[nl], B_CHAR, rows[r][i], 4, kx, ky, kw, kh); nl++; }
-  }
-  add_btn("Aa", B_SHIFT, 0, 4, g, ky, kw, kh);
-  add_btn("sistema", B_SYSKEYB, 0, 4, 2 * g + kw, ky, kw, kh);
-  add_btn(" ", B_CHAR, 0x20, 4, 3 * g + 2 * kw, ky, W - 6 * g - 5 * kw, kh);
-  add_btn(".", B_CHAR, 0xBE, 4, W - 3 * (kw + g), ky, kw, kh);
-  add_btn("-", B_CHAR, 0xBD, 4, W - 2 * (kw + g), ky, kw, kh);
-  add_btn("<-", B_CHAR, 0x08, 4, W - (kw + g), ky, kw, kh);
+  int kg = 6, kh = H >= 700 ? 52 : 42, span = W - 2 * kg;
+  g_kb_top = H - 6 * (kh + kg);
+  for (int page = 0; page < 2; page++)
+    for (int r = page ? 1 : 0; r < 6; r++) {              /* the top row (Esc, F1-F12) is the same on both pages */
+      int at = 0;
+      for (const KeyDef *k = g_kb_rows[page][r]; k->w8; k++) {
+        int x0 = kg + at * span / 120, x1 = kg + (at + k->w8) * span / 120;
+        at += k->w8;
+        if (k->kind == K_GAP || g_nbtn >= (int)(sizeof g_btn / sizeof g_btn[0])) continue;
+        add_btn(k->lab, B_PC, k->vk, r == 0 ? 12 : 4 << page, x0, g_kb_top + r * (kh + kg), x1 - x0 - kg, kh);
+        g_btn[g_nbtn - 1].kd = k;
+      }
+    }
 }
 static int btn_visible(const Btn *b) {
   if (g_hidden) return b->kind == B_HIDE;
-  if (b->modes & 4) return g_keyb && g_mode == M_MENU;
+  if (g_info && b->y >= 64) return 0;                      /* the INFO panel covers everything under the top row */
+  if (b->modes & 12) return g_keyb && ((b->modes >> (2 + g_kpage)) & 1);
+  if (g_keyb && b->y + b->h > g_kb_top) return 0;          /* the keyboard covers these */
   return (b->modes >> g_mode) & 1;
 }
 static void draw_controls(Canvas *cv) {
@@ -163,13 +200,25 @@ static void draw_controls(Canvas *cv) {
     Btn *b = &g_btn[i];
     if (!btn_visible(b)) continue;
     const char *label = b->kind == B_MODE ? (g_mode == M_MENU ? "MENU" : "DIRIGIR") : b->kind == B_HIDE && g_hidden ? "+" : b->label;
-    char low[2];
-    if (b->kind == B_CHAR && !g_shift && label[0] >= 'A' && label[0] <= 'Z' && !label[1]) { low[0] = (char)(label[0] + 32); low[1] = 0; label = low; }
-    fill(cv, b->x, b->y, b->w, b->h, b->held ? 0xFFB000 : 0x101820, b->held ? 150 : 95);
+    int on = b->held > 0;
+    if (b->kind == B_PC) {
+      const KeyDef *k = b->kd;
+      int letter = k->kind == K_CHAR && k->ch >= 'a' && k->ch <= 'z';
+      if (k->kind == K_CHAR && k->lab2 && (letter ? (g_shift != g_caps) : g_shift)) label = k->lab2;
+      if (k->kind == K_PAGE) label = g_kpage ? "ABC" : "123";
+      on = on || (k->kind == K_SHIFT && g_shift) || (k->kind == K_CAPS && g_caps) || (k->kind == K_CTRL && g_ctrl) || (k->kind == K_ALT && g_alt);
+    }
+    if ((b->kind == B_INFO && g_info) || (b->kind == B_KEYB && g_keyb)) on = 1;
+    fill(cv, b->x, b->y, b->w, b->h, on ? 0xFFB000 : 0x101820, on ? 170 : b->kind == B_PC ? 150 : 95);
     fill(cv, b->x, b->y, b->w, 2, 0xFFFFFF, 120); fill(cv, b->x, b->y + b->h - 2, b->w, 2, 0xFFFFFF, 120);
     fill(cv, b->x, b->y, 2, b->h, 0xFFFFFF, 120); fill(cv, b->x + b->w - 2, b->y, 2, b->h, 0xFFFFFF, 120);
     int sc = b->w >= 150 && strlen(label) <= 1 ? 4 : strlen(label) > 5 ? 1 : 2;
+    if (b->kind == B_PC) sc = text_w(label, 2) <= b->w - 6 ? 2 : 1;
     text(cv, b->x + (b->w - text_w(label, sc)) / 2, b->y + (b->h - FONT_H * sc) / 2, label, sc, 0xFFFFFF);
+  }
+  if (g_info && !g_hidden) {                               /* small letters on a dark panel: lines of at most 124 characters */
+    fill(cv, 0, 64, g_fw, g_fh - 64, 0x000000, 225);
+    text(cv, 12, 72, g_info_text, 1, 0xFFFFFF);
   }
 }
 
@@ -206,7 +255,8 @@ static unsigned long controls_signature(void) {
   unsigned long h = 1469598103934665603ul;
 #define MIX(v) h = (h ^ (unsigned long)(v)) * 1099511628211ul
   for (int i = 0; i < g_nbtn; i++) { Btn *b = &g_btn[i]; MIX(btn_visible(b) ? 2 + (b->held ? 1 : 0) : 0); }
-  MIX(g_mode); MIX(g_hidden); MIX(g_shift); MIX(g_keyb);
+  MIX(g_mode); MIX(g_hidden); MIX(g_shift); MIX(g_keyb); MIX(g_caps); MIX(g_ctrl); MIX(g_alt); MIX(g_kpage); MIX(g_info);
+  if (g_info) for (const char *c = g_info_text; *c; c++) MIX(*c);
   if (g_banner[0] && g_presented < g_banner_until) for (const char *c = g_banner; *c; c++) MIX(*c);
 #undef MIX
   return h | 1;
@@ -359,6 +409,7 @@ static void present(const unsigned char *rgba, int w, int h) {
   if (g_presented == 1 || g_presented % 500 == 0) LOGI("RECOMP_FRAMES %lu", g_presented);
   if (rt_gl_is_vkr()) {
     if (g_presented == 30) vkr_start_mark(1);
+    if (g_info && g_presented % 120 == 0) info_fill();
     if (g_presented == 1 || g_presented % 500 == 0)
       LOGI("RECOMP_SCREEN frames=%lu shown_by_gpu=%ld screen_remade=%ld memory_blocks=%ld most=%ld pieces=%ld", g_presented, vkr_stat(4), vkr_stat(5), vkr_stat(0), vkr_stat(1), vkr_stat(2));
     if (show_direct(w, h)) return;
@@ -843,22 +894,66 @@ static int hit(int x, int y) {
   }
   return -1;
 }
+static void kb_mods_off(void) {                /* the keyboard goes away: nothing stays held behind it */
+  if (g_shift) { x_host_key(0x10, 0); g_shift = 0; }
+  if (g_ctrl) { x_host_key(0x11, 0); g_ctrl = 0; }
+  if (g_alt) { x_host_key(0x12, 0); g_alt = 0; }
+}
+int vkr_info(char *out, int cap);              /* runtime/vkr.c: what the renderer knows about the device and how the game uses it */
+/* The INFO panel: one screen of text for a photograph. Lines are cut at 124 characters (the panel's width in small letters). */
+static void info_fill(void) {
+  static char raw[3600];
+  char dev[200] = ""; unsigned vendor = 0, vl = 0, vd = 0, vmin = 0;
+  int kind = rt_gl_device(dev, sizeof dev, &vendor);
+  rt_gl_vulkan(&vl, &vd, &vmin);
+  int n = snprintf(raw, sizeof raw, "ETS 2 Demo R - INFO (toque na tela para fechar; tire uma foto desta tela)\n"
+                   "Desenho: %s   aparelho: %s (tipo %d, fabricante 0x%04X)   Vulkan %u.%u.%u\n"
+                   "Imagem do jogo %dx%d, janela %dx%d, quadros mostrados %lu, camera %.1fx\n",
+                   rt_gl_is_vkr() ? "Vulkan nativo" : rt_gl_is_es() ? "OpenGL ES" : "Vulkan pelo Mesa", dev, kind, vendor, vd >> 22, vd >> 12 & 0x3FF, vd & 0xFFF,
+                   g_fw, g_fh, g_ww, g_wh, g_presented, (double)g_cam_x10[cam_level()] / 10.0);
+  if (n < 0) n = 0;
+  if (n < (int)sizeof raw - 1 && rt_gl_is_vkr()) vkr_info(raw + n, (int)sizeof raw - n);
+  size_t o = 0; int col = 0;
+  for (const char *c = raw; *c && o < sizeof g_info_text - 2; c++) {
+    if (*c == '\n') { g_info_text[o++] = '\n'; col = 0; continue; }
+    if (col == 124) { g_info_text[o++] = '\n'; col = 0; }
+    g_info_text[o++] = *c; col++;
+  }
+  g_info_text[o] = 0;
+}
 static void btn_press(int i) {
   Btn *b = &g_btn[i];
   switch (b->kind) {
     case B_KEY: if (!b->held++) x_host_key((unsigned)b->vk, 1); break;
-    case B_MODE: g_mode = g_mode == M_MENU ? M_DRIVE : M_MENU; break;
-    case B_KEYB: g_keyb = !g_keyb; break;
-    case B_SYSKEYB: show_keyboard(g_act); break;
-    case B_SHIFT: g_shift = !g_shift; break;
-    case B_CHAR:
-      if (!b->held++) {
-        unsigned vk = (unsigned)b->vk, ch = vk == 0xBE ? '.' : vk == 0xBD ? '-' : vk;
-        if (ch >= 'A' && ch <= 'Z' && !g_shift) ch += 32;
-        x_host_key(vk, 1); x_host_char(ch);
-        if (g_shift && ch >= 'A' && ch <= 'Z') g_shift = 0;        /* one capital, then small letters again */
+    case B_MODE: g_mode = g_mode == M_MENU ? M_DRIVE : M_MENU; g_info = 0; break;
+    case B_KEYB: g_keyb = !g_keyb; if (!g_keyb) kb_mods_off(); break;
+    case B_INFO: g_info = !g_info; if (g_info) info_fill(); break;
+    case B_PC: {
+      const KeyDef *k = b->kd;
+      switch (k->kind) {
+        case K_SHIFT: g_shift = !g_shift; x_host_key(0x10, g_shift); break;       /* held for the game until the next key (or touched again) */
+        case K_CTRL: g_ctrl = !g_ctrl; x_host_key(0x11, g_ctrl); break;           /* held until touched again */
+        case K_ALT: g_alt = !g_alt; x_host_key(0x12, g_alt); break;
+        case K_CAPS: if (!b->held++) { g_caps = !g_caps; x_host_key(0x14, 1); } break;
+        case K_PAGE: g_kpage = !g_kpage; break;
+        case K_SYS: show_keyboard(g_act); break;
+        case K_KEY: if (!b->held++) x_host_key(k->vk, 1); break;
+        case K_CHAR:
+          if (!b->held++) {
+            int letter = k->ch >= 'a' && k->ch <= 'z';
+            int up = letter ? (g_shift != g_caps) : g_shift;
+            unsigned ch = (unsigned char)(up && k->ch2 ? k->ch2 : k->ch);
+            x_host_key(k->vk, 1);
+            if (g_ctrl && !g_alt) { if (letter) x_host_char(ch & 31); }           /* Ctrl+letter types its control character, as on Windows */
+            else if (!g_alt && ch) x_host_char(ch);
+            LOGI("RECOMP_KEYB key=0x%02X char=%u shift=%d caps=%d ctrl=%d alt=%d", k->vk, ch, g_shift, g_caps, g_ctrl, g_alt);
+          }
+          break;
       }
+      if (k->kind == K_KEY || k->kind == K_SHIFT || k->kind == K_CTRL || k->kind == K_ALT || k->kind == K_CAPS)
+        LOGI("RECOMP_KEYB key=0x%02X shift=%d caps=%d ctrl=%d alt=%d", k->vk, g_shift, g_caps, g_ctrl, g_alt);
       break;
+    }
     case B_HIDE: g_hidden = !g_hidden; break;
     case B_CAM: cam_next(); break;
     case B_GFX: {
@@ -874,7 +969,14 @@ static void btn_press(int i) {
 }
 static void btn_release(int i) {
   Btn *b = &g_btn[i];
-  if ((b->kind == B_KEY || b->kind == B_CHAR) && b->held > 0 && !--b->held) x_host_key((unsigned)b->vk, 0);
+  if (b->kind == B_KEY && b->held > 0 && !--b->held) x_host_key((unsigned)b->vk, 0);
+  if (b->kind == B_PC) {
+    const KeyDef *k = b->kd;
+    if ((k->kind == K_KEY || k->kind == K_CHAR || k->kind == K_CAPS) && b->held > 0 && !--b->held) {
+      x_host_key(k->vk, 0);
+      if (k->kind != K_CAPS && g_shift) { x_host_key(0x10, 0); g_shift = 0; }   /* Shift lasts for one key */
+    }
+  }
 }
 static void finger_down(int id, int x, int y) {
   int slot = -1;
@@ -884,6 +986,8 @@ static void finger_down(int id, int x, int y) {
   int b = hit(x, y);
   g_ptr[slot].btn = b;
   if (b >= 0) { btn_press(b); return; }
+  if (g_info) { g_info = 0; g_ptr[slot].btn = -2; return; }            /* a touch on the INFO panel closes it and is nothing else */
+  if (g_keyb && y >= g_kb_top) { g_ptr[slot].btn = -2; return; }       /* between two keys of the keyboard: nothing (not a click for the game underneath) */
   if (g_mode == M_DRIVE) { g_ptr[slot].btn = -3; g_look_px = g_look_py = g_look_sx = g_look_sy = 0; return; }   /* driving: every finger beside the buttons turns the view, also while others hold buttons */
   if (g_pointer_finger >= 0) { g_ptr[slot].btn = -2; return; }          /* a second free finger does nothing */
   g_pointer_finger = id;

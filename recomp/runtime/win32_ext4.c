@@ -225,7 +225,20 @@ static const struct { unsigned char vk, scan, ext; } g_scan[] = {
   {0x70, 0x3B, 0}, {0x71, 0x3C, 0}, {0x72, 0x3D, 0}, {0x73, 0x3E, 0}, {0x74, 0x3F, 0}, {0x75, 0x40, 0}, {0x76, 0x41, 0}, {0x77, 0x42, 0}, {0x78, 0x43, 0}, {0x79, 0x44, 0}, {0x7A, 0x57, 0}, {0x7B, 0x58, 0},
   {0x26, 0x48, 1}, {0x25, 0x4B, 1}, {0x27, 0x4D, 1}, {0x28, 0x50, 1}, {0x21, 0x49, 1}, {0x22, 0x51, 1}, {0x24, 0x47, 1}, {0x23, 0x4F, 1}, {0x2D, 0x52, 1}, {0x2E, 0x53, 1},
   {0xBD, 0x0C, 0}, {0xBB, 0x0D, 0}, {0xDB, 0x1A, 0}, {0xDD, 0x1B, 0}, {0xBA, 0x27, 0}, {0xDE, 0x28, 0}, {0xC0, 0x29, 0}, {0xDC, 0x2B, 0}, {0xBC, 0x33, 0}, {0xBE, 0x34, 0}, {0xBF, 0x35, 0},
+  /* the rest of a PC keyboard (the app's on-screen keyboard has every key): Alt left and right, the Windows and menu keys, Print Screen,
+     Scroll Lock, Pause, Num Lock and the number pad */
+  {0xA4, 0x38, 0}, {0xA5, 0x38, 1}, {0x5B, 0x5B, 1}, {0x5C, 0x5C, 1}, {0x5D, 0x5D, 1}, {0x2C, 0x37, 1}, {0x91, 0x46, 0}, {0x13, 0x45, 1}, {0x90, 0x45, 0},
+  {0x6A, 0x37, 0}, {0x6D, 0x4A, 0}, {0x6B, 0x4E, 0}, {0x6F, 0x35, 1}, {0x6E, 0x53, 0},
+  {0x67, 0x47, 0}, {0x68, 0x48, 0}, {0x69, 0x49, 0}, {0x64, 0x4B, 0}, {0x65, 0x4C, 0}, {0x66, 0x4D, 0}, {0x61, 0x4F, 0}, {0x62, 0x50, 0}, {0x63, 0x51, 0}, {0x60, 0x52, 0},
 };
+static uint32_t vk_char(uint32_t vk) {                 /* the character a key types without Shift (MapVirtualKey, type 2); 0: none */
+  static const struct { unsigned char vk; char ch; } t[] = {{0xBA, ';'}, {0xBB, '='}, {0xBC, ','}, {0xBD, '-'}, {0xBE, '.'}, {0xBF, '/'}, {0xC0, '`'}, {0xDB, '['}, {0xDC, '\\'}, {0xDD, ']'}, {0xDE, '\''},
+                                                    {0x6A, '*'}, {0x6B, '+'}, {0x6D, '-'}, {0x6E, '.'}, {0x6F, '/'}};
+  if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9') || vk == ' ') return vk;
+  if (vk >= 0x60 && vk <= 0x69) return '0' + (vk - 0x60);
+  for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) if (t[i].vk == vk) return (uint32_t)(unsigned char)t[i].ch;
+  return 0;
+}
 static uint32_t key_lparam(unsigned vk, int up) {
   uint32_t lp = 1;
   for (unsigned i = 0; i < sizeof g_scan / sizeof g_scan[0]; i++)
@@ -236,9 +249,9 @@ API(USER32, MapVirtualKeyW) {
   uint32_t code = (uint32_t)A0, type = (uint32_t)A1;
   for (unsigned i = 0; i < sizeof g_scan / sizeof g_scan[0]; i++) {
     if ((type == 0 || type == 4) && g_scan[i].vk == code) RET(g_scan[i].scan);
-    if ((type == 1 || type == 3) && g_scan[i].scan == (code & 0xFF) && g_scan[i].vk < 0xA0 && !g_scan[i].ext) RET(g_scan[i].vk);
+    if ((type == 1 || type == 3) && g_scan[i].scan == (code & 0xFF) && g_scan[i].vk < 0xA0 && !g_scan[i].ext && !(g_scan[i].vk >= 0x60 && g_scan[i].vk <= 0x69) && g_scan[i].vk != 0x6E) RET(g_scan[i].vk);
   }
-  if (type == 2) RET((code >= 'A' && code <= 'Z') || (code >= '0' && code <= '9') || code == ' ' ? code : 0);
+  if (type == 2) RET(vk_char(code));
   RET(0);
 }
 unsigned x_vk_to_dik(unsigned vk) {                     /* DirectInput key code: scan code, bit 7 set for extended keys */
@@ -248,9 +261,10 @@ unsigned x_vk_to_dik(unsigned vk) {                     /* DirectInput key code:
 }
 void x_di_key(unsigned vk, int down);                  /* part 5: DirectInput keyboard */
 static void input_key(uint64_t h, Wnd *w, unsigned vk, int down, int up) {
-  if (down) { g_keys[vk & 255] = 1; x_di_key(vk, 1); post(h, w->tid, 0x100, vk, key_lparam(vk, 0)); }
+  unsigned side = vk >= 0x10 && vk <= 0x12 ? 0xA0 + (vk - 0x10) * 2 : 0;   /* Shift, Ctrl, Alt: Windows also shows the left key of the pair as held */
+  if (down) { g_keys[vk & 255] = 1; if (side) g_keys[side] = 1; x_di_key(vk, 1); post(h, w->tid, 0x100, vk, key_lparam(vk, 0)); }
   if (down && up) usleep(350000);
-  if (up) { g_keys[vk & 255] = 0; x_di_key(vk, 0); post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
+  if (up) { g_keys[vk & 255] = 0; if (side) g_keys[side] = 0; x_di_key(vk, 0); post(h, w->tid, 0x101, vk, key_lparam(vk, 1)); }
 }
 API(USER32, keybd_event) {                             /* a program presses a key itself */
   unsigned vk = (unsigned)A0 & 255; int up = ((uint32_t)A2 & 2) != 0;

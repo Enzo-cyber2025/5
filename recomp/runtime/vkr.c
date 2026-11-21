@@ -46,6 +46,7 @@ int vkr_device_type(unsigned *loader_version, unsigned *device_version);
  * 4 pictures put on the screen by the graphics processor, 5 times the screen's pictures had to be made again,
  * 6 the validation layer's control (1 the layer reported the call that breaks a rule on purpose, 0 it did not, -1 no layer in use) */
 long vkr_stat(int which);
+int vkr_info(char *out, int cap);
 
 #if !defined(__has_include) || __has_include(<vulkan/vulkan.h>)
 #define VK_NO_PROTOTYPES
@@ -67,6 +68,7 @@ int vkr_show(const uint8_t *o, int c, uint8_t *r) { (void)o; (void)c; (void)r; r
 int vkr_direct(void) { return 0; }
 int vkr_device_type(unsigned *l, unsigned *d) { (void)l; (void)d; return -1; }
 long vkr_stat(int w) { (void)w; return 0; }
+int vkr_info(char *out, int cap) { if (cap > 0) out[0] = 0; return 0; }
 #else
 #include "vkr_spv.h"
 #include "vkr_show_spv.h"
@@ -80,6 +82,7 @@ static void vlog(const char *fmt, ...) {
 /* something the game asked for that this renderer does not do: said once per kind, counted always */
 static unsigned long g_unsupported;
 static unsigned long g_validation_msgs;
+static int g_sync_validation;                 /* RECOMP_VKR_VALIDATE=2: the layer also checks that what one command writes is made visible to the next that reads it */
 static int g_validation_quiet, g_validation_control = -1;   /* the control at the start: one call that breaks a rule on purpose; 1 the layer reported it, 0 it did not */
 /* what Khronos' checking layer says (RECOMP_VKR_VALIDATE=1): each kind of message once, all of them counted */
 static VKAPI_ATTR VkBool32 VKAPI_CALL validation_said(VkDebugUtilsMessageSeverityFlagBitsEXT sev, VkDebugUtilsMessageTypeFlagsEXT type, const VkDebugUtilsMessengerCallbackDataEXT *d, void *user) {
@@ -87,19 +90,31 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL validation_said(VkDebugUtilsMessageSeverit
   (void)type; (void)user;
   g_validation_msgs++;
   if (g_validation_quiet) return VK_FALSE;                 /* the control: counted, not printed */
-  for (int i = 0; i < n; i++) if (seen[i] == d->messageIdNumber) return VK_FALSE;
-  if (n < 128) seen[n++] = d->messageIdNumber;
-  fprintf(stderr, "[vkr] VALIDATION %s: %.700s\n", (sev & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) ? "error" : "warning", d->pMessage ? d->pMessage : "(no text)");
+  int32_t key = d->messageIdNumber;
+  const char *msg = d->pMessage ? d->pMessage : "(no text)", *show = msg;
+  const char *use = strstr(msg, "usage: ");                /* a synchronization message: its kind is which command read or wrote after which (not the handles) */
+  if (use) {
+    uint32_t h = (uint32_t)key;
+    for (const char *c = use; *c && c < use + 160 && strncmp(c, "_barriers", 9) && strncmp(c, "command", 7); c++) h = (h ^ (uint8_t)*c) * 16777619u;
+    const char *fn = strstr(msg, "vkCmd");
+    for (const char *c = fn; c && *c && *c != '(' && c < fn + 48; c++) h = (h ^ (uint8_t)*c) * 16777619u;
+    key = (int32_t)h;
+    if (fn && fn < use) show = fn; else if (use - msg > 260) show = use - 260;
+  }
+  for (int i = 0; i < n; i++) if (seen[i] == key) return VK_FALSE;
+  if (n < 128) seen[n++] = key;
+  fprintf(stderr, "[vkr] VALIDATION %s: %.700s\n", (sev & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) ? "error" : "warning", show);
   return VK_FALSE;
 }
 static void once(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static char g_once_seen[256][96]; static int g_once_n;
 static void once(const char *fmt, ...) {
-  static char seen[256][96]; static int n;
+  char (*seen)[96] = g_once_seen; int n = g_once_n;
   char line[240];
   va_list ap; va_start(ap, fmt); vsnprintf(line, sizeof line, fmt, ap); va_end(ap);
   g_unsupported++;
   for (int i = 0; i < n; i++) if (!strncmp(seen[i], line, 95)) return;
-  if (n < 256) snprintf(seen[n++], 96, "%s", line);
+  if (n < 256) { snprintf(seen[n], 96, "%s", line); g_once_n = n + 1; }
   fprintf(stderr, "[vkr] NOT DONE: %s\n", line);
 }
 
@@ -267,9 +282,12 @@ static int g_set_stale;                       /* something a descriptor set may 
  * what the renderer does while the device is still busy (new memory for a buffer in use, a fence that is not there yet,
  * spare pieces of the rings, descriptor pools kept back) is ever carried out on a test machine; a telephone does it all the time. */
 static int g_late;
+static char g_lack[900];                      /* formats the game uses and this device does not take as they are (found at the start) */
+static int g_copy_plain;                      /* RECOMP_VKR_COPY_PLAIN=1 (tests): copies between buffers as they were before (see gl_CopyBufferSubData) */
 /* how the program writes its buffers (the second REPORT line) */
 static struct { unsigned long storage, storage_persist, data_same, data_new, sub, sub_busy, map_w, map_unsync, map_persist, map_inv_buf, map_inv_range, map_busy_noguard,
-                inval, inval_mapped, inval_sub, fences, sync_asked, sync_notyet, copied, copied_bytes, persist_most, ck_ranges, ck_bytes, ck_changed; } BS;
+                inval, inval_mapped, inval_sub, fences, sync_asked, sync_notyet, copied, copied_bytes, persist_most, ck_ranges, ck_bytes, ck_changed,
+                copy_n, copy_bytes, copy_kept, ck_copy_ranges, ck_copy_changed, pbo_reads; } BS;
 /* With RECOMP_VKR_LATE: the parts of the program's buffers that the draws of a command buffer read are kept as they were when
  * the command buffer was handed over, and compared with the program's memory at the moment the command buffer counts as
  * finished (before the program can learn that it is). A difference: the program wrote over what a device that is behind
@@ -291,6 +309,38 @@ static void ck_flush(void) {                  /* the command buffer is handed ov
     g_ck_wait[g_nck_wait++] = *c;
   }
   g_nck_cur = 0;
+}
+/* The same for the source of a copy between buffers (glCopyBufferSubData), with one difference: the bytes are kept as they are
+ * at the call. OpenGL copies as of the call; a device copies when it gets to the command. */
+typedef struct { uint8_t *mem, *copy; size_t off, len; uint64_t serial; uint32_t name; unsigned long frame; } CkCopy;
+static CkCopy *g_ckc; static int g_nckc, g_cckc;
+static void ckc_add(uint8_t *mem, uint32_t name, size_t off, size_t len) {
+  if (g_nckc == g_cckc) { g_cckc = g_cckc ? g_cckc * 2 : 64; g_ckc = realloc(g_ckc, (size_t)g_cckc * sizeof *g_ckc); }
+  CkCopy *c = &g_ckc[g_nckc];
+  c->copy = malloc(len ? len : 1);
+  if (!c->copy) return;
+  memcpy(c->copy, mem + off, len);
+  c->mem = mem; c->off = off; c->len = len; c->serial = V.serial; c->name = name; c->frame = V.frames;
+  g_nckc++; BS.ck_copy_ranges++;
+}
+static void ckc_verify(void) {
+  int k = 0;
+  for (int i = 0; i < g_nckc; i++) {
+    CkCopy *c = &g_ckc[i];
+    if (c->serial > V.done) { g_ckc[k++] = *c; continue; }
+    if (memcmp(c->copy, c->mem + c->off, c->len)) {
+      size_t d = 0, nd = 0;
+      while (d < c->len && c->copy[d] == c->mem[c->off + d]) d++;
+      for (size_t q = d; q < c->len; q++) nd += c->copy[q] != c->mem[c->off + q];
+      if (BS.ck_copy_changed++ < 24)
+        vlog("COPYLATE: buffer %u: bytes %zu..%zu were the source of a copy between buffers recorded in command buffer %llu (frame %lu) and the program changed %zu of them, "
+             "the first at %zu, before that command buffer counted as finished (frame %lu now)%s",
+             c->name, c->off, c->off + c->len, (unsigned long long)c->serial, c->frame, nd, c->off + d, V.frames,
+             g_copy_plain ? ": the device would have copied the new bytes" : ": harmless now, the copy was given the bytes of the call");
+    }
+    free(c->copy);
+  }
+  g_nckc = k;
 }
 static void ck_verify(void) {                 /* V.done has moved: before anything else happens, is the memory still what the draws were given? */
   int k = 0;
@@ -355,6 +405,7 @@ static void flights_poll(int wait_all) {
   }
   V.nflight = k;
   if (g_nck_wait) ck_verify();
+  if (g_nckc) ckc_verify();
   trash_empty();
   pools_recycle();
 }
@@ -534,7 +585,9 @@ static uint8_t *ring_get(Ring *r, size_t size, size_t align, VkBuffer *buf, VkDe
 static uint8_t *stage_get(size_t size, VkBuffer *buf, VkDeviceSize *off) { return ring_get(&g_stage, size, 16, buf, off); }
 
 /* ---- what OpenGL calls objects: tables by name ---- */
-typedef struct { int used; DevBuf d; uint32_t flags; uint64_t busy; int mapped; int drawn, rewrites, ck; uint64_t ck_serial; } Buf;   /* drawn: a draw has read it; rewrites: written again after that */
+typedef struct { int used; DevBuf d; uint32_t flags; uint64_t busy; int mapped; int drawn, rewrites, ck; uint64_t ck_serial;
+                 unsigned long n_map, n_vtx, n_idx, n_csrc, n_cdst, n_pbo; } Buf;                                     /* how often: mapped for writing, read by a draw as vertices, as indices, source and target of a copy, source of a texture upload */
+   /* drawn: a draw has read it; rewrites: written again after that */
 typedef struct Pending { struct Pending *next; int level, face, w, h; size_t size; uint8_t data[]; } Pending;
 typedef struct { int w, h; uint32_t ifmt; } LevelDef;
 typedef struct {
@@ -754,6 +807,7 @@ static void *gl_MapBufferRange(uint32_t target, intptr_t off, intptr_t len, uint
   if (!b || !b->d.map || (size_t)(off + len) > b->d.size) { S.err = 0x0502; return 0; }
   if (access & 0x2) {
     if (b->drawn) b->rewrites++;
+    b->n_map++;
     BS.map_w++; if (access & 0x20) BS.map_unsync++; if (access & 0x40) BS.map_persist++; if (access & 0x8) BS.map_inv_buf++; if (access & 0x4) BS.map_inv_range++;
     if (!(access & 0x8) && (access & 0x60) && b->busy > V.done) BS.map_busy_noguard++;
     buf_before_write(b, (access & 0x8) != 0, (access & 0x20) || (access & 0x40));   /* write; INVALIDATE_BUFFER; UNSYNCHRONIZED or PERSISTENT */
@@ -772,13 +826,46 @@ static void gl_InvalidateBufferSubData(uint32_t name, intptr_t off, intptr_t len
   Buf *b = g_buf_get(name); BS.inval_sub++;
   if (b && !b->mapped && off == 0 && (size_t)len >= b->d.size) buf_before_write(b, 1, 0);
 }
+/* glCopyBufferSubData: one buffer's bytes into another. Whether the game brings its 2D vertices in this way is NOT measured
+ * here: the COPIES and BUFUSE lines of the report count it per run. Two things about a copy that a software device does not show
+ * and a graphics processor may:
+ *  - the device copies when it gets to the command, not at the call. The source's bytes are therefore kept at the call (in the
+ *    renderer's own upload memory) and the device copies from there: what the program writes into its buffer afterwards cannot
+ *    reach a copy that was asked for before.
+ *  - Vulkan asks for a barrier between a copy's write and the draws that read it, and between draws recorded before and the
+ *    copy that overwrites what they read. Without them the result is undefined by the rules; whether a given device minds is
+ *    not known here (the validation layer's synchronization checks, RECOMP_VKR_VALIDATE=2, tell whether the rules are kept).
+ * RECOMP_VKR_COPY_PLAIN=1 (tests): as it was before, straight from the program's buffer and without the barriers. */
 static void gl_CopyBufferSubData(uint32_t rt, uint32_t wt, intptr_t ro, intptr_t wo, intptr_t size) {
   Buf *r = buf_at(rt), *w = buf_at(wt);
-  if (!r || !w || !r->d.buf || !w->d.buf || size <= 0 || (size_t)(ro + size) > r->d.size || (size_t)(wo + size) > w->d.size) { S.err = 0x0501; return; }
+  if (!r || !w || !r->d.buf || !w->d.buf || size <= 0 || ro < 0 || wo < 0 || (size_t)(ro + size) > r->d.size || (size_t)(wo + size) > w->d.size) { S.err = 0x0501; return; }
+  uint32_t *rname = buf_binding(rt);
+  BS.copy_n++; BS.copy_bytes += (unsigned long)size; r->n_csrc++; w->n_cdst++;
   pass_end();                                              /* in the order the program gave: after the draws recorded so far */
-  VkBufferCopy c = {(VkDeviceSize)ro, (VkDeviceSize)wo, (VkDeviceSize)size};
-  vk.CmdCopyBuffer(V.cmd, r->d.buf, w->d.buf, 1, &c);
-  r->busy = w->busy = V.serial;
+  if (g_late && r->d.map) ckc_add(r->d.map, rname ? *rname : 0, (size_t)ro, (size_t)size);
+  if (g_copy_plain) {
+    VkBufferCopy c = {(VkDeviceSize)ro, (VkDeviceSize)wo, (VkDeviceSize)size};
+    vk.CmdCopyBuffer(V.cmd, r->d.buf, w->d.buf, 1, &c);
+    r->busy = w->busy = V.serial;
+    return;
+  }
+  VkBuffer src = r->d.buf; VkDeviceSize so = (VkDeviceSize)ro;
+  if (r->d.map && (size_t)size <= g_stage.size) {
+    VkBuffer sb; VkDeviceSize o;
+    uint8_t *d = stage_get((size_t)size, &sb, &o);
+    if (d) { memcpy(d, r->d.map + ro, (size_t)size); src = sb; so = o; BS.copy_kept++; }
+  }
+  if (src == r->d.buf) r->busy = V.serial;
+  VkBufferMemoryBarrier before = {VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER, 0, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+                                  VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, w->d.buf, (VkDeviceSize)wo, (VkDeviceSize)size};
+  vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, 0, 1, &before, 0, 0);
+  VkBufferCopy c = {so, (VkDeviceSize)wo, (VkDeviceSize)size};
+  vk.CmdCopyBuffer(V.cmd, src, w->d.buf, 1, &c);
+  VkBufferMemoryBarrier after = {VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER, 0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                                 VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, w->d.buf, (VkDeviceSize)wo, (VkDeviceSize)size};
+  vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, 0, 1, &after, 0, 0);
+  V.barriers += 2;
+  w->busy = V.serial;
 }
 
 /* ---- textures ---- */
@@ -926,6 +1013,7 @@ static const uint8_t *unpack_src(const void *pixels, size_t need) {
   if (!S.unpack_buffer) return pixels;
   Buf *b = g_buf_get(S.unpack_buffer);
   if (!b || !b->d.map || (uintptr_t)pixels + need > b->d.size) return 0;
+  b->n_pbo++; BS.pbo_reads++;
   return b->d.map + (uintptr_t)pixels;
 }
 static int face_of(uint32_t target) { return target >= 0x8515 && target <= 0x851A ? (int)(target - 0x8515) : 0; }
@@ -1907,7 +1995,7 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
     k.bind[a->binding].rate = b->divisor ? 2 : 1; k.bind[a->binding].stride = (uint32_t)b->stride;
     if (b->divisor > 1) once("instance data stepping every %d instances: stepped every instance", b->divisor);
     vbuf[a->binding] = buf->d.buf; voff[a->binding] = (VkDeviceSize)b->offset; vmask |= 1u << a->binding;
-    buf->busy = V.serial; buf->drawn = 1;
+    buf->busy = V.serial; buf->drawn = 1; buf->n_vtx++;
     if (g_late && DR.have) {
       size_t st = (size_t)b->stride, o = (size_t)b->offset;
       if (b->divisor) ck_use(buf, b->buffer, o, o + (size_t)DR.instances * (st ? st : 64));
@@ -1948,7 +2036,7 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
     if (!e || !e->d.buf) return 0;
     if (index_type != 0x1403 && index_type != 0x1405) { once("index type %#x", index_type); return 0; }
     vk.CmdBindIndexBuffer(V.cmd, e->d.buf, 0, index_type == 0x1403 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32);
-    e->busy = V.serial; e->drawn = 1;
+    e->busy = V.serial; e->drawn = 1; e->n_idx++;
     if (g_late && DR.have) ck_use(e, v->element, DR.index_off, DR.index_off + (size_t)DR.count * (index_type == 0x1403 ? 2 : 4));
   }
   V.draws++;
@@ -2557,6 +2645,7 @@ long vkr_stat(int which) {
     case 0: return V.mem_blocks; case 1: return V.mem_blocks_most; case 2: return V.mem_pieces; case 3: return (long)g_validation_msgs;
     case 4: return (long)W.shown; case 5: return (long)W.remade; case 6: return g_validation_control;
     case 7: return (long)BS.ck_changed; case 8: return (long)BS.ck_ranges; case 9: return g_late; case 10: return (long)V.buf_orphans;
+    case 11: return (long)BS.copy_n; case 12: return (long)BS.copy_kept; case 13: return (long)BS.ck_copy_changed; case 14: return g_copy_plain; case 15: return g_sync_validation;
     default: return 0;
   }
 }
@@ -2565,6 +2654,27 @@ int vkr_device(char *name, int cap, unsigned *vendor) {
   snprintf(name, (size_t)cap, "%s", V.props.deviceName);
   if (vendor) *vendor = V.props.vendorID;
   return 0;
+}
+/* For the app's INFO panel: the device and how the game has used the renderer so far, as text (plain ASCII, Portuguese). */
+int vkr_info(char *out, int cap) {
+  if (cap <= 0) return 0;
+  out[0] = 0;
+  if (!V.ok) return 0;
+  int n = snprintf(out, (size_t)cap,
+    "GPU: %s  fabricante 0x%04X  driver 0x%X  Vulkan %u.%u.%u  texturas BC pela GPU: %s (descompactadas pelo app: %lu)\n"
+    "Formatos que faltam:%s\n"
+    "Quadros %lu  desenhos %lu  passes %lu  pipelines %lu  shaders %lu (faltando %lu)  blocos de memoria %ld  tela refeita %lu\n"
+    "Buffers: mapeados p/ escrita %lu (sem sincronia %lu)  dados novos em buffer em uso %lu  copias entre buffers %lu (%lu bytes, %lu guardadas na chamada)  cercas %lu (perguntadas %lu, ainda nao %lu)\n"
+    "Comandos em voo %d  esperas por buffer %lu  nao feito: %lu vezes, %d tipos:\n",
+    V.props.deviceName, V.props.vendorID, V.props.driverVersion, VK_API_VERSION_MAJOR(V.api), VK_API_VERSION_MINOR(V.api), VK_API_VERSION_PATCH(V.api), g_has_bc ? "sim" : "nao", g_bc_unpacked,
+    g_lack[0] ? g_lack : " nenhum",
+    V.frames, V.draws, V.passes, V.pipelines, V.shaders, V.shader_misses, V.mem_blocks, W.remade,
+    BS.map_w, BS.map_unsync, V.buf_orphans, BS.copy_n, BS.copy_bytes, BS.copy_kept, BS.fences, BS.sync_asked, BS.sync_notyet,
+    V.nflight, V.buf_stalls, (unsigned long)g_unsupported, g_once_n);
+  if (n < 0) n = 0;
+  if (n > cap - 1) n = cap - 1;
+  for (int i = 0; i < g_once_n && i < 14 && n < cap - 110; i++) n += snprintf(out + n, (size_t)(cap - n), " - %.95s\n", g_once_seen[i]);
+  return n;
 }
 void vkr_report(const char *when) {
   if (!V.ok) return;
@@ -2580,6 +2690,27 @@ void vkr_report(const char *when) {
        "with the device taken as behind: %lu ranges (%lu bytes) read by draws were compared when their command buffer counted as finished, %lu had been CHANGED by the program before that%s",
        when, BS.storage, BS.storage_persist, BS.data_same, BS.data_new, BS.sub, BS.sub_busy, BS.map_w, BS.map_unsync, BS.map_persist, BS.map_inv_buf, BS.map_inv_range, BS.map_busy_noguard,
        BS.inval, BS.inval_mapped, BS.inval_sub, BS.fences, BS.sync_asked, BS.sync_notyet, BS.copied, BS.copied_bytes, V.nflight, BS.persist_most, BS.ck_ranges, BS.ck_bytes, BS.ck_changed, g_late ? "; RECOMP_VKR_LATE: the device is taken to be frames behind" : "");
+  vlog("COPIES %s: glCopyBufferSubData %lu times (%lu bytes; %lu with the source's bytes kept at the call%s), texture uploads out of a buffer %lu; "
+       "with the device taken as behind: %lu ranges that were the source of a copy were compared, %lu had been CHANGED by the program before the copy counted as finished",
+       when, BS.copy_n, BS.copy_bytes, BS.copy_kept, g_copy_plain ? "; RECOMP_VKR_COPY_PLAIN: no barriers, nothing kept" : "; a barrier before and after each", BS.pbo_reads, BS.ck_copy_ranges, BS.ck_copy_changed);
+  {                                                        /* what each buffer the program writes is used for (the 14 most written or copied) */
+    char line[1800]; size_t at = 0; uint32_t chosen[14]; int nch = 0;
+    line[0] = 0;
+    while (nch < 14 && at < sizeof line - 260) {
+      uint32_t best = 0; unsigned long bw = 0;
+      for (uint32_t i = 1; i < g_buf_n; i++) {
+        Buf *b = &g_buf[i]; unsigned long wgt = b->n_map + b->n_csrc + b->n_cdst + b->n_pbo; int had = 0;
+        for (int q = 0; q < nch; q++) had |= chosen[q] == i;
+        if (b->used && !had && wgt > bw) { best = i; bw = wgt; }
+      }
+      if (!best) break;
+      Buf *b = &g_buf[best];
+      at += (size_t)snprintf(line + at, sizeof line - at, " [buffer %u, %zu bytes, flags %#x: mapped for writing %lu, read by draws as vertices %lu and as indices %lu, source of a copy %lu, target of a copy %lu, source of a texture upload %lu]",
+                             best, b->d.size, b->flags, b->n_map, b->n_vtx, b->n_idx, b->n_csrc, b->n_cdst, b->n_pbo);
+      chosen[nch++] = best;
+    }
+    vlog("BUFUSE %s:%s", when, line[0] ? line : " no buffer was mapped for writing or copied");
+  }
   if (V.validate) vlog("VALIDATION REPORT %s: messages of the validation layer so far: %lu (the control at the start was %s)", when, g_validation_msgs, g_validation_control == 1 ? "reported" : "NOT reported");
 }
 static int fmt_ok(VkFormat f, VkFormatFeatureFlags need) { VkFormatProperties fp; vk.GetPhysicalDeviceFormatProperties(V.pd, f, &fp); return (fp.optimalTilingFeatures & need) == need; }
@@ -2620,18 +2751,28 @@ int vkr_init(void *lib, int width, int height) {
     for (uint32_t i = 0; i < nlp; i++) if (!strcmp(lp[i].layerName, layer)) has_layer = 1;
     if (has_layer) {                                       /* the layer brings VK_EXT_debug_utils with it */
       uint32_t n2 = 0; if (iext && iext(layer, &n2, 0) >= 0 && n2) has_dbg = 1;
+      if (atoi(e_val) >= 2 && iext) {                      /* and VK_EXT_validation_features, through which the synchronization checks are asked for */
+        static VkExtensionProperties le[64]; uint32_t nle = 64;
+        if (iext(layer, &nle, le) < 0) nle = 0;
+        for (uint32_t i = 0; i < nle; i++) if (!strcmp(le[i].extensionName, "VK_EXT_validation_features")) g_sync_validation = 1;
+        if (!g_sync_validation) vlog("RECOMP_VKR_VALIDATE=2: this machine's layer has no VK_EXT_validation_features: no synchronization checks");
+      }
     } else vlog("RECOMP_VKR_VALIDATE: this machine has no %s", layer);
   }
-  const char *iexts[4]; uint32_t niext = 0;
+  const char *iexts[6]; uint32_t niext = 0;
   V.has_surface = has_surf && has_plat;
   if (V.has_surface) { iexts[niext++] = "VK_KHR_surface"; iexts[niext++] = platform_surface; }
   V.validate = has_layer && has_dbg;
   if (V.validate) iexts[niext++] = "VK_EXT_debug_utils";
-  VkInstanceCreateInfo ici = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, 0, 0, &app, V.validate ? 1u : 0u, &layer, niext, iexts};
+  if (!V.validate) g_sync_validation = 0;
+  if (g_sync_validation) iexts[niext++] = "VK_EXT_validation_features";
+  static const VkValidationFeatureEnableEXT sync_on[1] = {VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT};
+  VkValidationFeaturesEXT vfe = {VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT, 0, 1, sync_on, 0, 0};
+  VkInstanceCreateInfo ici = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, g_sync_validation ? &vfe : 0, 0, &app, V.validate ? 1u : 0u, &layer, niext, iexts};
   VkResult r = vk.CreateInstance(&ici, 0, &V.inst);
   if (r != VK_SUCCESS && niext) {                          /* without the extras rather than not at all */
     vlog("vkCreateInstance with %u extensions: error %d; trying without", niext, (int)r);
-    V.has_surface = V.validate = 0;
+    V.has_surface = V.validate = 0; g_sync_validation = 0;
     VkInstanceCreateInfo plain = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, 0, 0, &app, 0, 0, 0, 0};
     r = vk.CreateInstance(&plain, 0, &V.inst);
   }
@@ -2720,6 +2861,7 @@ int vkr_init(void *lib, int width, int height) {
     g_validation_quiet = 0;
     g_validation_control = g_validation_msgs > before;
     g_validation_msgs = before;
+    if (g_sync_validation) vlog("validation layer: synchronization checks are on (RECOMP_VKR_VALIDATE=2)");
     vlog("validation layer: in use; the control (one call that breaks a rule on purpose) was %s", g_validation_control ? "reported: the layer is checking" : "NOT REPORTED: the layer is not checking, its silence means nothing");
   }
   vk.GetDeviceQueue(V.dev, V.qfam, 0, &V.queue);
@@ -2727,6 +2869,7 @@ int vkr_init(void *lib, int width, int height) {
   CHECK(vk.CreateCommandPool(V.dev, &pci, 0, &V.pool));
   V.w = width; V.h = height;
   g_has_bc = V.feats.textureCompressionBC != 0 && !getenv("RECOMP_VKR_NO_BC");   /* RECOMP_VKR_NO_BC: for tests, as on a device without BC textures */
+  { const char *e_cp = getenv("RECOMP_VKR_COPY_PLAIN"); g_copy_plain = e_cp && atoi(e_cp) > 0; if (g_copy_plain) vlog("RECOMP_VKR_COPY_PLAIN: copies between buffers as before (no barriers, the source read when the device gets to it)"); }
   { const char *e_late = getenv("RECOMP_VKR_LATE"); g_late = e_late ? atoi(e_late) : 0; if (g_late < 0) g_late = 0; if (g_late > 8) g_late = 8;
     if (g_late) vlog("RECOMP_VKR_LATE=%d: a command buffer counts as finished %d frames after it was handed over (as on a graphics processor that is behind)", g_late, g_late); }
   if (!fmt_ok(VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) g_d24s8 = VK_FORMAT_D32_SFLOAT_S8_UINT;
@@ -2743,14 +2886,16 @@ int vkr_init(void *lib, int width, int height) {
       {VK_FORMAT_R16G16B16A16_SFLOAT, "RGBA16 float", VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT | VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT},
       {VK_FORMAT_R32G32B32A32_SFLOAT, "RGBA32 float", VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT},
       {VK_FORMAT_D24_UNORM_S8_UINT, "depth 24 + stencil 8 (D32F + S8 stands in)", VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT}};
-    char lack[900] = ""; size_t at = 0;
+    char *lack = g_lack; size_t at = 0; lack[0] = 0;
+#define sizeof_lack sizeof g_lack
     for (unsigned i = 0; i < sizeof vf / sizeof vf[0]; i++) {
       VkFormatProperties fp; vk.GetPhysicalDeviceFormatProperties(V.pd, vf[i].f, &fp);
-      if (!(fp.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) && at < sizeof lack - 80) at += (size_t)snprintf(lack + at, sizeof lack - at, " [vertex data: %s]", vf[i].n);
+      if (!(fp.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) && at < sizeof_lack - 80) at += (size_t)snprintf(lack + at, sizeof_lack - at, " [vertex data: %s]", vf[i].n);
     }
     for (unsigned i = 0; i < sizeof tf / sizeof tf[0]; i++)
-      if (!fmt_ok(tf[i].f, tf[i].need) && at < sizeof lack - 80) at += (size_t)snprintf(lack + at, sizeof lack - at, " [picture: %s]", tf[i].n);
+      if (!fmt_ok(tf[i].f, tf[i].need) && at < sizeof_lack - 80) at += (size_t)snprintf(lack + at, sizeof_lack - at, " [picture: %s]", tf[i].n);
     vlog("formats the game uses that this device does not take as they are:%s", lack[0] ? lack : " none");
+#undef sizeof_lack
   }
   cmd_begin();
   V.ok = 1;
