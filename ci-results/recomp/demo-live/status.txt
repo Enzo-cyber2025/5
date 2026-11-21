@@ -1,4 +1,4 @@
-ANDROID session second: 52 of 1800; app running: yes; screenshots published: 3
+ANDROID session second: 72 of 1800; app running: yes; screenshots published: 4
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -6,21 +6,22 @@ game data: no line about data inside the package in the log yet
 --- last input commands
 second 21: done: wait 20
 second 21: done: tap 640 360
+second 71: done: wait 50
 --- the app fetching its data (last lines)
-11-21 00:00:24.935 I/RECOMP  ( 1928): RECOMP_FETCH piece locale.scs from byte 0
-11-21 00:00:25.755 I/RECOMP  ( 1928): RECOMP_FETCH piece base.scs.piece000 from byte 0
-11-21 00:00:39.237 I/RECOMP  ( 1928): RECOMP_FETCH base.scs 893 of 6203 MB, 60.7 MB/s, 6 connections, 0 failures
-11-21 00:00:45.967 I/RECOMP  ( 1928): RECOMP_FETCH piece base.scs.piece001 from byte 0
 11-21 00:00:54.165 I/RECOMP  ( 1928): RECOMP_FETCH base.scs 1661 of 6203 MB, 66.3 MB/s, 7 connections, 0 failures
+11-21 00:01:03.556 I/RECOMP  ( 1928): RECOMP_FETCH piece base.scs.piece002 from byte 0
+11-21 00:01:08.769 I/RECOMP  ( 1928): RECOMP_FETCH base.scs 2574 of 6203 MB, 70.4 MB/s, 8 connections, 0 failures
+11-21 00:01:14.859 I/RECOMP  ( 2210): RECOMP_FETCH start, 122.8 GB free in /data/user/0/dev.recomp.ets2/files/data, 2929382704 of 6203253253 bytes there already
+11-21 00:01:14.870 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 2207 of 6203 MB (reading again what is there), 0.0 MB/s, 0 connections, 0 failures
 --- app (logcat)
-RECOMP_FETCH piece core.scs from byte 0
-RECOMP_FETCH piece def.scs from byte 0
-RECOMP_FETCH piece effect.scs from byte 0
-RECOMP_FETCH piece locale.scs from byte 0
-RECOMP_FETCH piece base.scs.piece000 from byte 0
-RECOMP_FETCH base.scs 893 of 6203 MB, 60.7 MB/s, 6 connections, 0 failures
-RECOMP_FETCH piece base.scs.piece001 from byte 0
-RECOMP_FETCH base.scs 1661 of 6203 MB, 66.3 MB/s, 7 connections, 0 failures
+RECOMP_PACKAGE /data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk, 70336809 bytes
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk
+RECOMP_NODATA
+RECOMP_FETCH start, 122.8 GB free in /data/user/0/dev.recomp.ets2/files/data, 2929382704 of 6203253253 bytes there already
+RECOMP_FETCH base.scs 2207 of 6203 MB (reading again what is there), 0.0 MB/s, 0 connections, 0 failures
+RECOMP_PAD input devices: 1, controller attached: no
 --- OpenGL
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
@@ -29,23 +30,23 @@ RECOMP_FETCH base.scs 1661 of 6203 MB, 66.3 MB/s, 7 connections, 0 failures
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
+ 100 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 binder:1928_3
- 0.0 binder:1928_2
- 0.0 binder:1928_1
- 0.0 binder:1928_1
-92.0 Thread-2
+ 0.0 binder:2210_4
+ 0.0 binder:2210_3
+ 0.0 binder:2210_3
+ 0.0 binder:2210_2
+ 0.0 binder:2210_1
  0.0 SurfaceSyncGrou
  0.0 Signal Catcher
- 0.0 RenderThread
- 0.0 ReferenceQueueD
+ 0.0 Runtime worker 
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.45 0.96 0.40; memory in MB: total 15941, used 1879, free 7449, file cache 7022, available 14062
+--- the whole machine: processors 4, load 1.34 0.96 0.41; memory in MB: total 15941, used 1916, free 6273, file cache 8176, available 14024
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
  0.0 top -b -n 1 -o %CPU,CMDLINE
- 4.0 system_server
+ 0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
@@ -54,4 +55,9 @@ cat: files/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt: No
 --- runtime, last lines
 cat: /sdcard/Android/data/dev.recomp.ets2/files/recomp.log: No such file or directory
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+      8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+      8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+      1 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
 --- crashes reported by Android
+11-21 00:01:13.700   225   689 W ActivityTaskManager: Force removing ActivityRecord{474f8d3 u0 dev.recomp.ets2/android.app.NativeActivity t8 f}}: app died, no saved state
