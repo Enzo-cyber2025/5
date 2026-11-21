@@ -1,4 +1,4 @@
-ANDROID session second: 454 of 780; app running: yes; screenshots published: 21
+ANDROID session second: 476 of 780; app running: yes; screenshots published: 22
 commands taken so far: 98
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -37,8 +37,8 @@ RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=1
 --- OpenGL frames
 [gl] frame 1500: pictures read back to the main processor so far: 1501 (every one: the main processor copies them to the window)
 [gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1600 (5.8 per second over the last 100; the program's clock runs at 0.47 of real time)
 [gl] frames presented: 1700 (5.3 per second over the last 100; the program's clock runs at 0.04 of real time)
+[gl] frames presented: 1800 (4.0 per second over the last 100; the program's clock runs at 0.41 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -50,15 +50,15 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2213_2
  0.0 binder:2213_2
  0.0 binder:2213_1
-28.0 Thread<03>
-32.0 Thread<02>
-28.0 Thread<01>
+64.0 Thread<03>
+64.0 Thread<02>
+60.0 Thread<01>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.04 2.94 1.47; memory in MB: total 15941, used 2439, free 2487, file cache 11433, available 13502
+--- the whole machine: processors 4, load 4.09 3.04 1.54; memory in MB: total 15941, used 2454, free 2472, file cache 11432, available 13487
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -77,9 +77,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:28.798 : Garage update finished.
 00:02:28.802 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
-[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
@@ -91,6 +88,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1122 (1.0 is full scale), played through AAudio
+[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1058 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1800 (4.0 per second over the last 100; the program's clock runs at 0.41 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
