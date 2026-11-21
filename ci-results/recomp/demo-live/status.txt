@@ -1,94 +1,49 @@
-ANDROID session second: 243 of 1200; app running: yes; screenshots published: 12
+ANDROID session second: 1 of 1800; app running: yes; screenshots published: 0
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
-game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
+game data: no line about data inside the package in the log yet
 --- last input commands
-second 230: done: wait 2
-second 230: done: tap 722 361
-second 233: done: wait 3
-second 234: done: text Enzo Transportes
-second 236: done: wait 2
-second 236: done: tap 472 310
-second 240: done: wait 4
-second 240: done: tap 366 382
 --- app (logcat)
-RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
-RECOMP_FRAMES 1
-RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
-RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
-RECOMP_FRAMES 500
-RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=10 pieces=80
-RECOMP_FRAMES 1000
-RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=80
+--------- beginning of main
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_PACKAGE /data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk, 70336809 bytes
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk
+RECOMP_NODATA
+RECOMP_PAD input devices: 1, controller attached: no
 --- OpenGL
-[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
-[gl] wglCreateContext -> ok
-[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
-[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 1000: pictures read back to the main processor so far: 5 (the others went to the screen straight from the graphics processor)
-[gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1100 (4.4 per second over the last 100; the program's clock runs at 0.19 of real time)
-[gl] frames presented: 1200 (4.9 per second over the last 100; the program's clock runs at 0.38 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-26.9 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 0.0 binder:1928_3
+ 0.0 binder:1928_2
+ 0.0 binder:1928_1
+ 0.0 SurfaceSyncGrou
+ 0.0 Signal Catcher
+ 0.0 Runtime worker 
+ 0.0 Runtime worker 
+ 0.0 Runtime worker 
+ 0.0 Runtime worker 
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.71 3.60 1.85; memory in MB: total 15941, used 1857, free 1154, file cache 13343, available 14084
+--- the whole machine: processors 4, load 2.27 0.97 0.37; memory in MB: total 15941, used 2090, free 8983, file cache 5277, available 13850
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 3.8 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:03.943 : [sound] Selecting default audio driver (0).
-00:00:03.963 : [Tobii] Tobii GameIntegration API unavailable
-00:00:04.132 : <ERROR> Unable to create readme.rtf link in the documents folder
-00:00:04.268 : dispatch
-00:00:05.451 : exit
-00:00:05.884 : [bullet] Starting physics server: Bullet
-00:01:33.385 : mm_flush_repeatedly
-00:01:33.398 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
-00:01:33.398 : Local profiles backup complete
-00:01:33.398 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
-00:01:33.399 : Steam profiles backup complete
-00:01:33.399 : Profiles backup complete
+cat: files/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt: No such file or directory
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[gl] frames presented: 1100 (4.4 per second over the last 100; the program's clock runs at 0.19 of real time)
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0738 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1112,670)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1006,742)
-[gl] frames presented: 1200 (4.9 per second over the last 100; the program's clock runs at 0.38 of real time)
+cat: /sdcard/Android/data/dev.recomp.ets2/files/recomp.log: No such file or directory
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      1 D vulkan  : searching for layers in '/data/app/~~BjT_vMRewP2wuodiVB0gVA==/dev.recomp.ets2-IhD9oFnbAhhqgDZF3AVD2Q==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~BjT_vMRewP2wuodiVB0gVA==/dev.recomp.ets2-IhD9oFnbAhhqgDZF3AVD2Q==/base.apk!/lib/arm64-v8a'
-      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~BjT_vMRewP2wuodiVB0gVA==/dev.recomp.ets2-IhD9oFnbAhhqgDZF3AVD2Q==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
