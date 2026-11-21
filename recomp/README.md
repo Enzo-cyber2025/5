@@ -236,8 +236,32 @@ Para quem não quer depender do download dentro do app: tudo vai dentro do APK, 
 nenhuma. Há três jeitos de baixá-lo: em um arquivo só fora do GitHub (pode sumir), em um arquivo só
 no GitHub (pede login, tem validade) e em partes (sem login, sem validade).
 
-**Em um arquivo só, fora do GitHub, sem login (Gofile; o site apaga o arquivo se ninguém baixar por
-alguns dias):** <https://gofile.io/d/wDlbEDeJ>
+**Versão de 21/11/2026 (sessão 51), em um arquivo só, fora do GitHub, sem login (Gofile; o site apaga
+o arquivo se ninguém baixar por alguns dias):** <https://gofile.io/d/63fCOUvM>
+
+O que muda nela, depois do primeiro relato vindo de um celular de verdade ("a câmera no caminhão gira
+de menos"; "geometria esticada em menus e telas 2D durante animações"):
+
+- **Câmera ao dirigir.** No modo DIRIGIR, todo dedo fora dos botões gira a vista, também enquanto outro
+  dedo segura ACEL ou FREIO. O caminho do dedo é multiplicado: 4x de início; o botão novo **CAM** troca
+  entre 2x, 3x, 4x, 6x e 9x e a escolha fica guardada. A primeira versão mandava 1 passo de mouse por
+  pixel. Medido no CI (execução `44865143137`): 190 pixels viraram 760 passos em 4x, 182 viraram 1092
+  em 6x, e um segundo dedo girou a vista com ACEL apertado. **Não medido:** quanto a vista gira na
+  cabine com isso (os gestos da sessão caíram na cena de abertura, antes da cabine), nem nada em celular.
+- **Geometria esticada: NÃO corrigida.** A causa não foi achada. O que foi testado e descartado: o jogo
+  escrever por cima de dados que o processador gráfico ainda ia ler. O renderizador ganhou um modo de
+  teste (`RECOMP_VKR_LATE=n`) que trata o aparelho como n quadros atrasado, como um celular fica e o
+  Vulkan por software do CI nunca fica; com 3 quadros de atraso, nas sessões 50 e 51, 21.715 trechos de
+  buffers lidos por desenhos foram comparados e nenhum tinha sido alterado antes da hora, e as telas
+  olhadas saíram certas. O defeito só apareceu no celular; falta saber se ele continua com o botão GFX
+  em "Vulkan pelo Mesa" e em "OpenGL ES".
+
+Pacote: 6.275.782.348 bytes, SHA-256 `ca814139485fc2d7f72046363de764c7ebabfc888d95adbfef86bbdefe282fb5`,
+MD5 `2ca284a3c03fa04fc6bf4481d2a03de7`; o tamanho e o MD5 que o site calculou são esses (execução
+`44867817449`). Instalado no Android 14 do CI, 13 de 13 arquivos do jogo iguais aos do instalador, 0
+paradas em 903 s. O download em si não foi conferido, como na primeira versão.
+
+**Primeira versão (20/11/2026, sessão 47), mesmo site:** <https://gofile.io/d/wDlbEDeJ>
 
 Pedido pelo dono do repositório em 21/11/2026, depois de o download do artefato do GitHub parar para
 ele em 2,6 GB. O envio foi feito pelo CI sem conta no site (execução `44855275449`,
