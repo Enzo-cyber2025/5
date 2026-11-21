@@ -1,17 +1,17 @@
-ANDROID session second: 975 of 1800; app running: yes; screenshots published: 45
+ANDROID session second: 996 of 1800; app running: yes; screenshots published: 46
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
 --- last input commands
-second 802: done: wait 4
-second 802: done: tap 1236 518
 second 817: done: wait 15
 second 817: done: hold 1197 637 70000
 second 852: done: wait 35
 second 887: done: wait 35
 second 887: done: hold 1197 637 90000
 second 932: done: wait 45
+second 977: done: wait 45
+second 977: done: hold 1040 637 12000
 --- the app fetching its data (last lines)
 11-21 00:01:44.718 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece004 from byte 0
 11-21 00:01:44.857 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
@@ -19,14 +19,6 @@ second 932: done: wait 45
 11-21 00:02:02.697 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 5429 of 6203 MB, 60.5 MB/s, 4 connections, 0 failures
 11-21 00:02:15.179 I/RECOMP  ( 2210): RECOMP_FETCH result 0 ; on the device before 2929382704 bytes, now 6203253253 of 6203253253; 3273870549 bytes over 4 connections, 0 failures; 60 s
 --- app (logcat)
-RECOMP_FRAMES 1500
-RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=129
-RECOMP_FRAMES 2000
-RECOMP_SCREEN frames=2000 shown_by_gpu=0 screen_remade=0 memory_blocks=12 most=14 pieces=95
-RECOMP_FRAMES 2500
-RECOMP_SCREEN frames=2500 shown_by_gpu=0 screen_remade=0 memory_blocks=27 most=29 pieces=206
-RECOMP_FRAMES 3000
-RECOMP_SCREEN frames=3000 shown_by_gpu=0 screen_remade=0 memory_blocks=33 most=36 pieces=480
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -37,8 +29,8 @@ RECOMP_SCREEN frames=3000 shown_by_gpu=0 screen_remade=0 memory_blocks=33 most=3
 --- OpenGL frames
 [gl] frame 3000: pictures read back to the main processor so far: 3001 (every one: the main processor copies them to the window)
 [gl] frame 3000 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[gl] frames presented: 3000 (1.8 per second over the last 100; the program's clock runs at 0.14 of real time)
 [gl] frames presented: 3100 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 3200 (1.7 per second over the last 100; the program's clock runs at 0.11 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -52,9 +44,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_2
  0.0 binder:2210_1
 68.0 Thread<03>
-76.0 Thread<02>
+72.0 Thread<02>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.50 4.54 2.88; memory in MB: total 15941, used 3389, free 1558, file cache 11415, available 12552
+--- the whole machine: processors 4, load 5.84 4.68 2.96; memory in MB: total 15941, used 3474, free 1472, file cache 11415, available 12466
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -77,9 +69,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:33.379 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:33.379 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[gl] frame 3000: pictures read back to the main processor so far: 3001 (every one: the main processor copies them to the window)
-[gl] frame 3000 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[vkr] REPORT frame 3000: frames 3001, draws 754360, passes 43809, pipelines 243, programs linked 149, shaders 298 (missing 0), command buffers 6002 (waited for 3001), uploads 6081 (132532008 bytes), clears 20297, copies 
 [audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.1088 (1.0 is full scale), played through AAudio
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.405, average level 0.0880 (1.0 is full scale), played through AAudio
 [audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.363, average level 0.0855 (1.0 is full scale), played through AAudio
@@ -91,14 +80,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.367, average level 0.0784 (1.0 is full scale), played through AAudio
 [audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.182, average level 0.0643 (1.0 is full scale), played through AAudio
 [audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.188, average level 0.0496 (1.0 is full scale), played through AAudio
+[audio] 840 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.191, average level 0.0678 (1.0 is full scale), played through AAudio
+[audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.189, average level 0.0447 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3200 (1.7 per second over the last 100; the program's clock runs at 0.11 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-     14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-     14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      1 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
-      1 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
-      1 E vulkan  : native_window_api_connect() failed: Invalid argument (-22)
-      1 D vulkan  : searching for layers in '/data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk!/lib/arm64-v8a'
-      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
-11-21 00:01:13.700   225   689 W ActivityTaskManager: Force removing ActivityRecord{474f8d3 u0 dev.recomp.ets2/android.app.NativeActivity t8 f}}: app died, no saved state
