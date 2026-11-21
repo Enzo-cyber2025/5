@@ -8,6 +8,10 @@ memory: 8000 textures and buffers were held in at most 2 blocks; after deleting:
 device type 4 (1, 2: a graphics processor; 4: the main processor), Vulkan library 1.3, device 1.4; validation messages: 0; validation control: -1 (1 reported, 0 not reported, -1 no layer)
 RESULT vkr test: 65 checks, 0 wrong
 RESULT vkr test, without BC textures: 65 checks, 0 wrong
+[vkr] RECOMP_VKR_LATE=2: a command buffer counts as finished 2 frames after it was handed over (as on a graphics processor that is behind)
+[vkr] LATE: buffer 1 (96 bytes, storage flags 0xc2): bytes 0..96 were read by draws of command buffer 59 (frame 51) and the program changed 1 of them, the first at 3, before that command buffer counted as finished (frame 51 now)
+[vkr] BUFFERS end of the test: storage made 3 times (to stay mapped 1), BufferData 0 of the same size and 3000 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 1 (unsynchronized 0, to stay mapped 1, whole content given up 0, a range given up 0; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 3, asked about 5 times (4 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 96 bytes; with the device taken as behind: 31 ranges (2976 bytes) read by draws were compared when their command buffer counted as finished, 1 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+RESULT vkr test, device taken as 2 frames behind: 73 checks, 0 wrong
 --- under the validation layer: kinds of messages 0, messages in all 0
 [vkr] validation layer: in use; the control (one call that breaks a rule on purpose) was reported: the layer is checking
 RESULT vkr test, under the validation layer: 65 checks, 0 wrong
