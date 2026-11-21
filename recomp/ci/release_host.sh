@@ -21,6 +21,13 @@ mkdir -p "$W" "$OUT"; LOG="$OUT/host-release.txt"; : > "$LOG"
 say() { echo "$*" | tee -a "$LOG"; }
 SRC="https://github.com/$REPO/releases/download/$tag"
 
+APK="$W/$artifact_name"
+if [ "${host_from:-parts}" = artifact ]; then
+  # host_from=artifact: the workflow's steps before this one downloaded the artifact of run $run_id into this folder and
+  # compared it with release.conf (release_apk.sh get); nothing to join
+  say "--- 1. the package (artifact $artifact_id of run $run_id, session $session)"
+  [ -s "$APK" ] || { say "RESULT host: NOT UPLOADED, the artifact of run $run_id is not here"; exit 1; }
+else
 say "--- 1. the package (release $tag, parts $set_name.7z.*)"
 P="$W/parts"; mkdir -p "$P"
 for name in $(gh api "repos/$REPO/releases/tags/$tag" --jq '.assets[].name' | grep "^$set_name\.7z\." | sort); do
@@ -29,7 +36,7 @@ done
 say "parts downloaded: $(ls "$P" | wc -l), $(du -sb "$P" | cut -f1) bytes"
 ( cd "$W" && 7z x -y -bso0 -bsp0 "$P/$set_name.7z.001" ) 2>&1 | tail -n 3 | tee -a "$LOG"
 rm -rf "$P"
-APK="$W/$artifact_name"
+fi
 got="$(sha256sum "$APK" 2> /dev/null | cut -d' ' -f1)"; size="$(stat -c %s "$APK" 2> /dev/null)"
 say "package: $size bytes, sha256 $got"
 [ "$got" = "$sha256" ] || { say "RESULT host: NOT UPLOADED, the package is not the one named in release.conf"; exit 1; }

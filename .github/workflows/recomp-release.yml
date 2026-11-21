@@ -39,6 +39,8 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "keep=${keep_artifact:-0}" >> "$GITHUB_OUTPUT"
           echo "kind=${kind:-parts}" >> "$GITHUB_OUTPUT"
+          # kind=host with host_from=artifact: the package comes straight from the demo run's artifact (no release with parts in between)
+          if [ "${kind:-parts}" = parts ] || { [ "${kind:-parts}" = host ] && [ "${host_from:-parts}" = artifact ]; }; then echo "get=1" >> "$GITHUB_OUTPUT"; else echo "get=0" >> "$GITHUB_OUTPUT"; fi
       - name: Room on the disk, tools
         run: |
           df -h / | tail -1
@@ -49,7 +51,7 @@ jobs:
           7z | head -3
       - name: The package of that demo run
         id: get
-        if: steps.cfg.outputs.kind == 'parts'
+        if: steps.cfg.outputs.get == '1'
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
@@ -59,7 +61,7 @@ jobs:
           path: ${{ runner.temp }}/rel
       - name: Is it the package named in release.conf?
         id: check
-        if: steps.cfg.outputs.kind == 'parts'
+        if: steps.cfg.outputs.get == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
