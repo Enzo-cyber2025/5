@@ -1,19 +1,18 @@
-ANDROID session second: 235 of 900; app running: yes; screenshots published: 11
+ANDROID session second: 258 of 900; app running: yes; screenshots published: 12
 commands taken so far: 120
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 232: done: wait 3
-second 232: done: tap 562 688
-second 233: done: wait 1
-second 233: done: tap 66 630
-second 234: done: wait 1
-second 234: done: tap 425 514
-second 236: done: wait 1
-second 236: done: tap 467 456
+second 245: done: wait 3
+second 245: done: tap 472 310
+second 249: done: wait 4
+second 249: done: tap 366 382
+second 253: done: wait 4
+second 253: done: tap 664 310
+second 257: done: wait 4
+second 257: done: tap 737 382
 --- app (logcat)
-RECOMP_FRAMES 500
 RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=10 pieces=81
 RECOMP_FRAMES 1000
 RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
@@ -21,6 +20,7 @@ RECOMP_KEYB key=0x20 char=32 shift=0 caps=0 ctrl=0 alt=0
 RECOMP_KEYB key=0x10 shift=1 caps=0 ctrl=0 alt=0
 RECOMP_KEYB key=0x52 char=82 shift=1 caps=0 ctrl=0 alt=0
 RECOMP_KEYB key=0x35 char=53 shift=0 caps=0 ctrl=0 alt=0
+RECOMP_KEYB key=0x32 char=50 shift=0 caps=0 ctrl=0 alt=0
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -31,15 +31,15 @@ RECOMP_KEYB key=0x35 char=53 shift=0 caps=0 ctrl=0 alt=0
 --- OpenGL frames
 [gl] frame 1000: pictures read back to the main processor so far: 5 (the others went to the screen straight from the graphics processor)
 [gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1100 (5.5 per second over the last 100; the program's clock runs at 0.47 of real time)
 [gl] frames presented: 1200 (4.9 per second over the last 100; the program's clock runs at 0.46 of real time)
+[gl] frames presented: 1300 (5.5 per second over the last 100; the program's clock runs at 0.44 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
 32.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -48,7 +48,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.64 2.68 1.43; memory in MB: total 15941, used 2057, free 209, file cache 14092, available 13883
+--- the whole machine: processors 4, load 3.55 2.72 1.47; memory in MB: total 15941, used 2060, free 204, file cache 14094, available 13880
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,20 +71,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:01:37.198 : Steam profiles backup complete
 00:01:37.198 : Profiles backup complete
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0729 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at 1362,721)
 [gl] frames presented: 1200 (4.9 per second over the last 100; the program's clock runs at 0.46 of real time)
 [audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0739 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (5.5 per second over the last 100; the program's clock runs at 0.44 of real time)
+[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0814 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1112,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1006,742)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1304,670)
+[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0628 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1377,742)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
