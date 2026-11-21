@@ -11,7 +11,7 @@ eurotrucks2.exe: strip: 17811603 instruction bytes blanked out of 18589572 bytes
 eurotrucks2.exe: strip: of the 762920 bytes that stay, 692181 are the filler byte 0xCC that compilers put between functions; 70739 are other bytes (tables the program reads, and bytes no path of the program reaches as instructions)
 recompiled libraries linked in: 2
 data the app fetches by itself: 11 pieces, 6 files, 6203253253 bytes
-link exit: 0 in 13 s
+link exit: 0 in 19 s
 libets2.so: 137085856 bytes
 renderer written on Vulkan (runtime/vkr.c): in this build
 libOSMesa.so: 13322080 bytes, checksum as expected
@@ -19,5 +19,5 @@ Vulkan validation layer 1.4.363.1: 27686464 bytes, sha256 7d36b66e72fd11270fba96
 name and icon: application-label:'ETS 2 Demo R' application-icon-640:'res/mipmap-xxxhdpi-v4/ic_launcher.png' 
 signing key: the one kept from earlier builds
 package without the game data: 66655358 bytes
-check for x86 code and executable memory in the package: exit 0 in 98 s; RESULT: no x86 machine code in the package; the game's library has no writable executable part and its memory requests go through the checks
+check for x86 code and executable memory in the package: exit 0 in 67 s; RESULT: no x86 machine code in the package; the game's library has no writable executable part and its memory requests go through the checks
 signing certificate: 99:EF:6C:0D:DB:E8:F7:95:68:BB:46:CD:B9:CF:E7:9A:02:21:B5:BE:CC:FF:89:A6:CB:53:47:80:15:99:B9:61, Signature Algorithm: sha256WithRSAEncryption
