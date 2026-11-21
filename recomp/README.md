@@ -233,9 +233,23 @@ quanto há livre (o espaço só é medido, e a falta dele avisada, depois do toq
 ### O APK grande, com os dados dentro (20/11/2026)
 
 Para quem não quer depender do download dentro do app: tudo vai dentro do APK, que não abre conexão
-nenhuma. Há dois jeitos de baixá-lo. Em um arquivo só, é o artefato mais abaixo (pede login no GitHub
-e tem validade; foi o jeito escolhido pelo dono do repositório em 21/11/2026). Sem login e sem
-validade, só em partes.
+nenhuma. Há três jeitos de baixá-lo: em um arquivo só fora do GitHub (pode sumir), em um arquivo só
+no GitHub (pede login, tem validade) e em partes (sem login, sem validade).
+
+**Em um arquivo só, fora do GitHub, sem login (Gofile; o site apaga o arquivo se ninguém baixar por
+alguns dias):** <https://gofile.io/d/wDlbEDeJ>
+
+Pedido pelo dono do repositório em 21/11/2026, depois de o download do artefato do GitHub parar para
+ele em 2,6 GB. O envio foi feito pelo CI sem conta no site (execução `44855275449`,
+`ci-results/recomp/release-host/`). O que foi conferido: o tamanho e o MD5 que o próprio site calculou
+para o que recebeu são os do `ets2-demo-full.apk` da sessão 47 (6.275.782.348 bytes, MD5
+`7bc8e990a2a4642f4c31c4ec8cb21e8a`), e a página, aberta de fora sem conta, mostra o arquivo de 6,3 GB
+com o botão de download. **Não conferido:** o download em si. O site só entrega o arquivo pelo botão
+da página, e o CI não o aperta; então não se sabe a que velocidade ele vem nem se continua depois de
+uma queda. Depois de baixar, confira o SHA-256 da tabela abaixo se puder. Ninguém ficou com a chave
+da conta de visitante usada no envio: o arquivo não pode ser renovado nem apagado por este projeto, e
+some sozinho quando o site decidir (arquivos de visitantes sem download por cerca de 10 dias). A
+primeira tentativa de envio falhou (resposta 502 do site com HTTP/2); com HTTP/1.1 foi em 138 s.
 
 **Link que não expira e não pede login (release, em 6 partes de até 1000 MiB):**
 <https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-apk-s47>
