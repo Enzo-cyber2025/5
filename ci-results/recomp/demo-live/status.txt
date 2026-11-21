@@ -1,4 +1,4 @@
-ANDROID session second: 379 of 900; app running: yes; screenshots published: 17
+ANDROID session second: 402 of 900; app running: yes; screenshots published: 18
 commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -13,14 +13,14 @@ second 370: done: tap 640 682
 second 376: done: wait 6
 second 376: done: tap 700 467
 --- app (logcat)
-RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
-RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
 RECOMP_FRAMES 500
 RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=10 pieces=81
 RECOMP_FRAMES 1000
 RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
 RECOMP_FRAMES 1500
 RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 most=10 pieces=130
+RECOMP_FRAMES 2000
+RECOMP_SCREEN frames=2000 shown_by_gpu=1999 screen_remade=0 memory_blocks=16 most=19 pieces=126
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -29,26 +29,26 @@ RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 mos
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 1500: pictures read back to the main processor so far: 6 (the others went to the screen straight from the graphics processor)
-[gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1800 (4.6 per second over the last 100; the program's clock runs at 0.39 of real time)
+[gl] frame 2000: pictures read back to the main processor so far: 7 (the others went to the screen straight from the graphics processor)
+[gl] frame 2000 drawn by the Vulkan renderer: 128 of 256 sampled points are not black
 [gl] frames presented: 1900 (4.7 per second over the last 100; the program's clock runs at 0.41 of real time)
+[gl] frames presented: 2000 (3.7 per second over the last 100; the program's clock runs at 0.38 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-84.0 dev.recomp.ets2
-28.0 dev.recomp.ets2
 16.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.95 3.13 1.82; memory in MB: total 15941, used 2530, free 244, file cache 13592, available 13411
+--- the whole machine: processors 4, load 3.68 3.12 1.84; memory in MB: total 15941, used 2640, free 227, file cache 13495, available 13300
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -58,7 +58,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:21.686 : Economy reset - company mismatch
 00:02:21.696 : Road network navigation caching started.
 00:02:22.553 : Garage update started.
 00:02:22.557 : Garage update finished.
@@ -70,21 +69,22 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:46.613 : Sector force finished.
 00:02:46.681 : [actor] Initialized at [2502.9;44.1;-1820.0]
 00:02:46.689 : Sector force started.
+00:02:46.858 : Sector force finished.
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1457,725)
-[gl] frames presented: 1900 (4.7 per second over the last 100; the program's clock runs at 0.41 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0707 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1340,827)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1092 (1.0 is full scale), played through AAudio
+[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1034 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2000 (3.7 per second over the last 100; the program's clock runs at 0.38 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2000: pictures read back to the main processor so far: 7 (the others went to the screen straight from the graphics processor)
+[gl] frame 2000 drawn by the Vulkan renderer: 128 of 256 sampled points are not black
+[vkr] REPORT frame 2000: frames 2001, draws 64674, passes 16112, pipelines 31, programs linked 29, shaders 58 (missing 0), command buffers 4008 (waited for 7), uploads 361 (49160306 bytes), clears 11821, copies between f
+[vkr] BUFFERS frame 2000: storage made 17 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 3502 (unsynchronized 3502, to stay mapped 0
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
