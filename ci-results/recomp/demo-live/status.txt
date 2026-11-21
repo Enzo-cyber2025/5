@@ -1,4 +1,4 @@
-ANDROID session second: 1782 of 1800; app running: yes; screenshots published: 82
+ANDROID session second: 1800 of 1800; app running: yes; screenshots published: 83
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -51,14 +51,14 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
-68.0 Thread<03>
-60.0 Thread<02>
+64.0 Thread<03>
+80.0 Thread<02>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 6.41 5.86 4.67; memory in MB: total 15941, used 3595, free 1340, file cache 11427, available 12346
+--- the whole machine: processors 4, load 6.17 5.84 4.68; memory in MB: total 15941, used 3584, free 1348, file cache 11430, available 12356
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -77,8 +77,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:33.379 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:33.379 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.046, average level 0.0106 (1.0 is full scale), played through AAudio
-[gl] frames presented: 4400 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
 [audio] 1580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.049, average level 0.0108 (1.0 is full scale), played through AAudio
 [audio] 1590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.049, average level 0.0106 (1.0 is full scale), played through AAudio
 [audio] 1600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.043, average level 0.0094 (1.0 is full scale), played through AAudio
@@ -91,5 +89,19 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 4500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
 [vkr] REPORT frame 4500: frames 4501, draws 2422914, passes 92953, pipelines 261, programs linked 163, shaders 326 (missing 0), command buffers 9002 (waited for 4501), uploads 7995 (232148904 bytes), clears 35840, copies
 [audio] 1640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.042, average level 0.0095 (1.0 is full scale), played through AAudio
+[audio] 1650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0083 (1.0 is full scale), played through AAudio
+[audio] 1660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0074 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #06 pc 0000000000c2d024  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::start_hidl()+1048) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #07 pc 0000000000c2c098  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::Start()+224) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #08 pc 0000000000c183f8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #09 pc 0000000000c18158  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (Buil
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #10 pc 0000000000c19678  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, s
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #11 pc 0000000000c19998  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(blueto
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #12 pc 0000000000bb8564  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+236) (BuildId: c919fa58d30a78fdb53015f13bd534d
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #13 pc 0000000000c1b588  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+596) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #14 pc 0000000000c1c10c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+176) (BuildId: c919fa58d30a78f
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #15 pc 0000000000c1c294  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_str
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #16 pc 00000000000cb6a8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+208) (BuildId: 8bd98d931a32d13659267d7d53286e73)
+11-21 00:29:53.373  6005  6005 F DEBUG   :       #17 pc 000000000006821c  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: 8bd98d931a32d13659267d7d53286e73)
