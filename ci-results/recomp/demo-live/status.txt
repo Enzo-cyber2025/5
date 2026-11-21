@@ -1,10 +1,9 @@
-ANDROID session second: 598 of 840; app running: yes; screenshots published: 29
+ANDROID session second: 618 of 840; app running: yes; screenshots published: 30
 commands taken so far: 101
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 510: done: tap 640 683
 second 522: done: wait 12
 second 522: done: tap 646 685
 second 534: done: wait 12
@@ -12,6 +11,7 @@ second 534: done: tap 640 683
 second 546: done: wait 12
 second 546: done: tap 646 685
 second 558: done: wait 12
+second 618: done: wait 60
 --- app (logcat)
 RECOMP_FRAMES 1000
 RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
@@ -37,18 +37,18 @@ RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=35 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.49 4.33 2.65; memory in MB: total 15941, used 3103, free 170, file cache 13087, available 12838
+--- the whole machine: processors 4, load 5.34 4.36 2.70; memory in MB: total 15941, used 3168, free 201, file cache 12991, available 12773
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,8 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:32.355 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:32.355 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.217, average level 0.0266 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2500 (2.2 per second over the last 100; the program's clock runs at 0.06 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
@@ -85,6 +83,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2600 (3.1 per second over the last 100; the program's clock runs at 0.23 of real time)
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
+[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
