@@ -1,17 +1,17 @@
-ANDROID session second: 402 of 1800; app running: yes; screenshots published: 19
+ANDROID session second: 425 of 1800; app running: yes; screenshots published: 20
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
 --- last input commands
-second 372: done: wait 4
-second 372: done: tap 858 310
-second 376: done: wait 4
-second 376: done: tap 526 382
 second 380: done: wait 4
 second 380: done: tap 626 499
 second 400: done: wait 20
 second 400: done: pad 106
+second 408: done: wait 8
+second 408: done: tap 421 419
+second 418: done: wait 10
+second 418: done: tap 421 211
 --- the app fetching its data (last lines)
 11-21 00:01:44.718 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece004 from byte 0
 11-21 00:01:44.857 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
@@ -37,8 +37,8 @@ RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=1
 --- OpenGL frames
 [gl] frame 1500: pictures read back to the main processor so far: 1501 (every one: the main processor copies them to the window)
 [gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1400 (5.8 per second over the last 100; the program's clock runs at 0.49 of real time)
 [gl] frames presented: 1500 (5.6 per second over the last 100; the program's clock runs at 0.49 of real time)
+[gl] frames presented: 1600 (5.7 per second over the last 100; the program's clock runs at 0.44 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -50,11 +50,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
-64.0 Thread<03>
+60.0 Thread<03>
 68.0 Thread<02>
 64.0 Thread<01>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.94 2.82 1.37; memory in MB: total 15941, used 2065, free 2892, file cache 11403, available 13876
+--- the whole machine: processors 4, load 3.87 2.88 1.42; memory in MB: total 15941, used 2067, free 2890, file cache 11403, available 13873
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -64,26 +64,19 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:04.638 : [inp] Applying input.clutch.default
-00:02:04.639 : [inp] Applying input.look.xinput.gamepad
-00:02:04.639 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:04.639 : [inp] Applying input.gearbox.drive.default
-00:02:04.639 : [inp] Applying input.gearbox.hshifter.default
-00:02:04.639 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:04.639 : [inp] Applying input.menu.xinput.gamepad
-00:02:04.640 : [inp] Applying input.misc.xinput.gamepad
-00:02:04.640 : [inp] Applying input.info.xinput.gamepad
-00:02:05.216 : [inp] Looking for new devices
-00:02:08.285 : [inp] Looking for new devices
-00:02:11.343 : [inp] Looking for new devices
+00:02:14.798 : [inp] Applying input.steer.xinput.gamepad
+00:02:14.798 : [inp] Applying input.pedals.xinput.gamepad
+00:02:14.798 : [inp] Applying input.clutch.default
+00:02:14.799 : [inp] Applying input.look.xinput.gamepad
+00:02:14.799 : [inp] Applying input.gearbox.updown.xinput.gamepad
+00:02:14.799 : [inp] Applying input.gearbox.drive.default
+00:02:14.799 : [inp] Applying input.gearbox.hshifter.default
+00:02:14.799 : [inp] Applying input.gearbox.hshifter.switch.default
+00:02:14.799 : [inp] Applying input.menu.xinput.gamepad
+00:02:14.800 : [inp] Applying input.misc.xinput.gamepad
+00:02:14.800 : [inp] Applying input.info.xinput.gamepad
+00:02:14.800 : H-shifter HW not detected
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
 [audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0627 (1.0 is full scale), played through AAudio
 [audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.1004 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1500 (5.6 per second over the last 100; the program's clock runs at 0.49 of real time)
@@ -91,6 +84,13 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 1500: pictures read back to the main processor so far: 1501 (every one: the main processor copies them to the window)
 [gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [vkr] REPORT frame 1500: frames 1501, draws 41142, passes 11464, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 3002 (waited for 1501), uploads 157 (11705162 bytes), clears 8928, copies between fr
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1016 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,779)
+[gl] frames presented: 1600 (5.7 per second over the last 100; the program's clock runs at 0.44 of real time)
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0943 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,571)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
