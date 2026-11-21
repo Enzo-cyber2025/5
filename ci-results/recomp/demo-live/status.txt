@@ -1,4 +1,4 @@
-ANDROID session second: 634 of 900; app running: yes; screenshots published: 29
+ANDROID session second: 654 of 900; app running: yes; screenshots published: 30
 commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -37,7 +37,7 @@ RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=25 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-20.0 dev.recomp.ets2
+28.0 dev.recomp.ets2
 16.0 dev.recomp.ets2
  8.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
@@ -48,7 +48,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.32 3.68 2.36; memory in MB: total 15941, used 3191, free 182, file cache 12990, available 12749
+--- the whole machine: processors 4, load 3.77 3.59 2.35; memory in MB: total 15941, used 3219, free 154, file cache 12989, available 12721
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,8 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:15.539 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:19.392 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[gl] frame 2500: pictures read back to the main processor so far: 8 (the others went to the screen straight from the graphics processor)
-[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [vkr] REPORT frame 2500: frames 2501, draws 374096, passes 28609, pipelines 163, programs linked 110, shaders 220 (missing 0), command buffers 5009 (waited for 8), uploads 2314 (78161950 bytes), clears 14991, copies betw
 [vkr] BUFFERS frame 2500: storage made 30 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 6419 (unsynchronized 6419, to stay mapped 0
 [audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.145, average level 0.0253 (1.0 is full scale), played through AAudio
@@ -85,6 +83,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.148, average level 0.0237 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2700 (2.7 per second over the last 100; the program's clock runs at 0.23 of real time)
 [audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.155, average level 0.0418 (1.0 is full scale), played through AAudio
+[audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.155, average level 0.0449 (1.0 is full scale), played through AAudio
+[audio] 650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.158, average level 0.0415 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
