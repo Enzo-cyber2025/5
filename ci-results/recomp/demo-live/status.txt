@@ -1,4 +1,4 @@
-ANDROID session second: 766 of 780; app running: yes; screenshots published: 36
+ANDROID session second: 782 of 780; app running: yes; screenshots published: 37
 commands taken so far: 98
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -50,11 +50,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2213_2
  0.0 binder:2213_2
  0.0 binder:2213_1
-88.0 Thread<03>
-88.0 Thread<02>
-88.0 Thread<01>
+80.0 Thread<03>
+68.0 Thread<02>
+80.0 Thread<01>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.68 4.00 2.35; memory in MB: total 15941, used 3190, free 1731, file cache 11438, available 12751
+--- the whole machine: processors 4, load 4.32 3.95 2.36; memory in MB: total 15941, used 3180, free 1740, file cache 11439, available 12760
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -77,8 +77,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:37.337 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:37.337 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.216, average level 0.0334 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [audio] 530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.005, average level 0.0010 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.002, average level 0.0001 (1.0 is full scale), played through AAudio
@@ -91,6 +89,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
+[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
+[audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
