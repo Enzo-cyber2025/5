@@ -1,10 +1,9 @@
-ANDROID session second: 725 of 840; app running: yes; screenshots published: 35
+ANDROID session second: 745 of 840; app running: yes; screenshots published: 36
 commands taken so far: 101
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 558: done: wait 12
 second 618: done: wait 60
 second 678: done: wait 60
 second 678: done: tap 56 34
@@ -12,6 +11,7 @@ second 682: done: wait 4
 second 682: done: tap 1236 518
 second 697: done: wait 15
 second 697: done: hold 1197 637 70000
+second 732: done: wait 35
 --- app (logcat)
 RECOMP_FRAMES 1000
 RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
@@ -37,9 +37,9 @@ RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=35 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-44.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
 24.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -48,7 +48,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.95 4.85 3.05; memory in MB: total 15941, used 3134, free 233, file cache 12993, available 12806
+--- the whole machine: processors 4, load 5.74 4.88 3.10; memory in MB: total 15941, used 3161, free 205, file cache 12993, available 12779
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,8 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:32.355 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:32.355 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
-[audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2700 (2.0 per second over the last 100; the program's clock runs at 0.12 of real time)
 [audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.001, average level 0.0002 (1.0 is full scale), played through AAudio
@@ -85,6 +83,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.168, average level 0.0301 (1.0 is full scale), played through AAudio
 [audio] 710 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.371, average level 0.0839 (1.0 is full scale), played through AAudio
 [audio] 720 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.267, average level 0.0575 (1.0 is full scale), played through AAudio
+[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.337, average level 0.0932 (1.0 is full scale), played through AAudio
+[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.290, average level 0.0605 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
