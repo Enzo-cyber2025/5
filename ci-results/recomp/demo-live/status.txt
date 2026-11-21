@@ -1,4 +1,4 @@
-ANDROID session second: 1761 of 1800; app running: yes; screenshots published: 81
+ANDROID session second: 1782 of 1800; app running: yes; screenshots published: 82
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -19,14 +19,14 @@ second 1014: done: wait 5
 11-21 00:02:02.697 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 5429 of 6203 MB, 60.5 MB/s, 4 connections, 0 failures
 11-21 00:02:15.179 I/RECOMP  ( 2210): RECOMP_FETCH result 0 ; on the device before 2929382704 bytes, now 6203253253 of 6203253253; 3273870549 bytes over 4 connections, 0 failures; 60 s
 --- app (logcat)
---------- beginning of main
-RECOMP_GFX_CHOICE next start: mesa
 RECOMP_GFX_CHOICE next start: gles
 RECOMP_GFX_CHOICE next start: vulkan
 RECOMP_FRAMES 3500
 RECOMP_SCREEN frames=3500 shown_by_gpu=0 screen_remade=0 memory_blocks=33 most=36 pieces=511
 RECOMP_FRAMES 4000
 RECOMP_SCREEN frames=4000 shown_by_gpu=0 screen_remade=0 memory_blocks=34 most=36 pieces=521
+RECOMP_FRAMES 4500
+RECOMP_SCREEN frames=4500 shown_by_gpu=0 screen_remade=0 memory_blocks=34 most=36 pieces=535
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -35,10 +35,10 @@ RECOMP_SCREEN frames=4000 shown_by_gpu=0 screen_remade=0 memory_blocks=34 most=3
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 4000: pictures read back to the main processor so far: 4001 (every one: the main processor copies them to the window)
-[gl] frame 4000 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[gl] frames presented: 4300 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frame 4500: pictures read back to the main processor so far: 4501 (every one: the main processor copies them to the window)
+[gl] frame 4500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
 [gl] frames presented: 4400 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
+[gl] frames presented: 4500 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -51,10 +51,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
-60.0 Thread<03>
-64.0 Thread<02>
+68.0 Thread<03>
+60.0 Thread<02>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 6.07 5.76 4.60; memory in MB: total 15941, used 3599, free 1335, file cache 11427, available 12341
+--- the whole machine: processors 4, load 6.41 5.86 4.67; memory in MB: total 15941, used 3595, free 1340, file cache 11427, available 12346
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -77,13 +77,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:33.379 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:33.379 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1510 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0074 (1.0 is full scale), played through AAudio
-[gl] frames presented: 4300 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
-[audio] 1520 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0080 (1.0 is full scale), played through AAudio
-[audio] 1530 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.037, average level 0.0085 (1.0 is full scale), played through AAudio
-[audio] 1540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.042, average level 0.0088 (1.0 is full scale), played through AAudio
-[audio] 1550 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.046, average level 0.0093 (1.0 is full scale), played through AAudio
-[audio] 1560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.045, average level 0.0098 (1.0 is full scale), played through AAudio
 [audio] 1570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.046, average level 0.0106 (1.0 is full scale), played through AAudio
 [gl] frames presented: 4400 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
 [audio] 1580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.049, average level 0.0108 (1.0 is full scale), played through AAudio
@@ -91,5 +84,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 1600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.043, average level 0.0094 (1.0 is full scale), played through AAudio
 [audio] 1610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.042, average level 0.0088 (1.0 is full scale), played through AAudio
 [audio] 1620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0088 (1.0 is full scale), played through AAudio
+[audio] 1630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.043, average level 0.0089 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4500 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 4500: pictures read back to the main processor so far: 4501 (every one: the main processor copies them to the window)
+[gl] frame 4500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
+[vkr] REPORT frame 4500: frames 4501, draws 2422914, passes 92953, pipelines 261, programs linked 163, shaders 326 (missing 0), command buffers 9002 (waited for 4501), uploads 7995 (232148904 bytes), clears 35840, copies
+[audio] 1640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.042, average level 0.0095 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
