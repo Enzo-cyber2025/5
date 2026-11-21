@@ -1,22 +1,22 @@
 machine: x86_64, 4 cores; translated C compiled by: clang version 18.1.6 (https://github.com/ziglang/zig-bootstrap 98bc6bf4fc4009888d33941daf6b600d20a42a56); runtime by: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-structure: 16 functions, 0 with the registers in local variables; machine code of the translated functions: 61957 bytes
-local: 16 functions, 16 with the registers in local variables; machine code of the translated functions: 64821 bytes
-check: 16 functions, 16 with the registers in local variables; machine code of the translated functions: 123368 bytes
+structure: 16 functions, 0 with the registers in local variables; machine code of the translated functions: 61988 bytes
+local: 16 functions, 16 with the registers in local variables; machine code of the translated functions: 57965 bytes
+check: 16 functions, 16 with the registers in local variables; machine code of the translated functions: 120584 bytes
 
 best of three runs, milliseconds (test program, not the game)
 workload                   original            structure                local                check
-hash                           87.1                 87.0                 87.1                 87.1
-sort                          333.9                402.1                393.5                397.1
-matrix                        110.4                278.7                235.5                237.2
-copy                           34.9                 37.8                 34.9                 34.8
-calls                          20.8                 81.3                 43.7                 46.6
-pointer-calls                  52.2                152.3                159.6                176.1
-list                          319.8                314.1                318.5                315.4
-bodies                         22.4                142.7                 38.2                 38.0
-text                          156.7                180.9                164.4                172.0
-all nine                     1138.2               1676.8               1475.5               1504.4
+hash                          104.7                104.7                104.7                104.7
+sort                          375.1                497.3                433.5                435.7
+matrix                        161.5                551.2                418.4                433.2
+copy                           16.9                 35.3                 17.4                 17.3
+calls                          28.1                 98.3                 65.1                 70.3
+pointer-calls                  90.3                548.7                469.6                671.9
+list                          164.3                164.4                164.1                164.6
+bodies                         28.7                224.1                 55.0                 54.9
+text                          183.9                206.8                188.2                188.7
+all nine                     1153.5               2430.9               1916.1               2141.3
 
-registers in local variables against registers in the structure: hash 1.00x, sort 1.02x, matrix 1.18x, copy 1.08x, calls 1.86x, pointer-calls 0.95x, list 0.99x, bodies 3.73x, text 1.10x
-recompiled (local) against the original x86 machine code:         hash 1.00x, sort 1.18x, matrix 2.13x, copy 1.00x, calls 2.10x, pointer-calls 3.06x, list 1.00x, bodies 1.70x, text 1.05x
+registers in local variables against registers in the structure: hash 1.00x, sort 1.15x, matrix 1.32x, copy 2.03x, calls 1.51x, pointer-calls 1.17x, list 1.00x, bodies 4.07x, text 1.10x
+recompiled (local) against the original x86 machine code:         hash 1.00x, sort 1.16x, matrix 2.59x, copy 1.03x, calls 2.32x, pointer-calls 5.20x, list 1.00x, bodies 1.91x, text 1.02x
 
 RESULT: every run gave the results of the original code (12 runs of 9 workloads)

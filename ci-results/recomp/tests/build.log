@@ -1,1 +1,17 @@
-built 90 programs (0 failed); references agree with each other: True
+REFERENCES DISAGREE: clang-O0/t14_avx2 this processor prints something else than the recorded output in tests/ref
+REFERENCES DISAGREE: clang-O0/t14_avx2 native={'exit': -4, 'bytes': 4096, 'sha256': 'a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c', 'same_as_recorded': False} wine={'exit': 29, 'bytes': 8755, 'sha256': 'ea8eea7c3718e10106790fb5bedec6c247919710cc32577325771d9ffbc261ec'}
+clang-O0/t15_avx512: this processor lacks avx512bw avx512dq avx512f avx512vl; reference = the recorded output (present)
+REFERENCES DISAGREE: clang-O2/t14_avx2 this processor prints something else than the recorded output in tests/ref
+clang-O2/t15_avx512: this processor lacks avx512bw avx512dq avx512f avx512vl; reference = the recorded output (present)
+REFERENCES DISAGREE: clang-Os/t14_avx2 this processor prints something else than the recorded output in tests/ref
+clang-Os/t15_avx512: this processor lacks avx512bw avx512dq avx512f avx512vl; reference = the recorded output (present)
+REFERENCES DISAGREE: gcc-O0/t14_avx2 this processor prints something else than the recorded output in tests/ref
+REFERENCES DISAGREE: gcc-O0/t14_avx2 native={'exit': -4, 'bytes': 4096, 'sha256': 'a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c', 'same_as_recorded': False} wine={'exit': 29, 'bytes': 8397, 'sha256': 'f0c4194d3282bf4d28f3e0f69fffad72972a6daa3aca64c92ed8b743a57f9a2e'}
+gcc-O0/t15_avx512: this processor lacks avx512bw avx512dq avx512f avx512vl; reference = the recorded output (present)
+REFERENCES DISAGREE: gcc-O2/t14_avx2 this processor prints something else than the recorded output in tests/ref
+REFERENCES DISAGREE: gcc-O2/t14_avx2 native={'exit': -4, 'bytes': 4096, 'sha256': 'a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c', 'same_as_recorded': False} wine={'exit': 29, 'bytes': 6730, 'sha256': '611ffaf4ea44d81e0030632d3491b6078991719e06cceeb45a663b490cc4fc15'}
+gcc-O2/t15_avx512: this processor lacks avx512bw avx512dq avx512f avx512vl; reference = the recorded output (present)
+REFERENCES DISAGREE: gcc-O3/t14_avx2 this processor prints something else than the recorded output in tests/ref
+REFERENCES DISAGREE: gcc-O3/t14_avx2 native={'exit': -4, 'bytes': 4096, 'sha256': 'a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c', 'same_as_recorded': False} wine={'exit': 29, 'bytes': 6730, 'sha256': '9aa6b9c51ceb410d02a3fec05893ed28a12be331b6f60f2e11884d3b9d8aa4b5'}
+gcc-O3/t15_avx512: this processor lacks avx512bw avx512dq avx512f avx512vl; reference = the recorded output (present)
+built 90 programs (0 failed); references agree with each other: False

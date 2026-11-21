@@ -12,8 +12,8 @@ clang-O0   t10_bits     IDENTICAL 1537 bytes, sha256 932b48b3aa8596da, refs: nat
 clang-O0   t11_x87      IDENTICAL 6390 bytes, sha256 167da2f3c54154b4, refs: native,wine
 clang-O0   t12_icall    IDENTICAL 49 bytes, sha256 e6e64593cde70758, refs: native,wine
 clang-O0   t13_avx      IDENTICAL 20792 bytes, sha256 50ac63ee24d66564, refs: native,wine
-clang-O0   t14_avx2     IDENTICAL 18021 bytes, sha256 55e38afc940f2676, refs: native,wine
-clang-O0   t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native,wine
+clang-O0   t14_avx2     DIFFERENT {"native": {"identical": false, "bytes": 4096, "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c", "first_difference_at_byte": 4096, "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d", "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgt
+clang-O0   t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native
 clang-O2   t01_int      IDENTICAL 2382 bytes, sha256 9fdc86a79e938499, refs: native,wine
 clang-O2   t02_hash     IDENTICAL 1685 bytes, sha256 9cd5b9fbfbe06159, refs: native,wine
 clang-O2   t03_sort     IDENTICAL 487 bytes, sha256 fbad4e1df71d50d8, refs: native,wine
@@ -27,8 +27,8 @@ clang-O2   t10_bits     IDENTICAL 1537 bytes, sha256 932b48b3aa8596da, refs: nat
 clang-O2   t11_x87      IDENTICAL 6390 bytes, sha256 167da2f3c54154b4, refs: native,wine
 clang-O2   t12_icall    IDENTICAL 49 bytes, sha256 e6e64593cde70758, refs: native,wine
 clang-O2   t13_avx      IDENTICAL 20792 bytes, sha256 50ac63ee24d66564, refs: native,wine
-clang-O2   t14_avx2     IDENTICAL 18021 bytes, sha256 55e38afc940f2676, refs: native,wine
-clang-O2   t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native,wine
+clang-O2   t14_avx2     DIFFERENT {"native": {"identical": false, "bytes": 4096, "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c", "first_difference_at_byte": 4096, "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d", "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgt
+clang-O2   t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native
 clang-Os   t01_int      IDENTICAL 2382 bytes, sha256 9fdc86a79e938499, refs: native,wine
 clang-Os   t02_hash     IDENTICAL 1685 bytes, sha256 9cd5b9fbfbe06159, refs: native,wine
 clang-Os   t03_sort     IDENTICAL 487 bytes, sha256 fbad4e1df71d50d8, refs: native,wine
@@ -42,8 +42,8 @@ clang-Os   t10_bits     IDENTICAL 1537 bytes, sha256 932b48b3aa8596da, refs: nat
 clang-Os   t11_x87      IDENTICAL 6390 bytes, sha256 167da2f3c54154b4, refs: native,wine
 clang-Os   t12_icall    IDENTICAL 49 bytes, sha256 e6e64593cde70758, refs: native,wine
 clang-Os   t13_avx      IDENTICAL 20792 bytes, sha256 50ac63ee24d66564, refs: native,wine
-clang-Os   t14_avx2     IDENTICAL 18021 bytes, sha256 55e38afc940f2676, refs: native,wine
-clang-Os   t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native,wine
+clang-Os   t14_avx2     DIFFERENT {"native": {"identical": false, "bytes": 4096, "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c", "first_difference_at_byte": 4096, "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d", "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgt
+clang-Os   t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native
 gcc-O0     t01_int      IDENTICAL 2382 bytes, sha256 9fdc86a79e938499, refs: native,wine
 gcc-O0     t02_hash     IDENTICAL 1685 bytes, sha256 9cd5b9fbfbe06159, refs: native,wine
 gcc-O0     t03_sort     IDENTICAL 487 bytes, sha256 fbad4e1df71d50d8, refs: native,wine
@@ -57,8 +57,8 @@ gcc-O0     t10_bits     IDENTICAL 1537 bytes, sha256 932b48b3aa8596da, refs: nat
 gcc-O0     t11_x87      IDENTICAL 6390 bytes, sha256 167da2f3c54154b4, refs: native,wine
 gcc-O0     t12_icall    IDENTICAL 49 bytes, sha256 e6e64593cde70758, refs: native,wine
 gcc-O0     t13_avx      IDENTICAL 20792 bytes, sha256 50ac63ee24d66564, refs: native,wine
-gcc-O0     t14_avx2     IDENTICAL 18021 bytes, sha256 55e38afc940f2676, refs: native,wine
-gcc-O0     t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native,wine
+gcc-O0     t14_avx2     DIFFERENT {"native": {"identical": false, "bytes": 4096, "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c", "first_difference_at_byte": 4096, "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d", "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgt
+gcc-O0     t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native
 gcc-O2     t01_int      IDENTICAL 2382 bytes, sha256 9fdc86a79e938499, refs: native,wine
 gcc-O2     t02_hash     IDENTICAL 1685 bytes, sha256 9cd5b9fbfbe06159, refs: native,wine
 gcc-O2     t03_sort     IDENTICAL 487 bytes, sha256 fbad4e1df71d50d8, refs: native,wine
@@ -72,8 +72,8 @@ gcc-O2     t10_bits     IDENTICAL 1537 bytes, sha256 932b48b3aa8596da, refs: nat
 gcc-O2     t11_x87      IDENTICAL 6390 bytes, sha256 167da2f3c54154b4, refs: native,wine
 gcc-O2     t12_icall    IDENTICAL 49 bytes, sha256 e6e64593cde70758, refs: native,wine
 gcc-O2     t13_avx      IDENTICAL 20792 bytes, sha256 50ac63ee24d66564, refs: native,wine
-gcc-O2     t14_avx2     IDENTICAL 18021 bytes, sha256 55e38afc940f2676, refs: native,wine
-gcc-O2     t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native,wine
+gcc-O2     t14_avx2     DIFFERENT {"native": {"identical": false, "bytes": 4096, "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c", "first_difference_at_byte": 4096, "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d", "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgt
+gcc-O2     t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native
 gcc-O3     t01_int      IDENTICAL 2382 bytes, sha256 9fdc86a79e938499, refs: native,wine
 gcc-O3     t02_hash     IDENTICAL 1685 bytes, sha256 9cd5b9fbfbe06159, refs: native,wine
 gcc-O3     t03_sort     IDENTICAL 487 bytes, sha256 fbad4e1df71d50d8, refs: native,wine
@@ -87,7 +87,7 @@ gcc-O3     t10_bits     IDENTICAL 1537 bytes, sha256 932b48b3aa8596da, refs: nat
 gcc-O3     t11_x87      IDENTICAL 6390 bytes, sha256 167da2f3c54154b4, refs: native,wine
 gcc-O3     t12_icall    IDENTICAL 49 bytes, sha256 e6e64593cde70758, refs: native,wine
 gcc-O3     t13_avx      IDENTICAL 20792 bytes, sha256 50ac63ee24d66564, refs: native,wine
-gcc-O3     t14_avx2     IDENTICAL 18021 bytes, sha256 55e38afc940f2676, refs: native,wine
-gcc-O3     t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native,wine
+gcc-O3     t14_avx2     DIFFERENT {"native": {"identical": false, "bytes": 4096, "sha256": "a63d41401623f0584327236ce05e5518e11f1ad75ee8245510d5d68fee67bd7c", "first_difference_at_byte": 4096, "original": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgtw_a 95f1d92c9d", "recompiled": "2a11f708eb\nvpcmpgtw_m bb2c392a11f708eb\nvpcmpgt
+gcc-O3     t15_avx512   IDENTICAL 19795 bytes, sha256 d4867576bfb325e9, refs: native
 
-90 of 90 programs: recompiled output identical to the original, byte for byte (597954 bytes compared) [linux-arm64 aarch64]
+84 of 90 programs: recompiled output identical to the original, byte for byte (489828 bytes compared) [linux-arm64 aarch64]
