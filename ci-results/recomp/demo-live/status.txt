@@ -1,17 +1,17 @@
-ANDROID session second: 246 of 840; app running: yes; screenshots published: 12
+ANDROID session second: 266 of 840; app running: yes; screenshots published: 13
 commands taken so far: 101
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 233: done: wait 3
-second 233: done: text Enzo Transportes
-second 235: done: wait 2
-second 235: done: tap 472 310
-second 239: done: wait 4
-second 239: done: tap 366 382
-second 243: done: wait 4
-second 243: done: tap 664 310
+second 247: done: wait 4
+second 247: done: tap 737 382
+second 251: done: wait 4
+second 251: done: tap 858 310
+second 255: done: wait 4
+second 255: done: tap 526 382
+second 259: done: wait 4
+second 260: done: tap 626 499
 --- app (logcat)
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
@@ -31,13 +31,13 @@ RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most
 --- OpenGL frames
 [gl] frame 1000: pictures read back to the main processor so far: 5 (the others went to the screen straight from the graphics processor)
 [gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1200 (4.9 per second over the last 100; the program's clock runs at 0.44 of real time)
 [gl] frames presented: 1300 (5.5 per second over the last 100; the program's clock runs at 0.41 of real time)
+[gl] frames presented: 1400 (5.3 per second over the last 100; the program's clock runs at 0.44 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -48,43 +48,43 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.47 2.99 1.65; memory in MB: total 15941, used 2062, free 169, file cache 14128, available 13879
+--- the whole machine: processors 4, load 3.83 3.11 1.72; memory in MB: total 15941, used 2069, free 162, file cache 14128, available 13872
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:03.834 : [sound] Selecting default audio driver (0).
-00:00:03.854 : [Tobii] Tobii GameIntegration API unavailable
-00:00:04.023 : <ERROR> Unable to create readme.rtf link in the documents folder
-00:00:04.165 : dispatch
-00:00:05.363 : exit
-00:00:05.804 : [bullet] Starting physics server: Bullet
-00:01:38.878 : mm_flush_repeatedly
-00:01:38.890 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
-00:01:38.890 : Local profiles backup complete
-00:01:38.890 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
-00:01:38.890 : Steam profiles backup complete
-00:01:38.890 : Profiles backup complete
+00:01:58.685 : uset g_adviser_running_message "1"
+00:01:58.685 : uset g_adviser_auto_parking "1"
+00:01:58.685 : uset g_adviser_keep_hidden "0"
+00:01:58.685 : uset g_adviser "1"
+00:01:58.685 : uset g_desktop_tutorial "1"
+00:01:58.686 : uset g_tutorial "1"
+00:01:58.686 : uset g_fatigue "1"
+00:01:58.686 : uset g_time_zones "0"
+00:01:58.686 : uset g_police "1"
+00:01:58.686 : uset g_subtitles "0"
+00:01:58.686 : uset g_clock_24 "1"
+00:01:59.224 : [inp] Device change detected
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0803 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1200 (4.9 per second over the last 100; the program's clock runs at 0.44 of real time)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0738 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1112,670)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1006,742)
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1304,670)
-[audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0815 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1300 (5.5 per second over the last 100; the program's clock runs at 0.41 of real time)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
+[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0994 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1400 (5.3 per second over the last 100; the program's clock runs at 0.44 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
