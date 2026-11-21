@@ -1,4 +1,4 @@
-ANDROID session second: 30 of 1800; app running: yes; screenshots published: 2
+ANDROID session second: 52 of 1800; app running: yes; screenshots published: 3
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -7,20 +7,20 @@ game data: no line about data inside the package in the log yet
 second 21: done: wait 20
 second 21: done: tap 640 360
 --- the app fetching its data (last lines)
-11-21 00:00:23.978 I/RECOMP  ( 1928): RECOMP_FETCH piece core.scs from byte 0
-11-21 00:00:24.175 I/RECOMP  ( 1928): RECOMP_FETCH piece def.scs from byte 0
-11-21 00:00:24.506 I/RECOMP  ( 1928): RECOMP_FETCH piece effect.scs from byte 0
 11-21 00:00:24.935 I/RECOMP  ( 1928): RECOMP_FETCH piece locale.scs from byte 0
 11-21 00:00:25.755 I/RECOMP  ( 1928): RECOMP_FETCH piece base.scs.piece000 from byte 0
+11-21 00:00:39.237 I/RECOMP  ( 1928): RECOMP_FETCH base.scs 893 of 6203 MB, 60.7 MB/s, 6 connections, 0 failures
+11-21 00:00:45.967 I/RECOMP  ( 1928): RECOMP_FETCH piece base.scs.piece001 from byte 0
+11-21 00:00:54.165 I/RECOMP  ( 1928): RECOMP_FETCH base.scs 1661 of 6203 MB, 66.3 MB/s, 7 connections, 0 failures
 --- app (logcat)
-RECOMP_FETCH start, 125.7 GB free in /data/user/0/dev.recomp.ets2/files/data, 0 of 6203253253 bytes there already
-RECOMP_FETCH piece base_cfg.scs from byte 0
-RECOMP_FETCH base_cfg.scs 0 of 6203 MB, 0.0 MB/s, 1 connections, 0 failures
 RECOMP_FETCH piece core.scs from byte 0
 RECOMP_FETCH piece def.scs from byte 0
 RECOMP_FETCH piece effect.scs from byte 0
 RECOMP_FETCH piece locale.scs from byte 0
 RECOMP_FETCH piece base.scs.piece000 from byte 0
+RECOMP_FETCH base.scs 893 of 6203 MB, 60.7 MB/s, 6 connections, 0 failures
+RECOMP_FETCH piece base.scs.piece001 from byte 0
+RECOMP_FETCH base.scs 1661 of 6203 MB, 66.3 MB/s, 7 connections, 0 failures
 --- OpenGL
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
@@ -34,18 +34,18 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:1928_2
  0.0 binder:1928_1
  0.0 binder:1928_1
-96.0 Thread-2
+92.0 Thread-2
  0.0 SurfaceSyncGrou
  0.0 Signal Catcher
  0.0 RenderThread
  0.0 ReferenceQueueD
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.70 0.96 0.39; memory in MB: total 15941, used 1894, free 8684, file cache 5775, available 14046
+--- the whole machine: processors 4, load 1.45 0.96 0.40; memory in MB: total 15941, used 1879, free 7449, file cache 7022, available 14062
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
- 0.0 system_server
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
