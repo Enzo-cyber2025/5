@@ -1,18 +1,18 @@
-ANDROID session second: 175 of 900; app running: yes; screenshots published: 8
+ANDROID session second: 198 of 900; app running: yes; screenshots published: 9
 commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
 --- app (logcat)
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
-RECOMP_GFX way=vulkan
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
 RECOMP_FRAMES 1
 RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
 RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
 RECOMP_FRAMES 500
 RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=10 pieces=81
+RECOMP_FRAMES 1000
+RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -21,16 +21,16 @@ RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 500: pictures read back to the main processor so far: 4 (the others went to the screen straight from the graphics processor)
-[gl] frame 500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 800 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
+[gl] frame 1000: pictures read back to the main processor so far: 5 (the others went to the screen straight from the graphics processor)
+[gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 [gl] frames presented: 900 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
+[gl] frames presented: 1000 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-30.7 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+36.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -40,7 +40,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.91 2.51 1.34; memory in MB: total 15941, used 2044, free 175, file cache 14141, available 13896
+--- the whole machine: processors 4, load 3.48 2.52 1.38; memory in MB: total 15941, used 2055, free 164, file cache 14142, available 13886
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -63,20 +63,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.182 : exit
 00:00:05.612 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[vkr] REPORT frame 500: frames 501, draws 10251, passes 3670, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 1005 (waited for 4), uploads 72 (11308866 bytes), clears 2928, copies between framebuff
-[vkr] BUFFERS frame 500: storage made 4 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 757 (unsynchronized 757, to stay mapped 0, wh
-[audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0605 (1.0 is full scale), played through AAudio
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0608 (1.0 is full scale), played through AAudio
-[gl] frames presented: 600 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0791 (1.0 is full scale), played through AAudio
-[gl] frames presented: 700 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0764 (1.0 is full scale), played through AAudio
 [audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0639 (1.0 is full scale), played through AAudio
 [gl] frames presented: 800 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
 [audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0624 (1.0 is full scale), played through AAudio
 [audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0785 (1.0 is full scale), played through AAudio
 [gl] frames presented: 900 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
 [audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0826 (1.0 is full scale), played through AAudio
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0469 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1000 (5.6 per second over the last 100; the program's clock runs at 0.47 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 1000: pictures read back to the main processor so far: 5 (the others went to the screen straight from the graphics processor)
+[gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[vkr] REPORT frame 1000: frames 1001, draws 21002, passes 7421, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 2006 (waited for 5), uploads 72 (11308866 bytes), clears 5928, copies between framebu
+[vkr] BUFFERS frame 1000: storage made 4 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 1508 (unsynchronized 1508, to stay mapped 0,
+[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0383 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
