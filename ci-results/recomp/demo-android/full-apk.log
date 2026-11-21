@@ -1,4 +1,4 @@
-machine: aarch64, 4 cores; free space for the package: 115899M
+machine: aarch64, 4 cores; free space for the package: 115898M
 game data on the runner: 13 files, 6205230949 bytes
   6143823061 base.scs
   12016 base_cfg.scs
@@ -42,7 +42,7 @@ jarsigner exit 0
 jar verified.
 --- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)
 base.scs: 6143823061 bytes; table of contents: 116166 entries (116166 distinct names; 3287 folders, 112879 files), 115259 stored packed
-  every entry read and unpacked in 42 s: 6140101653 bytes stored -> 17147925006 bytes of content
+  every entry read and unpacked in 41 s: 6140101653 bytes stored -> 17147925006 bytes of content
   entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
   bytes of the archive that no entry accounts for: 4076 of 6143823061 (padding between files counts here); bytes claimed twice: 0
   RESULT base.scs: whole: 116166 of 116166 entries are there, unpack and match their CRC-32
@@ -99,5 +99,5 @@ RESULT byte for byte: 13 of 13 files identical, 6205230949 bytes compared one by
 RESULT installer checksums: 13 of 13 files give the checksum the installer carries for them
 --- the package
 entries: 33 entries, largest 1073741824 bytes
-made and checked in 208 s
+made and checked in 207 s
 RESULT: package with the data inside: 6275782348 bytes, sha256 ca814139485fc2d7f72046363de764c7ebabfc888d95adbfef86bbdefe282fb5

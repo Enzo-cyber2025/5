@@ -9,11 +9,11 @@ tr: write error: Broken pipe
 vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
 game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
 free space on the device: overlay         144G  33G  112G  23% /storage/emulated/0/Android/obb
-install: adb install -r of 6275782348 bytes, exit 0 after 30 s
+install: adb install -r of 6275782348 bytes, exit 0 after 32 s
 install: Performing Streamed Install
 install: Success
 RESULT install: Android accepted the package
-installed package file: package:/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk, 6275782348 bytes
+installed package file: package:/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/base.apk, 6275782348 bytes
   primaryCpuAbi=arm64-v8a
   versionCode=1 minSdk=29 targetSdk=29
   versionName=0.1
@@ -22,18 +22,18 @@ installed package file: package:/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.
   install permissions:
 free space on the device after the install: overlay         144G  39G  106G  27% /storage/emulated/0/Android/obb
 sha256 of the package as built:              ca814139485fc2d7f72046363de764c7ebabfc888d95adbfef86bbdefe282fb5
-sha256 of the file Android keeps installed:  ca814139485fc2d7f72046363de764c7ebabfc888d95adbfef86bbdefe282fb5 (computed on the device in 16 s)
+sha256 of the file Android keeps installed:  ca814139485fc2d7f72046363de764c7ebabfc888d95adbfef86bbdefe282fb5 (computed on the device in 15 s)
 RESULT installed file: byte for byte the package that was built (6275782348 bytes)
 Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
 symbols for stop reports: 109768
 --- where the app found the game's data (45 s after the start)
-RECOMP_PACKAGE /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk, 6275782348 bytes
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
+RECOMP_PACKAGE /data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/base.apk, 6275782348 bytes
+RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/base.apk
+RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
 the app's files on the device (KiB really used): 25748	files 
 C:\game as the game sees it: base.scs=6143823061 base_cfg.scs=12016 bin=4096 core.scs=12940 def.scs=9248281 effect.scs=18448870 licenses=4096 locale.scs=31708085 manual.pdf=1962885 readme.rtf=5355 
 live session: time is up
---- end of the session: second 845, app running: yes
+--- end of the session: second 907, app running: yes
 --- game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- files of the game opened inside the package: 8
 [w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 81690624)
@@ -41,48 +41,7 @@ live session: time is up
 [w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 70451200)
 [w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 72433664)
 --- app (logcat)
---------- beginning of main
-RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_PACKAGE /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk, 6275782348 bytes
-RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
-RECOMP_WINDOW 1280x720 frame 1280x720
-RECOMP_EMBED 13 data files, 6205230949 bytes, inside /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk
-RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk!/assets/game, 0 data entries linked, 13 read inside the package
-RECOMP_LOG /storage/emulated/0/Android/data/dev.recomp.ets2/files/recomp.log
-RECOMP_VKPACK 1 files, 8926852 bytes
-RECOMP_ENV LIBGL_ALWAYS_SOFTWARE=1
-RECOMP_ENV MESA_DEBUG=1
-RECOMP_ENV RECOMP_VK_LOG=8
-RECOMP_ENV RECOMP_MIN_FPS=12
-RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
-RECOMP_ENV RECOMP_HASH_DATA=1
-RECOMP_ENV RECOMP_VKR_LATE=3
-RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_SELFTEST wrong=-1 safe=0
-RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
-RECOMP_GFX way=vulkan
-RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
-RECOMP_FRAMES 1
-RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
-RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
-RECOMP_FRAMES 500
-RECOMP_SCREEN frames=500 shown_by_gpu=499 screen_remade=0 memory_blocks=10 most=10 pieces=81
-RECOMP_FRAMES 1000
-RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
-RECOMP_FRAMES 1500
-RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 most=10 pieces=130
-RECOMP_FRAMES 2000
-RECOMP_SCREEN frames=2000 shown_by_gpu=1999 screen_remade=0 memory_blocks=16 most=22 pieces=112
-RECOMP_FRAMES 2500
-RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=35 most=36 pieces=241
-RECOMP_FRAMES 3000
-RECOMP_SCREEN frames=3000 shown_by_gpu=2999 screen_remade=0 memory_blocks=29 most=36 pieces=408
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      1 D vulkan  : searching for layers in '/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk!/lib/arm64-v8a'
-      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
 readme.rtf | 5355 bytes | identical | 0108b01785b4ad0e1ed210c6ccea6cc6041843fe3a52d912a19086fa8d4da425
 [w32] proof: done: 14 files, 6214157801 bytes
