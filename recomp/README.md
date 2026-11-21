@@ -232,8 +232,10 @@ quanto há livre (o espaço só é medido, e a falta dele avisada, depois do toq
 
 ### O APK grande, com os dados dentro (20/11/2026)
 
-Para quem prefere não depender do download dentro do app. Não serve para baixar direto no celular
-como um arquivo só.
+Para quem não quer depender do download dentro do app: tudo vai dentro do APK, que não abre conexão
+nenhuma. Há dois jeitos de baixá-lo. Em um arquivo só, é o artefato mais abaixo (pede login no GitHub
+e tem validade; foi o jeito escolhido pelo dono do repositório em 21/11/2026). Sem login e sem
+validade, só em partes.
 
 **Link que não expira e não pede login (release, em 6 partes de até 1000 MiB):**
 <https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-apk-s47>
