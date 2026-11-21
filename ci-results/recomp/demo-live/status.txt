@@ -1,107 +1,49 @@
-ANDROID session second: 1800 of 1800; app running: yes; screenshots published: 83
-commands taken so far: 97
+ANDROID session second: 8 of 780; app running: yes; screenshots published: 0
+commands taken so far: 98
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
-game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
+game data: no line about data inside the package in the log yet
 --- last input commands
-second 997: done: tap 56 34
-second 1000: done: wait 3
-second 1001: done: tap 412 34
-second 1006: done: wait 5
-second 1006: done: tap 412 34
-second 1009: done: wait 3
-second 1009: done: tap 412 34
-second 1014: done: wait 5
---- the app fetching its data (last lines)
-11-21 00:01:44.718 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece004 from byte 0
-11-21 00:01:44.857 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
-11-21 00:02:02.556 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece005 from byte 0
-11-21 00:02:02.697 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 5429 of 6203 MB, 60.5 MB/s, 4 connections, 0 failures
-11-21 00:02:15.179 I/RECOMP  ( 2210): RECOMP_FETCH result 0 ; on the device before 2929382704 bytes, now 6203253253 of 6203253253; 3273870549 bytes over 4 connections, 0 failures; 60 s
 --- app (logcat)
-RECOMP_GFX_CHOICE next start: gles
-RECOMP_GFX_CHOICE next start: vulkan
-RECOMP_FRAMES 3500
-RECOMP_SCREEN frames=3500 shown_by_gpu=0 screen_remade=0 memory_blocks=33 most=36 pieces=511
-RECOMP_FRAMES 4000
-RECOMP_SCREEN frames=4000 shown_by_gpu=0 screen_remade=0 memory_blocks=34 most=36 pieces=521
-RECOMP_FRAMES 4500
-RECOMP_SCREEN frames=4500 shown_by_gpu=0 screen_remade=0 memory_blocks=34 most=36 pieces=535
+--------- beginning of main
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_PACKAGE /data/app/~~5hkE-4UOVc30HB2GGSB9HA==/dev.recomp.ets2-daPpfvvs0WIbb1ljAYbyWQ==/base.apk, 70336809 bytes
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~5hkE-4UOVc30HB2GGSB9HA==/dev.recomp.ets2-daPpfvvs0WIbb1ljAYbyWQ==/base.apk
+RECOMP_NODATA
+RECOMP_PAD input devices: 1, controller attached: no
 --- OpenGL
-[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
-[gl] wglCreateContext -> ok
-[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
-[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 4500: pictures read back to the main processor so far: 4501 (every one: the main processor copies them to the window)
-[gl] frame 4500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[gl] frames presented: 4400 (1.7 per second over the last 100; the program's clock runs at 0.15 of real time)
-[gl] frames presented: 4500 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 binder:2210_5
- 0.0 binder:2210_4
- 0.0 binder:2210_3
- 0.0 binder:2210_3
- 0.0 binder:2210_2
- 0.0 binder:2210_1
-64.0 Thread<03>
-80.0 Thread<02>
+ 0.0 binder:1930_3
+ 0.0 binder:1930_2
+ 0.0 binder:1930_1
+ 0.0 SurfaceSyncGrou
+ 0.0 Signal Catcher
+ 0.0 RenderThread
+ 0.0 ReferenceQueueD
+ 0.0 Jit thread pool
+ 0.0 InteractionJank
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 6.17 5.84 4.68; memory in MB: total 15941, used 3584, free 1348, file cache 11430, available 12356
+--- the whole machine: processors 4, load 2.39 0.99 0.39; memory in MB: total 15941, used 2023, free 9021, file cache 5306, available 13917
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:53.716 : Sector force finished.
-00:02:53.750 : [actor] Initialized at [2648.9;44.0;-1737.8]
-00:02:53.758 : Sector force started.
-00:02:53.937 : Sector force finished.
-00:03:16.714 : Incompatible save game loaded.
-00:03:16.751 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
-00:03:17.930 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
-00:03:17.931 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
-00:03:17.931 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:21.703 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
-00:03:33.379 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:33.379 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+cat: files/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt: No such file or directory
 --- runtime, last lines
-[audio] 1580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.049, average level 0.0108 (1.0 is full scale), played through AAudio
-[audio] 1590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.049, average level 0.0106 (1.0 is full scale), played through AAudio
-[audio] 1600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.043, average level 0.0094 (1.0 is full scale), played through AAudio
-[audio] 1610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.042, average level 0.0088 (1.0 is full scale), played through AAudio
-[audio] 1620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0088 (1.0 is full scale), played through AAudio
-[audio] 1630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.043, average level 0.0089 (1.0 is full scale), played through AAudio
-[gl] frames presented: 4500 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 4500: pictures read back to the main processor so far: 4501 (every one: the main processor copies them to the window)
-[gl] frame 4500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[vkr] REPORT frame 4500: frames 4501, draws 2422914, passes 92953, pipelines 261, programs linked 163, shaders 326 (missing 0), command buffers 9002 (waited for 4501), uploads 7995 (232148904 bytes), clears 35840, copies
-[audio] 1640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.042, average level 0.0095 (1.0 is full scale), played through AAudio
-[audio] 1650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0083 (1.0 is full scale), played through AAudio
-[audio] 1660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0074 (1.0 is full scale), played through AAudio
+cat: /sdcard/Android/data/dev.recomp.ets2/files/recomp.log: No such file or directory
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #06 pc 0000000000c2d024  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::start_hidl()+1048) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #07 pc 0000000000c2c098  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalHidl::Start()+224) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #08 pc 0000000000c183f8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #09 pc 0000000000c18158  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (Buil
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #10 pc 0000000000c19678  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, s
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #11 pc 0000000000c19998  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(blueto
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #12 pc 0000000000bb8564  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+236) (BuildId: c919fa58d30a78fdb53015f13bd534d
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #13 pc 0000000000c1b588  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+596) (BuildId: c919fa58d30a78fdb53015f13bd534d5)
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #14 pc 0000000000c1c10c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+176) (BuildId: c919fa58d30a78f
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #15 pc 0000000000c1c294  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_str
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #16 pc 00000000000cb6a8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+208) (BuildId: 8bd98d931a32d13659267d7d53286e73)
-11-21 00:29:53.373  6005  6005 F DEBUG   :       #17 pc 000000000006821c  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: 8bd98d931a32d13659267d7d53286e73)
