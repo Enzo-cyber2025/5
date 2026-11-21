@@ -1,26 +1,26 @@
-memory maps of the game's process: 15 samples, seconds 1 to 881 of the session
+memory maps of the game's process: 15 samples, seconds 6 to 881 of the session
 
 executable memory, by where it comes from (largest size seen; in how many samples; bytes writable at the same time)
-A. the translated game (libets2.so, read from the package): 1 entries, 92872704 bytes
-     /data/app/~~bXRr3QBYsTSj4bM0jS7e0Q==/dev.recomp.ets2-NuPVXIZzkeN6VTbnL3zFpA==/    92872704   15/15  -
+A. the translated game (libets2.so, read from the package): 1 entries, 92876800 bytes
+     /data/app/~~ldoKSKwheLQYV2MzeyMklw==/dev.recomp.ets2-TeRVjM7JJAG81QAcqVDL4g==/    92876800   15/15  -
 C. libraries of the Android system and of its graphics driver: 277 entries, 65101824 bytes
-     /vendor/lib64/hw/vulkan.pastel.so                                                 13529088   14/15  -
+     /vendor/lib64/hw/vulkan.pastel.so                                                 13529088   15/15  -
      /system/lib64/libhwui.so                                                           5697536   15/15  -
      /vendor/lib64/egl/libGLESv2_angle.so                                               4079616   15/15  -
      /system/lib64/libcrypto.so                                                         2580480   15/15  -
      /system/lib64/libpdfium.so                                                         2301952   15/15  -
      /apex/com.android.i18n/lib64/libicui18n.so                                         1675264   15/15  -
      ... and 271 more
-D. Android's Java runtime (in every Android app): 28 entries, 90624000 bytes
+D. Android's Java runtime (in every Android app): 28 entries, 91414528 bytes
      [anon_shmem:dalvik-zygote-jit-code-cache]                                         33554432   15/15  -
      [anon_shmem:dalvik-jit-code-cache]                                                33554432   15/15  -
      /system/framework/arm64/boot-framework.oat                                         7172096   15/15  -
      /apex/com.android.art/lib64/libart.so                                              5574656   15/15  -
      /apex/com.android.art/lib64/libart-compiler.so                                     3035136   15/15  -
-     /system/framework/arm64/boot.oat                                                   2580480   15/15  -
+     [anon:swiftshader_jit]                                                             2961408   15/15  -
      ... and 22 more
 
-the translated game: 92872704 bytes executable, read from the package file, present in 15 of 15 samples, writable at the same time: NO, never
+the translated game: 92876800 bytes executable, read from the package file, present in 15 of 15 samples, writable at the same time: NO, never
 executable memory that comes from no file: 0 entries, 0 bytes at most; of the system's Java runtime: 28 entries
 pieces of memory writable and executable at the same time, over all samples: 0
 

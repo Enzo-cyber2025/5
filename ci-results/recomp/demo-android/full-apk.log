@@ -13,28 +13,28 @@ game data on the runner: 13 files, 6205230949 bytes
   31708085 locale.scs
   1962885 manual.pdf
   5355 readme.rtf
-package without data: 75574865 bytes
-package with the data inside: 6275782348 bytes (5.84 GiB), 33 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 23 s
-  assets/game/licenses/imgui.txt                   1106 bytes at offset 70336512
-  assets/game/licenses/BulletLicense.txt           1199 bytes at offset 70352896
-  assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 70369280
-  assets/game/licenses/wxwidgets.txt               2555 bytes at offset 70385664
-  assets/game/licenses/nvapi.txt                   3102 bytes at offset 70402048
-  assets/game/readme.rtf                           5355 bytes at offset 70418432
-  assets/game/base_cfg.scs                        12016 bytes at offset 70434816
-  assets/game/core.scs                            12940 bytes at offset 70451200
-  assets/game/manual.pdf                        1962885 bytes at offset 70467584
-  assets/game/def.scs                           9248281 bytes at offset 72433664
-  assets/game/effect.scs                       18448870 bytes at offset 81690624
-  assets/game/locale.scs                       31708085 bytes at offset 100155392
-  assets/game/base.scs.piece000              1073741824 bytes at offset 131874816
-  assets/game/base.scs.piece001              1073741824 bytes at offset 1205633024
-  assets/game/base.scs.piece002              1073741824 bytes at offset 2279391232
-  assets/game/base.scs.piece003              1073741824 bytes at offset 3353149440
-  assets/game/base.scs.piece004              1073741824 bytes at offset 4426907648
-  assets/game/base.scs.piece005               775113941 bytes at offset 5500665856
+package without data: 75578661 bytes
+package with the data inside: 6275798732 bytes (5.84 GiB), 33 entries; 13 data files, 6205230949 bytes, 6 of the entries are pieces of 1073741824 bytes; largest entry 1073741824 bytes; ZIP64; written in 23 s
+  assets/game/licenses/imgui.txt                   1106 bytes at offset 70352896
+  assets/game/licenses/BulletLicense.txt           1199 bytes at offset 70369280
+  assets/game/licenses/Xiph.Org-license-bsd.txt         1494 bytes at offset 70385664
+  assets/game/licenses/wxwidgets.txt               2555 bytes at offset 70402048
+  assets/game/licenses/nvapi.txt                   3102 bytes at offset 70418432
+  assets/game/readme.rtf                           5355 bytes at offset 70434816
+  assets/game/base_cfg.scs                        12016 bytes at offset 70451200
+  assets/game/core.scs                            12940 bytes at offset 70467584
+  assets/game/manual.pdf                        1962885 bytes at offset 70483968
+  assets/game/def.scs                           9248281 bytes at offset 72450048
+  assets/game/effect.scs                       18448870 bytes at offset 81707008
+  assets/game/locale.scs                       31708085 bytes at offset 100171776
+  assets/game/base.scs.piece000              1073741824 bytes at offset 131891200
+  assets/game/base.scs.piece001              1073741824 bytes at offset 1205649408
+  assets/game/base.scs.piece002              1073741824 bytes at offset 2279407616
+  assets/game/base.scs.piece003              1073741824 bytes at offset 3353165824
+  assets/game/base.scs.piece004              1073741824 bytes at offset 4426924032
+  assets/game/base.scs.piece005               775113941 bytes at offset 5500682240
 --- check 1: read back with Python's ZIP reader, every entry against the signature
-verify: 6275782348 bytes, 33 entries (13 data files in 18 entries, 6205230949 bytes; largest entry 1073741824 bytes), ZIP64, read back in 5 s: every entry signed and intact
+verify: 6275798732 bytes, 33 entries (13 data files in 18 entries, 6205230949 bytes; largest entry 1073741824 bytes), ZIP64, read back in 5 s: every entry signed and intact
 --- check 2: unzip -t
 No errors detected in compressed data of /home/runner/work/_temp/full/ets2-demo-full.apk.
 --- check 3: Java's jarsigner (the same kind of signature check Android makes for a JAR-signed package)
@@ -42,7 +42,7 @@ jarsigner exit 0
 jar verified.
 --- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)
 base.scs: 6143823061 bytes; table of contents: 116166 entries (116166 distinct names; 3287 folders, 112879 files), 115259 stored packed
-  every entry read and unpacked in 42 s: 6140101653 bytes stored -> 17147925006 bytes of content
+  every entry read and unpacked in 41 s: 6140101653 bytes stored -> 17147925006 bytes of content
   entries beyond the end of the file: 0; that do not unpack: 0; with the wrong length: 0; with the wrong CRC-32: 0
   bytes of the archive that no entry accounts for: 4076 of 6143823061 (padding between files counts here); bytes claimed twice: 0
   RESULT base.scs: whole: 116166 of 116166 entries are there, unpack and match their CRC-32
@@ -72,7 +72,7 @@ locale.scs: 31708085 bytes; table of contents: 214 entries (214 distinct names; 
   bytes of the archive that no entry accounts for: 4076 of 31708085 (padding between files counts here); bytes claimed twice: 0
   RESULT locale.scs: whole: 214 of 214 entries are there, unpack and match their CRC-32
 --- check 5: byte for byte. Every data file read out of the package by unzip and compared with the file from the installer by cmp; checksums the installer carries
-package: 6275782348 bytes, sha256 19002bd72cdd186a7c0853f3a0421b8a16ada4ebbda256e596f67f29b166808c
+package: 6275798732 bytes, sha256 8fdda58f177e5de24d752e4bd6e41609772ff4b6d59643b5502eebf79137c6eb
 read out of the package by: UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP; compared by: cmp (GNU diffutils) 3.10
 installer on this machine (the file the publisher's server gives: EuroTruckSimulator2_1_40_4_8_setup.zip): 5965775665 bytes, sha256 2f366848ede678e4326de0e2ff0a7bcea60f7063d9ba876d8ad30902b8fea23b
 files taken out of the installer by: innoextract 1.9
@@ -99,5 +99,5 @@ RESULT byte for byte: 13 of 13 files identical, 6205230949 bytes compared one by
 RESULT installer checksums: 13 of 13 files give the checksum the installer carries for them
 --- the package
 entries: 33 entries, largest 1073741824 bytes
-made and checked in 207 s
-RESULT: package with the data inside: 6275782348 bytes, sha256 19002bd72cdd186a7c0853f3a0421b8a16ada4ebbda256e596f67f29b166808c
+made and checked in 204 s
+RESULT: package with the data inside: 6275798732 bytes, sha256 8fdda58f177e5de24d752e4bd6e41609772ff4b6d59643b5502eebf79137c6eb
