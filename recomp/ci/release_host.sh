@@ -38,13 +38,17 @@ say "md5 of the package (the checksum this host reports): $md5"
 
 say "--- 2. upload to gofile.io, no account"
 up=0
+# HTTP/1.1 and no "Expect: 100-continue": the first try (HTTP/2, curl's defaults) went at 2 MB/s and the host's
+# front server answered 502 "Error forwarding request to upload server" after 386 MB (sa-sao) and after 23 MB.
+n_try=0
 for ep in $host_endpoints; do
+  n_try=$((n_try + 1)); [ "$n_try" -gt 1 ] && sleep 30
   t0=$(date +%s)
-  w="$(curl -sS -X POST "https://$ep/uploadfile" -F "file=@$APK;filename=$artifact_name;type=application/vnd.android.package-archive" \
-        --connect-timeout 30 --max-time 6000 -o "$W/up.json" -w 'HTTP %{http_code}, %{size_upload} bytes sent, %{speed_upload} bytes/s' 2> "$W/up.err")"; rc=$?
-  say "$ep: curl exit $rc after $(( $(date +%s) - t0 )) s; $w $(head -c 200 "$W/up.err" | tr '\n' ' ')"
+  w="$(curl -sS --http1.1 -H 'Expect:' -X POST "https://$ep/uploadfile" -F "file=@$APK;filename=$artifact_name;type=application/vnd.android.package-archive" \
+        --connect-timeout 30 --max-time 6000 -D "$W/up.hdr" -o "$W/up.json" -w 'HTTP %{http_code}, %{size_upload} bytes sent, %{speed_upload} bytes/s' 2> "$W/up.err")"; rc=$?
+  say "try $n_try, $ep: curl exit $rc after $(( $(date +%s) - t0 )) s; $w $(head -c 200 "$W/up.err" | tr '\n' ' ')"
   if [ "$rc" = 0 ] && python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1])).get("status") == "ok" else 1)' "$W/up.json" 2> /dev/null; then up=1; break; fi
-  say "  the host's answer: $(head -c 300 "$W/up.json" 2> /dev/null | tr '\n' ' ')"
+  say "  the host's answer: $(head -c 300 "$W/up.json" 2> /dev/null | tr '\n' ' ') | headers: $(grep -iE '^(server|via|x-|cf-|retry-after|content-type):' "$W/up.hdr" 2> /dev/null | tr -d '\r' | tr '\n' ';' | cut -c1-300)"
 done
 [ "$up" = 1 ] || { say "RESULT host: NOT UPLOADED, the host did not take the file"; exit 1; }
 TOKEN="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["data"].get("guestToken", ""))' "$W/up.json")"
