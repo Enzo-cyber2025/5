@@ -1,17 +1,17 @@
-ANDROID session second: 368 of 840; app running: yes; screenshots published: 18
+ANDROID session second: 388 of 840; app running: yes; screenshots published: 19
 commands taken so far: 101
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 288: done: wait 8
-second 288: done: tap 421 419
-second 298: done: wait 10
-second 298: done: tap 421 211
-second 306: done: wait 8
-second 306: done: tap 892 660
 second 366: done: wait 60
 second 366: done: tap 640 467
+second 371: done: wait 5
+second 371: done: tap 817 365
+second 375: done: wait 4
+second 375: done: tap 640 682
+second 381: done: wait 6
+second 381: done: tap 700 467
 --- app (logcat)
 RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
 RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
@@ -31,13 +31,14 @@ RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 mos
 --- OpenGL frames
 [gl] frame 1500: pictures read back to the main processor so far: 6 (the others went to the screen straight from the graphics processor)
 [gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1700 (3.7 per second over the last 100; the program's clock runs at 0.35 of real time)
 [gl] frames presented: 1800 (4.6 per second over the last 100; the program's clock runs at 0.38 of real time)
+[gl] frames presented: 1900 (4.7 per second over the last 100; the program's clock runs at 0.41 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-34.6 dev.recomp.ets2
+15.3 dev.recomp.ets2
+ 3.8 dev.recomp.ets2
  3.8 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -46,9 +47,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.10 3.33 1.94; memory in MB: total 15941, used 2451, free 241, file cache 13668, available 13490
+--- the whole machine: processors 4, load 3.69 3.29 1.96; memory in MB: total 15941, used 2657, free 221, file cache 13481, available 13284
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -58,33 +58,33 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:22.963 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
-00:02:23.261 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
-00:02:23.267 : Map base sectors successfully loaded.
-00:02:23.276 : Map loaded
-00:02:23.278 : <ERROR> Game state load failed. Game state will be restored from the initial save.
-00:02:23.279 : Route data generation started.
-00:02:23.297 : Route data generation finished.
-00:02:23.298 : Economy reset - company mismatch
 00:02:23.308 : Road network navigation caching started.
 00:02:24.203 : Garage update started.
 00:02:24.206 : Garage update finished.
 00:02:24.210 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:02:47.346 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
+00:02:47.397 : First job selected from: euroacres.erfurt to eurogoodies.erfurt
+00:02:47.429 : <WARNING> Another save is under way!
+00:02:47.475 : Sector force started.
+00:02:47.502 : Sector force finished.
+00:02:47.561 : [actor] Initialized at [2772.5;43.2;-1292.4]
+00:02:47.563 : Sector force started.
+00:02:47.735 : Sector force finished.
 --- runtime, last lines
+[gl] frames presented: 1900 (4.7 per second over the last 100; the program's clock runs at 0.41 of real time)
+[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0702 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1058 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1700 (3.7 per second over the last 100; the program's clock runs at 0.35 of real time)
-[audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1028 (1.0 is full scale), played through AAudio
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1016 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1800 (4.6 per second over the last 100; the program's clock runs at 0.38 of real time)
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0342 (1.0 is full scale), played through AAudio
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0296 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1280,827)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.450, average level 0.1089 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
