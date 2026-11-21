@@ -1,16 +1,17 @@
-ANDROID session second: 314 of 1800; app running: yes; screenshots published: 15
+ANDROID session second: 337 of 1800; app running: yes; screenshots published: 16
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
 --- last input commands
-second 21: done: wait 20
 second 21: done: tap 640 360
 second 71: done: wait 50
 second 76: done: restart
 second 101: done: wait 25
 second 133: waited 32 s for 'RECOMP_FETCH result 0': seen
 second 133: done: waitlog 1200 RECOMP_FETCH result 0
+second 333: done: wait 200
+second 333: done: tap 787 533
 --- the app fetching its data (last lines)
 11-21 00:01:44.718 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece004 from byte 0
 11-21 00:01:44.857 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
@@ -36,24 +37,24 @@ RECOMP_SCREEN frames=1000 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=1
 --- OpenGL frames
 [gl] frame 1000: pictures read back to the main processor so far: 1001 (every one: the main processor copies them to the window)
 [gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 900 (5.9 per second over the last 100; the program's clock runs at 0.40 of real time)
 [gl] frames presented: 1000 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
+[gl] frames presented: 1100 (5.8 per second over the last 100; the program's clock runs at 0.50 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
  0.0 perfetto_hprof_
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 binder:2210_4
  0.0 binder:2210_3
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
-56.0 Thread<03>
-60.0 Thread<02>
+64.0 Thread<03>
+64.0 Thread<02>
 64.0 Thread<01>
-64.0 Thread<00>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.96 2.33 1.08; memory in MB: total 15941, used 2075, free 2884, file cache 11401, available 13866
+--- the whole machine: processors 4, load 4.05 2.45 1.15; memory in MB: total 15941, used 2069, free 2888, file cache 11401, available 13871
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -63,33 +64,33 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:00:03.422 : [disp] Output 0 : \\.\DISPLAY1 - CRTC @ (0, 0, 1280, 720)
-00:00:03.422 : [disp] Detected color modes:
-00:00:03.422 : [disp] Mode 0 - SDR
-00:00:03.422 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
-00:00:03.422 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
-00:00:03.734 : [sound] Available drivers: #1
 00:00:03.734 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
 00:00:04.023 : [sound] Selecting default audio driver (0).
 00:00:04.043 : [Tobii] Tobii GameIntegration API unavailable
 00:00:04.263 : dispatch
 00:00:05.458 : exit
 00:00:05.895 : [bullet] Starting physics server: Bullet
+00:01:40.632 : mm_flush_repeatedly
+00:01:40.645 : Creating backup of local profiles inside '/home/profiles(1.40.4.8).bak'
+00:01:40.645 : Local profiles backup complete
+00:01:40.645 : Creating backup of steam profiles inside '/home/steam_profiles(1.40.4.8).bak'
+00:01:40.645 : Steam profiles backup complete
+00:01:40.645 : Profiles backup complete
 --- runtime, last lines
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0791 (1.0 is full scale), played through AAudio
-[gl] frames presented: 700 (5.8 per second over the last 100; the program's clock runs at 0.50 of real time)
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0767 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (5.8 per second over the last 100; the program's clock runs at 0.49 of real time)
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0632 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0625 (1.0 is full scale), played through AAudio
-[gl] frames presented: 900 (5.9 per second over the last 100; the program's clock runs at 0.40 of real time)
-[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0786 (1.0 is full scale), played through AAudio
-[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0825 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1000 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 1000: pictures read back to the main processor so far: 1001 (every one: the main processor copies them to the window)
-[gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[vkr] REPORT frame 1000: frames 1001, draws 21096, passes 7433, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 2002 (waited for 1001), uploads 70 (3936066 bytes), clears 5928, copies between frame
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0467 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1100 (5.8 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0385 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1427,893)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0531 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
