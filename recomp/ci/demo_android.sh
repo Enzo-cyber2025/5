@@ -288,17 +288,18 @@ if [ -n "${FETCH_LIST:-}" ] && [ -s "${FETCH_LIST:-}" ]; then
     echo "--- progress lines: $(grep -c 'RECOMP_FETCH .* MB' "$W/app-logcat.txt"); first, some, last"
     grep -E "RECOMP_FETCH .* of [0-9]* MB" "$W/app-logcat.txt" | awk '{l[NR] = $0} END {s = int(NR / 8) + 1; for (i = 1; i <= NR; i += s) print l[i]; if ((NR - 1) % s) print l[NR]}' | cut -c1-260
     echo "--- times the app was started in this session: $(grep -c 'RECOMP_HOST' "$W/app-logcat.txt"); times a fetch was started: $(grep -c 'RECOMP_FETCH start' "$W/app-logcat.txt")"
-    DD="/data/data/$PKG/files/data"
-    echo "--- the folder on the device ($DD)"
-    adb shell "ls -l $DD" < /dev/null 2>&1 | tr -d '\r' | awk 'NR > 1 {print "  " $NF ": " $5 " bytes"}'
+    DD="files/data"; AS="run-as $PKG"      # the app's own folder: only the app's user can read it
+    echo "--- the folder on the device (<the app's internal files>/data, read as the app's user)"
+    adb shell "$AS ls -l $DD" < /dev/null 2>&1 | tr -d '\r' | awk 'NR > 1 {print "  " $NF ": " $5 " bytes"}'
     echo "--- every piece, read on the device from the finished files (dd | sha256sum there), against the list"
     np=0; okp=0; prev=""; off=0
     while read -r sha size asset file; do
       [ "$file" = "$prev" ] || off=0
       prev="$file"; np=$((np + 1))
       # pieces start at whole MiB (they are 1 GiB each); only the last piece of a file is not a whole number of MiB long, and it ends where the file ends
-      got="$(adb shell "dd if=$DD/$file bs=1048576 skip=$((off / 1048576)) count=$(( (size + 1048575) / 1048576 )) 2> /dev/null | sha256sum" < /dev/null 2> /dev/null | tr -d '\r' | cut -d' ' -f1)"
+      got="$(adb shell "$AS dd if=$DD/$file bs=1048576 skip=$((off / 1048576)) count=$(( (size + 1048575) / 1048576 )) 2> /dev/null | sha256sum" < /dev/null 2> /dev/null | tr -d '\r' | cut -d' ' -f1)"
       [ $((off % 1048576)) = 0 ] || got="piece does not start at a whole MiB"
+      [ "$got" = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 ] && got="nothing could be read"
       if [ "$got" = "$sha" ]; then okp=$((okp + 1)); echo "  $asset | $size bytes at byte $off of $file | identical | $got"; else echo "  $asset | $size bytes at byte $off of $file | DIFFERENT: ${got:-not readable}"; fi
       off=$((off + size))
     done < "$FETCH_LIST"
@@ -306,11 +307,11 @@ if [ -n "${FETCH_LIST:-}" ] && [ -s "${FETCH_LIST:-}" ]; then
     nf=0; okf=0
     for file in $(awk '{print $4}' "$FETCH_LIST" | sort -u); do
       nf=$((nf + 1)); want="$(awk -v f="$file" '$3 == f {print $1}' "$OUT/data-sha256.txt" 2> /dev/null)"
-      got="$(adb shell "sha256sum $DD/$file" < /dev/null 2> /dev/null | tr -d '\r' | cut -d' ' -f1)"
+      got="$(adb shell "$AS sha256sum $DD/$file" < /dev/null 2> /dev/null | tr -d '\r' | cut -d' ' -f1)"
       if [ -n "$want" ] && [ "$got" = "$want" ]; then okf=$((okf + 1)); echo "  $file | identical | $got"; else echo "  $file | DIFFERENT: on the device ${got:-not readable}, the installer's ${want:-not known}"; fi
     done
-    echo "left in the folder that is not a finished file: $(adb shell "ls $DD" < /dev/null 2> /dev/null | tr -d '\r' | grep -E '\.(part|state)$' | tr '\n' ' ')"
-    echo "space the app's files take on the device: $(adb shell "du -sm /data/data/$PKG/files" < /dev/null 2> /dev/null | tr -d '\r' | cut -f1) MiB"
+    echo "left in the folder that is not a finished file: $(adb shell "$AS ls $DD" < /dev/null 2> /dev/null | tr -d '\r' | grep -E '\.(part|state)$' | tr '\n' ' ')"
+    echo "space the app's files take on the device: $(adb shell "$AS du -sm files" < /dev/null 2> /dev/null | tr -d '\r' | cut -f1) MiB"
     echo "RESULT fetch on Android: $okp of $np pieces and $okf of $nf files byte for byte the installer's"
   } > "$OUT/fetch-proof.txt" 2>&1
   tail -n 1 "$OUT/fetch-proof.txt" >> "$LOG"
