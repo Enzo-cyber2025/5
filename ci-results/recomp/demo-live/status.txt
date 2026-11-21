@@ -1,4 +1,4 @@
-ANDROID session second: 139 of 1800; app running: yes; screenshots published: 7
+ANDROID session second: 161 of 1800; app running: yes; screenshots published: 8
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -37,6 +37,7 @@ RECOMP_SCREEN direct=0 (1: pictures go to the window straight from the graphics 
 [gl] frame 2: pictures read back to the main processor so far: 3 (every one: the main processor copies them to the window)
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [gl] frames presented: 1
+[gl] frames presented: 100 (5.7 per second over the last 100; the program's clock runs at 0.49 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -47,12 +48,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
-36.0 Thread<03>
-48.0 Thread<02>
-36.0 Thread<01>
-40.0 Thread<00>
+60.0 Thread<03>
+60.0 Thread<02>
+56.0 Thread<01>
+64.0 Thread<00>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.45 1.09 0.50; memory in MB: total 15941, used 2019, free 2941, file cache 11402, available 13921
+--- the whole machine: processors 4, load 2.06 1.25 0.56; memory in MB: total 15941, used 2046, free 2914, file cache 11399, available 13895
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -75,10 +76,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.458 : exit
 00:00:05.895 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
-[gl] frame 0: pictures read back to the main processor so far: 1 (every one: the main processor copies them to the window)
-[gl] frame 0 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0
 [gl] frames presented: 1
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
@@ -89,6 +86,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frame 2: pictures read back to the main processor so far: 3 (every one: the main processor copies them to the window)
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 6 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
+[gl] frames presented: 100 (5.7 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0503 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
