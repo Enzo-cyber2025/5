@@ -1,4 +1,4 @@
-ANDROID session second: 785 of 900; app running: yes; screenshots published: 36
+ANDROID session second: 807 of 900; app running: yes; screenshots published: 37
 commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -23,28 +23,28 @@ second 764: done: wait 3
 --- OpenGL frames
 [gl] frame 3000: pictures read back to the main processor so far: 9 (the others went to the screen straight from the graphics processor)
 [gl] frame 3000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 2900 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
 [gl] frames presented: 3000 (2.5 per second over the last 100; the program's clock runs at 0.16 of real time)
+[gl] frames presented: 3100 (2.4 per second over the last 100; the program's clock runs at 0.18 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-24.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+30.7 dev.recomp.ets2
+23.0 dev.recomp.ets2
+ 7.6 dev.recomp.ets2
+ 7.6 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.87 4.40 2.81; memory in MB: total 15941, used 3419, free 137, file cache 12806, available 12522
+--- the whole machine: processors 4, load 5.58 4.45 2.87; memory in MB: total 15941, used 3411, free 146, file cache 12806, available 12530
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -63,9 +63,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:15.539 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:19.392 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.150, average level 0.0282 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -668,-316)
-[w32] SetCursorPos 640,360 (pointer was at 2332,1036)
 [audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.153, average level 0.0322 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3000 (2.5 per second over the last 100; the program's clock runs at 0.16 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
@@ -77,5 +74,8 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0442 (1.0 is full scale), played through AAudio
 [audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.218, average level 0.0454 (1.0 is full scale), played through AAudio
 [audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.230, average level 0.0479 (1.0 is full scale), played through AAudio
+[gl] frames presented: 3100 (2.4 per second over the last 100; the program's clock runs at 0.18 of real time)
+[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.230, average level 0.0359 (1.0 is full scale), played through AAudio
+[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.190, average level 0.0381 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
