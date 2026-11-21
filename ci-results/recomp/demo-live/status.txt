@@ -1,4 +1,4 @@
-ANDROID session second: 785 of 900; app running: yes; screenshots published: 36
+ANDROID session second: 807 of 900; app running: yes; screenshots published: 37
 commands taken so far: 120
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -32,22 +32,22 @@ RECOMP_SCREEN frames=3000 shown_by_gpu=2999 screen_remade=0 memory_blocks=30 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-36.0 dev.recomp.ets2
+28.0 dev.recomp.ets2
 20.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 6.02 4.71 2.94; memory in MB: total 15941, used 3361, free 149, file cache 12850, available 12580
+--- the whole machine: processors 4, load 5.81 4.75 2.99; memory in MB: total 15941, used 3386, free 223, file cache 12751, available 12555
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -66,8 +66,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:35.847 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:35.847 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 730 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 740 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.037, average level 0.0067 (1.0 is full scale), played through AAudio
 [audio] 750 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0067 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3000 (1.9 per second over the last 100; the program's clock runs at 0.15 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
@@ -80,5 +78,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [vkr] BUFUSE frame 3000: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 4031, read by draws as vertices 0 and as indices 0, source of a copy 3808, target of a copy 0, source of a texture upload 223] [buffer 1
 [audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0067 (1.0 is full scale), played through AAudio
 [audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0066 (1.0 is full scale), played through AAudio
+[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0067 (1.0 is full scale), played through AAudio
+[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0067 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
