@@ -1,17 +1,17 @@
-ANDROID session second: 303 of 900; app running: yes; screenshots published: 14
+ANDROID session second: 325 of 900; app running: yes; screenshots published: 15
 commands taken so far: 120
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 265: done: wait 4
-second 265: done: tap 526 382
-second 269: done: wait 4
-second 269: done: tap 626 499
 second 289: done: wait 20
 second 289: done: pad 106
 second 297: done: wait 8
 second 297: done: tap 421 419
+second 307: done: wait 10
+second 307: done: tap 421 211
+second 315: done: wait 8
+second 315: done: tap 892 660
 --- app (logcat)
 RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
 RECOMP_KEYB key=0x20 char=32 shift=0 caps=0 ctrl=0 alt=0
@@ -31,60 +31,60 @@ RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 mos
 --- OpenGL frames
 [gl] frame 1500: pictures read back to the main processor so far: 6 (the others went to the screen straight from the graphics processor)
 [gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 1500 (5.4 per second over the last 100; the program's clock runs at 0.41 of real time)
 [gl] frames presented: 1600 (5.5 per second over the last 100; the program's clock runs at 0.42 of real time)
+[gl] frames presented: 1700 (5.4 per second over the last 100; the program's clock runs at 0.28 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-32.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 104 dev.recomp.ets2
+ 100 dev.recomp.ets2
+92.0 dev.recomp.ets2
+92.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 3.82 2.88 1.58; memory in MB: total 15941, used 2066, free 197, file cache 14095, available 13874
+--- the whole machine: processors 4, load 3.40 2.86 1.61; memory in MB: total 15941, used 2401, free 223, file cache 13738, available 13539
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:16.585 : [inp] Applying input.steer.xinput.gamepad
-00:02:16.586 : [inp] Applying input.pedals.xinput.gamepad
-00:02:16.586 : [inp] Applying input.clutch.default
-00:02:16.586 : [inp] Applying input.look.xinput.gamepad
-00:02:16.586 : [inp] Applying input.gearbox.updown.xinput.gamepad
-00:02:16.586 : [inp] Applying input.gearbox.drive.default
-00:02:16.586 : [inp] Applying input.gearbox.hshifter.default
-00:02:16.586 : [inp] Applying input.gearbox.hshifter.switch.default
-00:02:16.587 : [inp] Applying input.menu.xinput.gamepad
-00:02:16.587 : [inp] Applying input.misc.xinput.gamepad
-00:02:16.587 : [inp] Applying input.info.xinput.gamepad
-00:02:16.587 : H-shifter HW not detected
+00:02:28.403 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FB21CE5070000
+00:02:28.403 : <WARNING> Unable to find 'City' 'olbia' for 0x2C4FBC04BE870000
+00:02:28.403 : <WARNING> Unable to find 'City' 'bonifacio' for 0x2F99EB34DD070001
+00:02:28.428 : <WARNING> Unable to find 'City' 'sassari' for 0x2C4FACBCDD070000
+00:02:28.722 : <ERROR> Missing data for ferry item! (ferry.portotorres, uid: 0x2FEEFBFCC9C70001)
+00:02:28.728 : Map base sectors successfully loaded.
+00:02:28.737 : Map loaded
+00:02:28.739 : <ERROR> Game state load failed. Game state will be restored from the initial save.
+00:02:28.740 : Route data generation started.
+00:02:28.759 : Route data generation finished.
+00:02:28.760 : Economy reset - company mismatch
+00:02:28.772 : Road network navigation caching started.
 --- runtime, last lines
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1021 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1500 (5.4 per second over the last 100; the program's clock runs at 0.41 of real time)
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 1500: pictures read back to the main processor so far: 6 (the others went to the screen straight from the graphics processor)
-[gl] frame 1500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[vkr] REPORT frame 1500: frames 1501, draws 43728, passes 11464, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 3007 (waited for 6), uploads 165 (41196362 bytes), clears 8928, copies between frame
-[vkr] BUFFERS frame 1500: storage made 5 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 2480 (unsynchronized 2480, to stay mapped 0,
-[vkr] COPIES frame 1500: glCopyBufferSubData 2480 times (5009176 bytes; 2480 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind:
-[vkr] BUFUSE frame 1500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 2480, read by draws as vertices 0 and as indices 0, source of a copy 2480, target of a copy 0, source of a texture upload 0] [buffer 3, 
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0946 (1.0 is full scale), played through AAudio
-[audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0985 (1.0 is full scale), played through AAudio
-[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
-[w32] SetCursorPos 640,360 (pointer was at 1061,779)
-[gl] frames presented: 1600 (5.5 per second over the last 100; the program's clock runs at 0.42 of real time)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[gl] frames presented: 1700 (5.4 per second over the last 100; the program's clock runs at 0.28 of real time)
+[audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.454, average level 0.1059 (1.0 is full scale), played through AAudio
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/cache/456E7A6F.navcache -> nothing
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
