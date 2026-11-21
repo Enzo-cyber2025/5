@@ -1,17 +1,17 @@
-ANDROID session second: 597 of 780; app running: yes; screenshots published: 28
+ANDROID session second: 620 of 780; app running: yes; screenshots published: 29
 commands taken so far: 98
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
 --- last input commands
-second 506: done: wait 5
-second 506: done: tap 817 365
-second 510: done: wait 4
-second 510: done: tap 640 682
 second 516: done: wait 6
 second 516: done: tap 700 467
 second 596: done: wait 80
 second 596: done: tap 640 683
+second 608: done: wait 12
+second 608: done: tap 646 685
+second 620: done: wait 12
+second 620: done: tap 640 683
 --- the app fetching its data (last lines)
 11-21 00:48:40.395 I/RECOMP  ( 2213): RECOMP_FETCH piece base.scs.piece004 from byte 0
 11-21 00:48:48.976 I/RECOMP  ( 2213): RECOMP_FETCH base.scs 4874 of 6203 MB, 62.4 MB/s, 3 connections, 0 failures
@@ -50,24 +50,20 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2213_2
  0.0 binder:2213_2
  0.0 binder:2213_1
- 0.0 Thread<03>
- 0.0 Thread<02>
- 0.0 Thread<01>
+64.0 Thread<03>
+56.0 Thread<02>
+68.0 Thread<01>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.06 3.37 1.84; memory in MB: total 15941, used 3077, free 1848, file cache 11437, available 12864
+--- the whole machine: processors 4, load 4.26 3.46 1.90; memory in MB: total 15941, used 3096, free 1829, file cache 11435, available 12845
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:28.798 : Garage update finished.
-00:02:28.802 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
-00:02:54.171 : Creating save-game file (/home/profiles/456E7A6F/save/autosave/game.sii) ...
-00:02:54.248 : First job selected from: euroacres.erfurt to tradeaux.kassel
 00:02:54.269 : <WARNING> Another save is under way!
 00:02:54.317 : Sector force started.
 00:02:54.346 : Sector force finished.
@@ -76,12 +72,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:02:54.590 : Sector force finished.
 00:03:19.317 : Incompatible save game loaded.
 00:03:19.356 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:03:20.665 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
+00:03:20.666 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
+00:03:20.666 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+00:03:24.377 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
-[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0717 (1.0 is full scale), played through AAudio
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1089 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (4.1 per second over the last 100; the program's clock runs at 0.38 of real time)
 [audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1034 (1.0 is full scale), played through AAudio
 [audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1008 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2200 (5.0 per second over the last 100; the program's clock runs at 0.37 of real time)
@@ -91,6 +86,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [gl] frames presented: 2300 (3.4 per second over the last 100; the program's clock runs at 0.06 of real time)
 [audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0238 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -3840,-1837)
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.371, average level 0.0663 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
+[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.147, average level 0.0258 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
