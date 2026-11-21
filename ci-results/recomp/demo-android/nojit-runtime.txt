@@ -1,28 +1,26 @@
-memory maps of the game's process: 20 samples, seconds 1 to 1177 of the session
+memory maps of the game's process: 14 samples, seconds 12 to 816 of the session
 
 executable memory, by where it comes from (largest size seen; in how many samples; bytes writable at the same time)
-A. the translated game (libets2.so, read from the package): 1 entries, 92856320 bytes
-     /data/app/~~fpqcr1DbhDR0Z7693QTqaA==/dev.recomp.ets2-tDMLrLlk5L3Ajlw2wLRxrA==/    92856320   20/20  -
-B. other files of this package (Mesa, the Vulkan pass-through): 1 entries, 25710592 bytes
-     /data/app/~~fpqcr1DbhDR0Z7693QTqaA==/dev.recomp.ets2-tDMLrLlk5L3Ajlw2wLRxrA==/    25710592   19/20  -
+A. the translated game (libets2.so, read from the package): 1 entries, 92872704 bytes
+     /data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/    92872704   14/14  -
 C. libraries of the Android system and of its graphics driver: 277 entries, 65101824 bytes
-     /vendor/lib64/hw/vulkan.pastel.so                                                 13529088   19/20  -
-     /system/lib64/libhwui.so                                                           5697536   20/20  -
-     /vendor/lib64/egl/libGLESv2_angle.so                                               4079616   20/20  -
-     /system/lib64/libcrypto.so                                                         2580480   20/20  -
-     /system/lib64/libpdfium.so                                                         2301952   20/20  -
-     /apex/com.android.i18n/lib64/libicui18n.so                                         1675264   20/20  -
+     /vendor/lib64/hw/vulkan.pastel.so                                                 13529088   14/14  -
+     /system/lib64/libhwui.so                                                           5697536   14/14  -
+     /vendor/lib64/egl/libGLESv2_angle.so                                               4079616   14/14  -
+     /system/lib64/libcrypto.so                                                         2580480   14/14  -
+     /system/lib64/libpdfium.so                                                         2301952   14/14  -
+     /apex/com.android.i18n/lib64/libicui18n.so                                         1675264   14/14  -
      ... and 271 more
-D. Android's Java runtime (in every Android app): 28 entries, 90263552 bytes
-     [anon_shmem:dalvik-zygote-jit-code-cache]                                         33554432   20/20  -
-     [anon_shmem:dalvik-jit-code-cache]                                                33554432   20/20  -
-     /system/framework/arm64/boot-framework.oat                                         7172096   20/20  -
-     /apex/com.android.art/lib64/libart.so                                              5574656   20/20  -
-     /apex/com.android.art/lib64/libart-compiler.so                                     3035136   20/20  -
-     /system/framework/arm64/boot.oat                                                   2580480   20/20  -
+D. Android's Java runtime (in every Android app): 28 entries, 91115520 bytes
+     [anon_shmem:dalvik-zygote-jit-code-cache]                                         33554432   14/14  -
+     [anon_shmem:dalvik-jit-code-cache]                                                33554432   14/14  -
+     /system/framework/arm64/boot-framework.oat                                         7172096   14/14  -
+     /apex/com.android.art/lib64/libart.so                                              5574656   14/14  -
+     /apex/com.android.art/lib64/libart-compiler.so                                     3035136   14/14  -
+     [anon:swiftshader_jit]                                                             2662400   14/14  -
      ... and 22 more
 
-the translated game: 92856320 bytes executable, read from the package file, present in 20 of 20 samples, writable at the same time: NO, never
+the translated game: 92872704 bytes executable, read from the package file, present in 14 of 14 samples, writable at the same time: NO, never
 executable memory that comes from no file: 0 entries, 0 bytes at most; of the system's Java runtime: 28 entries
 pieces of memory writable and executable at the same time, over all samples: 0
 
