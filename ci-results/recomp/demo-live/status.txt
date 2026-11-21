@@ -1,26 +1,26 @@
-ANDROID session second: 656 of 900; app running: yes; screenshots published: 30
+ANDROID session second: 676 of 900; app running: yes; screenshots published: 31
 commands taken so far: 120
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 628: done: wait 8
-second 628: done: tap 1175 572
-second 636: done: wait 8
-second 636: done: tap 467 398
-second 640: done: wait 4
-second 640: done: tap 332 34
-second 642: done: wait 2
-second 642: done: tap 1236 518
+second 658: done: swipe 500 300 700 300 600
+second 663: done: wait 5
+second 663: done: swipe 700 320 500 320 600
+second 668: done: wait 5
+second 668: done: tap 412 34
+second 671: done: wait 3
+second 672: done: swipe 500 300 700 300 600
+second 677: done: wait 5
 --- app (logcat)
-RECOMP_FRAMES 2000
-RECOMP_SCREEN frames=2000 shown_by_gpu=1999 screen_remade=0 memory_blocks=12 most=13 pieces=96
-RECOMP_FRAMES 2500
-RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=26 most=27 pieces=378
 RECOMP_CAM view while driving: 4.0x the finger's way
 RECOMP_KEYB key=0x0D shift=0 caps=0 ctrl=0 alt=0
 RECOMP_KEYB key=0x0D shift=0 caps=0 ctrl=0 alt=0
 RECOMP_KEYB key=0x74 shift=0 caps=0 ctrl=0 alt=0
+RECOMP_CAM gesture: the finger went 185,0 frame pixels, the game got 740,0 mouse steps (4.0x)
+RECOMP_CAM gesture: the finger went -180,0 frame pixels, the game got -720,0 mouse steps (4.0x)
+RECOMP_CAM view while driving: 6.0x the finger's way
+RECOMP_CAM gesture: the finger went 190,0 frame pixels, the game got 1140,0 mouse steps (6.0x)
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -37,22 +37,22 @@ RECOMP_KEYB key=0x74 shift=0 caps=0 ctrl=0 alt=0
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-52.0 dev.recomp.ets2
-20.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+17.8 dev.recomp.ets2
+14.2 dev.recomp.ets2
+10.7 dev.recomp.ets2
+ 3.5 dev.recomp.ets2
+ 3.5 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.73 3.87 2.44; memory in MB: total 15941, used 3219, free 194, file cache 12946, available 12721
+--- the whole machine: processors 4, load 4.78 3.93 2.49; memory in MB: total 15941, used 3216, free 196, file cache 12947, available 12724
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -71,11 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:35.847 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:35.847 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1286,1045)
-[audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.218, average level 0.0191 (1.0 is full scale), played through AAudio
-[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0005 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (2.5 per second over the last 100; the program's clock runs at 0.27 of real time)
-[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
@@ -85,6 +80,11 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 640 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 [audio] 650 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.003, average level 0.0004 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2800 (2.6 per second over the last 100; the program's clock runs at 0.16 of real time)
+[w32] SetCursorPos 640,360 (pointer was at 1296,360)
+[w32] SetCursorPos 640,360 (pointer was at 100,360)
+[audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0007 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1420,360)
+[audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.006, average level 0.0013 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
