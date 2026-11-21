@@ -1,33 +1,42 @@
-ANDROID session second: 117 of 1800; app running: yes; screenshots published: 6
+ANDROID session second: 139 of 1800; app running: yes; screenshots published: 7
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
-game data: no line about data inside the package in the log yet
+game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
 --- last input commands
 second 21: done: wait 20
 second 21: done: tap 640 360
 second 71: done: wait 50
 second 76: done: restart
 second 101: done: wait 25
+second 133: waited 32 s for 'RECOMP_FETCH result 0': seen
+second 133: done: waitlog 1200 RECOMP_FETCH result 0
 --- the app fetching its data (last lines)
-11-21 00:01:17.442 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece002 from byte 722468864
-11-21 00:01:26.503 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece003 from byte 0
-11-21 00:01:29.716 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 3458 of 6203 MB, 70.4 MB/s, 2 connections, 0 failures
 11-21 00:01:44.718 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece004 from byte 0
 11-21 00:01:44.857 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
+11-21 00:02:02.556 I/RECOMP  ( 2210): RECOMP_FETCH piece base.scs.piece005 from byte 0
+11-21 00:02:02.697 I/RECOMP  ( 2210): RECOMP_FETCH base.scs 5429 of 6203 MB, 60.5 MB/s, 4 connections, 0 failures
+11-21 00:02:15.179 I/RECOMP  ( 2210): RECOMP_FETCH result 0 ; on the device before 2929382704 bytes, now 6203253253 of 6203253253; 3273870549 bytes over 4 connections, 0 failures; 60 s
 --- app (logcat)
-RECOMP_FETCH start, 122.8 GB free in /data/user/0/dev.recomp.ets2/files/data, 2929382704 of 6203253253 bytes there already
-RECOMP_FETCH base.scs 2207 of 6203 MB (reading again what is there), 0.0 MB/s, 0 connections, 0 failures
-RECOMP_PAD input devices: 1, controller attached: no
-RECOMP_FETCH piece base.scs.piece002 from byte 722468864
-RECOMP_FETCH piece base.scs.piece003 from byte 0
-RECOMP_FETCH base.scs 3458 of 6203 MB, 70.4 MB/s, 2 connections, 0 failures
-RECOMP_FETCH piece base.scs.piece004 from byte 0
-RECOMP_FETCH base.scs 4355 of 6203 MB, 55.5 MB/s, 3 connections, 0 failures
+RECOMP_ENV RECOMP_HASH_DATA=1
+RECOMP_SELFTEST wrong=-1 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_GFX way=vulkan
+RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
+RECOMP_FRAMES 1
+RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
+RECOMP_SCREEN direct=0 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
 --- OpenGL
+[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
+[gl] frame 2: pictures read back to the main processor so far: 3 (every one: the main processor copies them to the window)
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -38,12 +47,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
- 0.0 Thread-2
- 0.0 SurfaceSyncGrou
- 0.0 Signal Catcher
- 0.0 RenderThread
+36.0 Thread<03>
+48.0 Thread<02>
+36.0 Thread<01>
+40.0 Thread<00>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.56 1.08 0.48; memory in MB: total 15941, used 1657, free 4088, file cache 10609, available 14283
+--- the whole machine: processors 4, load 1.45 1.09 0.50; memory in MB: total 15941, used 2019, free 2941, file cache 11402, available 13921
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -53,13 +62,41 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-cat: files/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt: No such file or directory
+00:00:03.422 : [disp] Output 0 : \\.\DISPLAY1 - CRTC @ (0, 0, 1280, 720)
+00:00:03.422 : [disp] Detected color modes:
+00:00:03.422 : [disp] Mode 0 - SDR
+00:00:03.422 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:03.422 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:03.734 : [sound] Available drivers: #1
+00:00:03.734 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
+00:00:04.023 : [sound] Selecting default audio driver (0).
+00:00:04.043 : [Tobii] Tobii GameIntegration API unavailable
+00:00:04.263 : dispatch
+00:00:05.458 : exit
+00:00:05.895 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-cat: /sdcard/Android/data/dev.recomp.ets2/files/recomp.log: No such file or directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[gl] frame 0: pictures read back to the main processor so far: 1 (every one: the main processor copies them to the window)
+[gl] frame 0 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0
+[gl] frames presented: 1
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[vkr] the screen: Vulkan did not take the window (the window is already in use by another way of drawing, -1000000001)
+[gl] frame 1: pictures read back to the main processor so far: 2 (every one: the main processor copies them to the window)
+[gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 1: frames 2, draws 0, passes 3, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 4 (waited for 2), uploads 8 (30 bytes), clears 5, copies between framebuffers 0, descriptor sets 0
+[gl] frame 2: pictures read back to the main processor so far: 3 (every one: the main processor copies them to the window)
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 6 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
-      8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-      8 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+     14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+     14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
       1 W libEGL  : ANGLE Warn:vulkan_icd.cpp:346 (ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
       1 I ANGLE   : Version (2.1.1 git hash: 35552d8fca88), Renderer (Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)))
+      1 E vulkan  : native_window_api_connect() failed: Invalid argument (-22)
+      1 D vulkan  : searching for layers in '/data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/base.apk!/lib/arm64-v8a'
+      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~TP7l_6rOl-PDOrjdHIAEwA==/dev.recomp.ets2-AQn4zxWzFHMonIJhFRspyQ==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
 11-21 00:01:13.700   225   689 W ActivityTaskManager: Force removing ActivityRecord{474f8d3 u0 dev.recomp.ets2/android.app.NativeActivity t8 f}}: app died, no saved state
