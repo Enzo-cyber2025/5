@@ -1,4 +1,4 @@
-ANDROID session second: 1454 of 1800; app running: yes; screenshots published: 67
+ANDROID session second: 1476 of 1800; app running: yes; screenshots published: 68
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -25,6 +25,8 @@ RECOMP_GFX_CHOICE next start: gles
 RECOMP_GFX_CHOICE next start: vulkan
 RECOMP_FRAMES 3500
 RECOMP_SCREEN frames=3500 shown_by_gpu=0 screen_remade=0 memory_blocks=33 most=36 pieces=511
+RECOMP_FRAMES 4000
+RECOMP_SCREEN frames=4000 shown_by_gpu=0 screen_remade=0 memory_blocks=34 most=36 pieces=521
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -33,10 +35,10 @@ RECOMP_SCREEN frames=3500 shown_by_gpu=0 screen_remade=0 memory_blocks=33 most=3
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 3500: pictures read back to the main processor so far: 3501 (every one: the main processor copies them to the window)
-[gl] frame 3500 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
-[gl] frames presented: 3800 (1.6 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] frame 4000: pictures read back to the main processor so far: 4001 (every one: the main processor copies them to the window)
+[gl] frame 4000 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
 [gl] frames presented: 3900 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
+[gl] frames presented: 4000 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -49,10 +51,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_3
  0.0 binder:2210_2
  0.0 binder:2210_1
-80.0 Thread<03>
-72.0 Thread<02>
+84.6 Thread<03>
+80.7 Thread<02>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.01 5.48 4.09; memory in MB: total 15941, used 3578, free 1361, file cache 11422, available 12362
+--- the whole machine: processors 4, load 4.98 5.44 4.11; memory in MB: total 15941, used 3565, free 1374, file cache 11423, available 12376
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -75,13 +77,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:33.379 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:33.379 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[audio] 1200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.028, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 1210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0069 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3800 (1.6 per second over the last 100; the program's clock runs at 0.14 of real time)
-[audio] 1220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.031, average level 0.0072 (1.0 is full scale), played through AAudio
-[audio] 1230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0074 (1.0 is full scale), played through AAudio
-[audio] 1240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.032, average level 0.0076 (1.0 is full scale), played through AAudio
-[audio] 1250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.045, average level 0.0085 (1.0 is full scale), played through AAudio
 [audio] 1260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.040, average level 0.0089 (1.0 is full scale), played through AAudio
 [audio] 1270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.039, average level 0.0092 (1.0 is full scale), played through AAudio
 [gl] frames presented: 3900 (1.6 per second over the last 100; the program's clock runs at 0.13 of real time)
@@ -89,5 +84,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 1290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.044, average level 0.0094 (1.0 is full scale), played through AAudio
 [audio] 1300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.043, average level 0.0093 (1.0 is full scale), played through AAudio
 [audio] 1310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.045, average level 0.0092 (1.0 is full scale), played through AAudio
+[audio] 1320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.041, average level 0.0092 (1.0 is full scale), played through AAudio
+[audio] 1330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.045, average level 0.0089 (1.0 is full scale), played through AAudio
+[gl] frames presented: 4000 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 4000: pictures read back to the main processor so far: 4001 (every one: the main processor copies them to the window)
+[gl] frame 4000 drawn by the Vulkan renderer: 222 of 256 sampled points are not black
+[vkr] REPORT frame 4000: frames 4001, draws 1920407, passes 76640, pipelines 257, programs linked 159, shaders 318 (missing 0), command buffers 8002 (waited for 4001), uploads 7396 (199257896 bytes), clears 30672, copies
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
 --- crashes reported by Android
