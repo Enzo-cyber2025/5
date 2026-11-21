@@ -1,49 +1,38 @@
-ANDROID session second: 903 of 900; app running: yes; screenshots published: 42
-commands taken so far: 120
+ANDROID session second: 3 of 1560; app running: yes; screenshots published: 0
+commands taken so far: 139
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 678: done: swipe 700 320 500 320 600
-second 683: done: wait 5
-second 683: done: hold 1197 637 25000
-second 691: done: wait 8
-second 691: done: swipe 500 300 600 300 400
-second 706: done: wait 15
-second 706: done: tap 56 34
-second 709: done: wait 3
 --- app (logcat)
---------- beginning of main
-RECOMP_FRAMES 3000
-RECOMP_SCREEN frames=3000 shown_by_gpu=2999 screen_remade=0 memory_blocks=30 most=38 pieces=463
+RECOMP_ENV RECOMP_VK_LOG=8
+RECOMP_ENV RECOMP_MIN_FPS=12
+RECOMP_ENV RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt
+RECOMP_ENV RECOMP_HASH_DATA=1
+RECOMP_ENV RECOMP_VKR_LATE=3
+RECOMP_ENV RECOMP_VKR_NO_BC=1
+RECOMP_ENV RECOMP_VKR_DIRTY=1
+RECOMP_PAD input devices: 1, controller attached: no
 --- OpenGL
-[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
-[gl] wglCreateContext -> ok
-[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
-[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 3000: pictures read back to the main processor so far: 9 (the others went to the screen straight from the graphics processor)
-[gl] frame 3000 drawn by the Vulkan renderer: 255 of 256 sampled points are not black
-[gl] frames presented: 3100 (1.9 per second over the last 100; the program's clock runs at 0.16 of real time)
-[gl] frames presented: 3200 (1.9 per second over the last 100; the program's clock runs at 0.17 of real time)
 --- settings given to the app
-LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
+LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 RECOMP_VKR_NO_BC=1 RECOMP_VKR_DIRTY=1 
 --- processor use per thread
  0.0 perfetto_hprof_
-26.9 dev.recomp.ets2
-23.0 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 3.8 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
+ 100 dev.recomp.ets2
+80.0 dev.recomp.ets2
+12.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.41 4.93 3.23; memory in MB: total 15941, used 3481, free 224, file cache 12655, available 12460
+--- the whole machine: processors 4, load 1.77 1.30 0.71; memory in MB: total 15941, used 1863, free 278, file cache 14209, available 14077
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -53,32 +42,37 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:53.986 : Sector force finished.
-00:02:54.049 : [actor] Initialized at [2512.3;44.1;-1811.2]
-00:02:54.057 : Sector force started.
-00:02:54.220 : Sector force finished.
-00:03:19.806 : Incompatible save game loaded.
-00:03:19.840 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
-00:03:21.261 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
-00:03:21.261 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
-00:03:21.262 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:24.908 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
-00:03:35.847 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:35.847 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:00:03.186 : [gl] vendor: recomp
+00:00:03.186 : [gl] version: 3.3.0 recomp renderer on Vulkan
+00:00:03.186 : [gl] Using GLSL rendering path
+00:00:03.186 : [gfx] Unable to detect size of the video memory
+00:00:03.186 : [gdi] mode 0 - 1280x720 (60Hz) on \\.\DISPLAY1 already set
+00:00:03.186 : [gl] Setting vsync period to 0 (requested 0)
+00:00:03.186 : [disp] Adapter 0: OpenGL display adapter on GDI backend
+00:00:03.186 : [disp] Output 0 : \\.\DISPLAY1 - CRTC @ (0, 0, 1280, 720)
+00:00:03.187 : [disp] Detected color modes:
+00:00:03.187 : [disp] Mode 0 - SDR
+00:00:03.187 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:03.187 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
 --- runtime, last lines
-[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.033, average level 0.0066 (1.0 is full scale), played through AAudio
-[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.037, average level 0.0066 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3100 (1.9 per second over the last 100; the program's clock runs at 0.16 of real time)
-[audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.034, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 840 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.036, average level 0.0068 (1.0 is full scale), played through AAudio
-[audio] 850 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0067 (1.0 is full scale), played through AAudio
-[audio] 860 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.035, average level 0.0069 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3200 (1.9 per second over the last 100; the program's clock runs at 0.17 of real time)
-[audio] 870 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.038, average level 0.0070 (1.0 is full scale), played through AAudio
-[audio] 880 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.039, average level 0.0073 (1.0 is full scale), played through AAudio
-[audio] 890 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.040, average level 0.0076 (1.0 is full scale), played through AAudio
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read, 18448870 bytes inside the package, 1 piece, first at offset 81707008)
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read, 6143823061 bytes inside the package, 6 pieces, first at offset 131891200)
+[w32] xinput: controller state comes from the file /data/local/tmp/ets2-pad.txt
+[w32] xinput: state from the file: 0 0 0 0 0 0 0
+[w32] xinput: the program uses XInput (first call: XInputGetState); controller connected: yes
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read, 12940 bytes inside the package, 1 piece, first at offset 70467584)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read, 9248281 bytes inside the package, 1 piece, first at offset 72450048)
+[w32] FindFirstFile ../../locale.scs -> found
+[w32] CreateFile C:\game\locale.scs -> ok (read, 31708085 bytes inside the package, 1 piece, first at offset 100171776)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 D vulkan  : searching for layers in '/data/app/~~6K1FVdLG1K7W4WxtgiwlDg==/dev.recomp.ets2-FEB2X3xNvmmYer4yGW074Q==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~6K1FVdLG1K7W4WxtgiwlDg==/dev.recomp.ets2-FEB2X3xNvmmYer4yGW074Q==/base.apk!/lib/arm64-v8a'
+      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~6K1FVdLG1K7W4WxtgiwlDg==/dev.recomp.ets2-FEB2X3xNvmmYer4yGW074Q==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
