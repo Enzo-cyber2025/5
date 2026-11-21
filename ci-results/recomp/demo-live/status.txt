@@ -1,4 +1,4 @@
-ANDROID session second: 1 of 1800; app running: yes; screenshots published: 0
+ANDROID session second: 8 of 1800; app running: yes; screenshots published: 1
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -27,16 +27,16 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:1928_1
  0.0 SurfaceSyncGrou
  0.0 Signal Catcher
- 0.0 Runtime worker 
- 0.0 Runtime worker 
- 0.0 Runtime worker 
- 0.0 Runtime worker 
+ 0.0 RenderThread
+ 0.0 ReferenceQueueD
+ 0.0 Jit thread pool
+ 0.0 InteractionJank
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.27 0.97 0.37; memory in MB: total 15941, used 2090, free 8983, file cache 5277, available 13850
+--- the whole machine: processors 4, load 2.16 0.99 0.38; memory in MB: total 15941, used 1976, free 9081, file cache 5294, available 13965
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
