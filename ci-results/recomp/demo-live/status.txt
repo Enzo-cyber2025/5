@@ -1,26 +1,26 @@
-ANDROID session second: 681 of 900; app running: yes; screenshots published: 31
+ANDROID session second: 704 of 900; app running: yes; screenshots published: 32
 commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 534: done: wait 12
-second 534: done: tap 646 685
-second 546: done: wait 12
-second 606: done: wait 60
-second 666: done: wait 60
-second 666: done: tap 56 34
-second 670: done: wait 4
-second 670: done: tap 1236 518
+second 685: done: wait 15
+second 686: done: swipe 500 300 700 300 600
+second 691: done: wait 5
+second 692: done: swipe 700 320 500 320 600
+second 697: done: wait 5
+second 697: done: tap 332 34
+second 700: done: wait 3
+second 701: done: swipe 500 300 700 300 600
 --- app (logcat)
-RECOMP_FRAMES 1000
-RECOMP_SCREEN frames=1000 shown_by_gpu=999 screen_remade=0 memory_blocks=10 most=10 pieces=81
-RECOMP_FRAMES 1500
-RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 most=10 pieces=130
-RECOMP_FRAMES 2000
 RECOMP_SCREEN frames=2000 shown_by_gpu=1999 screen_remade=0 memory_blocks=15 most=19 pieces=112
 RECOMP_FRAMES 2500
 RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=25 most=27 pieces=345
+RECOMP_CAM view while driving: 4.0x the finger's way
+RECOMP_CAM gesture: the finger went 193,0 frame pixels, the game got 772,0 mouse steps (4.0x)
+RECOMP_CAM gesture: the finger went -186,0 frame pixels, the game got -744,0 mouse steps (4.0x)
+RECOMP_CAM view while driving: 6.0x the finger's way
+RECOMP_CAM gesture: the finger went 199,0 frame pixels, the game got 1194,0 mouse steps (6.0x)
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -37,18 +37,18 @@ RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=25 mos
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-40.0 dev.recomp.ets2
 28.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+20.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.27 3.92 2.54; memory in MB: total 15941, used 3157, free 179, file cache 13023, available 12784
+--- the whole machine: processors 4, load 4.64 4.03 2.61; memory in MB: total 15941, used 3171, free 164, file cache 13024, available 12770
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,12 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:13.528 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:17.306 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
 --- runtime, last lines
-[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.151, average level 0.0444 (1.0 is full scale), played through AAudio
-[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0439 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2600 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
-[audio] 590 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0358 (1.0 is full scale), played through AAudio
-[audio] 600 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.149, average level 0.0323 (1.0 is full scale), played through AAudio
-[audio] 610 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.143, average level 0.0260 (1.0 is full scale), played through AAudio
 [audio] 620 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.169, average level 0.0368 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2700 (2.5 per second over the last 100; the program's clock runs at 0.21 of real time)
 [audio] 630 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.182, average level 0.0460 (1.0 is full scale), played through AAudio
@@ -85,6 +79,12 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 660 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.168, average level 0.0332 (1.0 is full scale), played through AAudio
 [audio] 670 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.153, average level 0.0239 (1.0 is full scale), played through AAudio
 [gl] frames presented: 2800 (2.3 per second over the last 100; the program's clock runs at 0.20 of real time)
+[audio] 680 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.165, average level 0.0420 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1324,360)
+[w32] SetCursorPos 640,360 (pointer was at 68,360)
+[audio] 690 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.159, average level 0.0458 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1750,360)
+[audio] 700 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.160, average level 0.0421 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
