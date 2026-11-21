@@ -1,4 +1,4 @@
-ANDROID session second: 570 of 900; app running: yes; screenshots published: 26
+ANDROID session second: 593 of 900; app running: yes; screenshots published: 27
 commands taken so far: 120
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -31,15 +31,15 @@ RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=26 mos
 --- OpenGL frames
 [gl] frame 2500: pictures read back to the main processor so far: 8 (the others went to the screen straight from the graphics processor)
 [gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[gl] frames presented: 2400 (2.5 per second over the last 100; the program's clock runs at 0.22 of real time)
 [gl] frames presented: 2500 (2.5 per second over the last 100; the program's clock runs at 0.20 of real time)
+[gl] frames presented: 2600 (2.5 per second over the last 100; the program's clock runs at 0.27 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-28.0 dev.recomp.ets2
+16.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
- 4.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
@@ -48,7 +48,7 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 4.17 3.61 2.22; memory in MB: total 15941, used 3085, free 231, file cache 13043, available 12856
+--- the whole machine: processors 4, load 3.88 3.59 2.25; memory in MB: total 15941, used 3091, free 224, file cache 13044, available 12850
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -71,9 +71,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:03:35.847 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
 00:03:35.847 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
 --- runtime, last lines
-[w32] SetCursorPos 640,360 (pointer was at 1280,1043)
-[audio] 540 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.152, average level 0.0442 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2500 (2.5 per second over the last 100; the program's clock runs at 0.20 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 2500: pictures read back to the main processor so far: 8 (the others went to the screen straight from the graphics processor)
 [gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
@@ -85,6 +82,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1286,1045)
 [audio] 560 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.218, average level 0.0191 (1.0 is full scale), played through AAudio
+[audio] 570 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.004, average level 0.0005 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2600 (2.5 per second over the last 100; the program's clock runs at 0.27 of real time)
+[audio] 580 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.000, average level 0.0000 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
