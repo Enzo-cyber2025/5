@@ -172,7 +172,68 @@ Resultados de 18/11/2026 com esse código:
 - O mesmo código com os dados dentro do APK (sessão 32, 24 minutos): 0 paradas, caminhão a 29 km/h,
   1,5 a 1,6 quadro por segundo na cabine.
 
-### Download: o `.apk` direto, e a prova byte a byte (20/11/2026)
+### Download no celular: um `.apk` normal de 70 MB, link que não expira (21/11/2026)
+
+**<https://github.com/Enzo-cyber2025/5/releases/download/ets2-demo-app/ets2-demo.apk>**
+
+Um arquivo só, `ets2-demo.apk`, 70.336.809 bytes, sem login, sem validade, sem partes, sem `.zip` nem
+`.rar`. Página da release: <https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-app>.
+SHA-256 `f01adb7a76711400f779fb6795946b1791d15ed1254cc8a4fb517f13c01f1c78`.
+
+**Os 6,2 GB de dados do jogo não vão dentro deste APK.** O GitHub aceita no máximo 2 GiB por arquivo
+de release e o APK com os dados tem 5,84 GiB, então um APK único com os dados e link sem validade
+não cabe lá. Em vez disso:
+
+1. Baixe e instale o `ets2-demo.apk` (o Android pede para permitir instalar apps desta fonte).
+2. Abra o app. Ele mostra uma tela dizendo que precisa baixar 6,2 GB; toque nela.
+3. O app baixa os dados sozinho (`android/game/fetch_files.c`), de outra release deste repositório
+   (`ets2-demo-data-1.40.4.8`: os `.scs` da demo como o instalador da SCS os traz; `base.scs` em 6
+   trechos de até 1 GiB, que o app junta). Cada trecho é conferido pelo SHA-256 antes do seguinte;
+   um trecho que chega errado é baixado de novo.
+4. Quando termina, o jogo começa. Daí em diante o app não usa mais a rede.
+
+Se a rede cair ou o app for fechado no meio, ao abrir de novo ele continua sozinho de onde parou (o
+que já foi conferido não é baixado outra vez). Precisa de uns 7 GB livres; use Wi-Fi. Os dados ficam
+na pasta interna do app e saem junto com ele na desinstalação. O app agora pede uma permissão, a de
+internet, só para isso.
+
+![Tela inicial do APK pequeno](../ci-results/recomp/demo-shots/49-apk-pequeno-tela-inicial.jpg)
+![O app baixando os dados](../ci-results/recomp/demo-shots/48-app-baixando-os-dados.jpg)
+![Cabine em Erfurt com os dados baixados pelo app](../ci-results/recomp/demo-shots/49-apk-pequeno-cabine-erfurt.jpg)
+
+O que o CI mediu (sessão 49, execução `44845510153`, Android 14 ARM64 em contêiner, sem nenhum dado
+do jogo no aparelho; `ci-results/recomp/demo-small/`):
+
+- O Android aceitou o APK (`adb install`) e o arquivo instalado é byte a byte o que foi montado.
+  Dentro dele: 15 entradas, nenhum `.scs`.
+- Um toque na tela começou o download. Aos 2.278.217.008 bytes o app foi morto de propósito
+  (`am force-stop`) e aberto de novo: continuou sozinho, sem toque, e terminou. 6.203.253.253 bytes,
+  62 a 70 MB/s na rede do CI, 0 falhas de conexão, cerca de 2 minutos ao todo.
+- Lidos de volta no aparelho: **11 de 11 trechos e 6 de 6 arquivos com o SHA-256 dos arquivos do
+  instalador** (`fetch-proof.txt`), nenhum `.part` sobrando.
+- O jogo começou sozinho depois do download e desenhou 2501 quadros pelo renderizador Vulkan
+  (Vulkan por software), 0 paradas, 0 shaders faltando; a sessão terminou na cabine em Erfurt.
+- O `.apk` foi para a release só depois disso, e foi baixado de volta pelo link público sem login:
+  byte a byte o que foi instalado e jogado (`small-release.txt`).
+- O mesmo código de download, com o Java do PC no lugar do Android, buscou os 11 trechos pelos links
+  públicos com duas interrupções e deu 6 de 6 arquivos byte a byte (execução `44838086766`,
+  `ci-results/recomp/release-data/data-release.txt`). Programa de teste, não é o ETS2: o mesmo código
+  com arquivos inventados passa em 12 verificações (`tests/fetch/run.sh`: paradas em 11 lugares, byte
+  trocado, anotação perdida, trecho errado no servidor).
+
+O que **não** foi medido: nada disto em um celular de verdade, nem em rede móvel ou Wi-Fi fraco (a
+rede do CI não caiu nenhuma vez; a queda de rede só foi exercitada no programa de teste), nem com o
+aparelho bloqueando a tela ou tirando o app da memória durante o download. A sessão 48 (execução
+`44839739585`) fez o mesmo download até o fim, mas a conferência dela não conseguiu ler a pasta do
+app e por isso nada foi publicado a partir dela. A linha `RESULT read on Android: 0 of 6` do
+`android.log` é da conferência antiga, que só vale para dados dentro do APK; a que vale aqui é a do
+`fetch-proof.txt`. Defeito conhecido: a primeira tela mostra "Precisa de 6.5 GB livres" sem dizer
+quanto há livre (o espaço só é medido, e a falta dele avisada, depois do toque).
+
+### O APK grande, com os dados dentro (20/11/2026)
+
+Para quem prefere não depender do download dentro do app. Não serve para baixar direto no celular
+como um arquivo só.
 
 **Link que não expira e não pede login (release, em 6 partes de até 1000 MiB):**
 <https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-apk-s47>
@@ -299,7 +360,9 @@ not supported"). A assinatura antiga (v1, a do JAR) continua valendo, desde que 
   executável, de 26.243.648 bytes). Quando o jogo abre um deles, o runtime abre o próprio
   APK instalado e lê ou mapeia os bytes na posição da entrada. Só leitura: escrever num arquivo desses
   devolve o erro 5 do Windows.
-- **O app não tem mais código de rede nem permissão nenhuma** (`requested permissions:` vazio no
+- *(Vale para o APK grande daquela sessão. Desde 21/11/2026 o app tem de novo código de rede e a
+  permissão de internet, usados só pelo APK pequeno para buscar os dados; ver "Download no celular".)*
+  **O app não tem mais código de rede nem permissão nenhuma** (`requested permissions:` vazio no
   `dumpsys`). A tela de download foi removida.
 
 **Tamanhos e se está completo (19/11/2026, execução `44632943555`, `demo-android/full-apk.log`).**
@@ -667,10 +730,11 @@ chamadas Vulkan do aparelho.
 NativeActivity em C, sem Java, Android 10 ou mais novo (testado no 14), só ARM64. Nome na tela inicial:
 **ETS 2 Demo R**; o ícone é um desenho original (caminhão laranja sem marca), não o ícone do jogo.
 
-**O APK é tudo.** Os dados do jogo vão dentro dele (seção "Arquivos do jogo" acima): instalar e abrir.
-O app não baixa nada, não pede permissão e não lê pasta nenhuma fora da dele. Um APK montado sem os
-dados (o job `apk` faz um, de 57 MB, como etapa intermediária) mostra uma tela dizendo isso; nele ainda
-dá para copiar a pasta da demo para `Android/data/dev.recomp.ets2/files/game`.
+**Dois APKs saem do mesmo código.** O grande leva os dados do jogo dentro (seção "Arquivos do jogo"
+acima): instalar e abrir; não baixa nada e não lê pasta nenhuma fora da dele. O pequeno (70 MB, o da
+seção "Download no celular") não leva dado nenhum e os busca sozinho na primeira abertura, com a
+permissão de internet. No pequeno ainda dá para, em vez do download, copiar a pasta da demo para
+`Android/data/dev.recomp.ets2/files/game` (esse caminho não foi testado de novo nesta versão).
 
 - Modo MENU: tocar move o ponteiro e clica. Botões Esc, Enter, ABC (teclado desenhado pelo app) e X.
 - Modo DIRIGIR: `<` `>` volante, ACEL, FREIO, E motor, P freio de mão, T engate, L faróis,
@@ -737,7 +801,7 @@ Os dados do jogo nunca são commitados; eles só existem dentro do artefato `ets
 | `tests/` | 12 programas de console × 6 variantes de compilador, e um programa gráfico em Vulkan (`gfx/`). `native_runner.c` executa o código x86 **original** direto na CPU. Mais três testes pequenos: `dll/` (biblioteca recompilada junto com o programa), `audio/` (som) e `pad/` (controle: o programa carrega `xinput1_4.dll`, `xinput1_3.dll` e `xinput9_1_0.dll` e lê o controle com e sem um ligado). |
 | `android/` | APK sem Java (NativeActivity em C) que roda o programa de teste recompilado na superfície do app; `android/game/` é o app do ETS2. |
 | `diff/` | comparação função por função contra o código de máquina original (`diff_native`, `diff_replay`, `diff_tests.sh`); workflow `recomp-diff`. |
-| `data/` | `inno_data.c`: tira os arquivos do jogo do instalador oficial; `http_jni.c`: rede. **O app não usa mais nada disto** (os dados vão dentro do APK); ficou o extrator, com o teste `inno_test.sh`. |
+| `data/` | `inno_data.c`: tira os arquivos do jogo do instalador oficial; `http_jni.c`: rede (HTTPS do próprio Android, por JNI). O APK pequeno usa o `http_jni.c` para buscar os dados (`android/game/fetch_files.c`); o extrator não é usado pelo app e ficou com o teste `inno_test.sh`. |
 | `ci/` | scripts dos workflows. |
 
 ## Como a comparação é feita
