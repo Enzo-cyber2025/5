@@ -1,4 +1,4 @@
-ANDROID session second: 166 of 780; app running: yes; screenshots published: 8
+ANDROID session second: 189 of 780; app running: yes; screenshots published: 9
 commands taken so far: 98
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -37,7 +37,8 @@ RECOMP_SCREEN direct=0 (1: pictures go to the window straight from the graphics 
 --- OpenGL frames
 [gl] frame 2: pictures read back to the main processor so far: 3 (every one: the main processor copies them to the window)
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
-[gl] frames presented: 1
+[gl] frames presented: 100 (5.7 per second over the last 100; the program's clock runs at 0.48 of real time)
+[gl] frames presented: 200 (5.9 per second over the last 100; the program's clock runs at 0.48 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -48,16 +49,16 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2213_2
  0.0 binder:2213_2
  0.0 binder:2213_1
-56.0 Thread<03>
-64.0 Thread<02>
+64.0 Thread<03>
+60.0 Thread<02>
 60.0 Thread<01>
 60.0 Thread<00>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 1.62 1.07 0.50; memory in MB: total 15941, used 2056, free 2874, file cache 11427, available 13884
+--- the whole machine: processors 4, load 2.31 1.26 0.58; memory in MB: total 15941, used 2039, free 2891, file cache 11427, available 13901
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
@@ -76,10 +77,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.437 : exit
 00:00:05.868 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[gl] frame 0: pictures read back to the main processor so far: 1 (every one: the main processor copies them to the window)
-[gl] frame 0 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
-[vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0
-[gl] frames presented: 1
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [vkr] the screen: Vulkan did not take the window (the window is already in use by another way of drawing, -1000000001)
 [gl] frame 1: pictures read back to the main processor so far: 2 (every one: the main processor copies them to the window)
@@ -90,6 +87,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 6 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
+[gl] frames presented: 100 (5.7 per second over the last 100; the program's clock runs at 0.48 of real time)
+[audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0503 (1.0 is full scale), played through AAudio
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0652 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (5.9 per second over the last 100; the program's clock runs at 0.48 of real time)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
