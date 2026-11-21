@@ -1,26 +1,18 @@
-ANDROID session second: 841 of 840; app running: yes; screenshots published: 41
-commands taken so far: 101
+ANDROID session second: 8 of 900; app running: yes; screenshots published: 0
+commands taken so far: 95
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
 game data: [app] game data: 13 files, 6205230949 bytes, read inside the package; nothing unpacked, nothing downloaded
 --- last input commands
-second 682: done: wait 4
-second 682: done: tap 1236 518
-second 697: done: wait 15
-second 697: done: hold 1197 637 70000
-second 732: done: wait 35
-second 767: done: wait 35
-second 767: done: hold 1197 637 90000
-second 812: done: wait 45
 --- app (logcat)
-RECOMP_FRAMES 1500
-RECOMP_SCREEN frames=1500 shown_by_gpu=1499 screen_remade=0 memory_blocks=10 most=10 pieces=130
-RECOMP_FRAMES 2000
-RECOMP_SCREEN frames=2000 shown_by_gpu=1999 screen_remade=0 memory_blocks=16 most=22 pieces=112
-RECOMP_FRAMES 2500
-RECOMP_SCREEN frames=2500 shown_by_gpu=2499 screen_remade=0 memory_blocks=35 most=36 pieces=241
-RECOMP_FRAMES 3000
-RECOMP_SCREEN frames=3000 shown_by_gpu=2999 screen_remade=0 memory_blocks=29 most=36 pieces=408
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_SELFTEST wrong=-1 safe=0
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_GFX way=vulkan
+RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
+RECOMP_FRAMES 1
+RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
+RECOMP_SCREEN direct=1 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
 --- OpenGL
 [gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
 [gl] wglCreateContext -> ok
@@ -29,66 +21,65 @@ RECOMP_SCREEN frames=3000 shown_by_gpu=2999 screen_remade=0 memory_blocks=29 mos
 --- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
 --- Vulkan, as Mesa uses it
 --- OpenGL frames
-[gl] frame 3000: pictures read back to the main processor so far: 9 (the others went to the screen straight from the graphics processor)
-[gl] frame 3000 drawn by the Vulkan renderer: 218 of 256 sampled points are not black
-[gl] frames presented: 2900 (1.7 per second over the last 100; the program's clock runs at 0.14 of real time)
-[gl] frames presented: 3000 (1.7 per second over the last 100; the program's clock runs at 0.13 of real time)
+[gl] frame 2: pictures read back to the main processor so far: 3 (the others went to the screen straight from the graphics processor)
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[gl] frames presented: 1
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 RECOMP_VKR_LATE=3 
 --- processor use per thread
  0.0 perfetto_hprof_
-20.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
- 8.0 dev.recomp.ets2
+ 104 dev.recomp.ets2
+ 100 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
+ 4.0 dev.recomp.ets2
  4.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
  0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
- 0.0 dev.recomp.ets2
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 5.07 4.94 3.30; memory in MB: total 15941, used 3142, free 222, file cache 12995, available 12798
+--- the whole machine: processors 4, load 2.56 1.70 0.91; memory in MB: total 15941, used 2094, free 235, file cache 14035, available 13846
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
- 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
  0.0 system_server
  0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
  0.0 media.metrics diametrics
  0.0 media.extractor aextractor
 --- the game's log, last lines
-00:02:47.502 : Sector force finished.
-00:02:47.561 : [actor] Initialized at [2772.5;43.2;-1292.4]
-00:02:47.563 : Sector force started.
-00:02:47.735 : Sector force finished.
-00:03:17.221 : Incompatible save game loaded.
-00:03:17.259 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
-00:03:18.461 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
-00:03:18.462 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
-00:03:18.462 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:22.221 : [trigger] Handled action ([custom] command: 'ui_show' params: 'msg' )
-00:03:32.355 : [trigger] Reset action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
-00:03:32.355 : [trigger] Reset action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:00:03.122 : [disp] Detected color modes:
+00:00:03.122 : [disp] Mode 0 - SDR
+00:00:03.122 : [disp] Display MinLum: 0.000000, MaxLum 0.000000, MaxAvgLum: 0.000000
+00:00:03.122 : [disp] Mode 0 - 1280x720 (32bpp) [60Hz]
+00:00:03.426 : [sound] Available drivers: #1
+00:00:03.426 : [sound] Driver 0 = Speakers (host sound output) (48000 Hz) ({00000000-0000-0000-0000-000000000000})
+00:00:03.703 : [sound] Selecting default audio driver (0).
+00:00:03.723 : [Tobii] Tobii GameIntegration API unavailable
+00:00:03.890 : <ERROR> Unable to create readme.rtf link in the documents folder
+00:00:04.027 : dispatch
+00:00:05.182 : exit
+00:00:05.612 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[audio] 760 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.344, average level 0.0699 (1.0 is full scale), played through AAudio
-[audio] 770 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.1017 (1.0 is full scale), played through AAudio
-[audio] 780 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.460, average level 0.0592 (1.0 is full scale), played through AAudio
-[audio] 790 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.191, average level 0.0447 (1.0 is full scale), played through AAudio
-[audio] 800 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.214, average level 0.0683 (1.0 is full scale), played through AAudio
-[gl] frames presented: 3000 (1.7 per second over the last 100; the program's clock runs at 0.13 of real time)
+[vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0
+[vkr] BUFFERS frame 0: storage made 0 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 0 (unsynchronized 0, to stay mapped 0, whole co
+[gl] frames presented: 1
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
-[gl] frame 3000: pictures read back to the main processor so far: 9 (the others went to the screen straight from the graphics processor)
-[gl] frame 3000 drawn by the Vulkan renderer: 218 of 256 sampled points are not black
-[vkr] REPORT frame 3000: frames 3001, draws 818369, passes 47048, pipelines 222, programs linked 146, shaders 292 (missing 0), command buffers 6010 (waited for 9), uploads 5472 (148189232 bytes), clears 20228, copies bet
-[vkr] BUFFERS frame 3000: storage made 30 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 10988 (unsynchronized 10988, to stay mapped
-[audio] 810 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.198, average level 0.0716 (1.0 is full scale), played through AAudio
-[audio] 820 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.214, average level 0.0719 (1.0 is full scale), played through AAudio
-[audio] 830 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.199, average level 0.0715 (1.0 is full scale), played through AAudio
+[vkr] the screen: pictures go to it straight from the graphics processor: 3 pictures of 1280x720, format 37 (number by number), the game's picture is 1280x720
+[gl] frame 1: pictures read back to the main processor so far: 2 (the others went to the screen straight from the graphics processor)
+[gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 1: frames 2, draws 0, passes 3, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 5 (waited for 2), uploads 9 (3686430 bytes), clears 5, copies between framebuffers 0, descriptor s
+[vkr] BUFFERS frame 1: storage made 0 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 0 (unsynchronized 0, to stay mapped 0, whole co
+[gl] frame 2: pictures read back to the main processor so far: 3 (the others went to the screen straight from the graphics processor)
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 8 (waited for 3), uploads 9 (3686430 bytes), clears 7, copies between framebuffers 0, descriptor s
+[vkr] BUFFERS frame 2: storage made 0 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 0 (unsynchronized 0, to stay mapped 0, whole co
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
       6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-      1 D vulkan  : searching for layers in '/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/lib/arm64'
-      1 D vulkan  : searching for layers in '/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/base.apk!/lib/arm64-v8a'
-      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~l1nQ9Vn4mBCnHmbgYlta-A==/dev.recomp.ets2-6IdDR39S4dRtys35ZLMRjA==/lib/arm64/libVkLayer_khronos_validation.so'
+      1 D vulkan  : searching for layers in '/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/base.apk!/lib/arm64-v8a'
+      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~td1h-twpnfELBudWsqT83A==/dev.recomp.ets2-cUWWKHAjPaqChL05bCMhRw==/lib/arm64/libVkLayer_khronos_validation.so'
 --- crashes reported by Android
