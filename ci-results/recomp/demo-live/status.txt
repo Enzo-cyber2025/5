@@ -1,4 +1,4 @@
-ANDROID session second: 161 of 1800; app running: yes; screenshots published: 8
+ANDROID session second: 183 of 1800; app running: yes; screenshots published: 9
 commands taken so far: 97
 stops of the game kept so far: 0
 install: RESULT install: Android accepted the package
@@ -36,8 +36,8 @@ RECOMP_SCREEN direct=0 (1: pictures go to the window straight from the graphics 
 --- OpenGL frames
 [gl] frame 2: pictures read back to the main processor so far: 3 (every one: the main processor copies them to the window)
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
-[gl] frames presented: 1
 [gl] frames presented: 100 (5.7 per second over the last 100; the program's clock runs at 0.49 of real time)
+[gl] frames presented: 200 (5.8 per second over the last 100; the program's clock runs at 0.49 of real time)
 --- settings given to the app
 LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_HASH_DATA=1 
 --- processor use per thread
@@ -50,10 +50,10 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
  0.0 binder:2210_1
 60.0 Thread<03>
 60.0 Thread<02>
-56.0 Thread<01>
-64.0 Thread<00>
+64.0 Thread<01>
+60.0 Thread<00>
 --- where the time goes (the app's own measurements, last lines)
---- the whole machine: processors 4, load 2.06 1.25 0.56; memory in MB: total 15941, used 2046, free 2914, file cache 11399, available 13895
+--- the whole machine: processors 4, load 2.07 1.32 0.61; memory in MB: total 15941, used 2054, free 2906, file cache 11399, available 13887
 --- busiest processes of the Android system (processor use, name)
  0.0 zygote64
  0.0 webview_zygote
@@ -76,9 +76,6 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 00:00:05.458 : exit
 00:00:05.895 : [bullet] Starting physics server: Bullet
 --- runtime, last lines
-[vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0
-[gl] frames presented: 1
-[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [vkr] the screen: Vulkan did not take the window (the window is already in use by another way of drawing, -1000000001)
 [gl] frame 1: pictures read back to the main processor so far: 2 (every one: the main processor copies them to the window)
 [gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
@@ -90,6 +87,9 @@ LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PA
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
 [gl] frames presented: 100 (5.7 per second over the last 100; the program's clock runs at 0.49 of real time)
 [audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0503 (1.0 is full scale), played through AAudio
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0652 (1.0 is full scale), played through AAudio
+[gl] frames presented: 200 (5.8 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0750 (1.0 is full scale), played through AAudio
 --- Mesa, zink and Vulkan driver messages in Android's log (count, message)
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
      14 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
