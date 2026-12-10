@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v113: UPDATER 2.4 — v112 provou o wizard abrir (Continue clicado) mas o download FALHOU (Unable to download update, botao Retry fora do padrao de cliques e log .scs do patcher nunca copiado). v113: Retry entra no padrao de cliques (cada ciclo do monitor re-tenta o download); copia os logs .scs; sondas de rede do runner (curl + DNS para os hosts da SCS); URLs extraidas de dentro do online_updater.exe"
+      - name: "v114: UPDATER 2.5 — DESCOBERTA da v113: o download COMECOU de verdade (dump UIA com barras de progresso Online initialization = a rede funciona!) mas NOSSA automacao se auto-sabotou: clicou botao/janela durante o download, abriu o dialogo The-update-is-in-progress-Do-you-really-want-to-abort e clicou YES (abortou) — alem do Enter cego do monitor e do bug op_Addition (PathInfo + string) que matou o bloco de evidencias. v114: dialogo de aborto -> clica No; cliques SOMENTE em botoes HABILITADOS; SEM Enter cego; lane C pulada durante download; monitor 35 min/dir; evidencias com Join-Path"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1581,7 +1581,9 @@ jobs:
                 $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
                 foreach ($e in $all) {
                   $c = $e.Current
-                  if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Retry|Atualizar|Avancar") {
+                  # v114: so BOTAO HABILITADO e sem Yes no padrao (a v113
+                  # confirmou o dialogo de aborto sem querer)
+                  if ($c.ProgrammaticName -eq 'ControlType.Button' -and $c.IsEnabled -and $c.Name -match "Continue|OK|Install|Next|Update|Start|Accept|Agree|Retry|Atualizar|Avancar") {
                     $rr = $c.BoundingRectangle
                     $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
                     if ($cx -gt 0 -and $cy -gt 0) {
@@ -1596,25 +1598,39 @@ jobs:
               # LANE C: grade 3x3 de cliques fisicos na metade inferior da janela
               $win = Janela109 "$tag0-03-nomeados"
               if ($win) {
-                $r = $win.Current.BoundingRectangle
-                $W = [int]($r.Right - $r.X); $H = [int]($r.Bottom - $r.Y)
-                if ($W -gt 50 -and $H -gt 50) {
-                  foreach ($fy in @(0.62, 0.72, 0.82)) {
-                    foreach ($fx in @(0.35, 0.5, 0.65)) {
-                      Clica109 ([int]($r.X + $fx * $W)) ([int]($r.Y + $fy * $H))
+                # v114: so clicar a grade se NAO estiver baixando (a v113
+                # abriu o dialogo de aborto com cliques na area de botoes
+                # durante o Online initialization)
+                $baixando = $false
+                $allC = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+                foreach ($e in $allC) {
+                  $cc = $e.Current
+                  if ($cc.ProgrammaticName -eq 'ControlType.ProgressBar') { $baixando = $true }
+                  if ($cc.ProgrammaticName -eq 'ControlType.Text' -and $cc.Name -match 'initialization|progress|download|abort') { $baixando = $true }
+                }
+                if ($baixando) {
+                  "[$tag0] lane C: PULADA — update em andamento (v114)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                } else {
+                  $r = $win.Current.BoundingRectangle
+                  $W = [int]($r.Right - $r.X); $H = [int]($r.Bottom - $r.Y)
+                  if ($W -gt 50 -and $H -gt 50) {
+                    foreach ($fy in @(0.62, 0.72, 0.82)) {
+                      foreach ($fx in @(0.35, 0.5, 0.65)) {
+                        Clica109 ([int]($r.X + $fx * $W)) ([int]($r.Y + $fy * $H))
+                      }
                     }
+                    "[$tag0] lane C: grade 9 cliques na metade inferior ($W x $H)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                    Start-Sleep -Seconds 6
+                    Shot109 "$tag0-04-grade"; Ocr109 "$tag0-04-grade"
                   }
-                  "[$tag0] lane C: grade 9 cliques na metade inferior ($W x $H)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
-                  Start-Sleep -Seconds 6
-                  Shot109 "$tag0-04-grade"; Ocr109 "$tag0-04-grade"
                 }
               }
-              # v111: MONITOR ate 25 min — o patch via torrent demora
-              # (a v108 viu a janela do updater viva por 40 min);
-              # cliques nomeados a cada ciclo (estagios de confirmacao)
+              # v114: MONITOR ate 35 min por dir — o patch demora (a v113
+              # viu Online initialization com barras de progresso!);
+              # cliques so em BOTOES HABILITADOS; nunca confirmar aborto
               $t0 = Get-Date
               $nM = 0
-              while (((Get-Date) - $t0).TotalMinutes -lt 25) {
+              while (((Get-Date) - $t0).TotalMinutes -lt 35) {
                 Start-Sleep -Seconds 60
                 $nM++
                 $vivo = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue).Count -gt 0
@@ -1625,18 +1641,41 @@ jobs:
                 $win = Janela109 ("{0}-m{1:d2}" -f $tag0, $nM)
                 if ($win) {
                   $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+                  # v114: dialogo de ABORTO — a v113 clicou Yes e abortou o
+                  # proprio update (The update is in progress! Do you
+                  # really want to abort?). Agora: detectar e clicar No.
+                  $abort = $false
                   foreach ($e in $all) {
-                    $c = $e.Current
-                    if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Retry|Atualizar|Avancar") {
-                      $rr = $c.BoundingRectangle
-                      $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
-                      if ($cx -gt 0 -and $cy -gt 0) {
-                        Clica109 $cx $cy
-                        "[$tag0] monitor: clique em '$($c.Name)' @($cx,$cy)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                    if ($e.Current.ProgrammaticName -eq 'ControlType.Text' -and $e.Current.Name -match 'abort') { $abort = $true }
+                  }
+                  if ($abort) {
+                    foreach ($e in $all) {
+                      $c = $e.Current
+                      if ($c.ProgrammaticName -eq 'ControlType.Button' -and $c.IsEnabled -and $c.Name -eq 'No') {
+                        $rr = $c.BoundingRectangle
+                        $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
+                        if ($cx -gt 0 -and $cy -gt 0) {
+                          Clica109 $cx $cy
+                          "[$tag0] v114: dialogo de aborto -> No clicado @($cx,$cy)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                        }
+                      }
+                    }
+                  } else {
+                    # v114: somente BOTAO HABILITADO (a v113 clicou o botao
+                    # Retry/a janela Update durante o download e abriu o
+                    # dialogo de aborto) e SEM Enter cego (ele confirmava)
+                    foreach ($e in $all) {
+                      $c = $e.Current
+                      if ($c.ProgrammaticName -eq 'ControlType.Button' -and $c.IsEnabled -and $c.Name -match "Continue|OK|Install|Next|Update|Start|Accept|Agree|Retry|Atualizar|Avancar") {
+                        $rr = $c.BoundingRectangle
+                        $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
+                        if ($cx -gt 0 -and $cy -gt 0) {
+                          Clica109 $cx $cy
+                          "[$tag0] monitor: clique em '$($c.Name)' @($cx,$cy)" | Out-File "$PWD\updater-dump.txt" -Append -Encoding utf8
+                        }
                       }
                     }
                   }
-                  try { $win.SetFocus(); Start-Sleep -Milliseconds 300; [System.Windows.Forms.SendKeys]::SendWait("{ENTER}") } catch { }
                 }
                 if ($nM % 2 -eq 0) { Shot109 ("{0}-m{1:d2}" -f $tag0, $nM); Ocr109 ("{0}-m{1:d2}" -f $tag0, $nM) }
               }
@@ -1657,7 +1696,7 @@ jobs:
               $scsDir = Join-Path $env:LOCALAPPDATA 'Temp\.scs'
               if (Test-Path $scsDir) {
                 Get-ChildItem $scsDir -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object {
-                  Copy-Item $_.FullName ($PWD + '\updater-scs-' + $_.Name) -Force -ErrorAction SilentlyContinue
+                  Copy-Item $_.FullName (Join-Path $PWD ('updater-scs-' + $_.Name)) -Force -ErrorAction SilentlyContinue
                   Write-Host ('v113: log do patcher copiado: ' + $_.Name)
                 }
               } else { Write-Host 'v113: sem dir .scs em Temp' }
@@ -1666,19 +1705,19 @@ jobs:
               $alvos = @('https://download.eurotrucksimulator2.com/online_updater.exe','http://download.eurotrucksimulator2.com/','https://update.eurotrucksimulator2.com/','http://update.eurotrucksimulator2.com/')
               foreach ($a in $alvos) {
                 $code = & curl.exe -sS -o NUL -w '%{http_code}' --max-time 25 $a 2>&1
-                ('sonda ' + $a + ' -> ' + ($code -join ' ')) | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8
+                ('sonda ' + $a + ' -> ' + ($code -join ' ')) | Out-File (Join-Path $PWD 'updater-net.txt') -Append -Encoding utf8
               }
               $ips = @(Resolve-DnsName download.eurotrucksimulator2.com -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress })
-              ('DNS download.eurotrucksimulator2.com -> ' + ($ips -join ',')) | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8
+              ('DNS download.eurotrucksimulator2.com -> ' + ($ips -join ',')) | Out-File (Join-Path $PWD 'updater-net.txt') -Append -Encoding utf8
               $ips2 = @(Resolve-DnsName update.eurotrucksimulator2.com -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress })
-              ('DNS update.eurotrucksimulator2.com -> ' + ($ips2 -join ',')) | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8
-            } catch { $_.Exception.Message | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8 }
+              ('DNS update.eurotrucksimulator2.com -> ' + ($ips2 -join ',')) | Out-File (Join-Path $PWD 'updater-net.txt') -Append -Encoding utf8
+            } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'updater-net.txt') -Append -Encoding utf8 }
             try {
               $binTxt = [System.IO.File]::ReadAllText($updExe, [System.Text.Encoding]::GetEncoding(28591))
               $urls = @([regex]::Matches($binTxt, 'https?://[!-~]{4,120}') | ForEach-Object { $_.Value } | Sort-Object -Unique)
-              $urls | Select-Object -First 60 | Out-File ($PWD + '\updater-urls.txt') -Encoding utf8
+              $urls | Select-Object -First 60 | Out-File (Join-Path $PWD 'updater-urls.txt') -Encoding utf8
               Write-Host ('v113: ' + $urls.Count + ' URLs extraidas do updater')
-            } catch { $_.Exception.Message | Out-File ($PWD + '\updater-urls.txt') -Append -Encoding utf8 }
+            } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'updater-urls.txt') -Append -Encoding utf8 }
             $v1 = ""
             try { $v1 = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
             "antes=$v0" | Out-File "$PWD\updater-versao.txt" -Encoding utf8
