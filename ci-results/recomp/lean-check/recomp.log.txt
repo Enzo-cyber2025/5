@@ -174,52 +174,51 @@ You can also choose [Cancel] to suppress further warnings.
 [audio] 10 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0402 (1.0 is full scale), played through AAudio
 [gl] frames presented: 100 (5.8 per second over the last 100; the program's clock runs at 0.50 of real time)
 [audio] 20 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.375, average level 0.0503 (1.0 is full scale), played through AAudio
-[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0650 (1.0 is full scale), played through AAudio
+[audio] 30 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0647 (1.0 is full scale), played through AAudio
 [gl] frames presented: 200 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
 [audio] 40 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0748 (1.0 is full scale), played through AAudio
-[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0601 (1.0 is full scale), played through AAudio
-[gl] frames presented: 300 (6.0 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 50 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.392, average level 0.0603 (1.0 is full scale), played through AAudio
+[gl] frames presented: 300 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
 [audio] 60 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0635 (1.0 is full scale), played through AAudio
-[gl] frames presented: 400 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
-[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0694 (1.0 is full scale), played through AAudio
-[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0797 (1.0 is full scale), played through AAudio
-[gl] frames presented: 500 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 400 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 70 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.376, average level 0.0693 (1.0 is full scale), played through AAudio
+[audio] 80 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0798 (1.0 is full scale), played through AAudio
+[gl] frames presented: 500 (6.0 per second over the last 100; the program's clock runs at 0.46 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 500: pictures read back to the main processor so far: 501 (every one: the main processor copies them to the window)
 [gl] frame 500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[vkr] REPORT frame 500: frames 501, draws 10343, passes 3680, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 1002 (waited for 501), uploads 70 (6732158 bytes), clears 2928, copies between framebuffers 1924, descriptor sets 8136, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 81 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
-[vkr] BUFFERS frame 500: storage made 4 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 767 (unsynchronized 767, to stay mapped 0, whole content given up 1, a range given up 766; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 500, asked about 499 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
-[vkr] COPIES frame 500: glCopyBufferSubData 767 times (2321296 bytes; 767 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 767 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
-[vkr] BUFUSE frame 500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 767, read by draws as vertices 0 and as indices 0, source of a copy 767, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 25257 and as indices 0, source of a copy 0, target of a copy 765, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 7696 and as indices 1924, source of a copy 0, target of a copy 1, source of a texture upload 0]
+[vkr] REPORT frame 500: frames 501, draws 10348, passes 3685, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 1002 (waited for 501), uploads 70 (6732158 bytes), clears 2928, copies between framebuffers 1924, descriptor sets 8135, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 81 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] BUFFERS frame 500: storage made 4 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 772 (unsynchronized 772, to stay mapped 0, whole content given up 1, a range given up 771; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 500, asked about 499 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+[vkr] COPIES frame 500: glCopyBufferSubData 772 times (2321996 bytes; 772 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 772 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
+[vkr] BUFUSE frame 500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 772, read by draws as vertices 0 and as indices 0, source of a copy 772, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 25272 and as indices 0, source of a copy 0, target of a copy 770, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 7696 and as indices 1924, source of a copy 0, target of a copy 1, source of a texture upload 0]
 [vkr] INIT frame 500: 70 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
 [audio] 90 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0745 (1.0 is full scale), played through AAudio
-[audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0604 (1.0 is full scale), played through AAudio
-[gl] frames presented: 600 (5.9 per second over the last 100; the program's clock runs at 0.48 of real time)
-[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0610 (1.0 is full scale), played through AAudio
-[gl] frames presented: 700 (6.0 per second over the last 100; the program's clock runs at 0.50 of real time)
-[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0790 (1.0 is full scale), played through AAudio
-[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0765 (1.0 is full scale), played through AAudio
-[gl] frames presented: 800 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
-[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0637 (1.0 is full scale), played through AAudio
-[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0625 (1.0 is full scale), played through AAudio
-[gl] frames presented: 900 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
-[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0786 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1000 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 100 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.378, average level 0.0605 (1.0 is full scale), played through AAudio
+[gl] frames presented: 600 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 110 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0608 (1.0 is full scale), played through AAudio
+[gl] frames presented: 700 (5.9 per second over the last 100; the program's clock runs at 0.47 of real time)
+[audio] 120 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0791 (1.0 is full scale), played through AAudio
+[audio] 130 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.386, average level 0.0764 (1.0 is full scale), played through AAudio
+[gl] frames presented: 800 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 140 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0639 (1.0 is full scale), played through AAudio
+[audio] 150 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.374, average level 0.0624 (1.0 is full scale), played through AAudio
+[gl] frames presented: 900 (5.9 per second over the last 100; the program's clock runs at 0.47 of real time)
+[audio] 160 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0785 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1000 (6.0 per second over the last 100; the program's clock runs at 0.50 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0826 (1.0 is full scale), played through AAudio
 [gl] frame 1000: pictures read back to the main processor so far: 1001 (every one: the main processor copies them to the window)
 [gl] frame 1000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
-[vkr] REPORT frame 1000: frames 1001, draws 21094, passes 7431, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 2002 (waited for 1001), uploads 70 (6732158 bytes), clears 5928, copies between framebuffers 3924, descriptor sets 16637, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 81 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
-[vkr] BUFFERS frame 1000: storage made 4 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 1518 (unsynchronized 1518, to stay mapped 0, whole content given up 1, a range given up 1517; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 1000, asked about 999 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
-[vkr] COPIES frame 1000: glCopyBufferSubData 1518 times (2426436 bytes; 1518 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 1518 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
-[vkr] BUFUSE frame 1000: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 1518, read by draws as vertices 0 and as indices 0, source of a copy 1518, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 51510 and as indices 0, source of a copy 0, target of a copy 1516, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 15696 and as indices 3924, source of a copy 0, target of a copy 1, source of a texture upload 0]
+[vkr] REPORT frame 1000: frames 1001, draws 21099, passes 7436, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 2002 (waited for 1001), uploads 70 (6732158 bytes), clears 5928, copies between framebuffers 3924, descriptor sets 16638, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 81 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] BUFFERS frame 1000: storage made 4 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 1523 (unsynchronized 1523, to stay mapped 0, whole content given up 1, a range given up 1522; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 1000, asked about 999 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+[vkr] COPIES frame 1000: glCopyBufferSubData 1523 times (2427136 bytes; 1523 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 1523 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
+[vkr] BUFUSE frame 1000: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 1523, read by draws as vertices 0 and as indices 0, source of a copy 1523, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 51525 and as indices 0, source of a copy 0, target of a copy 1521, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 15696 and as indices 3924, source of a copy 0, target of a copy 1, source of a texture upload 0]
 [vkr] INIT frame 1000: 70 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
-[audio] 170 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.389, average level 0.0825 (1.0 is full scale), played through AAudio
-[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0468 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1100 (5.9 per second over the last 100; the program's clock runs at 0.47 of real time)
-[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0384 (1.0 is full scale), played through AAudio
+[audio] 180 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0469 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1100 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[audio] 190 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.323, average level 0.0383 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1427,893)
-[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0530 (1.0 is full scale), played through AAudio
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
@@ -228,59 +227,172 @@ You can also choose [Cancel] to suppress further warnings.
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
 [w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[audio] 200 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.382, average level 0.0529 (1.0 is full scale), played through AAudio
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
 [w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
-[gl] frames presented: 1200 (4.8 per second over the last 100; the program's clock runs at 0.05 of real time)
-[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0731 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1200 (5.2 per second over the last 100; the program's clock runs at 0.41 of real time)
+[audio] 210 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.411, average level 0.0730 (1.0 is full scale), played through AAudio
 [w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
 [w32] SetCursorPos 640,360 (pointer was at 1362,721)
-[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0800 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1300 (5.8 per second over the last 100; the program's clock runs at 0.48 of real time)
-[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0743 (1.0 is full scale), played through AAudio
+[audio] 220 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.0802 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1300 (5.8 per second over the last 100; the program's clock runs at 0.47 of real time)
+[audio] 230 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.424, average level 0.0742 (1.0 is full scale), played through AAudio
 [audio] 240 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.403, average level 0.0811 (1.0 is full scale), played through AAudio
 [gl] frames presented: 1400 (5.8 per second over the last 100; the program's clock runs at 0.48 of real time)
-[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0627 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1112,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1006,742)
+[audio] 250 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.384, average level 0.0629 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1304,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1377,742)
 [gl] frames presented: 1500 (5.8 per second over the last 100; the program's clock runs at 0.48 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 1500: pictures read back to the main processor so far: 1501 (every one: the main processor copies them to the window)
-[gl] frame 1500 drawn by the Vulkan renderer: 254 of 256 sampled points are not black
-[vkr] REPORT frame 1500: frames 1501, draws 41952, passes 11473, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 3002 (waited for 1501), uploads 115 (10606982 bytes), clears 8928, copies between framebuffers 5924, descriptor sets 35623, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 88 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
-[vkr] BUFFERS frame 1500: storage made 5 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 2529 (unsynchronized 2529, to stay mapped 0, whole content given up 1, a range given up 2528; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 1 (0 while mapped), InvalidateBufferSubData 0, fences 1500, asked about 1499 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
-[vkr] COPIES frame 1500: glCopyBufferSubData 2529 times (4296216 bytes; 2529 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 2529 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
-[vkr] BUFUSE frame 1500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 2529, read by draws as vertices 0 and as indices 0, source of a copy 2529, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 63990 and as indices 0, source of a copy 0, target of a copy 1993, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 44094 and as indices 0, source of a copy 0, target of a copy 534, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 23696 and as indices 5924, source of a copy 0, target of a copy 1, source of a texture upload 0]
-[vkr] INIT frame 1500: 115 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
-[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.1003 (1.0 is full scale), played through AAudio
-[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1016 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1600 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
-[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0942 (1.0 is full scale), played through AAudio
+[gl] frame 1500 drawn by the Vulkan renderer: 251 of 256 sampled points are not black
+[vkr] REPORT frame 1500: frames 1501, draws 43378, passes 11466, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 3002 (waited for 1501), uploads 145 (11876742 bytes), clears 8928, copies between framebuffers 5924, descriptor sets 37068, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 118 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] BUFFERS frame 1500: storage made 5 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 2493 (unsynchronized 2493, to stay mapped 0, whole content given up 1, a range given up 2492; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 1 (0 while mapped), InvalidateBufferSubData 0, fences 1500, asked about 1499 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+[vkr] COPIES frame 1500: glCopyBufferSubData 2493 times (4171036 bytes; 2493 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 2493 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
+[vkr] BUFUSE frame 1500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 2493, read by draws as vertices 0 and as indices 0, source of a copy 2493, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 63594 and as indices 0, source of a copy 0, target of a copy 1981, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 48768 and as indices 0, source of a copy 0, target of a copy 510, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 23696 and as indices 5924, source of a copy 0, target of a copy 1, source of a texture upload 0]
+[vkr] INIT frame 1500: 145 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+[audio] 260 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.1000 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1498,670)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1166,742)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[audio] 270 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1018 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at 1266,859)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_scania_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_scania_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_volvo_12_2.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_volvo_12_2.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_12.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_12.sii -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/gearbox_layout_zf_16.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\gearbox_layout_zf_16.sii -> ok (write)
+[gl] frames presented: 1600 (5.7 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 280 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.466, average level 0.0943 (1.0 is full scale), played through AAudio
 [audio] 290 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.415, average level 0.0987 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1700 (5.9 per second over the last 100; the program's clock runs at 0.48 of real time)
+[gl] frames presented: 1700 (5.8 per second over the last 100; the program's clock runs at 0.49 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,779)
 [audio] 300 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.402, average level 0.0540 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1800 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
-[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1118 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1061,571)
+[audio] 310 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1117 (1.0 is full scale), played through AAudio
+[gl] frames presented: 1800 (5.7 per second over the last 100; the program's clock runs at 0.46 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1532,1020)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config_local.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config_local.cfg -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/config.cfg -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/controls.sii -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\controls.sii -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
 [audio] 320 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.428, average level 0.1061 (1.0 is full scale), played through AAudio
-[gl] frames presented: 1900 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/* -> no such directory
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/cache/456E7A6F.navcache -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\cache\456E7A6F.navcache -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/save/autosave
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
 [audio] 330 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.423, average level 0.1027 (1.0 is full scale), played through AAudio
-[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1010 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2000 (5.9 per second over the last 100; the program's clock runs at 0.50 of real time)
+[gl] frames presented: 1900 (4.2 per second over the last 100; the program's clock runs at 0.40 of real time)
+[audio] 340 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1012 (1.0 is full scale), played through AAudio
+[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0342 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2000 (4.9 per second over the last 100; the program's clock runs at 0.41 of real time)
 [gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
 [gl] frame 2000: pictures read back to the main processor so far: 2001 (every one: the main processor copies them to the window)
-[gl] frame 2000 drawn by the Vulkan renderer: 254 of 256 sampled points are not black
-[vkr] REPORT frame 2000: frames 2001, draws 68700, passes 15239, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 4002 (waited for 2001), uploads 115 (10606982 bytes), clears 11928, copies between framebuffers 7924, descriptor sets 60871, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 88 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
-[vkr] BUFFERS frame 2000: storage made 5 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 3295 (unsynchronized 3295, to stay mapped 0, whole content given up 1, a range given up 3294; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 1 (0 while mapped), InvalidateBufferSubData 0, fences 2000, asked about 1999 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
-[vkr] COPIES frame 2000: glCopyBufferSubData 3295 times (4571936 bytes; 3295 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 3295 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
-[vkr] BUFUSE frame 2000: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 3295, read by draws as vertices 0 and as indices 0, source of a copy 3295, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 63990 and as indices 0, source of a copy 0, target of a copy 1993, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 118338 and as indices 0, source of a copy 0, target of a copy 1300, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 31696 and as indices 7924, source of a copy 0, target of a copy 1, source of a texture upload 0]
-[vkr] INIT frame 2000: 115 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
-[audio] 350 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.380, average level 0.0342 (1.0 is full scale), played through AAudio
-[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0296 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2100 (5.9 per second over the last 100; the program's clock runs at 0.44 of real time)
-[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0710 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2200 (5.9 per second over the last 100; the program's clock runs at 0.48 of real time)
-[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.418, average level 0.1091 (1.0 is full scale), played through AAudio
-[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1034 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2300 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
+[gl] frame 2000 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[vkr] REPORT frame 2000: frames 2001, draws 60694, passes 15031, pipelines 5, programs linked 5, shaders 10 (missing 0), command buffers 4002 (waited for 2001), uploads 226 (44398310 bytes), clears 11801, copies between framebuffers 7796, descriptor sets 49533, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 97, things asked for and not done 0, memory blocks taken from the device 12 (most at once 13) holding 93 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] BUFFERS frame 2000: storage made 7 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 3205 (unsynchronized 3205, to stay mapped 0, whole content given up 2, a range given up 3203; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 3 (0 while mapped), InvalidateBufferSubData 0, fences 2000, asked about 1999 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+[vkr] COPIES frame 2000: glCopyBufferSubData 3205 times (10910956 bytes; 3205 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 3205 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
+[vkr] BUFUSE frame 2000: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 3058, read by draws as vertices 0 and as indices 0, source of a copy 3058, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 75867 and as indices 0, source of a copy 0, target of a copy 2202, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 75090 and as indices 0, source of a copy 0, target of a copy 885, source of a texture upload 0] [buffer 7, 10485760 bytes, flags 0x102: mapped for writing 147, read by draws as vertices 0 and as indices 0, source of a copy 147, target of a copy 0, source of a texture upload 0] [buffer 6, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 7737 and as indices 0, source of a copy 0, target of a copy 111, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws 
+[vkr] INIT frame 2000: 185 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+[audio] 360 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.361, average level 0.0295 (1.0 is full scale), played through AAudio
+[audio] 370 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.407, average level 0.0706 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2100 (4.9 per second over the last 100; the program's clock runs at 0.41 of real time)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,827)
+[audio] 380 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.421, average level 0.1092 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1457,725)
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1280,1042)
+[audio] 390 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.429, average level 0.1035 (1.0 is full scale), played through AAudio
+[w32] SetCursorPos 640,360 (pointer was at -4480,-2520)
+[w32] SetCursorPos 640,360 (pointer was at 1340,827)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F/profile.sii -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/ -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/456E7A6F -> found
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\info.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\profile.sii.atomic -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\profiles\456E7A6F\save\autosave\game.sii.atomic -> ok (write)
+[gl] frames presented: 2200 (4.2 per second over the last 100; the program's clock runs at 0.18 of real time)
 [audio] 400 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.420, average level 0.1006 (1.0 is full scale), played through AAudio
-[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0848 (1.0 is full scale), played through AAudio
-[gl] frames presented: 2400 (5.9 per second over the last 100; the program's clock runs at 0.49 of real time)
+[audio] 410 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.417, average level 0.0850 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2300 (5.0 per second over the last 100; the program's clock runs at 0.43 of real time)
+[audio] 420 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.269, average level 0.0195 (1.0 is full scale), played through AAudio
+[audio] 430 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.167, average level 0.0152 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2400 (4.8 per second over the last 100; the program's clock runs at 0.40 of real time)
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0231 (1.0 is full scale), played through AAudio
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0734 (1.0 is full scale), played through AAudio
+[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0778 (1.0 is full scale), played through AAudio
+[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0816 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2500 (2.6 per second over the last 100; the program's clock runs at 0.24 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2500: pictures read back to the main processor so far: 2501 (every one: the main processor copies them to the window)
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[vkr] REPORT frame 2500: frames 2501, draws 152894, passes 24562, pipelines 141, programs linked 89, shaders 178 (missing 0), command buffers 5002 (waited for 2501), uploads 1888 (111685737 bytes), clears 14911, copies between framebuffers 8568, descriptor sets 88578, buffers given new memory 2, waits for a buffer 0, BC texture levels unpacked on the processor 1603, things asked for and not done 0, memory blocks taken from the device 23 (most at once 23) holding 333 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] BUFFERS frame 2500: storage made 25 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 5309 (unsynchronized 5309, to stay mapped 0, whole content given up 90, a range given up 5219; 18 into a buffer in use with no guard of the renderer's), InvalidateBufferData 92 (0 while mapped), InvalidateBufferSubData 0, fences 2500, asked about 2499 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 466 ranges (483520 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+[vkr] COPIES frame 2500: glCopyBufferSubData 5582 times (107584680 bytes; 5578 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 27; with the device taken as behind: 5582 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
+[vkr] BUFUSE frame 2500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 3266, read by draws as vertices 0 and as indices 0, source of a copy 3257, target of a copy 0, source of a texture upload 9] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 90828 and as indices 0, source of a copy 3, target of a copy 2203, source of a texture upload 0] [buffer 7, 10485760 bytes, flags 0x102: mapped for writing 1082, read by draws as vertices 0 and as indices 0, source of a copy 1082, target of a copy 0, source of a texture upload 0] [buffer 13, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 49497 and as indices 0, source of a copy 0, target of a copy 1605, source of a texture upload 0] [buffer 12, 10485760 bytes, flags 0x102: mapped for writing 769, read by draws as vertices 0 and as indices 0, source of a copy 769, target of a copy 0, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read b
+[vkr] INIT frame 2500: 435 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0435 (1.0 is full scale), played through AAudio
 --- last Windows calls recorded at a stop (newest last)

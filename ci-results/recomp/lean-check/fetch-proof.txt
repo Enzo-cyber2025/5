@@ -1,28 +1,29 @@
 the small package on Android: the game's data, fetched by the app itself (android/game/fetch_files.c, java.net through JNI)
 what the device had before: no game data folder; the package holds none (0 entries under assets/game)
 --- the app's own lines
-12-10 20:25:46.061 I/RECOMP  ( 1913): RECOMP_NODATA
-12-10 20:26:07.157 I/RECOMP  ( 1913): RECOMP_FETCH start, 110.5 GB free in /data/user/0/dev.recomp.ets2/files/data, 0 of 6203253253 bytes there already
-12-10 20:26:07.160 I/RECOMP  ( 1913): RECOMP_FETCH piece base_cfg.scs from byte 0
-12-10 20:26:07.845 I/RECOMP  ( 1913): RECOMP_FETCH piece core.scs from byte 0
-12-10 20:26:08.125 I/RECOMP  ( 1913): RECOMP_FETCH piece def.scs from byte 0
-12-10 20:26:08.880 I/RECOMP  ( 1913): RECOMP_FETCH piece effect.scs from byte 0
-12-10 20:26:09.403 I/RECOMP  ( 1913): RECOMP_FETCH piece locale.scs from byte 0
-12-10 20:26:10.588 I/RECOMP  ( 1913): RECOMP_FETCH piece base.scs.piece000 from byte 0
-12-10 20:26:39.787 I/RECOMP  ( 1913): RECOMP_FETCH piece base.scs.piece001 from byte 0
-12-10 20:27:08.110 I/RECOMP  ( 1913): RECOMP_FETCH piece base.scs.piece002 from byte 0
-12-10 20:27:37.038 I/RECOMP  ( 1913): RECOMP_FETCH piece base.scs.piece003 from byte 0
-12-10 20:28:03.555 I/RECOMP  ( 1913): RECOMP_FETCH piece base.scs.piece004 from byte 0
-12-10 20:28:30.760 I/RECOMP  ( 1913): RECOMP_FETCH piece base.scs.piece005 from byte 0
-12-10 20:28:49.545 I/RECOMP  ( 1913): RECOMP_FETCH result 0 ; on the device before 0 bytes, now 6203253253 of 6203253253; 6203253253 bytes over 11 connections, 0 failures; 163 s
-12-10 20:28:49.563 I/RECOMP  ( 1913): RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/user/0/dev.recomp.ets2/files/data, 6 data entries linked, 0 read inside the package
---- progress lines: 11; first, some, last
-12-10 20:26:07.843 I/RECOMP  ( 1913): RECOMP_FETCH base_cfg.scs 0 of 6203 MB, 0.0 MB/s, 1 connections, 0 failures
-12-10 20:26:40.085 I/RECOMP  ( 1913): RECOMP_FETCH base.scs 1134 of 6203 MB, 32.2 MB/s, 7 connections, 0 failures
-12-10 20:27:09.504 I/RECOMP  ( 1913): RECOMP_FETCH base.scs 2249 of 6203 MB, 36.5 MB/s, 8 connections, 0 failures
-12-10 20:27:39.378 I/RECOMP  ( 1913): RECOMP_FETCH base.scs 3366 of 6203 MB, 37.0 MB/s, 9 connections, 0 failures
-12-10 20:28:10.020 I/RECOMP  ( 1913): RECOMP_FETCH base.scs 4631 of 6203 MB, 42.2 MB/s, 10 connections, 0 failures
-12-10 20:28:39.507 I/RECOMP  ( 1913): RECOMP_FETCH base.scs 5850 of 6203 MB, 48.2 MB/s, 11 connections, 0 failures
+12-10 20:43:55.339 I/RECOMP  ( 1926): RECOMP_NODATA
+12-10 20:44:15.469 I/RECOMP  ( 1926): RECOMP_FETCH start, 110.5 GB free in /data/user/0/dev.recomp.ets2/files/data, 0 of 6203253253 bytes there already
+12-10 20:44:15.471 I/RECOMP  ( 1926): RECOMP_FETCH piece base_cfg.scs from byte 0
+12-10 20:44:15.942 I/RECOMP  ( 1926): RECOMP_FETCH piece core.scs from byte 0
+12-10 20:44:16.173 I/RECOMP  ( 1926): RECOMP_FETCH piece def.scs from byte 0
+12-10 20:44:16.527 I/RECOMP  ( 1926): RECOMP_FETCH piece effect.scs from byte 0
+12-10 20:44:17.021 I/RECOMP  ( 1926): RECOMP_FETCH piece locale.scs from byte 0
+12-10 20:44:17.739 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece000 from byte 0
+12-10 20:44:36.291 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece001 from byte 0
+12-10 20:44:54.191 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece002 from byte 0
+12-10 20:45:10.185 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece003 from byte 0
+12-10 20:45:26.969 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece004 from byte 0
+12-10 20:45:41.845 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece005 from byte 0
+12-10 20:45:52.797 I/RECOMP  ( 1926): RECOMP_FETCH result 0 ; on the device before 0 bytes, now 6203253253 of 6203253253; 6203253253 bytes over 11 connections, 0 failures; 97 s
+12-10 20:45:52.816 I/RECOMP  ( 1926): RECOMP_ROOT /data/user/0/dev.recomp.ets2/files/root, data /data/user/0/dev.recomp.ets2/files/data, 6 data entries linked, 0 read inside the package
+--- progress lines: 7; first, some, last
+12-10 20:44:15.912 I/RECOMP  ( 1926): RECOMP_FETCH base_cfg.scs 0 of 6203 MB, 0.0 MB/s, 1 connections, 0 failures
+12-10 20:44:31.033 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 998 of 6203 MB, 70.0 MB/s, 6 connections, 0 failures
+12-10 20:44:45.623 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 1748 of 6203 MB, 67.1 MB/s, 7 connections, 0 failures
+12-10 20:45:00.419 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 2711 of 6203 MB, 79.2 MB/s, 8 connections, 0 failures
+12-10 20:45:15.578 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 3710 of 6203 MB, 79.9 MB/s, 9 connections, 0 failures
+12-10 20:45:31.216 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 4713 of 6203 MB, 79.5 MB/s, 10 connections, 0 failures
+12-10 20:45:46.080 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 5806 of 6203 MB, 85.8 MB/s, 11 connections, 0 failures
 --- times the app was started in this session: 1; times a fetch was started: 1
 --- the folder on the device (<the app's internal files>/data, read as the app's user)
   base.scs: 6143823061 bytes

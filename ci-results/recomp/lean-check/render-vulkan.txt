@@ -12,69 +12,57 @@ what the renderer written on Vulkan (runtime/vkr.c) logged in this session
       1 [vkr] RECOMP_VKR_LATE=3: a command buffer counts as finished 3 frames after it was handed over (as on a graphics processor that is behind)
       1 [vkr] INIT frame 500: 70 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
       1 [vkr] INIT frame 2: 49 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
-      1 [vkr] INIT frame 2000: 115 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+      1 [vkr] INIT frame 2500: 435 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+      1 [vkr] INIT frame 2000: 185 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
       1 [vkr] INIT frame 1: 49 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
-      1 [vkr] INIT frame 1500: 115 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+      1 [vkr] INIT frame 1500: 145 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
       1 [vkr] INIT frame 1000: 70 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
       1 [vkr] INIT frame 0: 49 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
 --- counters (first three, last)
 [vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 7 (most at once 7) holding 51 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
 [vkr] REPORT frame 1: frames 2, draws 0, passes 3, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 4 (waited for 2), uploads 8 (30 bytes), clears 5, copies between framebuffers 0, descriptor sets 0, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 7 (most at once 7) holding 52 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
 [vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 6 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 7 (most at once 7) holding 52 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
-[vkr] REPORT frame 2000: frames 2001, draws 68700, passes 15239, pipelines 4, programs linked 4, shaders 8 (missing 0), command buffers 4002 (waited for 2001), uploads 115 (10606982 bytes), clears 11928, copies between framebuffers 7924, descriptor sets 60871, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 48, things asked for and not done 0, memory blocks taken from the device 10 (most at once 10) holding 88 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] REPORT frame 2500: frames 2501, draws 152894, passes 24562, pipelines 141, programs linked 89, shaders 178 (missing 0), command buffers 5002 (waited for 2501), uploads 1888 (111685737 bytes), clears 14911, copies between framebuffers 8568, descriptor sets 88578, buffers given new memory 2, waits for a buffer 0, BC texture levels unpacked on the processor 1603, things asked for and not done 0, memory blocks taken from the device 23 (most at once 23) holding 333 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
 --- how the game writes its buffers (first three, last)
 [vkr] BUFFERS frame 0: storage made 0 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 0 (unsynchronized 0, to stay mapped 0, whole content given up 0, a range given up 0; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 0, asked about 0 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
 [vkr] BUFFERS frame 1: storage made 0 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 0 (unsynchronized 0, to stay mapped 0, whole content given up 0, a range given up 0; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 1, asked about 0 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
 [vkr] BUFFERS frame 2: storage made 0 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 0 (unsynchronized 0, to stay mapped 0, whole content given up 0, a range given up 0; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 2, asked about 1 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
-[vkr] BUFFERS frame 2000: storage made 5 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 3295 (unsynchronized 3295, to stay mapped 0, whole content given up 1, a range given up 3294; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 1 (0 while mapped), InvalidateBufferSubData 0, fences 2000, asked about 1999 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 0 ranges (0 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+[vkr] BUFFERS frame 2500: storage made 25 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 5309 (unsynchronized 5309, to stay mapped 0, whole content given up 90, a range given up 5219; 18 into a buffer in use with no guard of the renderer's), InvalidateBufferData 92 (0 while mapped), InvalidateBufferSubData 0, fences 2500, asked about 2499 times (0 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 0 bytes; with the device taken as behind: 466 ranges (483520 bytes) read by draws were compared when their command buffer counted as finished, 0 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
 --- copies between buffers and texture uploads out of a buffer (first two, last)
 [vkr] COPIES frame 0: glCopyBufferSubData 0 times (0 bytes; 0 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 0 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
 [vkr] COPIES frame 1: glCopyBufferSubData 0 times (0 bytes; 0 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 0 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
-[vkr] COPIES frame 2000: glCopyBufferSubData 3295 times (4571936 bytes; 3295 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 3295 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
+[vkr] COPIES frame 2500: glCopyBufferSubData 5582 times (107584680 bytes; 5578 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 27; with the device taken as behind: 5582 ranges that were the source of a copy were compared, 0 had been CHANGED by the program before the copy counted as finished
 --- what each of the most used buffers is used for (last report)
-[vkr] BUFUSE frame 2000: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 3295, read by draws as vertices 0 and as indices 0, source of a copy 3295, target of a copy 0, source of a texture upload 0] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 63990 and as indices 0, source of a copy 0, target of a copy 1993, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 118338 and as indices 0, source of a copy 0, target of a copy 1300, source of a texture upload 0] [buffer 1, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 0 and as indices 0, source of a copy 0, target of a copy 1, source of a texture upload 0] [buffer 4, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 31696 and as indices 7924, source of a copy 0, target of a copy 1, source of a texture upload 0]
+[vkr] BUFUSE frame 2500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 3266, read by draws as vertices 0 and as indices 0, source of a copy 3257, target of a copy 0, source of a texture upload 9] [buffer 3, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 90828 and as indices 0, source of a copy 3, target of a copy 2203, source of a texture upload 0] [buffer 7, 10485760 bytes, flags 0x102: mapped for writing 1082, read by draws as vertices 0 and as indices 0, source of a copy 1082, target of a copy 0, source of a texture upload 0] [buffer 13, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 49497 and as indices 0, source of a copy 0, target of a copy 1605, source of a texture upload 0] [buffer 12, 10485760 bytes, flags 0x102: mapped for writing 769, read by draws as vertices 0 and as indices 0, source of a copy 769, target of a copy 0, source of a texture upload 0] [buffer 5, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 75090 and as indices 0, source of a copy 0, target of a copy 885, source of a texture upload 0] [buffer 6, 2097152 bytes, flags 0: mapped for writing 0, read by draws as vertices 22341 and as indices 0, source of a copy 21, target of a copy 376, source of a texture upload 0] [buffer 14, 10485760 bytes, flags 0: mapped for writing 0, read by draws as vertices 3852 and as indices 890, source of a copy 0, target of a copy 360, source of a texture upload 0] [buffer 10, 10485760 bytes, flags 0x102: mapped for writing 114, read by draws as vertices 0 and as indices 0, source of a copy 96, target of a copy 0, source of a texture upload 18]
 --- sources of a copy the game changed before the device had copied: 0 lines
 --- starts of the app in this session: 1; switches each start had:
 [vkr] RECOMP_VKR_LATE=3: a command buffer counts as finished 3 frames after it was handed over (as on a graphics processor that is behind)
 --- new memory made loud (RECOMP_VKR_DIRTY)
 --- the app's settings, mouse and pictures per second (the app's own lines)
-RECOMP_FPS 5.7
-RECOMP_FPS 2.8
+RECOMP_FPS 6.0
+RECOMP_FPS 4.0
 RECOMP_SETTINGS mouse=confort pointer=1.5x buttons=1 fps=0 rows=720 mesafast=0
 RECOMP_SETTINGS mouse=confort pointer=1.5x buttons=1 fps=1 rows=720 mesafast=0
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 6 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 2 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 2 ms, pointer gain 1.5x)
-RECOMP_FPS 5.9
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 4 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 1 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 0 ms, pointer gain 1.5x)
-RECOMP_MOUSE confort: click where the pointer is (finger went 0,0 frame pixels in 2 ms, pointer gain 1.5x)
-RECOMP_FPS 5.9
+RECOMP_SETTINGS mouse=touchpad pointer=1.5x buttons=1 fps=1 rows=720 mesafast=0
+RECOMP_FPS 5.6
+RECOMP_FPS 4.9
 --- the app's keyboard (the app's own lines): 4
 RECOMP_KEYB key=0x20 char=32 shift=0 caps=0 ctrl=0 alt=0;RECOMP_KEYB key=0x10 shift=1 caps=0 ctrl=0 alt=0;RECOMP_KEYB key=0x52 char=82 shift=1 caps=0 ctrl=0 alt=0;RECOMP_KEYB key=0x35 char=53 shift=0 caps=0 ctrl=0 alt=0;
 
 --- the device taken as behind (RECOMP_VKR_LATE): 0 lines about memory the game changed while draws still had to read it
 [vkr] RECOMP_VKR_LATE=3: a command buffer counts as finished 3 frames after it was handed over (as on a graphics processor that is behind)
 --- the view while driving (the app's own lines): 1
-12-10 20:32:33.911 I/RECOMP  ( 1913): RECOMP_CAM view while driving: 4.0x the finger's way
+12-10 20:49:36.065 I/RECOMP  ( 1926): RECOMP_CAM view while driving: 4.0x the finger's way
 --- Khronos' validation layer (RECOMP_VKR_VALIDATE=1): kinds of messages 0
 [gl] frame 0 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
 [gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
-[gl] frame 2000 drawn by the Vulkan renderer: 254 of 256 sampled points are not black
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
 --- the screen: do the finished pictures go to the window straight from the graphics processor, or does the main processor copy them?
 [vkr] the screen: Vulkan did not take the window (the window is already in use by another way of drawing, -1000000001)
 [gl] frame 0: pictures read back to the main processor so far: 1 (every one: the main processor copies them to the window)
 [gl] frame 1: pictures read back to the main processor so far: 2 (every one: the main processor copies them to the window)
-[gl] frame 2000: pictures read back to the main processor so far: 2001 (every one: the main processor copies them to the window)
+[gl] frame 2500: pictures read back to the main processor so far: 2501 (every one: the main processor copies them to the window)
 RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
 RECOMP_GFX way=vulkan
 RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
@@ -82,6 +70,6 @@ RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pie
 RECOMP_SCREEN direct=0 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
 RECOMP_SCREEN frames=500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=81
 RECOMP_SCREEN frames=1000 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=81
-RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=88
-RECOMP_SCREEN frames=2000 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=88
-RESULT vulkan renderer: frames 2001, kinds of things asked for and not done 0, shaders missing 0
+RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=118
+RECOMP_SCREEN frames=2500 shown_by_gpu=0 screen_remade=0 memory_blocks=23 most=23 pieces=333
+RESULT vulkan renderer: frames 2501, kinds of things asked for and not done 0, shaders missing 0
