@@ -1,0 +1,29 @@
+memory maps of the game's process: 10 samples, seconds 10 to 558 of the session
+
+executable memory, by where it comes from (largest size seen; in how many samples; bytes writable at the same time)
+A. the translated game (libets2.so, read from the package): 1 entries, 92889088 bytes
+     /data/app/~~FxPcXY98Uo4jmEituJGKvw==/dev.recomp.ets2-z2fQLVVLBgK58GEfiJTDhQ==/    92889088   10/10  -
+C. libraries of the Android system and of its graphics driver: 277 entries, 65101824 bytes
+     /vendor/lib64/hw/vulkan.pastel.so                                                 13529088    7/10  -
+     /system/lib64/libhwui.so                                                           5697536   10/10  -
+     /vendor/lib64/egl/libGLESv2_angle.so                                               4079616   10/10  -
+     /system/lib64/libcrypto.so                                                         2580480   10/10  -
+     /system/lib64/libpdfium.so                                                         2301952   10/10  -
+     /apex/com.android.i18n/lib64/libicui18n.so                                         1675264   10/10  -
+     ... and 271 more
+D. Android's Java runtime (in every Android app): 28 entries, 88551424 bytes
+     [anon_shmem:dalvik-zygote-jit-code-cache]                                         33554432   10/10  -
+     [anon_shmem:dalvik-jit-code-cache]                                                33554432   10/10  -
+     /system/framework/arm64/boot-framework.oat                                         7172096   10/10  -
+     /apex/com.android.art/lib64/libart.so                                              5574656   10/10  -
+     /apex/com.android.art/lib64/libart-compiler.so                                     3035136   10/10  -
+     /system/framework/arm64/boot.oat                                                   2580480   10/10  -
+     ... and 22 more
+
+the translated game: 92889088 bytes executable, read from the package file, present in 10 of 10 samples, writable at the same time: NO, never
+executable memory that comes from no file: 0 entries, 0 bytes at most; of the system's Java runtime: 28 entries
+pieces of memory writable and executable at the same time, over all samples: 0
+
+--- what the game's library wrote about executable memory and about where the time goes (first and last lines)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
