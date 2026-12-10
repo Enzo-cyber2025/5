@@ -288,6 +288,11 @@ static char g_lack[900];                      /* formats the game uses and this 
  * switch every new image starts as loud magenta (depth 0.37, stencil 0x5A) and every new buffer as bytes 0xA5: what shows
  * never-written memory shows it on the software device too. */
 static int g_dirty; static unsigned long g_dirty_imgs, g_dirty_bufs;
+/* A new image that can be drawn into starts as zeros (depth 1). OpenGL leaves the content open, the game counts on what a
+ * desktop driver gives: memory that holds nothing. A telephone's memory holds what was there before (seen as random pixels in
+ * the truck's mirror). RECOMP_VKR_NO_INIT=1: as before, nothing is written. */
+static int g_noinit; static unsigned long g_init_imgs;
+static unsigned long g_lv_set, g_lv_views;       /* glTexParameter base/max level with a value that narrows the image; views made for it */
 static int g_copy_plain;                      /* RECOMP_VKR_COPY_PLAIN=1 (tests): copies between buffers as they were before (see gl_CopyBufferSubData) */
 /* how the program writes its buffers (the second REPORT line) */
 static struct { unsigned long storage, storage_persist, data_same, data_new, sub, sub_busy, map_w, map_unsync, map_persist, map_inv_buf, map_inv_range, map_busy_noguard,
@@ -521,16 +526,23 @@ static int img_new(Img *im, VkFormat fmt, int w, int h, int levels, int cube, in
                               {(im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) ? VK_IMAGE_ASPECT_DEPTH_BIT : im->aspect, 0, (uint32_t)levels, 0, (uint32_t)im->layers}};
   CHECK(vk.CreateImageView(V.dev, &vi, 0, &im->view));
   im->layout = VK_IMAGE_LAYOUT_UNDEFINED;
-  if (g_dirty && !fmt_is_block(fmt) && V.cmd) {            /* see g_dirty: the new image starts as something nobody can take for a picture */
+  if ((g_dirty || (attach && !g_noinit)) && !fmt_is_block(fmt) && V.cmd) {   /* see g_dirty and g_noinit: the new image starts as zeros, or as something nobody can take for a picture */
     pass_end();
     VkImageSubresourceRange all = {im->aspect, 0, (uint32_t)levels, 0, (uint32_t)im->layers};
     VkImageMemoryBarrier b = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, 0, 0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                               VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, im->img, all};
     vk.CmdPipelineBarrier(V.cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, 0, 0, 0, 1, &b);
-    if (im->aspect & VK_IMAGE_ASPECT_COLOR_BIT) { VkClearColorValue c = {.float32 = {1.0f, 0.0f, 1.0f, 1.0f}}; vk.CmdClearColorImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &c, 1, &all); }
-    else { VkClearDepthStencilValue d = {0.37f, 0x5A}; vk.CmdClearDepthStencilImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &d, 1, &all); }
+    if (im->aspect & VK_IMAGE_ASPECT_COLOR_BIT) {
+      VkClearColorValue c; memset(&c, 0, sizeof c);
+      if (g_dirty) { c.float32[0] = 1.0f; c.float32[2] = 1.0f; c.float32[3] = 1.0f; }
+      vk.CmdClearColorImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &c, 1, &all);
+    } else {
+      VkClearDepthStencilValue d = {1.0f, 0};
+      if (g_dirty) { d.depth = 0.37f; d.stencil = 0x5A; }
+      vk.CmdClearDepthStencilImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &d, 1, &all);
+    }
     im->layout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL; im->busy = V.serial;
-    g_dirty_imgs++;
+    if (g_dirty) g_dirty_imgs++; else g_init_imgs++;
   }
   return 1;
 }
@@ -615,6 +627,8 @@ typedef struct {
   int want_mips;                             /* glGenerateMipmap was called: the image gets its full chain */
   uint32_t sampler_default;                  /* parameters set on the texture itself (glTexParameter): a sampler record of its own */
   int attachable;
+  int lv_base, lv_max1;                      /* GL_TEXTURE_BASE_LEVEL; GL_TEXTURE_MAX_LEVEL + 1 (0: never set) */
+  VkImageView lv_view; VkImage lv_img; int lv_b, lv_n;   /* the view of those levels alone, for which image, first level and count */
 } Tex;
 typedef struct {
   int used; uint32_t min, mag, wrap_s, wrap_t, wrap_r, cmp_mode, cmp_func; float aniso, lod_bias, min_lod, max_lod; float border[4];
@@ -894,12 +908,32 @@ static uint32_t *tex_binding(uint32_t target) {
 }
 static Tex *tex_at(uint32_t target) { uint32_t *b = tex_binding(target); return b ? g_tex_get(*b) : 0; }
 static void gl_GenTextures(int n, uint32_t *out) { for (int i = 0; i < n; i++) out[i] = g_tex_new(); }
+static void tex_lv_drop(Tex *t) { if (t->lv_view) trash(3, (uint64_t)t->lv_view, 0); t->lv_view = VK_NULL_HANDLE; t->lv_img = VK_NULL_HANDLE; }
+/* What a shader reads of a texture: all the image's levels, or only base level..max level when the program narrowed them
+ * (a level outside is not looked at in OpenGL, whatever it holds; a picture drawn into level 0 with the smaller levels never
+ * written is read right only this way). */
+static VkImageView tex_view(Tex *t) {
+  Img *im = &t->im;
+  int top = t->lv_max1 > 0 ? t->lv_max1 - 1 : im->levels - 1, b = t->lv_base > 0 ? t->lv_base : 0;
+  if (top > im->levels - 1) top = im->levels - 1;
+  if (top < 0) top = 0;
+  if (b > top) b = top;
+  if (!im->img || (b == 0 && top == im->levels - 1)) return im->view;
+  if (t->lv_view && t->lv_img == im->img && t->lv_b == b && t->lv_n == top - b + 1) return t->lv_view;
+  tex_lv_drop(t);
+  VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, 0, 0, im->img, im->cube ? VK_IMAGE_VIEW_TYPE_CUBE : VK_IMAGE_VIEW_TYPE_2D, im->fmt,
+                              {VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY},
+                              {(im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) ? VK_IMAGE_ASPECT_DEPTH_BIT : im->aspect, (uint32_t)b, (uint32_t)(top - b + 1), 0, (uint32_t)im->layers}};
+  if (vk.CreateImageView(V.dev, &vi, 0, &t->lv_view) != VK_SUCCESS) { t->lv_view = VK_NULL_HANDLE; return im->view; }
+  t->lv_img = im->img; t->lv_b = b; t->lv_n = top - b + 1; g_lv_views++;
+  return t->lv_view;
+}
 static void tex_drop_pending(Tex *t) { while (t->pending) { Pending *p = t->pending; t->pending = p->next; free(p); } }
 static void gl_DeleteTextures(int n, const uint32_t *names) {
   for (int i = 0; i < n; i++) {
     Tex *t = g_tex_get(names[i]);
     if (!t) continue;
-    tex_drop_pending(t); img_free(&t->im); t->used = 0;
+    tex_drop_pending(t); tex_lv_drop(t); img_free(&t->im); t->used = 0;
     for (int u = 0; u < UNITS; u++) { if (S.tex2d[u] == names[i]) S.tex2d[u] = 0; if (S.texcube[u] == names[i]) S.texcube[u] = 0; }
     S.texset_dirty = 1; S.fbo_dirty = 1;
   }
@@ -961,7 +995,7 @@ static void tex_define(Tex *t, int face, int level, uint32_t ifmt, int w, int h,
   int same = t->im.img && level < t->im.levels && d->w == w && d->h == h && d->ifmt == ifmt;
   if (t->im.img && !same) {                                /* a different shape: the image is made again at the next use */
     if (level == 0) { for (int f2 = 0; f2 < 6; f2++) for (int l = 1; l < 16; l++) if (f2 == face) t->def[f2][l].w = 0; tex_drop_pending(t); }
-    img_free(&t->im); S.texset_dirty = 1; S.fbo_dirty = 1;
+    tex_lv_drop(t); img_free(&t->im); S.texset_dirty = 1; S.fbo_dirty = 1;
   }
   d->w = w; d->h = h; d->ifmt = ifmt;
   if (t->target == 0x8513 && face != 0 && level == 0 && !t->def[0][0].w) t->def[0][0] = *d;
@@ -1124,6 +1158,7 @@ static void gl_GenerateMipmap(uint32_t target) {
   if (t->im.img && t->im.levels < want) {                  /* the image was made with fewer levels: a new one, the first level copied over */
     Img old = t->im; memset(&t->im, 0, sizeof t->im);
     if (!img_new(&t->im, old.fmt, old.w, old.h, want, old.cube, 1)) { t->im = old; return; }
+    tex_lv_drop(t);
     pass_end();
     img_layout(&old, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL); img_layout(&t->im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     VkImageCopy c = {{old.aspect, 0, 0, (uint32_t)old.layers}, {0, 0, 0}, {old.aspect, 0, 0, (uint32_t)old.layers}, {0, 0, 0}, {(uint32_t)old.w, (uint32_t)old.h, 1}};
@@ -1168,8 +1203,22 @@ static Samp *tex_own_sampler(Tex *t) {
   if (!t->sampler_default) { t->sampler_default = g_samp_new(); samp_defaults(&g_samp[t->sampler_default]); }
   return &g_samp[t->sampler_default];
 }
-static void gl_TexParameteri(uint32_t target, uint32_t pname, int v) { Tex *t = tex_at(target); if (t) samp_set(tex_own_sampler(t), pname, v, (float)v); }
-static void gl_TexParameterf(uint32_t target, uint32_t pname, float v) { Tex *t = tex_at(target); if (t) samp_set(tex_own_sampler(t), pname, (int)v, v); }
+static int tex_levels_param(Tex *t, uint32_t pname, int v) {
+  if (pname != 0x813C && pname != 0x813D) return 0;
+  if (v < 0) v = 0;
+  if (v > 1000) v = 1000;
+  int was_b = t->lv_base, was_m = t->lv_max1;
+  if (pname == 0x813C) t->lv_base = v; else t->lv_max1 = v + 1;
+  if (was_b != t->lv_base || was_m != t->lv_max1) {
+    S.texset_dirty = 1;
+    if ((pname == 0x813C && v > 0) || (pname == 0x813D && t->im.img && v < t->im.levels - 1)) {
+      if (g_lv_set++ < 12) vlog("LEVELS: a texture %dx%d with %d levels in its image gets %s level %d", t->def[0][0].w, t->def[0][0].h, t->im.levels, pname == 0x813C ? "base" : "max", v);
+    }
+  }
+  return 1;
+}
+static void gl_TexParameteri(uint32_t target, uint32_t pname, int v) { Tex *t = tex_at(target); if (t && !tex_levels_param(t, pname, v)) samp_set(tex_own_sampler(t), pname, v, (float)v); }
+static void gl_TexParameterf(uint32_t target, uint32_t pname, float v) { Tex *t = tex_at(target); if (t && !tex_levels_param(t, pname, (int)v)) samp_set(tex_own_sampler(t), pname, (int)v, v); }
 static VkSamplerAddressMode wrap_of(uint32_t w) {
   switch (w) { case 0x812F: return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE; case 0x8370: return VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT; case 0x812D: return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER; case 0x2900: return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE; }
   return VK_SAMPLER_ADDRESS_MODE_REPEAT;
@@ -1901,6 +1950,13 @@ static Tex *sampler_tex(const Prog *p, int i, Samp **samp) {
   *samp = s;
   return t;
 }
+/* does the device take this format as vertex data? asked once per format */
+static int vfmt_ok(VkFormat f) {
+  static uint8_t seen[256];
+  if ((unsigned)f >= 256) return 1;
+  if (!seen[f]) { VkFormatProperties fp; memset(&fp, 0, sizeof fp); vk.GetPhysicalDeviceFormatProperties(V.pd, f, &fp); seen[f] = (fp.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) ? 1 : 2; }
+  return seen[f] == 1;
+}
 static int is_target(const Img *im) { if (P.ds == im) return 1; for (int i = 0; i < P.n; i++) if (P.color[i] == im) return 1; return 0; }
 /* Everything a draw needs is brought into place; 0 when the draw cannot be done. */
 static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
@@ -1942,7 +1998,7 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
     VkDescriptorImageInfo ii[32];
     for (int i = 0; i < p->nsamp; i++) {
       Samp *s; Tex *t = sampler_tex(p, i, &s);
-      ii[i] = (VkDescriptorImageInfo){samp_vk(s), t->im.view, t->im.layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : t->im.layout};
+      ii[i] = (VkDescriptorImageInfo){samp_vk(s), tex_view(t), t->im.layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : t->im.layout};
       key[i * 2] = (uint64_t)ii[i].sampler; key[i * 2 + 1] = (uint64_t)ii[i].imageView;
     }
     key[64] = (uint64_t)ubuf[0]; key[65] = (uint64_t)ubuf[1]; key[66] = p->serial; key[67] = (uint64_t)p->nsamp;
@@ -2008,6 +2064,7 @@ static int draw_ready(uint32_t mode, int indexed, uint32_t index_type) {
       missing |= 1u << loc;
       continue;
     }
+    if (!vfmt_ok(f)) once("vertex data in Vulkan format %d (OpenGL type %#x, %d numbers%s): this device does not take that format as vertex data, what the shader reads is not defined", (int)f, a->type, a->size, a->normalized ? ", normalized" : "");
     k.attr[loc].binding = (uint8_t)a->binding; k.attr[loc].fmt = (uint32_t)f; k.attr[loc].rel = a->rel;
     k.bind[a->binding].rate = b->divisor ? 2 : 1; k.bind[a->binding].stride = (uint32_t)b->stride;
     if (b->divisor > 1) once("instance data stepping every %d instances: stepped every instance", b->divisor);
@@ -2728,6 +2785,7 @@ void vkr_report(const char *when) {
     }
     vlog("BUFUSE %s:%s", when, line[0] ? line : " no buffer was mapped for writing or copied");
   }
+  vlog("INIT %s: %lu new images that can be drawn into started as zeros%s; base/max level narrowed %lu times, %lu views of some levels made", when, g_init_imgs, g_noinit ? " (RECOMP_VKR_NO_INIT: none)" : "", g_lv_set, g_lv_views);
   if (g_dirty) vlog("DIRTY %s: %lu new images started magenta, %lu new buffers as 0xA5", when, g_dirty_imgs, g_dirty_bufs);
   if (V.validate) vlog("VALIDATION REPORT %s: messages of the validation layer so far: %lu (the control at the start was %s)", when, g_validation_msgs, g_validation_control == 1 ? "reported" : "NOT reported");
 }
@@ -2888,6 +2946,7 @@ int vkr_init(void *lib, int width, int height) {
   V.w = width; V.h = height;
   g_has_bc = V.feats.textureCompressionBC != 0 && !getenv("RECOMP_VKR_NO_BC");   /* RECOMP_VKR_NO_BC: for tests, as on a device without BC textures */
   { const char *e_cp = getenv("RECOMP_VKR_COPY_PLAIN"); g_copy_plain = e_cp && atoi(e_cp) > 0; if (g_copy_plain) vlog("RECOMP_VKR_COPY_PLAIN: copies between buffers as before (no barriers, the source read when the device gets to it)"); }
+  { const char *e_n = getenv("RECOMP_VKR_NO_INIT"); g_noinit = e_n && atoi(e_n) > 0; if (g_noinit) vlog("RECOMP_VKR_NO_INIT: new images are left as the memory was"); }
   { const char *e_d = getenv("RECOMP_VKR_DIRTY"); g_dirty = e_d && atoi(e_d) > 0; if (g_dirty) vlog("RECOMP_VKR_DIRTY: every new image starts magenta and every new buffer as bytes 0xA5 (what never-written memory shows on a graphics processor, made visible here)"); }
   { const char *e_late = getenv("RECOMP_VKR_LATE"); g_late = e_late ? atoi(e_late) : 0; if (g_late < 0) g_late = 0; if (g_late > 8) g_late = 8;
     if (g_late) vlog("RECOMP_VKR_LATE=%d: a command buffer counts as finished %d frames after it was handed over (as on a graphics processor that is behind)", g_late, g_late); }
