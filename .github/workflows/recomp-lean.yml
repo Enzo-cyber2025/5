@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: recomp-lean
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   BRANCH: arena/fbb31d25-5
@@ -42,34 +42,40 @@ jobs:
         run: |
           set -o pipefail
           VKR_VALIDATE=1 timeout 900 bash recomp/tests/vkr/run.sh "$RUNNER_TEMP/vkr" 2>&1 | tee "$RUNNER_TEMP/report/vkr-x86_64.log" || true
-      - name: Official demo installer from the publisher's server; only the executables and the shader archive are taken out
+      - name: Executables out of the official demo installer on the publisher's server (asked for by position, about 20 MB of its 6 GB)
         id: inst
         run: |
           L="$RUNNER_TEMP/report/extract.log"; say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$L"; }
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL 2> /dev/null || true
-          T="$RUNNER_TEMP/inst"
-          if sudo mkdir -p /mnt/inst 2> /dev/null && sudo chown "$(id -u)" /mnt/inst && [ "$(df -BG --output=avail /mnt/inst | tail -1 | tr -dc 0-9)" -gt 30 ]; then T=/mnt/inst; fi
-          mkdir -p "$T"; say "work folder $T, free: $(df -BG --output=avail "$T" | tail -1 | tr -d ' ')"
-          t0=$(date +%s)
-          curl -sS --fail -L --retry 4 --retry-delay 10 -C - -o "$T/setup.zip" "$INSTALLER_URL"; rc=$?
-          say "download exit $rc, $(stat -c %s "$T/setup.zip" 2> /dev/null || echo 0) bytes in $(( $(date +%s) - t0 )) s"
-          [ "$rc" = 0 ] || exit 1
-          ( cd "$T" && 7z x -y -bd setup.zip > 7z.log 2>&1 ); say "7z exit $?"; rm -f "$T/setup.zip"
-          INNER="$(ls -S "$T"/*.exe 2> /dev/null | head -1)"
-          [ -n "$INNER" ] || { say "no inner installer"; ls -la "$T" | head | tee -a "$L"; exit 1; }
+          T="$RUNNER_TEMP/inst"; mkdir -p "$T" demo-exe demo-data
+          timeout 1500 python3 recomp/ci/lean_installer.py "$INSTALLER_URL" "$T" 2>&1 | tee -a "$L"; rc=${PIPESTATUS[0]}
+          [ "$rc" = 0 ] || { say "the installer could not be read (exit $rc)"; exit 1; }
+          INNER="$(ls "$T"/*.exe | head -1)"
           say "inner installer: $(basename "$INNER"), $(innoextract --version | head -1)"
-          innoextract -e -s -d "$T/out" -I eurotrucks2.exe -I fmod.dll -I fmodstudio.dll -I effect.scs "$INNER" > "$T/inno.log" 2>&1; say "innoextract exit $?"
-          mkdir -p demo-exe demo-data
+          timeout 600 innoextract -e -s -d "$T/out" -I eurotrucks2.exe -I fmod.dll -I fmodstudio.dll "$INNER" > "$T/inno.log" 2>&1; say "innoextract exit $?"
+          tail -n 4 "$T/inno.log" | cut -c1-200 | sed 's/^/  inno: /' | tee -a "$L"
           for e in $(find "$T/out" -name eurotrucks2.exe); do
             case "$e" in *win_x86*) a=x86 ;; *) a=x64 ;; esac
-            cp "$e" "demo-exe/eurotrucks2_$a.exe"; say "found $(echo "$e" | sed "s|$T/out/||"), $(stat -c %s "$e") bytes"
+            cp "$e" "demo-exe/eurotrucks2_$a.exe"; say "found ${e#$T/out/}, $(stat -c %s "$e") bytes"
           done
           for n in fmod.dll fmodstudio.dll; do
-            e="$(find "$T/out" -name "$n" -path '*win_x64*' | head -1)"; [ -n "$e" ] && cp "$e" "demo-exe/$n" && say "found $(echo "$e" | sed "s|$T/out/||"), $(stat -c %s "$e") bytes"
+            e="$(find "$T/out" -name "$n" -path '*win_x64*' | head -1)"; [ -n "$e" ] && cp "$e" "demo-exe/$n" && say "found ${e#$T/out/}, $(stat -c %s "$e") bytes"
           done
-          e="$(find "$T/out" -iname effect.scs | head -1)"; [ -n "$e" ] && cp "$e" demo-data/effect.scs && say "found effect.scs, $(stat -c %s "$e") bytes"
           rm -rf "$T"
-          [ -s demo-exe/eurotrucks2_x64.exe ] && [ -s demo-exe/fmod.dll ] && [ -s demo-exe/fmodstudio.dll ] || { say "the executables were not found in the installer"; tail -5 "$L"; exit 1; }
+          # the same files as the ones every earlier build used (checksums from ci-results/recomp/demo-extract/extract.log)
+          ok=1
+          while read -r want f; do
+            got="$(sha256sum "demo-exe/$f" 2> /dev/null | cut -d' ' -f1)"
+            if [ "$got" = "$want" ]; then say "$f: sha256 as in the earlier builds"; else say "$f: sha256 ${got:-missing}, expected $want"; ok=0; fi
+          done <<'SUMS'
+          e2206877ca9a5f5929e5681015bc08b24da00dc3e5a8333bf5d19bebaf872283 eurotrucks2_x64.exe
+          abe848823afbe26d651e47874982033b809ad68ff99a7e7af97eb489ced5b47c fmod.dll
+          9555602ba900dd45c207833b0947b8eaadb3b2055cf1ce70dc7739477c9eff16 fmodstudio.dll
+          SUMS
+          [ "$ok" = 1 ] || { say "the executables are not the expected ones: stopping"; exit 1; }
+          # the game's shader archive (17 MB), for the Vulkan shader pack: the copy the app itself fetches
+          curl -sS --fail -L --retry 3 --max-time 300 -o demo-data/effect.scs "https://github.com/${GITHUB_REPOSITORY}/releases/download/ets2-demo-data-1.40.4.8/effect.scs" || true
+          if [ "$(sha256sum demo-data/effect.scs 2> /dev/null | cut -d' ' -f1)" = c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732 ]; then say "effect.scs: $(stat -c %s demo-data/effect.scs) bytes, sha256 as the installer's"
+          else say "effect.scs: not fetched or not the installer's; the package goes without the Vulkan shader pack"; rm -f demo-data/effect.scs; fi
       - name: Compiled objects from an earlier run
         id: objs
         uses: actions/cache/restore@v4
