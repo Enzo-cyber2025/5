@@ -1,0 +1,550 @@
+name: recomp - official ETS2 demo executable
+# Measures how much of the official free ETS2 demo executable (SCS Software) the static
+# recompiler translates. The installer already sits in the Actions cache of branch
+# arena/01a0f37d-5; GitHub only lets a run read another branch's cache when it runs as a
+# pull_request against that branch, hence the trigger. Game files never leave the runner
+# and the Actions cache; only text reports are committed.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-demo
+  cancel-in-progress: true
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  extract:
+    name: executables from the cached installer
+    runs-on: windows-latest
+    timeout-minutes: 90
+    outputs:
+      have: ${{ steps.check.outputs.have }}
+      target: ${{ steps.plan.outputs.target }}
+      osmesa: ${{ steps.plan.outputs.osmesa }}
+      apk_only: ${{ steps.plan.outputs.apk_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Which machine does this run use (demo_live.conf)
+        id: plan
+        shell: bash
+        run: |
+          . recomp/ci/demo_live.conf
+          echo "target=${target:-linux}" >> "$GITHUB_OUTPUT"
+          m='["fast"'; for i in $(seq 1 "${stress_shards:-0}"); do m="$m,\"stress$i\""; done      # repeat runs on Linux, in parallel jobs
+          echo "osmesa=$m]" >> "$GITHUB_OUTPUT"
+          echo "apk_only=${apk_only:-0}" >> "$GITHUB_OUTPUT"       # 1: only build the package (no Linux run, no Android session)
+          echo "run=${demo_run:-1}" >> "$GITHUB_OUTPUT"            # 0: this workflow does nothing (other work is going on in the branch)
+      - name: Executables already cached?
+        id: exe
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+      - name: Installer from the cache of arena/01a0f37d-5
+        if: steps.exe.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\demo-setup.exe
+          key: ets2demo-installer-v1
+      - name: Extract only the executables
+        if: steps.exe.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: recomp/ci/demo_extract.ps1
+      - name: Check
+        id: check
+        shell: bash
+        run: |
+          ls -la demo-exe || true
+          if [ -f demo-exe/eurotrucks2_x64.exe ] && [ "${{ steps.plan.outputs.run }}" != 0 ]; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Keep the executables in the cache
+        if: steps.exe.outputs.cache-hit != 'true' && steps.check.outputs.have == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+      - name: Game data already cached?
+        id: data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+          lookup-only: true
+      - name: Installer from the cache of arena/01a0f37d-5 (for the game data)
+        if: steps.data.outputs.cache-hit != 'true' && steps.exe.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\demo-setup.exe
+          key: ets2demo-installer-v1
+      - name: Extract the game data
+        if: steps.data.outputs.cache-hit != 'true'
+        shell: pwsh
+        env:
+          DATA_BUDGET_MB: 3300
+        run: recomp/ci/demo_data.ps1
+      - name: Keep the game data in the cache
+        if: steps.data.outputs.cache-hit != 'true' && hashFiles('demo-data/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+      - name: Publish the extraction log
+        if: always()
+        shell: bash
+        run: |
+          R=ci-results/recomp/demo-extract
+          rm -rf "$R" && mkdir -p "$R"
+          [ -f demo-exe/extract.log ] && tail -c 20000 demo-exe/extract.log > "$R/extract.log"
+          git show "HEAD:$R/data-files.txt" > "$R/data-files.txt" 2>/dev/null || rm -f "$R/data-files.txt"
+          git show "HEAD:$R/data.log" > "$R/data.log" 2>/dev/null || rm -f "$R/data.log"
+          [ -f demo-data-report/data.log ] && cp demo-data-report/* "$R/"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"have_x64\": \"${{ steps.check.outputs.have }}\", \"cache_hit\": \"${{ steps.exe.outputs.cache-hit }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo extraction log for run ${GITHUB_RUN_ID}"
+
+  analyze:
+    name: recompile the demo executable
+    needs: extract
+    if: needs.extract.outputs.have == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Tools
+        run: pip install --quiet capstone==5.0.6
+      - name: Translate
+        run: bash recomp/ci/demo_analyze.sh
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/demo
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable translation report for run ${GITHUB_RUN_ID}"
+
+  build:
+    name: demo executable -> C -> ARM64 binary (${{ matrix.variant }})
+    needs: extract
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target != 'android'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [live]              # live: session settings from demo_live.conf; "fast" (optimised build, timed start, report in demo-fast) is available
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Settings
+        id: cfg
+        run: |
+          . recomp/ci/demo_live.conf
+          if [ "${{ matrix.variant }}" = live ]; then
+            echo "opt=${live_opt:-O0}" >> "$GITHUB_OUTPUT"; echo "minutes=${live_minutes:-0}" >> "$GITHUB_OUTPUT"; echo "report=demo-build" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"; echo "gldriver=${gl_driver:-llvmpipe}" >> "$GITHUB_OUTPUT"
+          else
+            echo "opt=O1" >> "$GITHUB_OUTPUT"; echo "minutes=0" >> "$GITHUB_OUTPUT"; echo "report=demo-fast" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+      - name: Tools
+        run: |
+          pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 vulkan-tools innoextract p7zip-full zstd > /dev/null
+      - name: Access to the cache service for the next step
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
+            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
+      - name: Big game archive from the cached installer
+        run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
+      - name: Recompile, compile for ARM64
+        id: build
+        env:
+          OPT: ${{ steps.cfg.outputs.opt }}
+          ONLY_COMPILE: 1
+        run: bash recomp/ci/demo_build.sh
+      - name: Keep the compiled objects
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Link with the runtime, start the game
+        env:
+          OPT: ${{ steps.cfg.outputs.opt }}
+          LIVE_MINUTES: ${{ steps.cfg.outputs.minutes }}
+          RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
+          GL_DRIVER: ${{ steps.cfg.outputs.gldriver }}
+        run: bash recomp/ci/demo_build.sh
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/${{ steps.cfg.outputs.report }}
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): demo executable ARM64 build report for run ${GITHUB_RUN_ID}"
+
+
+  osmesa:
+    name: the game on Linux ARM64 through Mesa 23 OSMesa + zink (${{ matrix.variant }})
+    needs: extract
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android' && needs.extract.outputs.apk_only == '0'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.extract.outputs.osmesa) }}     # fast: one short run; stressN: repeat runs (demo_live.conf, stress_shards)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Settings
+        id: cfg
+        run: |
+          . recomp/ci/demo_live.conf
+          if [ "${{ matrix.variant }}" = live ]; then
+            echo "opt=${live_opt:-O0}" >> "$GITHUB_OUTPUT"; echo "minutes=${live_minutes:-0}" >> "$GITHUB_OUTPUT"; echo "report=demo-build" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"; echo "gldriver=${gl_driver:-llvmpipe}" >> "$GITHUB_OUTPUT"
+          else
+            echo "opt=O1" >> "$GITHUB_OUTPUT"; echo "minutes=0" >> "$GITHUB_OUTPUT"; echo "report=demo-fast" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+      - name: Tools
+        run: |
+          pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libvulkan1 vulkan-tools innoextract p7zip-full zstd > /dev/null
+      - name: Access to the cache service for the next step
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
+            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
+      - name: Big game archive from the cached installer
+        run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ets2demo-objs-arm64-${{ steps.cfg.outputs.opt == 'O0' && 'v1' || steps.cfg.outputs.opt }}-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
+      - name: Recompile, compile for ARM64
+        id: build
+        env:
+          OPT: ${{ steps.cfg.outputs.opt }}
+          ONLY_COMPILE: 1
+        run: bash recomp/ci/demo_build.sh
+      - name: Keep the compiled objects
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift
+          key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Mesa 23.0.4 built earlier
+        id: mesa
+        uses: actions/cache/restore@v4
+        with:
+          path: mesa23
+          key: mesa23-osmesa-zink-linux-arm64-v2
+      - name: Mesa 23.0.4 as libOSMesa with the zink driver (the source of the Android library)
+        run: bash recomp/ci/demo_mesa23.sh "$PWD/mesa23" "$RUNNER_TEMP/mesa23.log" 2>&1 | tail -40
+      - name: Keep the Mesa build
+        if: steps.mesa.outputs.cache-hit != 'true' && env.MESA_OSMESA_LIB != ''
+        uses: actions/cache/save@v4
+        with:
+          path: mesa23
+          key: mesa23-osmesa-zink-linux-arm64-v2
+      - name: Link with the runtime, start the game
+        if: env.MESA_OSMESA_LIB != ''
+        env:
+          OPT: O1
+          KEEP_CODE: 1          # this job embeds the executable as it is; the Android package embeds it without its instruction bytes
+          LIVE_MINUTES: 0
+          RECOMP_MIN_FPS: 12
+          GL_DRIVER: osmesa
+          MESA_GL_OVERRIDE: '3.3'
+          MESA_DEBUG: '1'
+          RUN_SECONDS: ${{ startsWith(matrix.variant, 'stress') && '345' || '140' }}
+          STRESS_RUNS: ${{ startsWith(matrix.variant, 'stress') && '4' || '0' }}
+          STRESS_MMAP: ${{ contains(fromJSON('["stress1","stress3","stress5","stress7","stress9","stress11"]'), matrix.variant) && '1' || '0' }}
+        run: bash recomp/ci/demo_build.sh
+      - name: Publish the report
+        if: always()
+        run: |
+          if [ "${{ matrix.variant }}" = fast ]; then R=ci-results/recomp/demo-osmesa; else R=ci-results/recomp/demo-stress/${{ matrix.variant }}; fi
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/demo-build-report/* "$R/" 2>/dev/null || true
+          [ "${{ matrix.variant }}" = fast ] && cp "$RUNNER_TEMP/mesa23.log" "$R/mesa-build.log" 2>/dev/null || true
+          ls "$R"/frame_*.png 2>/dev/null | head -n -2 | xargs -r rm -f      # the last two pictures are enough here
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): the game through Mesa 23 OSMesa + zink on Linux, run ${GITHUB_RUN_ID}"
+
+  apk:
+    name: Android package of the recompiled game (ARM64)
+    needs: extract
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - uses: actions/cache/restore@v4
+        with:
+          path: demo-exe
+          key: ets2demo-exe-v3
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Tools
+        run: pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift-android
+          key: ets2demo-objs-android-arm64-O1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
+      - name: Recompile, compile for Android ARM64
+        id: build
+        env:
+          ONLY_COMPILE: 1
+          REPORT: ${{ runner.temp }}/apk-report
+        run: bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
+      - name: Keep the compiled objects
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift-android
+          key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Signing key kept from earlier builds
+        id: ks
+        uses: actions/cache/restore@v4
+        with:
+          path: apk-keys
+          key: recomp-apk-key-v1
+      - name: Link with the runtime, package
+        env:
+          REPORT: ${{ runner.temp }}/apk-report
+          KEYSTORE: ${{ github.workspace }}/apk-keys/recomp.keystore
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"
+          bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
+      - name: Keep the signing key
+        if: steps.ks.outputs.cache-hit != 'true' && hashFiles('apk-keys/recomp.keystore') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: apk-keys
+          key: recomp-apk-key-v1
+      - name: Hand the package to the test job (Actions cache, not public)
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/apk
+          key: ets2demo-apk-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish the build log
+        if: always()
+        run: |
+          R=ci-results/recomp/demo-apk
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/apk-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"note\": \"package without the game data; the one with the data is made and tested by the next job\", \"nodata_apk_sha256\": \"$(sha256sum "$RUNNER_TEMP/apk/ets2-recomp.apk" 2>/dev/null | cut -d' ' -f1)\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): Android package build log for run ${GITHUB_RUN_ID}"
+
+  android:
+    name: the game on ARM64 Android (container), live session
+    needs: [extract, apk]
+    if: needs.extract.outputs.have == 'true' && needs.extract.outputs.target == 'android' && needs.extract.outputs.apk_only != '1'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Settings
+        id: cfg
+        run: |
+          . recomp/ci/demo_live.conf
+          echo "minutes=${live_minutes:-30}" >> "$GITHUB_OUTPUT"; echo "minfps=${min_fps:-0}" >> "$GITHUB_OUTPUT"
+          echo "small=${small:-0}" >> "$GITHUB_OUTPUT"            # 1: the small package (no data inside; the app fetches it) is made, tested and published instead of the large one
+          if [ "${small:-0}" = 1 ]; then echo "report=demo-small" >> "$GITHUB_OUTPUT"; else echo "report=demo-android" >> "$GITHUB_OUTPUT"; fi
+      - name: The package from the build job
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/apk
+          key: ets2demo-apk-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: Game data
+        uses: actions/cache/restore@v4
+        with:
+          path: demo-data
+          key: ets2demo-data-v1
+          enableCrossOsArchive: true
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq innoextract p7zip-full zstd > /dev/null
+      - name: Access to the cache service for the next step
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
+            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
+      - name: Room on the disk
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/lib/android /usr/local/share/powershell /opt/microsoft 2> /dev/null || true
+          docker image prune -af > /dev/null 2>&1 || true
+          df -h / | tail -1
+      - name: Big game archive from the cached installer
+        if: steps.cfg.outputs.small != '1'
+        run: bash recomp/ci/demo_fulldata.sh "$PWD/demo-data"
+      - name: The game's shaders as Vulkan shaders (SPIR-V) into the package, for the renderer written on Vulkan
+        run: |
+          for n in 1 2 3; do sudo timeout 400 apt-get install -y -qq glslang-tools zip unzip >/dev/null && break; sleep 10; done
+          mkdir -p "$RUNNER_TEMP/vkr/assets/vkr" "$RUNNER_TEMP/android-report"
+          /usr/bin/time -f "%e s" python3 recomp/ci/shader_pack.py pack "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack" "$RUNNER_TEMP/android-report/vulkan-shaders.txt" demo-data/effect.scs 2>&1 | tail -n 4 || true
+          if [ -s "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack" ] && [ -s "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" ]; then
+            (cd "$RUNNER_TEMP/vkr" && zip -q -0 -X "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" assets/vkr/shaders.vkpack) && echo "in the package: $(unzip -lv "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" 'assets/vkr/*' | grep vkpack)"
+          else
+            echo "no shader pack: the package goes without it (the renderer written on Vulkan cannot be used, the other two ways can)"
+          fi
+      - name: The small package (no game data inside; the app fetches it by itself)
+        if: steps.cfg.outputs.small == '1'
+        run: |
+          bash recomp/ci/demo_small.sh make "$RUNNER_TEMP/apk" "$RUNNER_TEMP/small/ets2-demo.apk" "$RUNNER_TEMP/android-report"
+          rm -rf "$PWD/demo-data" "$RUNNER_TEMP/apk"/sign-key.pem      # from here on the runner has no game data at all
+          echo "TEST_APK=$RUNNER_TEMP/small/ets2-demo.apk" >> "$GITHUB_ENV"
+          echo "FETCH_LIST=$PWD/recomp/android/game/data_list.txt" >> "$GITHUB_ENV"
+      - name: Put the game data inside the package
+        id: full
+        if: steps.cfg.outputs.small != '1'
+        run: |
+          df -h / | tail -1
+          bash recomp/ci/demo_fullapk.sh "$RUNNER_TEMP/apk" "$PWD/demo-data" "$RUNNER_TEMP/full/ets2-demo-full.apk" "$RUNNER_TEMP/android-report"
+          rm -rf "$PWD/demo-data" "$RUNNER_TEMP/apk"/sign-key.pem      # from here on the runner has the game data only inside the package
+          df -h / | tail -1
+          echo "TEST_APK=$RUNNER_TEMP/full/ets2-demo-full.apk" >> "$GITHUB_ENV"
+      - name: Install on an Android 14 with no game data, start the game, live session
+        id: live
+        env:
+          RECOMP_MIN_FPS: ${{ steps.cfg.outputs.minfps }}
+        run: bash recomp/ci/demo_android.sh "$TEST_APK" - "${{ steps.cfg.outputs.minutes }}" "$RUNNER_TEMP/android-report"
+      - name: The small package into a release (a link that does not expire), only when the session above proved it
+        if: always() && steps.cfg.outputs.small == '1' && steps.live.outputs.installed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash recomp/ci/demo_small.sh publish "$RUNNER_TEMP/small/ets2-demo.apk" "$RUNNER_TEMP/android-report"
+      - name: Upload the package with the data as it is (the download is the .apk itself, not a .zip)
+        # The repository owner asked for a link that gives the .apk directly. It holds the publisher's data files, so
+        # this upload is kept for a few days only and nothing of it goes into git. Uploaded only when the Android above
+        # installed it. (A package goes into a release only when the owner asks for it: recomp-release.yml.)
+        if: always() && steps.live.outputs.installed == '1' && steps.cfg.outputs.small != '1'
+        id: up
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/full/ets2-demo-full.apk
+          archive: false
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload the package inside a .zip (only if the upload above did not work)
+        if: always() && steps.live.outputs.installed == '1' && steps.up.outcome != 'success' && steps.cfg.outputs.small != '1'
+        id: upzip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ets2-demo-full-apk
+          path: ${{ runner.temp }}/full/ets2-demo-full.apk
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+      - name: Download the package back through the link's storage
+        if: always() && steps.up.outcome == 'success'
+        id: back
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ets2-demo-full.apk
+          path: ${{ runner.temp }}/back
+      - name: Is the download byte for byte the package that was built and installed?
+        if: always() && steps.live.outputs.installed == '1' && steps.cfg.outputs.small != '1'
+        run: |
+          R="$RUNNER_TEMP/android-report"; mkdir -p "$R"
+          {
+            echo "link: ${{ steps.up.outputs.artifact-url }}"
+            echo "upload as a plain .apk: ${{ steps.up.outcome }}; artifact id ${{ steps.up.outputs.artifact-id }}; kept for 7 days"
+            echo "upload inside a .zip (the fallback): ${{ steps.upzip.outcome }} ${{ steps.upzip.outputs.artifact-url }}"
+            A="$RUNNER_TEMP/full/ets2-demo-full.apk"
+            built="$(sha256sum "$A" | cut -d' ' -f1)"
+            echo "package as built and installed: $(stat -c %s "$A") bytes, sha256 $built"
+            echo "sha256 GitHub recorded for the uploaded file: ${{ steps.up.outputs.artifact-digest }}"
+            B="$(find "$RUNNER_TEMP/back" -type f 2>/dev/null | head -1)"
+            if [ -n "$B" ]; then
+              echo "downloaded back: $(basename "$B"), $(stat -c %s "$B") bytes, sha256 $(sha256sum "$B" | cut -d' ' -f1); files in the download: $(find "$RUNNER_TEMP/back" -type f | wc -l)"
+              echo "first bytes of the download: $(head -c 4 "$B" | od -An -c | tr -s ' ') (a .apk starts with P K 003 004; the download is the .apk itself, nothing to unpack)"
+              if cmp -s "$A" "$B"; then echo "RESULT download: byte for byte the package that was built and installed (cmp, $(stat -c %s "$B") bytes)"; else echo "RESULT download: NOT the same as the package that was built"; fi
+            else
+              echo "RESULT download: the package was not downloaded back (download step: ${{ steps.back.outcome }})"
+            fi
+          } 2>&1 | tee "$R/download-proof.txt"
+          rm -rf "$RUNNER_TEMP/back"
+      - name: Note the upload
+        if: always() && steps.cfg.outputs.small != '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-report"
+          echo "artifact: id '${{ steps.up.outputs.artifact-id }}' url '${{ steps.up.outputs.artifact-url }}' outcome '${{ steps.up.outcome }}'; install outcome '${{ steps.live.outputs.installed }}'" > "$RUNNER_TEMP/android-report/upload.txt"
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/${{ steps.cfg.outputs.report }}
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/android-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): the game on ARM64 Android, report for run ${GITHUB_RUN_ID}"

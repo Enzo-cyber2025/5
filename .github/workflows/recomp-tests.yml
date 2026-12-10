@@ -1,0 +1,188 @@
+name: recomp - original vs recompiled, byte for byte
+# Builds small Windows x86-64 programs, runs the ORIGINAL machine code (directly on the CPU
+# and under Wine), statically recompiles each .exe to C, builds that C for x86-64 and for
+# ARM64, runs it, and compares the output with the original byte for byte.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-tests
+  cancel-in-progress: true
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  originals:
+    name: originals (x86-64) + recompiled x86-64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          # Every part has a time limit: on 2026-11-18 the package download of this step took from 40 seconds to more than
+          # 40 minutes. Worst case here is about 25 minutes. Wine is the second way of running the originals (the first is
+          # the processor itself) and the tests go on without it when it cannot be installed in time.
+          for n in 1 2 3; do sudo timeout 100 apt-get update -qq && break; sleep 5; done
+          for n in 1 2; do sudo timeout 400 apt-get install -y -qq gcc-mingw-w64-x86-64 >/dev/null && break; sleep 5; done
+          sudo timeout 400 apt-get install -y -qq wine wine64 >/dev/null || echo "wine: not installed in time, the originals run on the processor only"
+          timeout 300 pip install --quiet capstone==5.0.6 ziglang==0.13.0
+          x86_64-w64-mingw32-gcc --version | head -1
+          wine --version || true
+          WINEDEBUG=-all timeout 180 wineboot -i >/dev/null 2>&1 || true
+          timeout 60 wineserver -k >/dev/null 2>&1 || true
+      - name: Build the programs and record what the originals print
+        run: python3 recomp/tests/run_tests.py build --work "$RUNNER_TEMP/tw" --jobs 2 | tee "$RUNNER_TEMP/build.log"
+      - name: Recompile, run and compare (x86-64)
+        run: |
+          set -o pipefail
+          python3 recomp/tests/run_tests.py recomp --work "$RUNNER_TEMP/tw" --tag linux-x86_64 \
+            --report "$RUNNER_TEMP/out/report-linux-x86_64.json" | tee "$RUNNER_TEMP/out-x86_64.log"
+      - name: Library, sound and controller tests (x86-64)
+        run: |
+          bash recomp/tests/dll/run.sh "$RUNNER_TEMP/dll"
+          bash recomp/tests/audio/run.sh "$RUNNER_TEMP/aud"
+          bash recomp/tests/pad/run.sh "$RUNNER_TEMP/pad"
+      - name: OpenGL 3.3 on OpenGL ES, the layer the Android app draws with (x86-64; stand-in library, then Mesa's OpenGL ES)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          for n in 1 2; do sudo timeout 300 apt-get install -y -qq libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null && break; sleep 5; done
+          bash recomp/tests/gles/run.sh "$RUNNER_TEMP/gles" 2>&1 | tee "$RUNNER_TEMP/out/gles-x86_64.log"
+      - name: Vulkan 1.3 or newer, the version check and the pass-through (x86-64; stand-in Vulkan library)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          bash recomp/tests/vk13/run.sh "$RUNNER_TEMP/vk13" 2>&1 | tee "$RUNNER_TEMP/out/vk13-x86_64.log"
+      - name: The renderer written on Vulkan, drawings with known results (x86-64; software Vulkan 1.3 of the runner)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          for n in 1 2 3; do sudo timeout 400 apt-get install -y -qq glslang-tools libvulkan-dev libvulkan1 mesa-vulkan-drivers >/dev/null && break; sleep 10; done
+          for n in 1 2; do sudo timeout 300 apt-get install -y -qq vulkan-validationlayers >/dev/null && break; sleep 10; done
+          VKR_VALIDATE=1 bash recomp/tests/vkr/run.sh "$RUNNER_TEMP/vkr" 2>&1 | tee "$RUNNER_TEMP/out/vkr-x86_64.log" || true
+      - name: Files read inside a package, also one larger than 4 GiB (x86-64)
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          bash recomp/tests/embed/run.sh "$RUNNER_TEMP/embed" big 2>&1 | grep -v '^  assets/' | tee "$RUNNER_TEMP/out/embed-x86_64.log"
+          rm -rf "$RUNNER_TEMP/embed"
+      - name: Speed of recompiled code against the original machine code (test program, x86-64)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          timeout 900 bash recomp/tests/bench/run.sh "$RUNNER_TEMP/bench" 2>&1 | tee "$RUNNER_TEMP/out/bench-x86_64.log"
+      - name: Keep logs
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$RUNNER_TEMP"/build.log "$RUNNER_TEMP"/out-x86_64.log "$RUNNER_TEMP/tw/build.json" "$RUNNER_TEMP/out/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-tests-work
+          path: |
+            ${{ runner.temp }}/tw/*/*.exe
+            ${{ runner.temp }}/tw/*/*.native.txt
+            ${{ runner.temp }}/tw/*/*.wine.txt
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-report-x86_64
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+
+  arm64:
+    name: recompiled ARM64
+    needs: originals
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: recomp-tests-work
+          path: ${{ runner.temp }}/tw
+      - name: Tools
+        run: |
+          pip install --quiet --break-system-packages capstone==5.0.6 ziglang==0.13.0 || pip install --quiet capstone==5.0.6 ziglang==0.13.0
+          uname -m; cc --version | head -1
+      - name: Recompile, run and compare (ARM64)
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 recomp/tests/run_tests.py recomp --work "$RUNNER_TEMP/tw" --tag linux-arm64 \
+            --report "$RUNNER_TEMP/out/report-linux-arm64.json" | tee "$RUNNER_TEMP/out/out-arm64.log"
+      - name: OpenGL 3.3 on OpenGL ES, the layer the Android app draws with (ARM64; stand-in library, then Mesa's OpenGL ES)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          for n in 1 2; do sudo timeout 240 apt-get update -qq && break; sleep 5; done
+          for n in 1 2; do sudo timeout 300 apt-get install -y -qq libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null && break; sleep 5; done
+          bash recomp/tests/gles/run.sh "$RUNNER_TEMP/gles" 2>&1 | tee "$RUNNER_TEMP/out/gles-arm64.log"
+      - name: Vulkan 1.3 or newer, the version check and the pass-through (ARM64; stand-in Vulkan library)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          bash recomp/tests/vk13/run.sh "$RUNNER_TEMP/vk13" 2>&1 | tee "$RUNNER_TEMP/out/vk13-arm64.log"
+      - name: The renderer written on Vulkan, drawings with known results (ARM64; software Vulkan 1.3 of the runner)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          for n in 1 2 3; do sudo timeout 400 apt-get install -y -qq glslang-tools libvulkan-dev libvulkan1 mesa-vulkan-drivers >/dev/null && break; sleep 10; done
+          for n in 1 2; do sudo timeout 300 apt-get install -y -qq vulkan-validationlayers >/dev/null && break; sleep 10; done
+          VKR_VALIDATE=1 bash recomp/tests/vkr/run.sh "$RUNNER_TEMP/vkr" 2>&1 | tee "$RUNNER_TEMP/out/vkr-arm64.log" || true
+      - name: Files read inside a package, also one larger than 4 GiB (ARM64)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          bash recomp/tests/embed/run.sh "$RUNNER_TEMP/embed" big 2>&1 | grep -v '^  assets/' | tee "$RUNNER_TEMP/out/embed-arm64.log"
+          rm -rf "$RUNNER_TEMP/embed"
+      - name: Speed of recompiled code (test program, ARM64)
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          timeout 900 bash recomp/tests/bench/run.sh "$RUNNER_TEMP/bench" 2>&1 | tee "$RUNNER_TEMP/out/bench-arm64.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomp-report-arm64
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+
+  publish:
+    needs: [originals, arm64]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recomp-report-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/reports
+      - name: Publish the reports
+        run: |
+          R=ci-results/recomp/tests
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/reports/* "$R/" 2>/dev/null || true
+          python3 recomp/tests/summarize.py "$R" > "$R/SUMMARY.md" || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"${GITHUB_SHA}\"}" > "$R/run.json"
+          cat "$R/SUMMARY.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): byte-for-byte test report for run ${GITHUB_RUN_ID}"

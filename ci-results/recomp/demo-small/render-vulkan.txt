@@ -1,0 +1,36 @@
+what the renderer written on Vulkan (runtime/vkr.c) logged in this session
+[vkr] renderer written on Vulkan: device "SwiftShader Device (LLVM 10.0.0)" (the main processor: software, no graphics processor; vendor 0x1AE0, driver version 0x1400000), Vulkan 1.3.0, window 1280x720, BC textures yes, depth+stencil format 130, at most 4096 memory blocks, no OpenGL library in use
+[vkr] shader pack: 2405 shaders, 8926852 bytes
+[gl] drawing with the renderer written on Vulkan (runtime/vkr.c): no Mesa, no OpenGL library, shaders from /data/user/0/dev.recomp.ets2/files/vkr/shaders.vkpack (8926852 bytes, read inside the package)
+[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
+[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
+--- asked for and not done (each kind is logged once)
+--- shaders the game sent that are not among those made ahead of time: 0
+--- other messages (how often)
+      1 [vkr] the screen: Vulkan did not take the window (the window is already in use by another way of drawing, -1000000001)
+      1 [vkr] formats the game uses that this device does not take as they are: [picture: depth 24 + stencil 8 (D32F + S8 stands in)]
+--- counters (first three, last)
+[vkr] REPORT frame 0: frames 1, draws 0, passes 2, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 1 (waited for 1), uploads 8 (30 bytes), clears 3, copies between framebuffers 0, descriptor sets 0, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 7 (most at once 7) holding 51 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] REPORT frame 1: frames 2, draws 0, passes 3, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 4 (waited for 2), uploads 8 (30 bytes), clears 5, copies between framebuffers 0, descriptor sets 0, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 7 (most at once 7) holding 52 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] REPORT frame 2: frames 3, draws 0, passes 4, pipelines 0, programs linked 0, shaders 0 (missing 0), command buffers 6 (waited for 3), uploads 8 (30 bytes), clears 7, copies between framebuffers 0, descriptor sets 0, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 7 (most at once 7) holding 52 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+[vkr] REPORT frame 2500: frames 2501, draws 311846, passes 27194, pipelines 136, programs linked 86, shaders 172 (missing 0), command buffers 5002 (waited for 2501), uploads 2056 (67606310 bytes), clears 14975, copies between framebuffers 7904, descriptor sets 124350, buffers given new memory 8, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 25 (most at once 25) holding 338 textures and buffers, pictures put on the screen by the graphics processor 0 (screen made again 0 times)
+--- Khronos' validation layer (RECOMP_VKR_VALIDATE=1): kinds of messages 0
+[gl] frame 0 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[gl] frame 1 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[gl] frame 2 drawn by the Vulkan renderer: 0 of 256 sampled points are not black
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+--- the screen: do the finished pictures go to the window straight from the graphics processor, or does the main processor copy them?
+[vkr] the screen: Vulkan did not take the window (the window is already in use by another way of drawing, -1000000001)
+[gl] frame 0: pictures read back to the main processor so far: 1 (every one: the main processor copies them to the window)
+[gl] frame 1: pictures read back to the main processor so far: 2 (every one: the main processor copies them to the window)
+[gl] frame 2500: pictures read back to the main processor so far: 2501 (every one: the main processor copies them to the window)
+RECOMP_VULKAN_DEVICE kind=4 vendor=0x1AE0 name=SwiftShader Device (LLVM 10.0.0)
+RECOMP_GFX way=vulkan
+RECOMP_VULKAN_VERSION accepted=1 loader=1.3.0 device=1.3.0 lowest=1.3
+RECOMP_SCREEN frames=1 shown_by_gpu=0 screen_remade=0 memory_blocks=7 most=7 pieces=51
+RECOMP_SCREEN direct=0 (1: pictures go to the window straight from the graphics processor; 0: copied by the main processor)
+RECOMP_SCREEN frames=500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=80
+RECOMP_SCREEN frames=1000 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=80
+RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=129
+RECOMP_SCREEN frames=2500 shown_by_gpu=0 screen_remade=0 memory_blocks=25 most=25 pieces=338
+RESULT vulkan renderer: frames 2501, kinds of things asked for and not done 0, shaders missing 0
