@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v110: UPDATER 2.1 — demo 1.40.4.8 -> versao ATUAL (online_updater oficial SCS): v108 provou que o updater ABRE mas o UIAutomation NAO VE os botoes (controles custom) — agora com OCR WinRT literal + dump UIA completo + cliques fisicos em lanes + 2o dir"
+      - name: "v111: UPDATER 2.2 — fix da v110: o Copy-Item copiava o updater SOBRE SI MESMO (dir 1 = o mesmo dir do download -> Cannot overwrite the item with itself -> catch externo abortou o foreach INTEIRO: nenhum shot/OCR/dump nasceu). Agora: copia so se destino != origem; cada dir com try/catch proprio (dir 2 roda mesmo se dir 1 falhar); monitor 25 min por dir"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1424,7 +1424,7 @@ jobs:
           #           com OCR entre lanes para ISOLAR o efeito de cada uma;
           #   TENTATIVA 2: updater copiado para bin\win_x64 (caso ele espere
           #           o eurotrucks2.exe no mesmo dir dele);
-          #   MONITOR: ate 15 min (patch via torrent), cliques nomeados a
+          #   MONITOR: ate 25 min (patch via torrent), cliques nomeados a
           #           cada ciclo (estagios de confirmacao).
           try {
             Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -1547,9 +1547,20 @@ jobs:
               if ($dirTry -ne "C:\ets2demo") { $tag0 = "bin" }
               Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               Start-Sleep -Seconds 2
-              Copy-Item "C:\ets2demo\online_updater.exe" (Join-Path $dirTry "online_updater.exe") -Force
-              $null = Start-Process -FilePath (Join-Path $dirTry "online_updater.exe") -WorkingDirectory $dirTry -PassThru
-              Write-Host "v109: updater lancado em $dirTry"
+              # v111: dir 1 e o MESMO dir do download: copiar o updater
+              # para o caminho de onde ele vei dah \"Cannot overwrite the
+              # item with itself\" — exatamente o que matou a v110 no catch
+              # externo, ANTES de qualquer shot/OCR/dump. Agora: copia so
+              # se destino != origem; e cada dir protegido por try/catch
+              # proprio — o dir 2 (bin) roda mesmo se o dir 1 falhar.
+              $alvo0 = Join-Path $dirTry \"online_updater.exe\"
+              if ($alvo0 -ne $updExe) {
+                try { Copy-Item $updExe $alvo0 -Force }
+                catch { \"[$tag0] copia falhou: $($_.Exception.Message)\" | Out-File \"$PWD\\updater-dump.txt\" -Append -Encoding utf8; continue }
+              }
+              try { $null = Start-Process -FilePath $alvo0 -WorkingDirectory $dirTry -PassThru }
+              catch { \"[$tag0] start falhou: $($_.Exception.Message)\" | Out-File \"$PWD\\updater-dump.txt\" -Append -Encoding utf8; continue }
+              Write-Host \"v111: updater lancado em $dirTry ($alvo0)\"
               Start-Sleep -Seconds 8
               Shot109 "$tag0-01-abre"
               Ocr109 "$tag0-01-abre"
@@ -1597,11 +1608,12 @@ jobs:
                   Shot109 "$tag0-04-grade"; Ocr109 "$tag0-04-grade"
                 }
               }
-              # MONITOR: ate 15 min — o patch via torrent pode demorar;
+              # v111: MONITOR ate 25 min — o patch via torrent demora
+              # (a v108 viu a janela do updater viva por 40 min);
               # cliques nomeados a cada ciclo (estagios de confirmacao)
               $t0 = Get-Date
               $nM = 0
-              while (((Get-Date) - $t0).TotalMinutes -lt 15) {
+              while (((Get-Date) - $t0).TotalMinutes -lt 25) {
                 Start-Sleep -Seconds 60
                 $nM++
                 $vivo = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue).Count -gt 0
