@@ -152,6 +152,8 @@ save_crash() {
       pad) adb shell input gamepad keyevent "$2" < /dev/null ;;
       padstate) shift; adb shell "echo '$*' > /data/local/tmp/ets2-pad.txt; chmod 644 /data/local/tmp/ets2-pad.txt" < /dev/null ;;   # with env RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt: BUTTONS(hex) LX LY RX RY LT RT      # a controller button (Android key code: 96 A, 97 B, 99 X, 100 Y, 108 Start)
       wait) sleep "$2" ;;
+      keep) adb exec-out screencap -p > "$W/keep.png" 2>/dev/null < /dev/null     # LEAN: this very screen goes into the report as keep-NAME.jpg
+           python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], "JPEG", quality=72)' "$W/keep.png" "$OUT/keep-${2:-x}.jpg" 2>/dev/null < /dev/null || true ;;
       waitlog) lim="$2"; shift 2; t_w=$(date +%s)
            while ! grep -qF -- "$*" "$W/app-logcat.txt" 2> /dev/null && [ $(( $(date +%s) - t_w )) -lt "$lim" ]; do sleep 2; done
            echo "second $(( $(date +%s) - start )): waited $(( $(date +%s) - t_w )) s for '$*': $(grep -qF -- "$*" "$W/app-logcat.txt" 2> /dev/null && echo seen || echo 'NOT seen')" >> "$W/input.log" ;;

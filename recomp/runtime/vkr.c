@@ -506,6 +506,7 @@ static VkImageAspectFlags fmt_aspect(VkFormat f) {
   }
 }
 static int fmt_is_block(VkFormat f) { return f >= VK_FORMAT_BC1_RGB_UNORM_BLOCK && f <= VK_FORMAT_BC7_SRGB_BLOCK; }
+static void img_layout(Img *im, VkImageLayout want);
 static int img_new(Img *im, VkFormat fmt, int w, int h, int levels, int cube, int attach) {
   memset(im, 0, sizeof *im);
   im->fmt = fmt; im->w = w; im->h = h; im->levels = levels; im->layers = cube ? 6 : 1; im->cube = cube; im->aspect = fmt_aspect(fmt);
@@ -541,7 +542,8 @@ static int img_new(Img *im, VkFormat fmt, int w, int h, int levels, int cube, in
       if (g_dirty) { d.depth = 0.37f; d.stencil = 0x5A; }
       vk.CmdClearDepthStencilImage(V.cmd, im->img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &d, 1, &all);
     }
-    im->layout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL; im->busy = V.serial;
+    im->layout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    img_layout(im, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);   /* a barrier after the clear: whatever writes this image next (an upload, a pass) is ordered after it */
     if (g_dirty) g_dirty_imgs++; else g_init_imgs++;
   }
   return 1;
