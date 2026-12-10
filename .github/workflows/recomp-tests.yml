@@ -2,15 +2,9 @@ name: recomp - original vs recompiled, byte for byte
 # Builds small Windows x86-64 programs, runs the ORIGINAL machine code (directly on the CPU
 # and under Wine), statically recompiles each .exe to C, builds that C for x86-64 and for
 # ARM64, runs it, and compares the output with the original byte for byte.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
 on:
-  push:
-    branches: ['arena/fbb31d25-5']
-    paths:
-      - 'recomp/lifter/**'
-      - 'recomp/runtime/**'
-      - 'recomp/tests/**'
-      - 'recomp/ci/publish.sh'
-      - '.github/workflows/recomp-tests.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write

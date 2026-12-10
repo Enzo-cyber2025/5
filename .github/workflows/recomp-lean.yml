@@ -1,0 +1,184 @@
+name: recomp - one short run (build, small package, 10-minute check)
+
+# The only workflow of this project that still starts by itself, and only when recomp/ci/lean.trigger changes.
+# One run: two jobs, no cache of the installer, no game data kept on GitHub by this run, no commits while the
+# device runs, one small .apk (no game data inside) as an ordinary 7-day artifact, one report commit per job.
+
+on:
+  push:
+    branches: ['arena/fbb31d25-5']
+    paths:
+      - 'recomp/ci/lean.trigger'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-lean
+  cancel-in-progress: false
+
+env:
+  BRANCH: arena/fbb31d25-5
+  INSTALLER_URL: https://download.eurotrucksimulator2.com/EuroTruckSimulator2_1_40_4_8_setup.zip
+
+jobs:
+  build:
+    name: build the Android package (small, no game data inside)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    outputs:
+      apk: ${{ steps.small.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          for n in 1 2 3; do sudo apt-get update -qq && sudo timeout 600 apt-get install -y -qq innoextract p7zip-full zstd zip unzip glslang-tools libvulkan-dev libvulkan1 mesa-vulkan-drivers > /dev/null && break; sleep 10; done
+          for n in 1 2; do sudo timeout 300 apt-get install -y -qq vulkan-validationlayers > /dev/null && break; sleep 10; done
+          pip install --quiet --break-system-packages capstone==5.0.6 || pip install --quiet capstone==5.0.6
+      - name: The renderer written on Vulkan, drawings with known results (test program, not the game)
+        run: |
+          set -o pipefail
+          VKR_VALIDATE=1 timeout 900 bash recomp/tests/vkr/run.sh "$RUNNER_TEMP/vkr" 2>&1 | tee "$RUNNER_TEMP/report/vkr-x86_64.log" || true
+      - name: Official demo installer from the publisher's server; only the executables and the shader archive are taken out
+        id: inst
+        run: |
+          L="$RUNNER_TEMP/report/extract.log"; say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$L"; }
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL 2> /dev/null || true
+          T="$RUNNER_TEMP/inst"
+          if sudo mkdir -p /mnt/inst 2> /dev/null && sudo chown "$(id -u)" /mnt/inst && [ "$(df -BG --output=avail /mnt/inst | tail -1 | tr -dc 0-9)" -gt 30 ]; then T=/mnt/inst; fi
+          mkdir -p "$T"; say "work folder $T, free: $(df -BG --output=avail "$T" | tail -1 | tr -d ' ')"
+          t0=$(date +%s)
+          curl -sS --fail -L --retry 4 --retry-delay 10 -C - -o "$T/setup.zip" "$INSTALLER_URL"; rc=$?
+          say "download exit $rc, $(stat -c %s "$T/setup.zip" 2> /dev/null || echo 0) bytes in $(( $(date +%s) - t0 )) s"
+          [ "$rc" = 0 ] || exit 1
+          ( cd "$T" && 7z x -y -bd setup.zip > 7z.log 2>&1 ); say "7z exit $?"; rm -f "$T/setup.zip"
+          INNER="$(ls -S "$T"/*.exe 2> /dev/null | head -1)"
+          [ -n "$INNER" ] || { say "no inner installer"; ls -la "$T" | head | tee -a "$L"; exit 1; }
+          say "inner installer: $(basename "$INNER"), $(innoextract --version | head -1)"
+          innoextract -e -s -d "$T/out" -I eurotrucks2.exe -I fmod.dll -I fmodstudio.dll -I effect.scs "$INNER" > "$T/inno.log" 2>&1; say "innoextract exit $?"
+          mkdir -p demo-exe demo-data
+          for e in $(find "$T/out" -name eurotrucks2.exe); do
+            case "$e" in *win_x86*) a=x86 ;; *) a=x64 ;; esac
+            cp "$e" "demo-exe/eurotrucks2_$a.exe"; say "found $(echo "$e" | sed "s|$T/out/||"), $(stat -c %s "$e") bytes"
+          done
+          for n in fmod.dll fmodstudio.dll; do
+            e="$(find "$T/out" -name "$n" -path '*win_x64*' | head -1)"; [ -n "$e" ] && cp "$e" "demo-exe/$n" && say "found $(echo "$e" | sed "s|$T/out/||"), $(stat -c %s "$e") bytes"
+          done
+          e="$(find "$T/out" -iname effect.scs | head -1)"; [ -n "$e" ] && cp "$e" demo-data/effect.scs && say "found effect.scs, $(stat -c %s "$e") bytes"
+          rm -rf "$T"
+          [ -s demo-exe/eurotrucks2_x64.exe ] && [ -s demo-exe/fmod.dll ] && [ -s demo-exe/fmodstudio.dll ] || { say "the executables were not found in the installer"; tail -5 "$L"; exit 1; }
+      - name: Compiled objects from an earlier run
+        id: objs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lift-android
+          key: ets2demo-objs-android-arm64-O1-${{ hashFiles('recomp/lifter/**', 'recomp/runtime/rt.h', 'demo-exe/eurotrucks2_x64.exe', 'demo-exe/*.dll', 'recomp/ci/demo_libs.sh') }}
+      - name: Recompile, compile for Android ARM64
+        id: build
+        env:
+          ONLY_COMPILE: 1
+          REPORT: ${{ runner.temp }}/report
+        run: bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
+      - name: Keep the compiled objects (saves the compile time of a later run)
+        if: steps.build.outputs.objects_new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lift-android
+          key: ${{ steps.objs.outputs.cache-primary-key }}
+      - name: Signing key kept from earlier builds
+        id: ks
+        uses: actions/cache/restore@v4
+        with:
+          path: apk-keys
+          key: recomp-apk-key-v1
+      - name: Link with the runtime, package
+        env:
+          REPORT: ${{ runner.temp }}/report
+          KEYSTORE: ${{ github.workspace }}/apk-keys/recomp.keystore
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk" apk-keys
+          bash recomp/android/game/build.sh demo-exe/eurotrucks2_x64.exe "$RUNNER_TEMP/lift-android" "$RUNNER_TEMP/apk/ets2-recomp.apk"
+          ls -la "$RUNNER_TEMP/apk" | awk '{print $5, $9}'
+      - name: Keep the signing key (so a later package installs over this one)
+        if: steps.ks.outputs.cache-hit != 'true' && hashFiles('apk-keys/recomp.keystore') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: apk-keys
+          key: recomp-apk-key-v1
+      - name: The game's shaders as Vulkan shaders (SPIR-V) into the package
+        run: |
+          mkdir -p "$RUNNER_TEMP/vkr-pack/assets/vkr"
+          /usr/bin/time -f "%e s" python3 recomp/ci/shader_pack.py pack "$RUNNER_TEMP/vkr-pack/assets/vkr/shaders.vkpack" "$RUNNER_TEMP/report/vulkan-shaders.txt" demo-data/effect.scs 2>&1 | tail -n 4 || true
+          if [ -s "$RUNNER_TEMP/vkr-pack/assets/vkr/shaders.vkpack" ] && [ -s "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" ]; then
+            (cd "$RUNNER_TEMP/vkr-pack" && zip -q -0 -X "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" assets/vkr/shaders.vkpack) && echo "in the package: $(unzip -lv "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" 'assets/vkr/*' | grep vkpack)"
+          else
+            echo "no shader pack: the package goes without it (native Vulkan cannot be used, the other two ways can)"
+          fi
+      - name: The small package
+        id: small
+        run: |
+          bash recomp/ci/demo_small.sh make "$RUNNER_TEMP/apk" "$RUNNER_TEMP/small/ets2-demo.apk" "$RUNNER_TEMP/report"
+          rm -rf demo-data demo-exe "$RUNNER_TEMP/apk"            # from here on the runner has nothing of the game but the package
+          [ -s "$RUNNER_TEMP/small/ets2-demo.apk" ] && echo "ok=1" >> "$GITHUB_OUTPUT"
+      - name: The package as an ordinary artifact (the .apk itself, kept 7 days)
+        if: steps.small.outputs.ok == '1'
+        id: up
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/small/ets2-demo.apk
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Publish the build report
+        if: always()
+        run: |
+          R=ci-results/recomp/lean-build
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/report/* "$R/" 2> /dev/null || true
+          rm -f "$R"/data-sha256.txt
+          {
+            echo "run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "artifact: id '${{ steps.up.outputs.artifact-id }}' url '${{ steps.up.outputs.artifact-url }}' sha256 '${{ steps.up.outputs.artifact-digest }}' outcome '${{ steps.up.outcome }}'"
+            [ -s "$RUNNER_TEMP/small/ets2-demo.apk" ] && echo "package: $(stat -c %s "$RUNNER_TEMP/small/ets2-demo.apk") bytes, sha256 $(sha256sum "$RUNNER_TEMP/small/ets2-demo.apk" | cut -d' ' -f1)"
+          } > "$R/package.txt"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"$(git rev-parse HEAD)\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): short run ${GITHUB_RUN_ID}, build report"
+
+  check:
+    name: the package on ARM64 Android (container), 10 minutes, nothing committed meanwhile
+    needs: build
+    if: needs.build.outputs.apk == '1'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: The package from the build job
+        uses: actions/download-artifact@v8
+        with:
+          name: ets2-demo.apk
+          path: ${{ runner.temp }}/small
+      - name: Install on an Android 14, start, 10 minutes of the scripted opening
+        env:
+          LEAN: 1
+          RECOMP_MIN_FPS: 12
+        run: |
+          APK="$(find "$RUNNER_TEMP/small" -type f -name '*.apk' | head -1)"; ls -la "$RUNNER_TEMP/small"
+          export FETCH_LIST="$PWD/recomp/android/game/data_list.txt"
+          mkdir -p "$RUNNER_TEMP/android-report"
+          grep -E ' (base|base_cfg|core|def|effect|locale)\.scs$' ci-results/recomp/demo-android/data-sha256.txt > "$RUNNER_TEMP/android-report/data-sha256.txt" || true
+          timeout 2000 bash recomp/ci/demo_android.sh "$APK" - 10 "$RUNNER_TEMP/android-report"
+      - name: Publish the report
+        if: always()
+        run: |
+          docker rm -f redroid > /dev/null 2>&1 || true
+          R=ci-results/recomp/lean-check
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/android-report/* "$R/" 2> /dev/null || true
+          find "$R" -type f -size +1900k -exec sh -c 'tail -c 1500000 "$1" > "$1.tail" && mv "$1.tail" "$1"' sh {} \;
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"$(git rev-parse HEAD)\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): short run ${GITHUB_RUN_ID}, the package on Android"

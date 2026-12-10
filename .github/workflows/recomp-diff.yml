@@ -4,16 +4,10 @@ name: recomp - original code against recompiled code, bit for bit
 # See recomp/diff/diff_common.h for what exactly is compared.
 # Started by the pull request (not by a plain push): the game executable sits in an Actions cache that only
 # runs of the pull request can read.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
 on:
-  pull_request:
-    branches: ['arena/01a0f37d-5']
-    paths:
-      - 'recomp/diff/**'
-      - 'recomp/lifter/**'
-      - 'recomp/runtime/rt.h'
-      - 'recomp/runtime/rt.c'
-      - 'recomp/ci/demo_diff.sh'
-      - '.github/workflows/recomp-diff.yml'
+  workflow_dispatch:
+
 permissions:
   contents: write
 env:

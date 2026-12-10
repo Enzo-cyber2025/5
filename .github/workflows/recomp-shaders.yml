@@ -4,16 +4,9 @@ name: recomp - the game's shaders on OpenGL ES (census)
 # layer and into two compilers (the reference compiler glslangValidator, and the compiler of Mesa's OpenGL ES
 # library) and publishes counts and compiler messages. No shader text and no game file leaves the runner.
 # The game data sits in the Actions cache of the pull request, hence the trigger.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
 on:
-  pull_request:
-    branches: ['arena/01a0f37d-5']
-    paths:
-      - 'recomp/runtime/gl_es.h'
-      - 'recomp/ci/shader_census.py'
-      - 'recomp/ci/shader_pack.py'
-      - 'recomp/ci/scs_check.py'
-      - 'recomp/tests/gles/es_tool.c'
-      - '.github/workflows/recomp-shaders.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write

@@ -2,17 +2,9 @@ name: recomp - Vulkan program, original vs recompiled (Linux, ARM64, Android)
 # A Windows x86-64 Vulkan program is run as the ORIGINAL machine code (natively and under
 # Wine) and as statically recompiled C on x86-64 Linux, ARM64 Linux and inside an Android
 # APK on the emulator. Console output and saved frames are compared byte for byte.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
 on:
-  push:
-    branches: ['arena/fbb31d25-5']
-    paths:
-      - 'recomp/lifter/**'
-      - 'recomp/runtime/**'
-      - 'recomp/tests/gfx/**'
-      - 'recomp/tests/src/mini.*'
-      - 'recomp/tests/native_runner.c'
-      - 'recomp/android/**'
-      - '.github/workflows/recomp-gfx.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write

@@ -15,6 +15,11 @@ set -uo pipefail
 APK="$(realpath "$1")"; DATA="$2"; MINUTES="$3"; OUT="$4"; PKG=dev.recomp.ets2
 [ "$DATA" = "-" ] || DATA="$(realpath "$DATA")"
 R="ci-results/recomp/demo-live"; BRANCH="${BRANCH:?}"; W="$RUNNER_TEMP/android-run"
+RIN="$R"
+# LEAN=1 (the one short run of recomp-lean.yml): nothing is committed while the device runs and the branch is not
+# read again; the input is the block after the last "# session" line as it is in this checkout, and a screenshot
+# is kept in the report about once a minute.
+[ "${LEAN:-0}" = 1 ] && R="$OUT"
 mkdir -p "$OUT" "$R" "$W"; LOG="$OUT/android.log"
 git config user.name 'recomp CI'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -216,6 +221,12 @@ PY
     adb logcat -d 2>/dev/null | grep -E "FATAL|DEBUG   :|Fatal signal|$PKG.*(died|crash)|dlopen failed|linker" | tail -n 12 | cut -c1-220
   } > "$R/status.txt" 2>&1
   head -c 300000 "$W/crashes.txt" > "$R/stops.txt"
+  if [ "${LEAN:-0}" = 1 ]; then
+    if [ $((now - ${last_keep:-0})) -ge 50 ] && [ "$shots" -lt 14 ] && [ -s "$R/frame.jpg" ]; then
+      cp "$R/frame.jpg" "$OUT/shot-$(printf %02d "$shots")-second-$((now - start)).jpg" 2>/dev/null && shots=$((shots + 1)); last_keep=$now
+    fi
+    last_pub=$now; return 0
+  fi
   git add -f "$R/frame.jpg" "$R/status.txt" "$R/stops.txt" 2>/dev/null
   if ! git diff --cached --quiet; then
     git commit -q -m "ci(recomp): Android live session screen at second $((now - start)) [skip ci]"
@@ -239,8 +250,9 @@ while :; do
       else echo "live session: the app is not running any more" >> "$LOG"; break; fi
     fi
   else dead=0; fi
-  if git fetch -q origin "$BRANCH" 2>/dev/null; then
-    git show "FETCH_HEAD:$R/input.txt" > "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"
+  if [ "${LEAN:-0}" = 1 ] || git fetch -q origin "$BRANCH" 2>/dev/null; then
+    if [ "${LEAN:-0}" = 1 ]; then cp "$RIN/input.txt" "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"
+    else git show "FETCH_HEAD:$R/input.txt" > "$W/remote-input.txt" 2>/dev/null || : > "$W/remote-input.txt"; fi
     mark=$(grep -n '^# session' "$W/remote-input.txt" | tail -1 | cut -d: -f1); mark=${mark:-0}
     total=$(wc -l < "$W/remote-input.txt"); avail=$((total - mark))
     if [ "$avail" -gt "$consumed" ]; then

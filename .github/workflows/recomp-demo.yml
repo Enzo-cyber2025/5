@@ -4,15 +4,9 @@ name: recomp - official ETS2 demo executable
 # arena/01a0f37d-5; GitHub only lets a run read another branch's cache when it runs as a
 # pull_request against that branch, hence the trigger. Game files never leave the runner
 # and the Actions cache; only text reports are committed.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
 on:
-  pull_request:
-    branches: ['arena/01a0f37d-5']
-    paths:
-      - 'recomp/lifter/**'
-      - 'recomp/ci/demo_*'
-      - 'recomp/android/game/**'
-      - 'recomp/runtime/**'
-      - '.github/workflows/recomp-demo.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write

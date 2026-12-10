@@ -4,11 +4,9 @@ name: recomp - release of the Android package (a link that does not expire)
 # login. A file of a release can be at most 2 GiB: the package goes in parts (ci/release_apk.sh). The same package is
 # also uploaded once more as an artifact kept as long as GitHub allows (the .apk in one piece, login needed).
 # The package holds the data files of the official free ETS2 demo (SCS Software); nothing of it goes into git.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
 on:
-  push:
-    branches: ['arena/fbb31d25-5']
-    paths:
-      - 'recomp/ci/release.conf'
+  workflow_dispatch:
 
 permissions:
   contents: write
