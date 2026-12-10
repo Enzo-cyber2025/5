@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v111: UPDATER 2.2 — fix da v110: o Copy-Item copiava o updater SOBRE SI MESMO (dir 1 = o mesmo dir do download -> Cannot overwrite the item with itself -> catch externo abortou o foreach INTEIRO: nenhum shot/OCR/dump nasceu). Agora: copia so se destino != origem; cada dir com try/catch proprio (dir 2 roda mesmo se dir 1 falhar); monitor 25 min por dir"
+      - name: "v112: UPDATER 2.3 — v111 quebrou nos MEUS 2 fixes: (a) string iniciada por colchete apos aspas escapadas virou comando invalido no catch (The term \\[... not recognized); (b) a comparacao $alvo0 -ne $updExe comparava caminhos com backslashes simples vs dobrados — nunca igualava, entao a copia self-copy disparava DE NOVO no dir 1. v112: caminhos normalizados com GetFullPath antes de comparar; strings com aspas SIMPLES e concatenacao entre parenteses (imune ao estilo de escape do arquivo); resto da v111 mantido (cada dir com try/catch proprio, monitor 25 min por dir)"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1547,20 +1547,21 @@ jobs:
               if ($dirTry -ne "C:\ets2demo") { $tag0 = "bin" }
               Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               Start-Sleep -Seconds 2
-              # v111: dir 1 e o MESMO dir do download: copiar o updater
-              # para o caminho de onde ele vei dah \"Cannot overwrite the
-              # item with itself\" — exatamente o que matou a v110 no catch
-              # externo, ANTES de qualquer shot/OCR/dump. Agora: copia so
-              # se destino != origem; e cada dir protegido por try/catch
-              # proprio — o dir 2 (bin) roda mesmo se o dir 1 falhar.
-              $alvo0 = Join-Path $dirTry \"online_updater.exe\"
-              if ($alvo0 -ne $updExe) {
+              # v112: v111 quebrou em 2 lugares meus: (a) string iniciada
+              # por colchete apos aspas escapadas virou comando invalido
+              # no catch; (b) a comparacao de caminhos misturava backslash
+              # simples (Join-Path) com dobrado (literal) — nunca igualava
+              # e a copia self-copy disparava de novo. Agora: GetFullPath
+              # normaliza antes de comparar; strings com aspas SIMPLES e
+              # concatenacao entre parenteses (imune ao estilo de escape).
+              $alvo0 = Join-Path $dirTry 'online_updater.exe'
+              if ([System.IO.Path]::GetFullPath($alvo0) -ne [System.IO.Path]::GetFullPath($updExe)) {
                 try { Copy-Item $updExe $alvo0 -Force }
-                catch { \"[$tag0] copia falhou: $($_.Exception.Message)\" | Out-File \"$PWD\\updater-dump.txt\" -Append -Encoding utf8; continue }
+                catch { Write-Host ('v112 copia falhou: ' + $_.Exception.Message); continue }
               }
               try { $null = Start-Process -FilePath $alvo0 -WorkingDirectory $dirTry -PassThru }
-              catch { \"[$tag0] start falhou: $($_.Exception.Message)\" | Out-File \"$PWD\\updater-dump.txt\" -Append -Encoding utf8; continue }
-              Write-Host \"v111: updater lancado em $dirTry ($alvo0)\"
+              catch { Write-Host ('v112 start falhou: ' + $_.Exception.Message); continue }
+              Write-Host ('v112: updater lancado em ' + $alvo0)
               Start-Sleep -Seconds 8
               Shot109 "$tag0-01-abre"
               Ocr109 "$tag0-01-abre"
