@@ -14,6 +14,38 @@ software do CI o mundo 3D fica em 1 a 3 quadros por segundo. Os relatórios fica
 
 ## ETS2 demo
 
+### Estado em 10/12/2026 (depois da suspensão da conta)
+
+A conta do GitHub ficou suspensa de 21/11 a 09/12/2026; o GitHub apontou o uso do Actions como causa. O que mudou aqui:
+
+- Só um workflow deste projeto ainda inicia sozinho: `recomp-lean.yml`, e só quando `recomp/ci/lean.trigger` muda.
+  Os outros sete (`recomp-demo`, `-tests`, `-gfx`, `-data`, `-release`, `-diff`, `-shaders`) continuam no repositório,
+  mas não iniciam mais em push nem em pull request.
+- A rodada curta tem dois trabalhos: compila e empacota (5 a 18 min) e instala num Android 14 em contêiner por 10 minutos
+  (11 min ao todo). Nada é publicado enquanto o Android roda; cada trabalho publica um relatório no fim
+  (`ci-results/recomp/lean-build/`, `ci-results/recomp/lean-check/`).
+- O instalador oficial não é mais baixado inteiro nem guardado no cache: `ci/lean_installer.py` pede ao servidor da SCS,
+  por posição, o programa de instalação e os primeiros 17 MB da fatia 1, onde ficam os executáveis (62 s na rodada
+  48635883548; os três arquivos saíram com o mesmo SHA-256 das compilações anteriores).
+- O pacote é o pequeno (70 MB, sem dados do jogo dentro), como artefato comum de 7 dias. O app baixa os 6,2 GB de dados
+  na primeira abertura, do release `ets2-demo-data-1.40.4.8` deste repositório.
+- A chave de assinatura antiga se perdeu com o cache: este APK não instala por cima do anterior, é preciso desinstalar antes.
+
+Rodada 48642060780 (commit `f896deec`), **só em Vulkan por software (SwiftShader), nunca num celular**:
+
+| O quê | Resultado |
+|---|---|
+| Pacote | `ets2-demo.apk`, 70.355.393 bytes, sha256 `20c38bc0e9b5f7d066e86ae696a3f78286ca3aa6d4203aa83cc0c57079141a80` |
+| Instalação e dados | Android aceitou; 11 de 11 pedaços e 6 de 6 arquivos iguais aos do instalador |
+| Jogo em 10 min | 2501 quadros em Vulkan nativo, 0 paradas, 0 coisas pedidas e não feitas, 0 shaders faltando; chegou à vista 3D de abertura ("Welcome to Euro Truck Simulator 2!") |
+| App | painel CONFIG, teclado de PC e os dois modos de mouse responderam (`keep-config-after.jpg`, `keep-keyboard.jpg`, linhas `RECOMP_SETTINGS` e `RECOMP_MOUSE` em `android.log`) |
+| Teste do renderizador (programa de teste, não é o ETS2) | 74 verificações, 0 erradas; camada de validação 0 mensagens; sincronização 0 mensagens |
+
+A rodada anterior (48635883548) achou um erro no código novo de `9d2eac4e`: a limpeza de uma imagem nova era seguida de
+um envio para a mesma imagem sem barreira entre os dois (mensagem de sincronização da camada de validação). Corrigido em
+`f896deec`. Os defeitos vistos no celular (triângulos e letras soltas nas telas 2D, chão sumindo, pixels no retrovisor)
+**não aparecem no CI** e continuam sem confirmação de conserto até um teste no aparelho.
+
 | Item | Medido |
 |---|---|
 | Executável | `eurotrucks2.exe` 26,2 MB, 91.794 funções, 4.245.096 instruções |
