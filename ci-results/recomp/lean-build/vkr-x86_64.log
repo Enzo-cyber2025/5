@@ -1,0 +1,41 @@
+turned into Vulkan SPIR-V: 2 of 2
+RESULT vulkan shaders: 2 of 2 converted
+compiler warnings: 0
+[vkr] renderer written on Vulkan: device "llvmpipe (LLVM 20.1.2, 256 bits)" (the main processor: software, no graphics processor; vendor 0x10005, driver version 0x6402008), Vulkan 1.4.318, window 64x64, BC textures yes, depth+stencil format 129, at most 4294967295 memory blocks, no OpenGL library in use
+[vkr] the screen: pictures go to it straight from the graphics processor: 5 pictures of 64x64, format 37 (number by number), the game's picture is 64x64
+[vkr] REPORT end of the test: frames 77, draws 5079, passes 5113, pipelines 9, programs linked 1, shaders 2 (missing 0), command buffers 83 (waited for 60), uploads 5023 (516918 bytes), clears 57, copies between framebuffers 4, descriptor sets 5015, buffers given new memory 0, waits for a buffer 0, BC texture levels unpacked on the processor 0, things asked for and not done 0, memory blocks taken from the device 2 (most at once 2) holding 20 textures and buffers, pictures put on the screen by the graphics processor 24 (screen made again 0 times)
+memory: 8000 textures and buffers were held in at most 2 blocks; after deleting: 2 blocks
+device type 4 (1, 2: a graphics processor; 4: the main processor), Vulkan library 1.3, device 1.4; validation messages: 0; validation control: -1 (1 reported, 0 not reported, -1 no layer)
+RESULT vkr test: 74 checks, 0 wrong
+RESULT vkr test, without BC textures: 74 checks, 0 wrong
+[vkr] RECOMP_VKR_LATE=2: a command buffer counts as finished 2 frames after it was handed over (as on a graphics processor that is behind)
+[vkr] LATE: buffer 1 (96 bytes, storage flags 0xc2): bytes 0..96 were read by draws of command buffer 59 (frame 51) and the program changed 1 of them, the first at 3, before that command buffer counted as finished (frame 51 now)
+[vkr] BUFFERS end of the test: storage made 5 times (to stay mapped 1), BufferData 0 of the same size and 3000 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 54 (unsynchronized 53, to stay mapped 1, whole content given up 0, a range given up 53; 0 into a buffer in use with no guard of the renderer's), InvalidateBufferData 0 (0 while mapped), InvalidateBufferSubData 0, fences 3, asked about 5 times (4 not finished yet), vertex data copied at the draw 0 times (0 bytes), command buffers in flight now 0, largest storage made to stay mapped 96 bytes; with the device taken as behind: 31 ranges (2976 bytes) read by draws were compared when their command buffer counted as finished, 1 had been CHANGED by the program before that; RECOMP_VKR_LATE: the device is taken to be frames behind
+RESULT vkr test, device taken as 2 frames behind: 83 checks, 0 wrong
+[vkr] COPYLATE: buffer 3004: bytes 0..96 were the source of a copy between buffers recorded in command buffer 65 (frame 56) and the program changed 8 of them, the first at 2, before that command buffer counted as finished (frame 56 now): harmless now, the copy was given the bytes of the call
+[vkr] COPYLATE: buffer 3004: bytes 0..96 were the source of a copy between buffers recorded in command buffer 66 (frame 57) and the program changed 8 of them, the first at 2, before that command buffer counted as finished (frame 57 now): harmless now, the copy was given the bytes of the call
+[vkr] COPYLATE: buffer 3004: bytes 0..96 were the source of a copy between buffers recorded in command buffer 67 (frame 58) and the program changed 8 of them, the first at 2, before that command buffer counted as finished (frame 58 now): harmless now, the copy was given the bytes of the call
+[vkr] COPIES end of the test: glCopyBufferSubData 52 times (4992 bytes; 52 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 0; with the device taken as behind: 52 ranges that were the source of a copy were compared, 26 had been CHANGED by the program before the copy counted as finished
+[vkr] RECOMP_VKR_DIRTY: every new image starts magenta and every new buffer as bytes 0xA5 (what never-written memory shows on a graphics processor, made visible here)
+[vkr] DIRTY end of the test: 5012 new images started magenta, 3008 new buffers as 0xA5
+RESULT vkr test, new memory made loud: 74 checks, 0 wrong
+as before: WRONG 14 the copy kept the bytes of the call (expected WRONG with RECOMP_VKR_COPY_PLAIN) at (48,32): 0 0 255, expected 255 0 0
+as before: WRONG 14 the later bytes did not reach it at (16,32): 255 0 0, expected 0 0 255
+as before: WRONG 14 first piece where it was drawn (expected WRONG with RECOMP_VKR_COPY_PLAIN) at (48,32): 0 0 255, expected 255 0 0
+as before: WRONG 14 an animation of 24 pictures: every one right (24, 24)
+RESULT vkr test, copies between buffers as before (control): 73 checks, 4 wrong
+RESULT vkr copy control: check 14 wrong now 0 times, as before 4 times, other checks wrong as before 0 (status 1); the check tells the two apart
+--- under the validation layer: kinds of messages 0, messages in all 0
+[vkr] validation layer: in use; the control (one call that breaks a rule on purpose) was reported: the layer is checking
+RESULT vkr test, under the validation layer: 74 checks, 0 wrong
+RESULT vkr validation: 0 kinds of messages (status 0); control: the layer reported the call that breaks a rule on purpose
+--- synchronization checks, copies between buffers as now: kinds of messages 1, of them about synchronization 1
+[vkr] VALIDATION error: vkCmdCopyBufferToImage():  Hazard WRITE_AFTER_WRITE for dstImage VkImage 0x90000000009[], region 0. Access info (usage: SYNC_COPY_TRANSFER_WRITE, prior_usage: SYNC_CLEAR_TRANSFER_WRITE, write_barriers: 0, command: vkCmdClearColorImage, seq_no: 6, reset_no: 1).
+RESULT vkr test, synchronization checks, copies as now: 74 checks, 0 wrong
+RESULT vkr synchronization, copies as now: 1 kinds of synchronization messages, 0 about a copy between buffers and a draw (status 0)
+--- synchronization checks, copies between buffers as before: kinds of messages 3, of them about synchronization 3
+[vkr] VALIDATION error: vkCmdCopyBufferToImage():  Hazard WRITE_AFTER_WRITE for dstImage VkImage 0x90000000009[], region 0. Access info (usage: SYNC_COPY_TRANSFER_WRITE, prior_usage: SYNC_CLEAR_TRANSFER_WRITE, write_barriers: 0, command: vkCmdClearColorImage, seq_no: 6, reset_no: 1).
+[vkr] VALIDATION error: vkCmdDrawIndexed():  Hazard READ_AFTER_WRITE for vertex VkBuffer 0x46e300000046e3[] in VkCommandBuffer 0x55e8182b8fc0[]. Access info (usage: SYNC_VERTEX_ATTRIBUTE_INPUT_VERTEX_ATTRIBUTE_READ, prior_usage: SYNC_COPY_TRANSFER_WRITE, write_barriers: 0, command: vkCmdCopyBuffer, seq_no: 5, reset_no: 55).
+[vkr] VALIDATION error: vkCmdCopyBuffer():  Hazard WRITE_AFTER_READ for dstBuffer VkBuffer 0x46e300000046e3[], region 0. Access info (usage: SYNC_COPY_TRANSFER_WRITE, prior_usage: SYNC_VERTEX_ATTRIBUTE_INPUT_VERTEX_ATTRIBUTE_READ, read_barriers: VkPipelineStageFlags2(0), command: vkCmdDrawIndexed, seq_no: 7, reset_no: 59).
+RESULT vkr test, synchronization checks, copies as before: 73 checks, 4 wrong
+RESULT vkr synchronization, copies as before: 3 kinds of synchronization messages, 2 about a copy between buffers and a draw (status 1)
