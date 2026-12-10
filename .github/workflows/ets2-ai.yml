@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v112: UPDATER 2.3 — v111 quebrou nos MEUS 2 fixes: (a) string iniciada por colchete apos aspas escapadas virou comando invalido no catch (The term \\[... not recognized); (b) a comparacao $alvo0 -ne $updExe comparava caminhos com backslashes simples vs dobrados — nunca igualava, entao a copia self-copy disparava DE NOVO no dir 1. v112: caminhos normalizados com GetFullPath antes de comparar; strings com aspas SIMPLES e concatenacao entre parenteses (imune ao estilo de escape do arquivo); resto da v111 mantido (cada dir com try/catch proprio, monitor 25 min por dir)"
+      - name: "v113: UPDATER 2.4 — v112 provou o wizard abrir (Continue clicado) mas o download FALHOU (Unable to download update, botao Retry fora do padrao de cliques e log .scs do patcher nunca copiado). v113: Retry entra no padrao de cliques (cada ciclo do monitor re-tenta o download); copia os logs .scs; sondas de rede do runner (curl + DNS para os hosts da SCS); URLs extraidas de dentro do online_updater.exe"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1581,7 +1581,7 @@ jobs:
                 $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
                 foreach ($e in $all) {
                   $c = $e.Current
-                  if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Atualizar|Avancar") {
+                  if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Retry|Atualizar|Avancar") {
                     $rr = $c.BoundingRectangle
                     $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
                     if ($cx -gt 0 -and $cy -gt 0) {
@@ -1627,7 +1627,7 @@ jobs:
                   $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
                   foreach ($e in $all) {
                     $c = $e.Current
-                    if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Atualizar|Avancar") {
+                    if ($c.Name -match "Continue|OK|Yes|Install|Next|Update|Start|Accept|Agree|Retry|Atualizar|Avancar") {
                       $rr = $c.BoundingRectangle
                       $cx = [int](($rr.Left + $rr.Right) / 2); $cy = [int](($rr.Top + $rr.Bottom) / 2)
                       if ($cx -gt 0 -and $cy -gt 0) {
@@ -1651,6 +1651,34 @@ jobs:
             Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 5
             }
+            # v113: evidencias do patcher — a v112 viu 'Unable to download
+            # update' com Retry nunca clicado; o log .scs diz o erro exato
+            try {
+              $scsDir = Join-Path $env:LOCALAPPDATA 'Temp\.scs'
+              if (Test-Path $scsDir) {
+                Get-ChildItem $scsDir -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object {
+                  Copy-Item $_.FullName ($PWD + '\updater-scs-' + $_.Name) -Force -ErrorAction SilentlyContinue
+                  Write-Host ('v113: log do patcher copiado: ' + $_.Name)
+                }
+              } else { Write-Host 'v113: sem dir .scs em Temp' }
+            } catch { Write-Host ('v113: copia .scs falhou: ' + $_.Exception.Message) }
+            try {
+              $alvos = @('https://download.eurotrucksimulator2.com/online_updater.exe','http://download.eurotrucksimulator2.com/','https://update.eurotrucksimulator2.com/','http://update.eurotrucksimulator2.com/')
+              foreach ($a in $alvos) {
+                $code = & curl.exe -sS -o NUL -w '%{http_code}' --max-time 25 $a 2>&1
+                ('sonda ' + $a + ' -> ' + ($code -join ' ')) | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8
+              }
+              $ips = @(Resolve-DnsName download.eurotrucksimulator2.com -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress })
+              ('DNS download.eurotrucksimulator2.com -> ' + ($ips -join ',')) | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8
+              $ips2 = @(Resolve-DnsName update.eurotrucksimulator2.com -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress })
+              ('DNS update.eurotrucksimulator2.com -> ' + ($ips2 -join ',')) | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8
+            } catch { $_.Exception.Message | Out-File ($PWD + '\updater-net.txt') -Append -Encoding utf8 }
+            try {
+              $binTxt = [System.IO.File]::ReadAllText($updExe, [System.Text.Encoding]::GetEncoding(28591))
+              $urls = @([regex]::Matches($binTxt, 'https?://[!-~]{4,120}') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+              $urls | Select-Object -First 60 | Out-File ($PWD + '\updater-urls.txt') -Encoding utf8
+              Write-Host ('v113: ' + $urls.Count + ' URLs extraidas do updater')
+            } catch { $_.Exception.Message | Out-File ($PWD + '\updater-urls.txt') -Append -Encoding utf8 }
             $v1 = ""
             try { $v1 = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
             "antes=$v0" | Out-File "$PWD\updater-versao.txt" -Encoding utf8
@@ -5580,9 +5608,10 @@ jobs:
           cp shot-pmon-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp shot-upd-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp updater-ocr-*.txt "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
+          cp updater-scs-*.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt updater-net.txt updater-urls.txt updater-janela.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
