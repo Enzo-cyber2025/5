@@ -5,8 +5,8 @@ Small Android utility for transferring one APK to the temporary Arena upload end
 ## Security model
 
 - No upload URL, token, GitHub credential, or private signing key is embedded in the APK or source.
-- The endpoint URL and one-time token are entered at runtime.
-- The token is encrypted with an Android Keystore AES-GCM key in app-private storage and cleared after a successful upload.
+- The session webpage generates a one-time Android deep link containing the current preview origin and upload code; the APK itself contains neither value.
+- The app accepts only HTTPS preview hosts ending in `.e2b.app` and encrypts the token with an Android Keystore AES-GCM key in app-private storage; it clears the token after a successful upload.
 - Requests require HTTPS. The app does not log the URL, token, file contents, or response headers.
 - The APK is read through the granted document URI and is not modified, installed, or executed.
 - The app sends 16 MiB transport blocks automatically and resumes from the server's confirmed offset; it does not create split files on the phone.
@@ -18,8 +18,8 @@ The local workspace does not include the Android SDK/Gradle/JDK. The workflow `.
 ## Use
 
 1. Install the generated debug APK on the Android phone.
-2. Copy the HTTPS URL shown by the Arena upload preview into the app.
-3. Enter the one-time upload code, choose the original `.apk`, and start.
+2. Open this conversation's upload preview, enter its one-time code, and tap the generated “configure app” link. Android opens the app with this session's endpoint already selected.
+3. Choose the original `.apk` and start the upload.
 4. Keep the foreground-service notification active. The upload continues after leaving the app screen; Android's battery manager must not force-stop the app. Reopening the app/service resumes from the server offset.
 
 The upload endpoint must remain running and reachable for the entire transfer. A mobile OS can still stop a service if the user force-stops the app or the device vendor ignores the unrestricted-battery setting.

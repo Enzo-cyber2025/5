@@ -2,6 +2,7 @@ package com.arena.apkuploader;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -13,10 +14,7 @@ import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
-import android.content.Context;
-import android.text.InputType;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -27,8 +25,7 @@ public class MainActivity extends Activity {
     private static final int PICK_APK = 40;
     private static final int ASK_NOTIFICATIONS = 41;
     private static final String PREFS = "uploader_config";
-    private EditText endpointInput;
-    private EditText tokenInput;
+    private TextView configLabel;
     private TextView fileLabel;
     private TextView statusLabel;
     private Uri selectedUri;
@@ -40,17 +37,24 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         buildUi();
         restoreSelection();
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFICATIONS);
-        }
+        handleConfigIntent(getIntent());
+        requestNotificationPermission();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleConfigIntent(intent);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        String status = prefs.getString("status", "Pronto. Escolha o APK e inicie o envio.");
-        statusLabel.setText(status);
+        String status = prefs.getString("status", "Pronto. Configure esta conversa e escolha o APK.");
+        if (statusLabel != null) statusLabel.setText(status);
+        refreshConfigLabel();
     }
 
     private void buildUi() {
@@ -61,38 +65,26 @@ public class MainActivity extends Activity {
         column.setBackgroundColor(0xFF10151E);
 
         TextView title = new TextView(this);
-        title.setText("Enviar APK em segundo plano");
+        title.setText("APK Uploader — esta conversa");
         title.setTextSize(22);
         title.setTextColor(0xFFFFFFFF);
         column.addView(title, matchWrap());
 
         TextView explanation = new TextView(this);
-        explanation.setText("Escolha o APK, informe o endereço da prévia Arena e o código temporário. O envio roda como serviço Android com notificação; você pode sair desta tela. O arquivo não é dividido no telefone.");
+        explanation.setText("Abra a prévia de upload desta conversa, informe o código temporário e toque em “Configurar app”. O link de configuração abre este APK com o destino já preenchido. Depois escolha o APK e inicie o serviço em segundo plano.");
         explanation.setTextSize(15);
         explanation.setTextColor(0xFFCCD6E2);
         explanation.setPadding(0, dp(10), 0, dp(14));
         column.addView(explanation, matchWrap());
 
-        endpointInput = new EditText(this);
-        endpointInput.setSingleLine(true);
-        endpointInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        endpointInput.setHint("https://<endereço-da-prévia>");
-        endpointInput.setTextColor(0xFFFFFFFF);
-        endpointInput.setHintTextColor(0xFF9BAABD);
-        endpointInput.setText(getSharedPreferences(PREFS, MODE_PRIVATE).getString("base_url", ""));
-        column.addView(endpointInput, matchWrap());
-
-        tokenInput = new EditText(this);
-        tokenInput.setSingleLine(true);
-        tokenInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        tokenInput.setHint("Código temporário");
-        tokenInput.setTextColor(0xFFFFFFFF);
-        tokenInput.setHintTextColor(0xFF9BAABD);
-        tokenInput.setPadding(0, dp(8), 0, dp(8));
-        column.addView(tokenInput, matchWrap());
+        configLabel = new TextView(this);
+        configLabel.setTextColor(0xFF57C7A5);
+        configLabel.setTextSize(14);
+        configLabel.setPadding(0, dp(8), 0, dp(10));
+        column.addView(configLabel, matchWrap());
 
         Button choose = new Button(this);
-        choose.setText("Escolher APK");
+        choose.setText("Escolher APK original");
         choose.setOnClickListener(v -> pickApk());
         column.addView(choose, matchWrap());
 
@@ -103,17 +95,13 @@ public class MainActivity extends Activity {
         column.addView(fileLabel, matchWrap());
 
         Button start = new Button(this);
-        start.setText("Iniciar envio em segundo plano");
+        start.setText("Iniciar / retomar envio em segundo plano");
         start.setOnClickListener(v -> beginUpload());
         column.addView(start, matchWrap());
 
         Button clear = new Button(this);
-        clear.setText("Apagar código salvo neste aparelho");
-        clear.setOnClickListener(v -> {
-            SecretStore.clear(this);
-            tokenInput.setText("");
-            statusLabel.setText("Código salvo apagado do armazenamento local protegido.");
-        });
+        clear.setText("Desvincular desta conversa e apagar o código");
+        clear.setOnClickListener(v -> clearSession());
         column.addView(clear, matchWrap());
 
         statusLabel = new TextView(this);
@@ -123,7 +111,7 @@ public class MainActivity extends Activity {
         column.addView(statusLabel, matchWrap());
 
         TextView security = new TextView(this);
-        security.setText("O token não está embutido no APK nem é enviado a serviços de conta. Ele é guardado criptografado pelo Android Keystore durante a transferência e apagado quando ela termina. Use somente HTTPS.");
+        security.setText("Este APK não contém token nem endereço fixo. A configuração vem de um link temporário desta conversa; o código é criptografado com Android Keystore e apagado ao concluir. O app só aceita HTTPS da prévia Arena e não lê outros dados do telefone.");
         security.setTextSize(13);
         security.setTextColor(0xFF9BAABD);
         security.setPadding(0, dp(14), 0, 0);
@@ -133,6 +121,66 @@ public class MainActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.addView(column);
         setContentView(scroll);
+        refreshConfigLabel();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFICATIONS);
+        }
+    }
+
+    private void handleConfigIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri data = intent.getData();
+        if (data == null || !"arenaapkuploader".equalsIgnoreCase(data.getScheme())
+                || !"configure".equalsIgnoreCase(data.getHost())) return;
+        String endpoint = data.getQueryParameter("endpoint");
+        String token = data.getQueryParameter("token");
+        if (!isAllowedEndpoint(endpoint) || token == null || token.trim().isEmpty()) {
+            if (statusLabel != null) statusLabel.setText("Link de configuração inválido ou expirado. Gere um novo na prévia desta conversa.");
+            setIntent(new Intent(this, MainActivity.class));
+            return;
+        }
+        try {
+            SecretStore.saveToken(this, token);
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString("base_url", endpoint.replaceAll("/+$", ""))
+                    .putBoolean("upload_requested", false)
+                    .putString("status", "Sessão desta conversa configurada. Escolha o APK para continuar.")
+                    .apply();
+            if (statusLabel != null) statusLabel.setText("Sessão desta conversa configurada. Escolha o APK original.");
+            refreshConfigLabel();
+        } catch (Exception e) {
+            if (statusLabel != null) statusLabel.setText("Não consegui proteger o código no Android Keystore.");
+        } finally {
+            // Do not retain the bearer token in the Activity's Intent object.
+            setIntent(new Intent(this, MainActivity.class));
+        }
+    }
+
+    private boolean isAllowedEndpoint(String endpoint) {
+        if (endpoint == null || endpoint.length() > 512) return false;
+        Uri uri = Uri.parse(endpoint);
+        String host = uri.getHost();
+        return "https".equalsIgnoreCase(uri.getScheme())
+                && host != null
+                && host.toLowerCase(Locale.ROOT).endsWith(".e2b.app")
+                && uri.getUserInfo() == null
+                && (uri.getPath() == null || uri.getPath().isEmpty() || "/".equals(uri.getPath()))
+                && uri.getQuery() == null
+                && uri.getFragment() == null;
+    }
+
+    private void refreshConfigLabel() {
+        if (configLabel == null) return;
+        String base = getSharedPreferences(PREFS, MODE_PRIVATE).getString("base_url", "");
+        if (base == null || base.isEmpty()) {
+            configLabel.setText("Sessão: não configurada — abra o link desta conversa.");
+            return;
+        }
+        Uri uri = Uri.parse(base);
+        configLabel.setText("Sessão configurada: " + uri.getHost());
     }
 
     private void pickApk() {
@@ -172,7 +220,7 @@ public class MainActivity extends Activity {
                     .putLong("file_size", selectedSize)
                     .apply();
             showSelection();
-            statusLabel.setText("APK selecionado. Confira o endereço e toque em Iniciar.");
+            statusLabel.setText("APK selecionado. Toque em iniciar; o envio continuará com notificação.");
         } catch (Exception e) {
             statusLabel.setText("Não consegui ler o arquivo selecionado: " + safeMessage(e));
         }
@@ -184,41 +232,48 @@ public class MainActivity extends Activity {
             statusLabel.setText("Escolha o APK primeiro.");
             return;
         }
-        String base = endpointInput.getText().toString().trim().replaceAll("/+$", "");
-        Uri parsed = Uri.parse(base);
-        if (!"https".equalsIgnoreCase(parsed.getScheme()) || parsed.getHost() == null) {
-            statusLabel.setText("Cole o endereço HTTPS da prévia Arena.");
-            return;
-        }
-        String token = tokenInput.getText().toString();
-        if (token.trim().isEmpty()) {
-            statusLabel.setText("Cole o código temporário desta conversa.");
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String base = prefs.getString("base_url", "");
+        if (!isAllowedEndpoint(base)) {
+            statusLabel.setText("Abra o link de configuração gerado na prévia desta conversa.");
             return;
         }
         try {
-            SecretStore.saveToken(this, token);
+            String token = SecretStore.loadToken(this);
+            if (token == null || token.isEmpty()) {
+                statusLabel.setText("Configuração ausente. Gere novamente o link na prévia desta conversa.");
+                return;
+            }
         } catch (Exception e) {
-            statusLabel.setText("Não consegui proteger o código no Android Keystore: " + safeMessage(e));
+            statusLabel.setText("O código salvo não pode ser lido; gere novamente o link desta conversa.");
             return;
         }
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         prefs.edit()
-                .putString("base_url", base)
                 .putString("file_uri", selectedUri.toString())
                 .putString("file_name", selectedName)
                 .putLong("file_size", selectedSize)
                 .putBoolean("upload_requested", true)
                 .putString("status", "Preparando o serviço de envio…")
                 .apply();
-        tokenInput.setText("");
         try {
             Intent service = new Intent(this, UploadService.class).setAction(UploadService.ACTION_START);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(service); else startService(service);
-            statusLabel.setText("Envio iniciado. Acompanhe a notificação persistente; você pode sair desta tela.");
+            statusLabel.setText("Envio iniciado. Acompanhe a notificação; você pode sair desta tela.");
             hideKeyboard();
         } catch (Exception e) {
             statusLabel.setText("Não consegui iniciar o serviço: " + safeMessage(e));
         }
+    }
+
+    private void clearSession() {
+        SecretStore.clear(this);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .remove("base_url")
+                .putBoolean("upload_requested", false)
+                .putString("status", "Sessão desvinculada e código local apagado.")
+                .apply();
+        refreshConfigLabel();
+        statusLabel.setText("Sessão desvinculada e código local apagado.");
     }
 
     private void restoreSelection() {
@@ -259,7 +314,7 @@ public class MainActivity extends Activity {
     private void hideKeyboard() {
         try {
             InputMethodManager manager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            manager.hideSoftInputFromWindow(tokenInput.getWindowToken(), 0);
+            manager.hideSoftInputFromWindow(statusLabel.getWindowToken(), 0);
         } catch (Exception ignored) {}
     }
 
