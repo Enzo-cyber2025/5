@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v114: UPDATER 2.5 — DESCOBERTA da v113: o download COMECOU de verdade (dump UIA com barras de progresso Online initialization = a rede funciona!) mas NOSSA automacao se auto-sabotou: clicou botao/janela durante o download, abriu o dialogo The-update-is-in-progress-Do-you-really-want-to-abort e clicou YES (abortou) — alem do Enter cego do monitor e do bug op_Addition (PathInfo + string) que matou o bloco de evidencias. v114: dialogo de aborto -> clica No; cliques SOMENTE em botoes HABILITADOS; SEM Enter cego; lane C pulada durante download; monitor 35 min/dir; evidencias com Join-Path"
+      - name: "v115: UPDATER 2.6 — CAUSA RAIZ PROVADA pelo log .scs da v114: o updater 1.0.14 (o atual!) falha com SSL error 35 no handshake TLS com update.scssoft.com (channel_download_error) enquanto o runner alcancava download.eurotrucksimulator2.com com 200. v115: sonda update.scssoft.com com curl moderno (-v para ver o TLS) e baixa o manifest default.scsc se der; baixa a pagina OFICIAL da demo (www.eurotrucksimulator2.com/en/demo.php) e extrai os links de instalador — se a demo ATUAL (1.5x) tem download direto, o updater deixa de ser necessario; copia o online_updater.sii; extrai as opcoes de linha de comando do updater"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1541,6 +1541,34 @@ jobs:
             }
             if ($okDl) { Write-Host ("v110: online_updater.exe baixado ({0} bytes)" -f (Get-Item $updExe).Length) }
             else { Write-Host "v110: download do updater FALHOU (ver updater-curl.txt) — seguindo SEM update (status quo)" }
+            # v115: sondas do update.scssoft.com — o log .scs provou que
+            # o updater falha no handshake TLS (SSL error 35) buscando
+            # https://update.scssoft.com/ets2updater/channels/default.scsc
+            try {
+              ('DNS update.scssoft.com -> ' + (@(Resolve-DnsName update.scssoft.com -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress }) -join ',')) | Out-File (Join-Path $PWD 'updater-net.txt') -Append -Encoding utf8
+              $sc = & curl.exe -sS -v --max-time 40 -o (Join-Path $PWD 'default.scsc') 'https://update.scssoft.com/ets2updater/channels/default.scsc' 2>&1
+              $sc | Out-File (Join-Path $PWD 'updater-scssoft-probe.txt') -Encoding utf8
+              ('curl exit: ' + $LASTEXITCODE) | Out-File (Join-Path $PWD 'updater-scssoft-probe.txt') -Append -Encoding utf8
+              if ((Test-Path (Join-Path $PWD 'default.scsc')) -and (Get-Item (Join-Path $PWD 'default.scsc')).Length -gt 0) {
+                ('default.scsc baixado: ' + (Get-Item (Join-Path $PWD 'default.scsc')).Length + ' bytes') | Out-File (Join-Path $PWD 'updater-scssoft-probe.txt') -Append -Encoding utf8
+                Get-Content (Join-Path $PWD 'default.scsc') -TotalCount 40 | Out-File (Join-Path $PWD 'updater-scssoft-probe.txt') -Append -Encoding utf8
+              }
+            } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'updater-scssoft-probe.txt') -Append -Encoding utf8 }
+            # v115: a pagina oficial da demo pode ter o instalador ATUAL
+            try {
+              $pg = & curl.exe -sSL --max-time 40 'https://www.eurotrucksimulator2.com/en/demo.php' 2>&1
+              $pg | Out-File (Join-Path $PWD 'demo-page.html') -Encoding utf8
+              ($pg | Select-String -Pattern 'href="[^"]*(exe|zip|bin)[^"]*"' -AllMatches | ForEach-Object { $_.Matches.Value }) | Out-File (Join-Path $PWD 'demo-page-links.txt') -Encoding utf8
+              ('DNS www.eurotrucksimulator2.com -> ' + (@(Resolve-DnsName www.eurotrucksimulator2.com -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress }) -join ',')) | Out-File (Join-Path $PWD 'updater-net.txt') -Append -Encoding utf8
+            } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'demo-page-links.txt') -Append -Encoding utf8 }
+            # v115: config do updater + opcoes de linha de comando (strings)
+            try {
+              if (Test-Path 'C:\ets2demo\online_updater.sii') { Copy-Item 'C:\ets2demo\online_updater.sii' (Join-Path $PWD 'updater-config.sii') -Force -ErrorAction SilentlyContinue }
+              $ub = [System.IO.File]::ReadAllText($updExe, [System.Text.Encoding]::GetEncoding(28591))
+              $argsL = @([regex]::Matches($ub, ' -[A-Za-z][A-Za-z0-9_]{2,20}') | ForEach-Object { $_.Value.Trim() } | Sort-Object -Unique)
+              $argsL | Select-Object -First 80 | Out-File (Join-Path $PWD 'updater-args.txt') -Encoding utf8
+              Write-Host ('v115: ' + $argsL.Count + ' opcoes de linha de comando extraidas')
+            } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'updater-args.txt') -Append -Encoding utf8 }
             if ($okDl) {
             foreach ($dirTry in @("C:\ets2demo", "C:\ets2demo\bin\win_x64")) {
               $tag0 = "raiz"
@@ -5650,7 +5678,7 @@ jobs:
           cp updater-scs-*.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt updater-net.txt updater-urls.txt updater-janela.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt updater-net.txt updater-urls.txt updater-janela.txt updater-scssoft-probe.txt updater-config.sii updater-args.txt demo-page.html demo-page-links.txt default.scsc ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
