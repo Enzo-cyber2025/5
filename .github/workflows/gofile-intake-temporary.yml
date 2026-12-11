@@ -1,0 +1,150 @@
+name: Temporary GoFile APK intake
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: temporary-gofile-intake
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Download and verify the shared APK
+        env:
+          GOFILE_SHARE_URL: ${{ secrets.GOFILE_INTAKE_URL }}
+          EXPECTED_SIZE: "6275782348"
+        run: |
+          python - <<'PY'
+          import asyncio
+          import hashlib
+          import os
+          import re
+          import sys
+          import zipfile
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from playwright.async_api import async_playwright
+
+          SHARE_URL = os.environ.get("GOFILE_SHARE_URL", "")
+          EXPECTED_SIZE = int(os.environ["EXPECTED_SIZE"])
+          OUTPUT_DIR = Path("gofile-download")
+          OUTPUT_DIR.mkdir(exist_ok=True)
+
+          parsed = urlparse(SHARE_URL)
+          if parsed.scheme != "https" or parsed.hostname not in {"gofile.io", "www.gofile.io"}:
+              print("The configured share link is missing or is not an HTTPS GoFile link.")
+              sys.exit(1)
+          if not re.fullmatch(r"/d/[A-Za-z0-9_-]+/?", parsed.path):
+              print("The configured link is not a GoFile shared-download page.")
+              sys.exit(1)
+          print(f"::add-mask::{SHARE_URL}")
+
+          async def main():
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch(headless=True)
+                  context = await browser.new_context(accept_downloads=True)
+                  page = await context.new_page()
+                  try:
+                      response = await page.goto(SHARE_URL, wait_until="domcontentloaded", timeout=120_000)
+                      if response is None or response.status >= 400:
+                          status = response.status if response else "no-response"
+                          print(f"GoFile page request failed (HTTP {status}).")
+                          return 1
+                      await page.wait_for_timeout(5000)
+                      body = (await page.locator("body").inner_text(timeout=20_000)).lower()
+                      if any(marker in body for marker in ("captcha", "verify you are human", "checking your browser")):
+                          print("GoFile presented an anti-bot/CAPTCHA page; no attempt was made to bypass it.")
+                          return 1
+
+                      buttons = page.get_by_role("button", name=re.compile(r"download", re.I))
+                      links = page.get_by_role("link", name=re.compile(r"download", re.I))
+                      locator = buttons if await buttons.count() else links
+                      if not await locator.count():
+                          print("The shared page loaded, but no accessible Download control was found.")
+                          return 1
+
+                      download = None
+                      last_error = None
+                      for index in range(min(await locator.count(), 5)):
+                          candidate = locator.nth(index)
+                          try:
+                              await candidate.wait_for(state="visible", timeout=10_000)
+                              for _ in range(120):
+                                  if await candidate.is_enabled():
+                                      break
+                                  await page.wait_for_timeout(1000)
+                              if not await candidate.is_enabled():
+                                  continue
+                              async with page.expect_download(timeout=120_000) as pending:
+                                  await candidate.click(timeout=30_000)
+                              download = await pending.value
+                              break
+                          except Exception as exc:
+                              last_error = type(exc).__name__
+                              continue
+                      if download is None:
+                          print(f"Clicking the Download control did not start a file download ({last_error or 'no usable control'}).")
+                          return 1
+
+                      target = OUTPUT_DIR / "ets2-demo-full.apk"
+                      downloaded_path = await download.path()
+                      if downloaded_path is None:
+                          print("GoFile download completed without a local file path.")
+                          return 1
+                      Path(downloaded_path).replace(target)
+                      size = target.stat().st_size
+                      print(f"Downloaded bytes: {size}")
+                      if size != EXPECTED_SIZE:
+                          print(f"Size mismatch; expected {EXPECTED_SIZE} bytes. Artifact will not be published.")
+                          target.unlink(missing_ok=True)
+                          return 1
+                      try:
+                          with zipfile.ZipFile(target) as apk:
+                              if "AndroidManifest.xml" not in apk.namelist():
+                                  print("The downloaded ZIP does not contain AndroidManifest.xml; artifact will not be published.")
+                                  target.unlink(missing_ok=True)
+                                  return 1
+                      except zipfile.BadZipFile:
+                          print("The downloaded file is not a valid APK/ZIP archive; artifact will not be published.")
+                          target.unlink(missing_ok=True)
+                          return 1
+
+                      digest = hashlib.sha256()
+                      with target.open("rb") as stream:
+                          for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+                              digest.update(block)
+                      print(f"SHA-256: {digest.hexdigest()}")
+                      return 0
+                  except Exception as exc:
+                      print(f"GoFile download failed ({type(exc).__name__}); URL and page contents were not logged.")
+                      return 1
+                  finally:
+                      await context.close()
+                      await browser.close()
+
+          raise SystemExit(asyncio.run(main()))
+          PY
+
+      - name: Publish short-lived transfer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gofile-apk-intake
+          path: gofile-download/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
