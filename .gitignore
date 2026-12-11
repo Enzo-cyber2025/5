@@ -17,3 +17,17 @@ node_modules/
 
 # Private persistent signing material; never upload it.
 .signing/
+
+# Artefatos de build e teste (regeneráveis): não vão para o git.
+enzoos/obj/
+enzoos/tools/toolchain/bin/
+enzoos/tools/toolchain/share/
+*.lst
+*.ppm
+prints/
+
+# Discos ENZFS são artefatos grandes (release), distribuídos como release assets.
+enzoos/release/disk.img
+enzoos/release/disk.img.gz
+enzoos/release/disk6.img
+enzoos/release/disk6.img.gz

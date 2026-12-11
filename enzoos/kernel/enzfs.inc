@@ -45,9 +45,9 @@ k_enzfs_mount:
 .nb_ok:
         mov [enz_nblocks], eax
         mov eax, [enz_super + 28]  ; n_inodes
-        cmp eax, 256
+        cmp eax, 2048
         jbe .ni_ok
-        mov eax, 256
+        mov eax, 2048
 .ni_ok:
         mov [enz_ninodes], eax
         ; carrega bitmap (1 bloco)
@@ -58,10 +58,10 @@ k_enzfs_mount:
         call ahci_read
         test eax, eax
         jnz .bad
-        ; carrega inodes (16 KB = 4 blocos)
+        ; carrega inodes (128 KB = 32 blocos = 2048 inodes)
         mov edi, [enz_super + 20]
         shl edi, 3
-        mov esi, 32
+        mov esi, 256
         mov rdx, enz_inodes
         call ahci_read
         test eax, eax
@@ -85,10 +85,55 @@ k_enzfs_mount:
 ; -----------------------------------------------------------------------------
 e_inode:
         cmp edi, [enz_ninodes]
-        jae .bad
+        jae .hi
         mov eax, edi
         shl rax, 6
         add rax, enz_inodes
+        ret
+.hi:
+        ; inode além do cache (2048 entradas / 128 KB): leitura sob demanda.
+        ; Limite = n_inodes REAL do superbloco (o disco de 6 GB usa 1M de
+        ; inodes; o clamp 2048 vale só p/ o cache RAM). A tabela tem 8
+        ; inodes por setor (64 | 512, nunca atravessa a borda).
+        mov eax, [enz_super + 28]
+        cmp edi, eax
+        jae .bad
+        cmp edi, [enz_hi_ino]
+        je .hit
+        push rdi
+        push rsi
+        push rdx
+        push rcx
+        push r8
+        push r9
+        push r10
+        push r11
+        mov r10d, [enz_super + 20]        ; inode_blk
+        shl r10d, 3                       ; base da tabela em setores
+        mov eax, edi
+        shl rax, 6                        ; ino * 64
+        shr rax, 9                        ; / 512 -> setor dentro da tabela
+        add eax, r10d                     ; LBA
+        mov edi, eax
+        mov esi, 1
+        mov rdx, enz_hi_buf
+        call ahci_read
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rcx
+        pop rdx
+        pop rsi
+        pop rdi
+        test eax, eax
+        jnz .bad
+        mov [enz_hi_ino], edi
+.hit:
+        mov eax, edi
+        shl rax, 6
+        and eax, 511                      ; deslocamento dentro do setor
+        add rax, enz_hi_buf
         ret
 .bad:
         xor eax, eax
@@ -611,11 +656,15 @@ e_read:
         test rax, rax
         jz .err
         mov rbx, rax
-        mov eax, [rbx + 4]         ; size
-        sub rax, r13
+        ; dirs (flags=2) têm size não confiável no disco (0) — lê até block=0
+        mov eax, [rbx]             ; flags
+        cmp eax, 2
+        je .sz_ok
+        mov eax, [rbx + 4]         ; size (arquivo)
+        sub rax, r13               ; size - offset
         cmp rax, r14
-        jbe .sz_ok
-        mov r14, rax               ; trunca no tamanho
+        jae .sz_ok                 ; size-restante >= max: mantém max
+        mov r14, rax               ; size-restante < max: trunca no tamanho
 .sz_ok:
         xor r15d, r15d             ; lidos
 .loop:
@@ -983,7 +1032,7 @@ e_flush:
         call ahci_write
         mov edi, [enz_super + 20]
         shl edi, 3
-        mov esi, 32
+        mov esi, 256
         mov rdx, enz_inodes
         call ahci_write
         mov dword [enz_dirty], 0
@@ -1019,15 +1068,15 @@ e_stat:
 section .kdata
 enz_super:  times 512 db 0
 align 4096
-enz_bm:     times 4096 db 0         ; bitmap de blocos (32k blocos)
-enz_inodes: times 256*64 db 0       ; cache de inodes
-enz_dirbuf: times 4096 db 0         ; bloco de trabalho
 enz_tmpname: times 24 db 0
 enz_parent: times 64 db 0
 enzfs_ok:   dd 0
 enz_dirty:  dd 0
 enz_nblocks: dd 0
 enz_ninodes: dd 0
+enz_hi_ino: dd -1                        ; inode residente no buffer sob demanda
+align 8
+enz_hi_buf: times 512 db 0               ; 1 setor da tabela de inodes (8 inodes)
 
 s_enzfs_ok:   db "[enzfs] volume montado", 10, 0
 s_enzfs_bad:  db "[enzfs] superbloco invalido", 10, 0
