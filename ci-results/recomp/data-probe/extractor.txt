@@ -1,0 +1,25 @@
+== stand-in
+4 slices, 5 files
+result 0; 5 files, 2184572 compressed bytes -> 5152017 bytes; read 2184628 bytes of the zip in 4 separate runs (0 after a failure); 0 s; complete: yes
+in one go: 5 of 5 files identical
+result 0; 5 files, 2184572 compressed bytes -> 5152017 bytes; read 13065 bytes of the zip in 1 separate runs (0 after a failure); 0 s; complete: yes
+stopped three times and resumed: 5 of 5 files identical
+result -5: d_big.scs: dados do instalador corrompidos; 5 files, 2184572 compressed bytes -> 5152017 bytes; read 1274946 bytes of the zip in 3 separate runs (0 after a failure); 0 s; complete: no
+one flipped bit: the damaged file is refused
+== the publisher's server
+link: https://download.eurotrucksimulator2.com/EuroTruckSimulator2_1_40_4_8_setup.zip
+answer: Content-Length: 5965775665;Last-Modified: Wed, 27 May 2026 20:28:08 GMT;Accept-Ranges: bytes;
+bytes known from the installer in the CI cache, asked for by position: 3 of 3 match
+== the app's own download code (java.net through JNI), on this machine's Java
+result -1: interrompido; 5 files, 53961378 compressed bytes -> 59430192 bytes; read 0 bytes of the zip in 0 separate runs (0 after a failure); 84 s; complete: no
+java.net client: 20155621 bytes over 4 connections, 0 failures, file size stated by the server 5965775665
+result 0; 5 files, 53961378 compressed bytes -> 59430192 bytes; read 0 bytes of the zip in 0 separate runs (0 after a failure); 181 s; complete: yes
+java.net client: 46388694 bytes over 2 connections, 0 failures, file size stated by the server 5965775665
+  base_cfg.scs: 12016 bytes, sha256 ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23
+  core.scs: 12940 bytes, sha256 a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c
+  def.scs: 9248281 bytes, sha256 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d
+  locale.scs: 31708085 bytes, sha256 255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225
+  effect.scs: 18448870 bytes, sha256 c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732
+  def.scs = innoextract's, bit for bit
+== the real installer, unpacked while it downloads
+free space before: 100818M

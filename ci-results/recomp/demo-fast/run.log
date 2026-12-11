@@ -1,0 +1,502 @@
+run exit: 137 (still running when the time limit was reached)
+Windows API calls traced: 300; distinct missing functions called: 3
+--- missing Windows functions the game called (it got 0 back)
+[missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
+[missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
+[missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
+--- crash / fatal
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+[recomp] Windows API calls so far: 19163. Last 256:
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+[recomp] Windows API calls so far: 19270. Last 256:
+[message-box] Message: Warning: Failed to create cursor.
+[recomp] Windows API calls so far: 19352. Last 256:
+--- Windows API calls right before the last message or stop
+      1 [recomp] Windows API calls so far: 19352. Last 256:
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      4 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      5 [tail] KERNEL32.dll!HeapFree
+     11 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!WakeAllConditionVariable
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!OutputDebugStringW
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] USER32.dll!MessageBoxW
+      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      4 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      2 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!WideCharToMultiByte
+      4 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      5 [tail] KERNEL32.dll!HeapFree
+     11 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      6 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      3 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!OutputDebugStringW
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      1 [tail] USER32.dll!MessageBoxW
+      6 [tail] KERNEL32.dll!HeapFree
+      5 [tail] KERNEL32.dll!HeapAlloc
+      5 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!EnterCriticalSection
+      1 [tail] KERNEL32.dll!LeaveCriticalSection
+      1 [tail] KERNEL32.dll!WakeAllConditionVariable
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!GetSystemTimeAsFileTime
+      5 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!GetLastError
+      1 [tail] KERNEL32.dll!SetLastError
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      3 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      1 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] KERNEL32.dll!HeapAlloc
+      1 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapAlloc
+      2 [tail] KERNEL32.dll!MultiByteToWideChar
+      2 [tail] KERNEL32.dll!HeapFree
+      1 [tail] USER32.dll!MessageBoxW
+--- program output (stdout), last part
+
+--- OpenGL
+[gl] EGL 1.5 ready, off-screen surface 1280x720
+[gl] wglCreateContext -> ok
+[gl] OpenGL on the host: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] OpenGL on the host: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[gl] frames presented: 1
+[gl] frames presented: 100 (2.7 per second over the last 100)
+[gl] frames presented: 200 (2.5 per second over the last 100)
+[gl] frames presented: 300 (2.3 per second over the last 100)
+[gl] frames presented: 400 (2.4 per second over the last 100)
+--- runtime log, first part
+[w32] SetCurrentDirectory C:\game\bin\win_x64
+[w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
+[w32] CreateIoCompletionPort (new port)
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
+[w32] module not provided: Version.dll
+[w32] window class "prism3d_device_notify_window" registered
+[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
+[w32] module not provided: dinput8.dll
+[w32] module not provided: xinput1_4.dll
+[w32] module not provided: xinput1_3.dll
+[w32] module not provided: xinput9_1_0.dll
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/effect.scs
+[w32] GetFileInformationByHandle -> size 18448870
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/base.scs
+[w32] GetFileInformationByHandle -> size 6143823061
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read)
+[w32] FindFirstFile ../../locale.scs -> found
+[w32] CreateFile C:\game\locale.scs -> ok (read)
+[w32] FindFirstFile ../../base_cfg.scs -> found
+[w32] CreateFile C:\game\base_cfg.scs -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2 -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/music
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/screenshot
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\live_streams.sii -> ok (write)
+[w32] FindFirstFile ../..//* -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mods_info.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mod//* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profile -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/.history.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/config.cfg -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] window class "prism3d" registered
+[w32] module not provided: C:\Windows\system3
+[w32] module not provided: C:\Windows\system3
+[w32] module not provided: atiadlxx.dll
+[w32] module not provided: atiadlxy.dll
+[w32] CreateWindowEx class "prism3d" title "wgldetect" 1x1 style 0x86000000 -> 0x10104
+[w32] CreateWindowEx class "prism3d" title "Euro Truck Simulator 2" 1x1 style 0x6c80000 -> 0x10104
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
+[w32] module not provided: winhttp.dll
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
+[w32] module not provided: tobii_gameintegration_x64.dll
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] module not provided: RzChromaSDK64.dll
+[w32] CoCreateInstance: class 05921124 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
+[w32] FindFirstFile C:/game/readme.rtf -> found
+[w32] CoCreateInstance: class 00021401 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] input: click 787 533
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+--- file reads (count per file)
+    865 base.scs
+    121 effect.scs
+--- functions asked for by name that the runtime does not provide
+CloseThreadpoolTimer CloseThreadpoolWait CloseThreadpoolWork CreateSymbolicLinkW CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork FreeLibraryWhenCallbackReturns GetFileInformationByHandleEx SetFileInformationByHandle SetThreadpoolTimer SetThreadpoolWait SubmitThreadpoolWork WaitForThr
+eadpoolTimerCallbacks 
+--- runtime log, last part
+
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\common\image.cpp(442): assert ""(width > 0) && (height > 0)"" failed in wxImage::Scale(): invalid new image size
+Do you want to stop the program?
+You can also choose [Cancel] to suppress further warnings.
+[recomp] Windows API calls so far: 19163. Last 256:
+[debug-string] D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+
+[message-box] wxWidgets Debug Alert: D:\scs\psdk-3rdparty\wxwidgets\version_patched\src\msw\bitmap.cpp(843): assert ""image.IsOk()"" failed in wxBitmap::CreateFromImage(): invalid image
+Do you want to stop the program?
+You can also choose [Cancel] to suppress further warnings.
+[recomp] Windows API calls so far: 19270. Last 256:
+[message-box] Message: Warning: Failed to create cursor.
+[recomp] Windows API calls so far: 19352. Last 256:
+[w32] SetCurrentDirectory C:\game\bin\win_x64
+[w32] registry: open HARDWARE\DESCRIPTION\System\CentralProcessor\0 -> not found
+[w32] CreateIoCompletionPort (new port)
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\game.log.txt -> ok (write)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt
+[w32] module not provided: Version.dll
+[w32] window class "prism3d_device_notify_window" registered
+[w32] CreateWindowEx class "prism3d_device_notify_window" title "device_notify_window" 1280x720 style 0 -> 0x10100
+[w32] module not provided: dinput8.dll
+[w32] module not provided: xinput1_4.dll
+[w32] module not provided: xinput1_3.dll
+[w32] module not provided: xinput9_1_0.dll
+[w32] SHGetFolderPath(0x8005) -> C:\Users\player\Documents
+[w32] FindFirstFile ../../effect.scs -> found
+[w32] CreateFile C:\game\effect.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/effect.scs
+[w32] GetFileInformationByHandle -> size 18448870
+[w32] FindFirstFile ../../base.scs -> found
+[w32] CreateFile C:\game\base.scs -> ok (read)
+[w32] CreateIoCompletionPort /home/runner/work/_temp/root/c/game/base.scs
+[w32] GetFileInformationByHandle -> size 6143823061
+[w32] FindFirstFile ../../core.scs -> found
+[w32] CreateFile C:\game\core.scs -> ok (read)
+[w32] FindFirstFile ../../def.scs -> found
+[w32] CreateFile C:\game\def.scs -> ok (read)
+[w32] FindFirstFile ../../locale.scs -> found
+[w32] CreateFile C:\game\locale.scs -> ok (read)
+[w32] FindFirstFile ../../base_cfg.scs -> found
+[w32] CreateFile C:\game\base_cfg.scs -> ok (read)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2 -> found
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/music
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/screenshot
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/live_streams.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\live_streams.sii -> ok (write)
+[w32] FindFirstFile ../..//* -> found
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mods_info.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/mod//* -> no such directory
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profile -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/preview_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles/ -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/.history.sii -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/config.cfg -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] window class "prism3d" registered
+[w32] module not provided: C:\Windows\system3
+[w32] module not provided: C:\Windows\system3
+[w32] module not provided: atiadlxx.dll
+[w32] module not provided: atiadlxy.dll
+[w32] CreateWindowEx class "prism3d" title "wgldetect" 1x1 style 0x86000000 -> 0x10104
+[gl] EGL 1.5 ready, off-screen surface 1280x720
+[gl] wglCreateContext -> ok
+[gl] OpenGL on the host: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+[w32] CreateWindowEx class "prism3d" title "Euro Truck Simulator 2" 1x1 style 0x6c80000 -> 0x10104
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/net.log -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\net.log -> ok (write)
+[w32] module not provided: winhttp.dll
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] OpenGL on the host: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 | llvmpipe (LLVM 20.1.2, 128 bits) | Mesa
+[w32] EnumDisplayDevices -> \\.\DISPLAY1
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[missing] GDI32.dll!CreateDCW (called from 0x140c88ab0)
+[missing] GDI32.dll!GetDeviceGammaRamp (called from 0x140c88ac0)
+[missing] fmodstudio.dll!?create@System@Studio@FMOD@@SA?AW4FMOD_RESULT@@PEAPEAV123@I@Z (called from 0x140158097)
+[w32] registry: open Software\NaturalPoint\NATURALPOINT\NPClient Location -> not found
+[w32] module not provided: tobii_gameintegration_x64.dll
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/global_controls.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\global_controls.sii -> ok (write)
+[w32] module not provided: RzChromaSDK64.dll
+[w32] CoCreateInstance: class 05921124 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/readme.rtf.lnk -> nothing
+[w32] FindFirstFile C:/game/readme.rtf -> found
+[w32] CoCreateInstance: class 00021401 not provided
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/key.scb -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/news_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/news.sii -> nothing
+[w32] CreateDirectory C:/Users/player/Documents/Euro Truck Simulator 2/online/events_cache
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/inventory_item_data.sii -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[gl] frames presented: 1
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[gl] frames presented: 100 (2.7 per second over the last 100)
+[w32] input: click 787 533
+[gl] frames presented: 200 (2.5 per second over the last 100)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\key.scb -> ok (write)
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\config.cfg -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/backups.txt -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles(1.40.4.8).bak -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles/* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/steam_profiles(1.40.4.8).bak -> nothing
+[w32] CreateFile C:\Users\player\Documents\Euro Truck Simulator 2\backups.txt -> ok (write)
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[w32] FindFirstFile C:/Users/player/Documents/Euro Truck Simulator 2/profiles//* -> nothing
+[gl] frames presented: 300 (2.3 per second over the last 100)
+[gl] frames presented: 400 (2.4 per second over the last 100)
+--- first API calls
+      1 [api] KERNEL32.dll!GetSystemTimeAsFileTime
+      1 [api] KERNEL32.dll!GetCurrentThreadId
+      1 [api] KERNEL32.dll!GetCurrentProcessId
+      1 [api] KERNEL32.dll!QueryPerformanceCounter
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!GetProcessHeap
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!SetLastError
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetStartupInfoW
+      1 [api] KERNEL32.dll!GetStdHandle
+      1 [api] KERNEL32.dll!GetFileType
+      1 [api] KERNEL32.dll!GetStdHandle
+      1 [api] KERNEL32.dll!GetFileType
+      1 [api] KERNEL32.dll!GetStdHandle
+      1 [api] KERNEL32.dll!GetFileType
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetCommandLineA
+      1 [api] KERNEL32.dll!GetCommandLineW
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetACP
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!IsValidCodePage
+      2 [api] KERNEL32.dll!GetCPInfo
+      2 [api] KERNEL32.dll!MultiByteToWideChar
+      1 [api] KERNEL32.dll!GetStringTypeW
+      2 [api] KERNEL32.dll!MultiByteToWideChar
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      2 [api] KERNEL32.dll!MultiByteToWideChar
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetModuleFileNameW
+      1 [api] KERNEL32.dll!GetProcAddress
+      2 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!InitializeSListHead
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!SetLastError
+      1 [api] KERNEL32.dll!GetEnvironmentStringsW
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!WideCharToMultiByte
+      1 [api] KERNEL32.dll!FreeEnvironmentStringsW
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!HeapFree
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!InitializeCriticalSectionAndSpinCount
+      2 [api] KERNEL32.dll!GetModuleHandleW
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!GetModuleHandleW
+     40 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!QueryPerformanceFrequency
+      1 [api] KERNEL32.dll!QueryPerformanceCounter
+      1 [api] KERNEL32.dll!SetUnhandledExceptionFilter
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      5 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!LoadLibraryExW
+      1 [api] KERNEL32.dll!GetLastError
+      2 [api] KERNEL32.dll!GetProcAddress
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      2 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EncodePointer
+      1 [api] KERNEL32.dll!HeapFree
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      1 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!LeaveCriticalSection
+      1 [api] KERNEL32.dll!HeapAlloc
+      2 [api] KERNEL32.dll!EnterCriticalSection
+      1 [api] KERNEL32.dll!GetLastError
+      1 [api] KERNEL32.dll!SetLastError

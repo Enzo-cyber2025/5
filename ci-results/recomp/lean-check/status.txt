@@ -1,0 +1,101 @@
+ANDROID session second: 602 of 600; app running: yes; screenshots published: 10
+commands taken so far: 72
+stops of the game kept so far: 0
+install: RESULT install: Android accepted the package
+game data: [app] game data: not inside the package; read from /data/user/0/dev.recomp.ets2/files/data (6203253253 bytes of the 6203253253 the app fetches by itself are there)
+--- last input commands
+second 497: done: tap 640 467
+second 502: done: wait 5
+second 502: done: tap 817 365
+second 506: done: wait 4
+second 506: done: tap 640 682
+second 512: done: wait 6
+second 513: done: tap 700 467
+second 593: done: wait 80
+--- the app fetching its data (last lines)
+12-10 20:45:26.969 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece004 from byte 0
+12-10 20:45:31.216 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 4713 of 6203 MB, 79.5 MB/s, 10 connections, 0 failures
+12-10 20:45:41.845 I/RECOMP  ( 1926): RECOMP_FETCH piece base.scs.piece005 from byte 0
+12-10 20:45:46.080 I/RECOMP  ( 1926): RECOMP_FETCH base.scs 5806 of 6203 MB, 85.8 MB/s, 11 connections, 0 failures
+12-10 20:45:52.797 I/RECOMP  ( 1926): RECOMP_FETCH result 0 ; on the device before 0 bytes, now 6203253253 of 6203253253; 6203253253 bytes over 11 connections, 0 failures; 97 s
+--- app (logcat)
+RECOMP_FRAMES 1500
+RECOMP_SCREEN frames=1500 shown_by_gpu=0 screen_remade=0 memory_blocks=10 most=10 pieces=118
+RECOMP_FPS 5.6
+RECOMP_FRAMES 2000
+RECOMP_SCREEN frames=2000 shown_by_gpu=0 screen_remade=0 memory_blocks=12 most=13 pieces=93
+RECOMP_FPS 4.9
+RECOMP_FRAMES 2500
+RECOMP_SCREEN frames=2500 shown_by_gpu=0 screen_remade=0 memory_blocks=23 most=23 pieces=333
+--- OpenGL
+[gl] OpenGL on the host: 3.3.0 recomp renderer on Vulkan | recomp Vulkan renderer (SwiftShader Device (LLVM 10.0.0)) | recomp
+[gl] wglCreateContext -> ok
+[gl] wglCreateContextAttribsARB 3.3 profile 0x1 flags 0 -> ok
+[gl] wglGetProcAddress: wglGetPixelFormatAttribfvARB is not available
+--- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
+--- Vulkan, as Mesa uses it
+--- OpenGL frames
+[gl] frame 2500: pictures read back to the main processor so far: 2501 (every one: the main processor copies them to the window)
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[gl] frames presented: 2400 (4.8 per second over the last 100; the program's clock runs at 0.40 of real time)
+[gl] frames presented: 2500 (2.6 per second over the last 100; the program's clock runs at 0.24 of real time)
+--- settings given to the app
+LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_VKR_LATE=3 RECOMP_VKR_NO_BC=1 
+--- processor use per thread
+ 0.0 perfetto_hprof_
+ 0.0 dev.recomp.ets2
+ 0.0 dev.recomp.ets2
+ 0.0 binder:1926_4
+ 0.0 binder:1926_3
+ 0.0 binder:1926_2
+ 0.0 binder:1926_2
+ 0.0 binder:1926_1
+76.0 Thread<03>
+96.0 Thread<02>
+84.0 Thread<01>
+--- where the time goes (the app's own measurements, last lines)
+--- the whole machine: processors 4, load 4.78 3.67 1.94; memory in MB: total 15941, used 3122, free 2269, file cache 10956, available 12819
+--- busiest processes of the Android system (processor use, name)
+ 0.0 zygote64
+ 0.0 webview_zygote
+ 4.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 system_server
+ 0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 0.0 media.metrics diametrics
+ 0.0 media.extractor aextractor
+--- the game's log, last lines
+00:03:08.020 : First job selected from: euroacres.erfurt to sellplan.magdeburg
+00:03:08.044 : <WARNING> Another save is under way!
+00:03:08.090 : Sector force started.
+00:03:08.117 : Sector force finished.
+00:03:08.171 : [actor] Initialized at [2784.9;43.2;-1298.7]
+00:03:08.179 : Sector force started.
+00:03:08.349 : Sector force finished.
+00:03:32.232 : Incompatible save game loaded.
+00:03:32.243 : [trigger] Handled action ([custom] command: 'ui_create' params: 'msg' '/ui/cutscene_msg.sii' )
+00:03:33.358 : <WARNING> [trigger] Command 'ui_text' is obsolete, please use 'ui_value' instead
+00:03:33.359 : [trigger] Handled action ([custom] command: 'ui_text' params: 'msg' '| 0 | <color value=@@clr_white@@>@@intro_1@@  | 5 | @@intro_2@@  | 6 | @@intro_3@@  |)
+00:03:33.359 : [trigger] Handled action ([custom] command: 'music' params: '/sound/music/cutscene.soundref' 0.5 )
+--- runtime, last lines
+[audio] 440 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.387, average level 0.0231 (1.0 is full scale), played through AAudio
+[audio] 450 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.373, average level 0.0734 (1.0 is full scale), played through AAudio
+[audio] 460 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.393, average level 0.0778 (1.0 is full scale), played through AAudio
+[audio] 470 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.385, average level 0.0816 (1.0 is full scale), played through AAudio
+[gl] frames presented: 2500 (2.6 per second over the last 100; the program's clock runs at 0.24 of real time)
+[gl] executable memory asked for by the game's library since the start: 0 requests (each one is refused)
+[gl] frame 2500: pictures read back to the main processor so far: 2501 (every one: the main processor copies them to the window)
+[gl] frame 2500 drawn by the Vulkan renderer: 256 of 256 sampled points are not black
+[vkr] REPORT frame 2500: frames 2501, draws 152894, passes 24562, pipelines 141, programs linked 89, shaders 178 (missing 0), command buffers 5002 (waited for 2501), uploads 1888 (111685737 bytes), clears 14911, copies b
+[vkr] BUFFERS frame 2500: storage made 25 times (to stay mapped 0), BufferData 0 of the same size and 0 of another, BufferSubData 0 (0 into a buffer in use), mapped for writing 5309 (unsynchronized 5309, to stay mapped 0
+[vkr] COPIES frame 2500: glCopyBufferSubData 5582 times (107584680 bytes; 5578 with the source's bytes kept at the call; a barrier before and after each), texture uploads out of a buffer 27; with the device taken as behi
+[vkr] BUFUSE frame 2500: [buffer 2, 10485760 bytes, flags 0x102: mapped for writing 3266, read by draws as vertices 0 and as indices 0, source of a copy 3257, target of a copy 0, source of a texture upload 9] [buffer 3, 
+[vkr] INIT frame 2500: 435 new images that can be drawn into started as zeros; base/max level narrowed 0 times, 0 views of some levels made
+[audio] 480 s of sound from the program so far, 0.0 s of gaps; last 10 s: peak level 0.370, average level 0.0435 (1.0 is full scale), played through AAudio
+--- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+      6 W SwiftShader: external/swiftshader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+      1 E vulkan  : native_window_api_connect() failed: Invalid argument (-22)
+      1 D vulkan  : searching for layers in '/data/app/~~i1vFLMg3JT0pSHnD5qDcRQ==/dev.recomp.ets2-4qG-eYcNg8xrdT73wAhNGw==/lib/arm64'
+      1 D vulkan  : searching for layers in '/data/app/~~i1vFLMg3JT0pSHnD5qDcRQ==/dev.recomp.ets2-4qG-eYcNg8xrdT73wAhNGw==/base.apk!/lib/arm64-v8a'
+      1 D vulkan  : added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~i1vFLMg3JT0pSHnD5qDcRQ==/dev.recomp.ets2-4qG-eYcNg8xrdT73wAhNGw==/lib/arm64/libVkLayer_khronos_validation.so'
+--- crashes reported by Android

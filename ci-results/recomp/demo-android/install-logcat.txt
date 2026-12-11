@@ -1,0 +1,17 @@
+11-21 10:36:38.744   227  1425 W system_server: Long monitor contention with owner PackageInstaller (285) at void com.android.server.pm.PackageInstallerSession.parseApkAndExtractNativeLibraries()(PackageInstallerSession.java:2705) waiters=0 in int com.android.server.pm.PackageInstallerSession.getInstallerUid() for 1.910s
+11-21 10:36:38.747   227   274 E PackageManager: No required verifiers
+11-21 10:36:38.753   227   274 I PackageManager: Integrity check passed for file:///data/app/vmdl2106007123.tmp
+11-21 10:36:38.797   227   274 E RuntimePermissionsPersistenceImpl: 	at com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.writePermissionSettings(PackageManagerService.java:6859)
+11-21 10:36:38.802   227   274 E ResilientAtomicFile: 	at com.android.server.pm.PackageManagerService.writeSettingsLPrTEMP(PackageManagerService.java:7347)
+11-21 10:36:38.802   227   274 E ResilientAtomicFile: 	at com.android.server.pm.PackageManagerService.writeSettingsLPrTEMP(PackageManagerService.java:7352)
+11-21 10:36:38.804   227   274 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-21 10:36:38.804   227   274 D PackageManager: Clear ephemeral installer activity
+11-21 10:36:38.805   227   271 E ResilientAtomicFile: 	at com.android.server.pm.PackageManagerService$2.handleMessage(PackageManagerService.java:1513)
+11-21 10:36:38.808   227   274 V BackupManagerService: [UserID:0] restoreAtInstall pkg=dev.recomp.ets2 token=1 restoreSet=0
+11-21 10:36:38.811   227   274 D PackageInstallerSession: Marking session 2106007123 as applied
+11-21 10:36:38.818   821   821 D CarrierSvcBindHelper: onPackageAdded: dev.recomp.ets2
+11-21 10:36:38.819   857   907 D SessionCommitReceiver: Removing PromiseIcon for package: dev.recomp.ets2, install reason: 0, alreadyAddedPromiseIcon: false
+11-21 10:36:38.825   227   567 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10087, mPackageName='dev.recomp.ets2, mAppProcessToken='null'}
+11-21 10:36:38.826   604   604 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: dev.recomp.ets2, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+11-21 10:36:38.832   227   254 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
+11-21 10:36:38.836   821   821 D CarrierSvcBindHelper: onPackageModified: dev.recomp.ets2
