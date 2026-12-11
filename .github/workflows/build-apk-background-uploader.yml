@@ -1,0 +1,58 @@
+name: Build background APK uploader
+
+on:
+  push:
+    branches:
+      - arena/51cc1547-5
+    paths:
+      - 'tools/apk-background-uploader/**'
+      - '.github/workflows/build-apk-background-uploader.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out current branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          printf 'y\ny\ny\ny\ny\ny\ny\ny\ny\ny\n' | sdkmanager --licenses >/dev/null
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle --no-daemon -p tools/apk-background-uploader :app:assembleDebug
+
+      - name: Prepare checksum manifest
+        run: |
+          mkdir -p dist/apk-background-uploader
+          cp tools/apk-background-uploader/app/build/outputs/apk/debug/app-debug.apk dist/apk-background-uploader/apk-background-uploader-debug.apk
+          cd dist/apk-background-uploader
+          sha256sum apk-background-uploader-debug.apk > SHA256SUMS.txt
+
+      - name: Upload downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-background-uploader-debug
+          path: dist/apk-background-uploader/
+          if-no-files-found: error
+          retention-days: 7
