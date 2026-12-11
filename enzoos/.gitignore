@@ -1,3 +1,12 @@
 obj/
 *.lst
 *.bin
+# toolchain binário (recompilável via rebuild_qemu.sh / rebuild_nasm.sh)
+tools/toolchain/bin/
+tools/toolchain/share/
+# disco base descompactado (recompilável via mkfs no build.sh; manter só .gz)
+release/disk.img
+# artefatos de teste / screenshots
+*.ppm
+prints_apitest_fix.png
+prints/

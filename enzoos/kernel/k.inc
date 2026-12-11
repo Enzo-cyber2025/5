@@ -43,8 +43,9 @@
 %define TITLE_H      28
 %define TASKBAR_H    44
 %define MAX_WND      16
-%define MAX_APPS     16
-%define MAX_FILES    32              ; arquivos no CEFS
+%define MAX_APPS     32
+%define MENU_APPS_MAX 12             ; itens de app no menu Iniciar (480px)
+%define MAX_FILES    1024            ; arquivos no CEFS
 
 ; ---- estrutura Window (96 bytes) -------------------------------------------
 %define W_NEXT       0               ; qword
@@ -70,7 +71,7 @@
 %define A_WND        56              ; qword
 %define A_APITBL     64              ; qword — tabela de imports .ENZ
 %define A_APITBL_N   72              ; dword
-%define K_EXPORTS_N  36              ; nº de entradas em k_exports (cefs.inc)
+%define K_EXPORTS_N  37              ; nº de entradas em k_exports (cefs.inc)
 %define A_FMT        76              ; dword (1 = .ce, 2 = .enz)
 %define A_SIZEOF     128
 
