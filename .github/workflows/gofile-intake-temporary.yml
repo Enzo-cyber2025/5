@@ -2,6 +2,11 @@ name: Temporary GoFile APK intake
 
 on:
   workflow_dispatch:
+    inputs:
+      share_url:
+        description: "Public GoFile link; its value is retained with the workflow run."
+        required: true
+        type: string
 
 permissions: {}
 
@@ -26,7 +31,7 @@ jobs:
 
       - name: Download and verify the shared APK
         env:
-          GOFILE_SHARE_URL: ${{ secrets.GOFILE_INTAKE_URL }}
+          GOFILE_SHARE_URL: ${{ inputs.share_url }}
           EXPECTED_SIZE: "6275782348"
         run: |
           python - <<'PY'
