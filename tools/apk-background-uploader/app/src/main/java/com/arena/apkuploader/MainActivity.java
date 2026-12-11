@@ -19,12 +19,25 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import javax.net.ssl.HttpsURLConnection;
 
 public class MainActivity extends Activity {
     private static final int PICK_APK = 40;
     private static final int ASK_NOTIFICATIONS = 41;
     private static final String PREFS = "uploader_config";
+    private final ExecutorService configExecutor = Executors.newSingleThreadExecutor();
     private TextView configLabel;
     private TextView fileLabel;
     private TextView statusLabel;
@@ -71,7 +84,7 @@ public class MainActivity extends Activity {
         column.addView(title, matchWrap());
 
         TextView explanation = new TextView(this);
-        explanation.setText("Abra a prévia de upload desta conversa, informe o código temporário e toque em “Configurar app”. O link de configuração abre este APK com o destino já preenchido. Depois escolha o APK e inicie o serviço em segundo plano.");
+        explanation.setText("Na página de upload desta conversa, informe o código de acesso e toque em “Gerar link”. O link de uso único abre este app e o vincula ao destino fixo desta sessão. Depois escolha o APK e inicie o serviço em segundo plano.");
         explanation.setTextSize(15);
         explanation.setTextColor(0xFFCCD6E2);
         explanation.setPadding(0, dp(10), 0, dp(14));
@@ -111,7 +124,7 @@ public class MainActivity extends Activity {
         column.addView(statusLabel, matchWrap());
 
         TextView security = new TextView(this);
-        security.setText("Este APK não contém token nem endereço fixo. A configuração vem de um link temporário desta conversa; o código é criptografado com Android Keystore e apagado ao concluir. O app só aceita HTTPS da prévia Arena e não lê outros dados do telefone.");
+        security.setText("Este build só se conecta à prévia desta conversa. O link leva um código temporário de uso único — nunca o token de upload. O token é resgatado por HTTPS, protegido pelo Android Keystore e apagado ao concluir. O destino não pode ser alterado no app.");
         security.setTextSize(13);
         security.setTextColor(0xFF9BAABD);
         security.setPadding(0, dp(14), 0, 0);
@@ -135,41 +148,96 @@ public class MainActivity extends Activity {
         Uri data = intent.getData();
         if (data == null || !"arenaapkuploader".equalsIgnoreCase(data.getScheme())
                 || !"configure".equalsIgnoreCase(data.getHost())) return;
-        String endpoint = data.getQueryParameter("endpoint");
-        String token = data.getQueryParameter("token");
-        if (!isAllowedEndpoint(endpoint) || token == null || token.trim().isEmpty()) {
-            if (statusLabel != null) statusLabel.setText("Link de configuração inválido ou expirado. Gere um novo na prévia desta conversa.");
-            setIntent(new Intent(this, MainActivity.class));
+
+        String code = data.getQueryParameter("code");
+        // Clear the Activity's retained Intent before any network request; the setup code is not persisted.
+        setIntent(new Intent(this, MainActivity.class));
+        if (code == null || !code.matches("[A-Za-z0-9_-]{32,64}")) {
+            setConfigStatus("Link inválido ou expirado. Gere outro na página desta conversa.");
             return;
         }
+
+        setConfigStatus("Validando o link de uso único desta conversa…");
+        configExecutor.execute(() -> redeemAndStoreConfig(code));
+    }
+
+    private void redeemAndStoreConfig(String code) {
+        String message;
         try {
-            SecretStore.saveToken(this, token);
+            JSONObject response = redeemConfigCode(code);
+            String endpoint = response.optString("endpoint", "");
+            String token = response.optString("token", "");
+            if (!SessionEndpoint.BASE_URL.equals(endpoint) || token.isEmpty() || token.length() > 4096) {
+                throw new IOException("Invalid configuration response");
+            }
+            SecretStore.saveToken(getApplicationContext(), token);
             getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                    .putString("base_url", endpoint.replaceAll("/+$", ""))
+                    .putString("base_url", SessionEndpoint.BASE_URL)
                     .putBoolean("upload_requested", false)
                     .putString("status", "Sessão desta conversa configurada. Escolha o APK para continuar.")
                     .apply();
-            if (statusLabel != null) statusLabel.setText("Sessão desta conversa configurada. Escolha o APK original.");
+            message = "Sessão desta conversa configurada. Escolha o APK original.";
+        } catch (Exception ignored) {
+            message = "Não foi possível configurar. O link expirou ou a prévia está indisponível; gere outro na página desta conversa.";
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("status", message).apply();
+        }
+        final String result = message;
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (statusLabel != null) statusLabel.setText(result);
             refreshConfigLabel();
-        } catch (Exception e) {
-            if (statusLabel != null) statusLabel.setText("Não consegui proteger o código no Android Keystore.");
+        });
+    }
+
+    private JSONObject redeemConfigCode(String code) throws Exception {
+        URL url = new URL(SessionEndpoint.BASE_URL + "/api/app-config/redeem");
+        HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+        connection.setRequestMethod("POST");
+        connection.setConnectTimeout(20_000);
+        connection.setReadTimeout(30_000);
+        connection.setUseCaches(false);
+        connection.setInstanceFollowRedirects(false);
+        connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        connection.setRequestProperty("Cache-Control", "no-store");
+        connection.setDoOutput(true);
+        byte[] body = new JSONObject().put("code", code).toString().getBytes(StandardCharsets.UTF_8);
+        connection.setFixedLengthStreamingMode(body.length);
+        try {
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(body);
+            }
+            int responseCode = connection.getResponseCode();
+            InputStream source = responseCode >= 200 && responseCode < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            String responseText = "";
+            if (source != null) {
+                try (InputStream input = source; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[4096];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        if (output.size() + count > 16 * 1024) throw new IOException("Configuration response too large");
+                        output.write(buffer, 0, count);
+                    }
+                    responseText = output.toString("UTF-8");
+                }
+            }
+            JSONObject response = responseText.isEmpty() ? new JSONObject() : new JSONObject(responseText);
+            if (responseCode < 200 || responseCode >= 300) {
+                throw new IOException("Setup link rejected");
+            }
+            return response;
         } finally {
-            // Do not retain the bearer token in the Activity's Intent object.
-            setIntent(new Intent(this, MainActivity.class));
+            connection.disconnect();
         }
     }
 
     private boolean isAllowedEndpoint(String endpoint) {
-        if (endpoint == null || endpoint.length() > 512) return false;
-        Uri uri = Uri.parse(endpoint);
-        String host = uri.getHost();
-        return "https".equalsIgnoreCase(uri.getScheme())
-                && host != null
-                && host.toLowerCase(Locale.ROOT).endsWith(".e2b.app")
-                && uri.getUserInfo() == null
-                && (uri.getPath() == null || uri.getPath().isEmpty() || "/".equals(uri.getPath()))
-                && uri.getQuery() == null
-                && uri.getFragment() == null;
+        return SessionEndpoint.BASE_URL.equals(endpoint);
+    }
+
+    private void setConfigStatus(String message) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("status", message).apply();
+        if (statusLabel != null) statusLabel.setText(message);
     }
 
     private void refreshConfigLabel() {

@@ -76,7 +76,7 @@ public class UploadService extends Service {
             String name = prefs.getString("file_name", "");
             long size = prefs.getLong("file_size", -1);
             String token = SecretStore.loadToken(this);
-            if (base == null || !base.startsWith("https://") || uriText == null || uriText.isEmpty()
+            if (!SessionEndpoint.BASE_URL.equals(base) || uriText == null || uriText.isEmpty()
                     || name == null || !name.toLowerCase(Locale.ROOT).endsWith(".apk")
                     || size < 1 || size > MAX_SIZE || token == null || token.isEmpty()) {
                 throw new IOException("Configuração do envio incompleta ou inválida.");

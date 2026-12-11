@@ -14,7 +14,7 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Stores the one-time upload token encrypted with a non-exportable Android Keystore key. */
+/** Stores the upload authorization token encrypted with a non-exportable Android Keystore key. */
 final class SecretStore {
     private static final String ANDROID_KEYSTORE = "AndroidKeyStore";
     private static final String KEY_ALIAS = "arena_apk_uploader_token_v1";
