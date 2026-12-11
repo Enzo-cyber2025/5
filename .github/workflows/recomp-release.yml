@@ -1,0 +1,111 @@
+name: recomp - release of the Android package (a link that does not expire)
+# The repository owner asked for a link to the .apk that does not expire. Artifacts of a run are deleted after at most
+# 90 days, so the package a demo run uploaded (ci/release.conf names the run) is put into a release: no end date, no
+# login. A file of a release can be at most 2 GiB: the package goes in parts (ci/release_apk.sh). The same package is
+# also uploaded once more as an artifact kept as long as GitHub allows (the .apk in one piece, login needed).
+# The package holds the data files of the official free ETS2 demo (SCS Software); nothing of it goes into git.
+# No automatic start: after the account suspension of 2026-11 only recomp-lean.yml runs, and only when asked.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: recomp-release
+  cancel-in-progress: false
+
+env:
+  BRANCH: arena/fbb31d25-5
+
+jobs:
+  release:
+    name: the package of a demo run into a release
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fbb31d25-5
+      - name: Settings (ci/release.conf)
+        id: cfg
+        run: |
+          . recomp/ci/release.conf
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=$artifact_name" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "keep=${keep_artifact:-0}" >> "$GITHUB_OUTPUT"
+          echo "kind=${kind:-parts}" >> "$GITHUB_OUTPUT"
+          # kind=host with host_from=artifact: the package comes straight from the demo run's artifact (no release with parts in between)
+          if [ "${kind:-parts}" = parts ] || { [ "${kind:-parts}" = host ] && [ "${host_from:-parts}" = artifact ]; }; then echo "get=1" >> "$GITHUB_OUTPUT"; else echo "get=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Room on the disk, tools
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/lib/android /usr/local/share/powershell /opt/microsoft 2> /dev/null || true
+          docker image prune -af > /dev/null 2>&1 || true
+          df -h / | tail -1
+          for n in 1 2 3; do sudo timeout 400 apt-get install -y -qq p7zip-full unzip > /dev/null && break; sleep 10; done
+          7z | head -3
+      - name: The package of that demo run
+        id: get
+        if: steps.cfg.outputs.get == '1'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.cfg.outputs.artifact_name }}
+          run-id: ${{ steps.cfg.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/rel
+      - name: Is it the package named in release.conf?
+        id: check
+        if: steps.cfg.outputs.get == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "download step: ${{ steps.get.outcome }}"; ls -la "$RUNNER_TEMP/rel" 2>/dev/null || true
+          bash recomp/ci/release_apk.sh get "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
+      - name: The same .apk in one piece as an artifact, kept as long as GitHub allows
+        id: up
+        if: steps.cfg.outputs.kind == 'parts' && steps.cfg.outputs.keep == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/rel/${{ steps.cfg.outputs.artifact_name }}
+          archive: false
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Parts, release, and the parts downloaded back
+        if: steps.cfg.outputs.kind == 'parts'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.cfg.outputs.keep }}" = 1 ]; then
+            echo "--- the .apk in one piece (an artifact: it has an end date and needs a GitHub login)"
+            echo "upload: ${{ steps.up.outcome }}; artifact id ${{ steps.up.outputs.artifact-id }}; link ${{ steps.up.outputs.artifact-url }}"
+            echo "sha256 GitHub recorded for it: ${{ steps.up.outputs.artifact-digest }}"
+            if [ -n "${{ steps.up.outputs.artifact-id }}" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ steps.up.outputs.artifact-id }}" --jq '"GitHub keeps it until \(.expires_at) (\(.size_in_bytes) bytes, name \(.name))"' || true
+            fi
+          else
+            echo "--- the .apk in one piece: not uploaded again in this run (release.conf names the artifact that holds it)"
+          fi 2>&1 | tee -a "$RUNNER_TEMP/release-report/release.txt"
+          bash recomp/ci/release_apk.sh publish "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
+      - name: The game's data files into a release, fetched back by the app's own code
+        if: steps.cfg.outputs.kind == 'data'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash recomp/ci/release_data.sh "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
+      - name: The package in one piece on a file host outside GitHub (no account there), checked
+        if: steps.cfg.outputs.kind == 'host'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash recomp/ci/release_host.sh "$RUNNER_TEMP/rel" "$RUNNER_TEMP/release-report"
+      - name: Publish the report
+        if: always()
+        run: |
+          R=ci-results/recomp/release-${{ steps.cfg.outputs.kind }}
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/release-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"status\": \"${{ job.status }}\", \"kind\": \"${{ steps.cfg.outputs.kind }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): release of the Android package, report for run ${GITHUB_RUN_ID}"

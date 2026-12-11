@@ -1,0 +1,16 @@
+shader texts (each different text once): 2407 (1182 vertex, 1225 fragment), 38682186 bytes of text
+compiler: Glslang Version: 11:15.1.0
+turned into Vulkan SPIR-V: 2405 of 2407
+  not converted: 2 frag shaders: ERROR: : 'structure' : non-uniform struct contains a sampler or image: _light_eval
+pack: 2405 shaders, 8926852 bytes (SPIR-V as the compiler wrote it: 32589556 bytes; without debugging data: 29017168; packed: 8869120)
+
+what the renderer has to offer, over all converted shaders:
+  inputs of vertex shaders (name: shaders): ATTR0: 1180, ATTR3: 974, ATTR2: 932, ATTR8: 755, ATTR12: 534, ATTR13: 534, ATTR15: 435, ATTR9: 348, ATTR14: 222, ATTR10: 55, ATTR4: 37
+  most inputs in one vertex shader: 10; most outputs of one vertex shader: 9; different output names: 9
+  outputs of fragment shaders (set of names: shaders): cg_FragColor: 649, cg_FragColor cg_FragData1: 323, cg_FragColor cg_FragData1 cg_FragData2 cg_FragData3: 241, (none): 10
+  sampler kinds (kind: uses): 2D: 4303, cube: 217, 2D shadow: 192
+  most samplers in one shader: vertex 1, fragment 9
+  block of loose uniforms, name: gl_DefaultUniformBlock: 2312, (no block): 93
+  largest block of loose uniforms, bytes (to the last member): vertex 624, fragment 700
+  shaders by number of loose uniforms: 0: 93, 1: 51, 2: 31, 3: 188, 4: 428, 5: 443, 6: 287, 7: 159, 8: 120, 9: 69, 10: 62, 11: 56, 12: 57, 13: 85, 14: 83, 15: 62, 16: 3, 17: 20, 18: 78, 20: 10, 21: 5, 22: 10, 23: 5
+RESULT vulkan shaders: 2405 of 2407 converted

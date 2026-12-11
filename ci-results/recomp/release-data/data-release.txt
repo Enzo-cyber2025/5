@@ -1,0 +1,78 @@
+--- 1. programa de teste (not the game): the app's fetch code on made-up files
+compiler exit 0, warnings: 0
+made-up files: 5, pieces: 10, bytes: 18787131
+ok: in one go
+ok: run again on finished files: nothing fetched
+ok: a second run fetches 0 bytes
+ok: stopped at 11 places (piece edges among them) and gone on
+ok: the source gave up once in the middle of a piece
+ok: one byte delivered wrong: the piece is fetched again
+ok: exactly one piece was fetched twice
+ok: a byte of the part file changed on the device between two runs, in a piece not yet checked
+ok: the note of what was checked lost between two runs
+ok: a wrong note and bytes that do not belong at the end of the part
+ok: a piece that is wrong on the server is refused (3 tries), the file is not finished
+ok: after that, with the right pieces: goes on and finishes
+RESULT fetch test: 12 checks, 0 wrong
+--- 2. the data files, out of the package with the data inside (release ets2-demo-apk-s47, parts ets2-demo-apk-1gb.7z.*)
+parts downloaded: 6, 6275782494 bytes
+package: 6275782348 bytes, sha256 445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a
+pieces: 11, 6203253253 bytes (sha256, bytes, name of the piece, file it belongs to):
+ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23 12016 base_cfg.scs base_cfg.scs
+a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c 12940 core.scs core.scs
+15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d 9248281 def.scs def.scs
+c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732 18448870 effect.scs effect.scs
+255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225 31708085 locale.scs locale.scs
+29917f6572ba0d06bcc34ad6768cae6c21487f47962c30b5016c9f9fac4bb381 1073741824 base.scs.piece000 base.scs
+6e5fce474739f542de61fb5c8fa5fcb65a683d710c4a276aeaefced188417b18 1073741824 base.scs.piece001 base.scs
+85312b44d0fbf53e0621a73861f0f3378b0ef87e74752908ad6ce36a5a7769bd 1073741824 base.scs.piece002 base.scs
+d137e87712b8e504d6e377885744a94f357f8b0c27134b65adea9d7510ccaa2b 1073741824 base.scs.piece003 base.scs
+9b07d4a9e9241c24dae2ef413709ebffd2690fcc8323c1e76f3d59a2cbf0de4b 1073741824 base.scs.piece004 base.scs
+56d5ced06746228794be1de8202aa92ad6105921f4a22ae977d5e3d171ed1c46 775113941 base.scs.piece005 base.scs
+--- 3. whole files against the SHA-256 measured from the publisher's installer
+base_cfg.scs: 12016 bytes, sha256 ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23, the installer's
+core.scs: 12940 bytes, sha256 a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c, the installer's
+def.scs: 9248281 bytes, sha256 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d, the installer's
+effect.scs: 18448870 bytes, sha256 c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732, the installer's
+locale.scs: 31708085 bytes, sha256 255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225, the installer's
+base.scs: 6143823061 bytes, sha256 f0e0f89490acc6699500755875b38062c2d1da6c24faf600485142470810f774, the installer's
+--- 4. the release
+release made (its tag on the default branch; the tag only holds the files)
+uploaded base_cfg.scs (12016 bytes) in 1 s
+uploaded core.scs (12940 bytes) in 1 s
+uploaded def.scs (9248281 bytes) in 1 s
+uploaded effect.scs (18448870 bytes) in 2 s
+uploaded locale.scs (31708085 bytes) in 3 s
+uploaded base.scs.piece000 (1073741824 bytes) in 35 s
+uploaded base.scs.piece001 (1073741824 bytes) in 50 s
+uploaded base.scs.piece002 (1073741824 bytes) in 43 s
+uploaded base.scs.piece003 (1073741824 bytes) in 37 s
+uploaded base.scs.piece004 (1073741824 bytes) in 39 s
+uploaded base.scs.piece005 (775113941 bytes) in 28 s
+release page: https://github.com/Enzo-cyber2025/5/releases/tag/ets2-demo-data-1.40.4.8
+release id 453295082, draft false, prerelease true, files 11
+a piece asked for with no login (plain curl, no token): HTTP 206, 100 bytes of the 100 asked for
+--- 5. the app's own fetch and network code (fetch_files.c + http_jni.c: java.net through JNI) on this machine's Java, from the public links
+Java: openjdk version "25.0.5" 2026-10-20 LTS
+result 1; 11 pieces, 6203253253 bytes in all; on the device before 0, now 700110128; delivered by the source in this run 700110128 bytes; 25 s; complete: no
+java.net client: 6 connections, 0 failures
+result 1; 11 pieces, 6203253253 bytes in all; on the device before 700110128, now 2200622384; delivered by the source in this run 1500512256 bytes; 53 s; complete: no
+java.net client: 2 connections, 0 failures
+  on the disk now: base.scs.part: 2141192192 bytes
+  on the disk now: base.scs.state: 11 bytes
+  on the disk now: base_cfg.scs: 12016 bytes
+  on the disk now: core.scs: 12940 bytes
+  on the disk now: def.scs: 9248281 bytes
+  on the disk now: effect.scs: 18448870 bytes
+  on the disk now: locale.scs: 31708085 bytes
+result 0; 11 pieces, 6203253253 bytes in all; on the device before 2200622384, now 6203253253; delivered by the source in this run 4002630869 bytes; 124 s; complete: yes
+java.net client: 5 connections, 0 failures
+three runs: 202 s
+base_cfg.scs: 12016 bytes, byte for byte the file taken out of the package (cmp), sha256 ff025df14bf7c911742591023230ce4f548439c1b58cbdeffe8961f463ff0a23, the installer's
+core.scs: 12940 bytes, byte for byte the file taken out of the package (cmp), sha256 a24b7a1048364535992e1a6687379caeed976a0afc43f5ebdace004e9e38588c, the installer's
+def.scs: 9248281 bytes, byte for byte the file taken out of the package (cmp), sha256 15ad4f1b00ca5ecb260d05677e4391cbe5c0690d8d320961b4d63f85e219aa5d, the installer's
+effect.scs: 18448870 bytes, byte for byte the file taken out of the package (cmp), sha256 c8203bc87a93cb9d634c843e3b8465e0b564d07fb31a174f1d5c27b229a79732, the installer's
+locale.scs: 31708085 bytes, byte for byte the file taken out of the package (cmp), sha256 255917d3f697a23ce3c359b64bc08845ce53af564fe1083216a9aaf7e8c57225, the installer's
+base.scs: 6143823061 bytes, byte for byte the file taken out of the package (cmp), sha256 f0e0f89490acc6699500755875b38062c2d1da6c24faf600485142470810f774, the installer's
+left in the folder besides the six files: 
+RESULT data release: 11 pieces in the release; fetched back by the app's own code from the public links, stopped twice on the way: 6 of 6 files byte for byte the installer's
