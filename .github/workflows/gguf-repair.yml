@@ -48,15 +48,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Usar o Android SDK pré-instalado no runner
-        run: |
-          test -d "$ANDROID_HOME"
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          test -x "$SDKMANAGER"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          set +o pipefail
-          yes | "$SDKMANAGER" --licenses > /tmp/android-licenses.log
-          set -o pipefail
+      - uses: android-actions/setup-android@v3
       - name: NDK fixado para runtime C++ oficial e diagnósticos (llama/ggml preservados)
         run: |
           sdkmanager --install "ndk;28.2.13676358"
