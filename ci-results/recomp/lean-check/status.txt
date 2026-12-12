@@ -1,0 +1,48 @@
+ANDROID session second: 602 of 600; app running: yes; screenshots published: 5
+commands taken so far: 0
+stops of the game kept so far: 0
+install: RESULT install: Android accepted the package
+game data: no line about data inside the package in the log yet
+--- last input commands
+--- app (logcat)
+--------- beginning of main
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_PACKAGE /data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk, 70348321 bytes
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk
+RECOMP_NODATA
+RECOMP_PAD input devices: 1, controller attached: no
+--- OpenGL
+--- OpenGL ES of the device (when the app draws that way): 0 lines; the first ones
+--- Vulkan, as Mesa uses it
+--- OpenGL frames
+--- settings given to the app
+LIBGL_ALWAYS_SOFTWARE=1 MESA_DEBUG=1 RECOMP_VK_LOG=8 RECOMP_MIN_FPS=12 RECOMP_PAD_FILE=/data/local/tmp/ets2-pad.txt RECOMP_VKR_LATE=3 RECOMP_VKR_NO_BC=1 
+--- processor use per thread
+ 0.0 perfetto_hprof_
+ 0.0 dev.recomp.ets2
+ 0.0 binder:1928_3
+ 0.0 binder:1928_2
+ 0.0 binder:1928_1
+ 0.0 SurfaceSyncGrou
+ 0.0 Signal Catcher
+ 0.0 RenderThread
+ 0.0 ReferenceQueueD
+ 0.0 Jit thread pool
+ 0.0 InteractionJank
+--- where the time goes (the app's own measurements, last lines)
+--- the whole machine: processors 4, load 0.39 0.41 0.32; memory in MB: total 15941, used 1593, free 9869, file cache 4878, available 14348
+--- busiest processes of the Android system (processor use, name)
+ 0.0 zygote64
+ 0.0 webview_zygote
+ 0.0 top -b -n 1 -o %CPU,CMDLINE
+ 0.0 system_server
+ 0.0 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 0.0 media.metrics diametrics
+ 0.0 media.extractor aextractor
+--- the game's log, last lines
+cat: files/root/c/Users/player/Documents/Euro Truck Simulator 2/game.log.txt: No such file or directory
+--- runtime, last lines
+--- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+--- crashes reported by Android

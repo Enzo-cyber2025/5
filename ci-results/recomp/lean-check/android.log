@@ -1,0 +1,53 @@
+host: aarch64, 4 cores, 15 GiB
+package: 70348321 bytes
+game data: no folder is given to the device; only the package is installed
+free space on the runner: 107345M
+Android image redroid/redroid:14.0.0_64only-latest booted after 8 s
+android 14, abi arm64-v8a, display Physical size: 1280x720
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+vulkan driver on this Android: "driverName" : "SwiftShader driver" "deviceName" : "SwiftShader Device (LLVM 10.0.0)"
+game data folders on the device before the install: /data/local/tmp/ets2demo: ; /sdcard/ETS2Demo: 
+free space on the device: overlay         144G  41G  103G  29% /storage/emulated/0/Android/obb
+install: adb install -r of 70348321 bytes, exit 0 after 1 s
+install: Performing Streamed Install
+install: Success
+RESULT install: Android accepted the package
+installed package file: package:/data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk, 70348321 bytes
+  primaryCpuAbi=arm64-v8a
+  versionCode=1 minSdk=29 targetSdk=29
+  versionName=0.1
+  apkSigningVersion=1
+  requested permissions:
+  install permissions:
+free space on the device after the install: overlay         144G  41G  103G  29% /storage/emulated/0/Android/obb
+sha256 of the package as built:              fe120866b5ac4459e466d9c8944c18c3ecf6199a41f561db5043faf004b7229e
+sha256 of the file Android keeps installed:  fe120866b5ac4459e466d9c8944c18c3ecf6199a41f561db5043faf004b7229e (computed on the device in 0 s)
+RESULT installed file: byte for byte the package that was built (70348321 bytes)
+Starting: Intent { cmp=dev.recomp.ets2/android.app.NativeActivity }
+symbols for stop reports: 109761
+--- where the app found the game's data (45 s after the start)
+RECOMP_PACKAGE /data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk, 70348321 bytes
+RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk
+RECOMP_NODATA
+the app's files on the device (KiB really used): 4	files 
+C:\game as the game sees it: 
+live session: time is up
+--- end of the session: second 603, app running: yes
+--- game data: no line about data inside the package in the log
+--- files of the game opened inside the package: 0
+--- app (logcat)
+--------- beginning of main
+RECOMP_PAD input devices: 1, controller attached: no
+RECOMP_PACKAGE /data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk, 70348321 bytes
+RECOMP_HOST arm64, 26243648 bytes of the original image embedded as data, files in /data/user/0/dev.recomp.ets2/files and /storage/emulated/0/Android/data/dev.recomp.ets2/files
+RECOMP_WINDOW 1280x720 frame 1280x720
+RECOMP_EMBED 0 data files, 0 bytes, inside /data/app/~~y-ZxNWqtDoCStwg1IczIxQ==/dev.recomp.ets2-RCKIjq4rVhqarZwy4ifPKg==/base.apk
+RECOMP_NODATA
+RECOMP_PAD input devices: 1, controller attached: no
+--- Mesa, zink and Vulkan driver messages in Android's log (count, message)
+--- crashes reported by Android
+RESULT log destination: NOT VERIFIED; no nonempty log under /sdcard/Documents/ETS2/logs
+RESULT fetch on Android: 0 of 11 pieces and 0 of 6 files byte for byte the installer's
+what the app read on Android through the game's file layer, against the files of the installer (data-sha256.txt)
+RESULT read on Android: 0 of 0 files byte for byte the files of the installer

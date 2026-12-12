@@ -1,0 +1,29 @@
+the small package on Android: the game's data, fetched by the app itself (android/game/fetch_files.c, java.net through JNI)
+what the device had before: no game data folder; the package holds none (0 entries under assets/game)
+--- the app's own lines
+12-12 20:24:46.393 I/RECOMP  ( 1928): RECOMP_NODATA
+--- progress lines: 0; first, some, last
+--- times the app was started in this session: 1; times a fetch was started: 0
+--- the folder on the device (<the app's internal files>/data, read as the app's user)
+--- every piece, read on the device from the finished files (dd | sha256sum there), against the list
+  base_cfg.scs | 12016 bytes at byte 0 of base_cfg.scs | DIFFERENT: nothing could be read
+  core.scs | 12940 bytes at byte 0 of core.scs | DIFFERENT: nothing could be read
+  def.scs | 9248281 bytes at byte 0 of def.scs | DIFFERENT: nothing could be read
+  effect.scs | 18448870 bytes at byte 0 of effect.scs | DIFFERENT: nothing could be read
+  locale.scs | 31708085 bytes at byte 0 of locale.scs | DIFFERENT: nothing could be read
+  base.scs.piece000 | 1073741824 bytes at byte 0 of base.scs | DIFFERENT: nothing could be read
+  base.scs.piece001 | 1073741824 bytes at byte 1073741824 of base.scs | DIFFERENT: nothing could be read
+  base.scs.piece002 | 1073741824 bytes at byte 2147483648 of base.scs | DIFFERENT: nothing could be read
+  base.scs.piece003 | 1073741824 bytes at byte 3221225472 of base.scs | DIFFERENT: nothing could be read
+  base.scs.piece004 | 1073741824 bytes at byte 4294967296 of base.scs | DIFFERENT: nothing could be read
+  base.scs.piece005 | 775113941 bytes at byte 5368709120 of base.scs | DIFFERENT: nothing could be read
+--- whole files on the device against the SHA-256 measured from the publisher's installer (data-sha256.txt)
+  base.scs | DIFFERENT: on the device not readable, the installer's not known
+  base_cfg.scs | DIFFERENT: on the device not readable, the installer's not known
+  core.scs | DIFFERENT: on the device not readable, the installer's not known
+  def.scs | DIFFERENT: on the device not readable, the installer's not known
+  effect.scs | DIFFERENT: on the device not readable, the installer's not known
+  locale.scs | DIFFERENT: on the device not readable, the installer's not known
+left in the folder that is not a finished file: 
+space the app's files take on the device: 1 MiB
+RESULT fetch on Android: 0 of 11 pieces and 0 of 6 files byte for byte the installer's
