@@ -1,0 +1,200 @@
+name: One-time ETS2 demo APK audit
+
+on:
+  push:
+    branches:
+      - arena/51cc1547-5
+    paths:
+      - .github/workflows/ets2-apk-audit-once.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ets2-demo-apk-audit-once
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Retrieve the previously validated GoFile APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gofile-apk-intake
+          path: intake
+          run-id: 48901434760
+          github-token: ${{ github.token }}
+
+      - name: Set up Java for Android signature tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Install pinned Android build-tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager 'build-tools;35.0.0'
+
+      - name: Calculate identity, inspect manifest, and verify APK signature
+        shell: bash
+        env:
+          EXPECTED_SIZE: '6275782348'
+        run: |
+          set -euo pipefail
+          APK='intake/ets2-demo-full.apk'
+          test -f "$APK"
+          mkdir -p apk-audit
+          size=$(stat -c '%s' "$APK")
+          digest=$(sha256sum "$APK" | awk '{print $1}')
+          printf '%s\n' "$size" > apk-audit/apk-size-bytes.txt
+          printf '%s\n' "$digest" > apk-audit/apk-sha256.txt
+          echo "APK_SIZE=$size" >> "$GITHUB_ENV"
+          echo "APK_SHA256=$digest" >> "$GITHUB_ENV"
+
+          # Read ZIP structure and the binary manifest entry without unpacking assets.
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          apk = Path('intake/ets2-demo-full.apk')
+          report = {
+              'apk_path_in_intake': apk.name,
+              'apk_size_bytes': apk.stat().st_size,
+              'expected_size_bytes': int(os.environ['EXPECTED_SIZE']),
+              'size_matches_expected': apk.stat().st_size == int(os.environ['EXPECTED_SIZE']),
+              'apk_sha256': Path('apk-audit/apk-sha256.txt').read_text().strip(),
+          }
+          try:
+              with zipfile.ZipFile(apk) as archive:
+                  names = archive.namelist()
+                  report['zip_directory_readable'] = True
+                  report['zip_entry_count'] = len(names)
+                  report['android_manifest_present'] = 'AndroidManifest.xml' in names
+                  if report['android_manifest_present']:
+                      manifest = archive.read('AndroidManifest.xml')
+                      report['android_manifest_bytes'] = len(manifest)
+                      report['android_manifest_sha256'] = hashlib.sha256(manifest).hexdigest()
+          except Exception as exc:
+              report['zip_directory_readable'] = False
+              report['zip_error'] = type(exc).__name__
+          Path('apk-audit/identity-report.json').write_text(json.dumps(report, indent=2) + '\n')
+          PY
+
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$AAPT"
+          test -x "$APKSIGNER"
+
+          set +e
+          "$AAPT" dump badging "$APK" > apk-audit/aapt-badging.txt 2>&1
+          aapt_rc=$?
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > apk-audit/apksigner-verify.txt 2>&1
+          signer_rc=$?
+          set -e
+          echo "AAPT_EXIT=$aapt_rc" >> "$GITHUB_ENV"
+          echo "APKSIGNER_EXIT=$signer_rc" >> "$GITHUB_ENV"
+          export AAPT_EXIT="$aapt_rc" APKSIGNER_EXIT="$signer_rc"
+
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          report_path = Path('apk-audit/identity-report.json')
+          report = json.loads(report_path.read_text())
+          badging = Path('apk-audit/aapt-badging.txt').read_text(errors='replace')
+          signing = Path('apk-audit/apksigner-verify.txt').read_text(errors='replace')
+          report['aapt_exit_code'] = int(os.environ['AAPT_EXIT'])
+          report['apksigner_exit_code'] = int(os.environ['APKSIGNER_EXIT'])
+          package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']*)'", badging, re.M)
+          if package:
+              report.update(package_name=package.group(1), version_code=package.group(2), version_name=package.group(3))
+          min_sdk = re.search(r"^sdkVersion:'([^']+)'", badging, re.M)
+          target_sdk = re.search(r"^targetSdkVersion:'([^']+)'", badging, re.M)
+          app_label = re.search(r"^application-label:'(.*)'", badging, re.M)
+          native = re.search(r"^native-code:(.*)$", badging, re.M)
+          if min_sdk: report['min_sdk'] = min_sdk.group(1)
+          if target_sdk: report['target_sdk'] = target_sdk.group(1)
+          if app_label: report['application_label'] = app_label.group(1)
+          if native: report['native_code'] = native.group(1).strip()
+          report['signature_verifies'] = report['apksigner_exit_code'] == 0 and bool(re.search(r'^Verifies$', signing, re.M))
+          report['signature_schemes'] = {}
+          for name, pattern in {
+              'v1': r'Verified using v1 scheme .*?: (true|false)',
+              'v2': r'Verified using v2 scheme .*?: (true|false)',
+              'v3': r'Verified using v3 scheme .*?: (true|false)',
+              'v3_1': r'Verified using v3\.1 scheme .*?: (true|false)',
+              'v4': r'Verified using v4 scheme .*?: (true|false)',
+          }.items():
+              match = re.search(pattern, signing, re.I)
+              if match: report['signature_schemes'][name] = match.group(1).lower() == 'true'
+          report['signer_sha256'] = [x.replace(':', '').lower() for x in re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F:]+)', signing)]
+          report['signer_count'] = int(re.search(r'Number of signers: (\d+)', signing).group(1)) if re.search(r'Number of signers: (\d+)', signing) else None
+          report['aapt_identity_lines'] = [line for line in badging.splitlines() if line.startswith(('package:', 'sdkVersion:', 'targetSdkVersion:', 'application-label:', 'native-code:'))]
+          report['apksigner_summary'] = [line.strip() for line in signing.splitlines() if line.strip() == 'Verifies' or 'Verified using v' in line or 'Number of signers' in line or 'certificate SHA-256 digest:' in line]
+          report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+
+          summary = [
+              '# ETS2 demo APK identity audit', '',
+              f"- Size: {report['apk_size_bytes']} bytes (expected {report['expected_size_bytes']}; match: {report['size_matches_expected']})",
+              f"- SHA-256: `{report['apk_sha256']}`",
+              f"- ZIP directory readable: {report.get('zip_directory_readable')}; AndroidManifest present: {report.get('android_manifest_present')}",
+              f"- Package/version: `{report.get('package_name', 'NOT PARSED')}` / `{report.get('version_name', 'NOT PARSED')}` (code `{report.get('version_code', 'NOT PARSED')}`)",
+              f"- SDK: min `{report.get('min_sdk', 'NOT PARSED')}`, target `{report.get('target_sdk', 'NOT PARSED')}`",
+              f"- ABIs: `{report.get('native_code', 'not declared by aapt')}`",
+              f"- `apksigner verify`: {'PASS' if report['signature_verifies'] else 'FAIL'} (exit {report['apksigner_exit_code']})",
+              f"- Signer SHA-256: `{', '.join(report['signer_sha256']) or 'none parsed'}`",
+              f"- Signature schemes: `{json.dumps(report['signature_schemes'], sort_keys=True)}`",
+              '', 'Read-only identity/signature inspection only; no app execution or source correction was performed.'
+          ]
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('\n'.join(summary) + '\n')
+
+          def notice(title, text):
+              text = str(text).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title={title}::{text}')
+          notice('ETS2 APK hash', f"bytes={report['apk_size_bytes']} sha256={report['apk_sha256']}")
+          notice('ETS2 APK package', f"package={report.get('package_name')} version={report.get('version_name')} code={report.get('version_code')} minSdk={report.get('min_sdk')} targetSdk={report.get('target_sdk')} abis={report.get('native_code')}")
+          notice('ETS2 APK signature', f"verifies={report['signature_verifies']} signers={','.join(report['signer_sha256'])} schemes={json.dumps(report['signature_schemes'], sort_keys=True)}")
+          PY
+
+      - name: Upload only the compact audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ets2-demo-apk-audit-report
+          path: apk-audit/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Enforce identity and signature checks
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path('apk-audit/identity-report.json')
+          if not path.is_file():
+              print('No identity report was produced.')
+              sys.exit(1)
+          report = json.loads(path.read_text())
+          passed = all((
+              report.get('size_matches_expected') is True,
+              report.get('zip_directory_readable') is True,
+              report.get('android_manifest_present') is True,
+              report.get('aapt_exit_code') == 0,
+              report.get('package_name'),
+              report.get('signature_verifies') is True,
+          ))
+          print('APK identity/signature audit PASS' if passed else 'APK identity/signature audit FAIL; see uploaded report.')
+          sys.exit(0 if passed else 1)
+          PY
