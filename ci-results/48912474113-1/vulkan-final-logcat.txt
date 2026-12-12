@@ -1,0 +1,1353 @@
+--------- beginning of main
+12-12 01:27:43.969  3953  3953 I om.ggufchat.app: Using CollectorTypeCMC GC.
+12-12 01:27:43.970  3953  3953 W om.ggufchat.app: Unexpected CPU variant for x86: x86_64.
+12-12 01:27:43.970  3953  3953 W om.ggufchat.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-12 01:27:43.984  3953  3953 E om.ggufchat.app: Not starting debugger since process cannot load the jdwp agent.
+12-12 01:27:43.987  3953  3953 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-12 01:27:44.117  3953  3953 D CompatChangeReporter: Compat change id reported: 242716250; UID 10209; state: ENABLED
+12-12 01:27:44.128  3953  3953 D nativeloader: Configuring clns-7 for other apk /data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/lib/x86_64:/data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.ggufchat.app
+12-12 01:27:44.137  3953  3953 V GraphicsEnvironment: Currently set values for:
+12-12 01:27:44.138  3953  3953 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-12 01:27:44.138  3953  3953 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-12 01:27:44.138  3953  3953 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-12 01:27:44.138  3953  3953 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-12 01:27:44.221  3953  3953 W HWUI    : Unknown dataspace 0
+12-12 01:27:44.283  3953  3966 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-12 01:27:44.283  3953  3966 I EGL_emulation: Opening libGLESv2_emulation.so
+12-12 01:27:44.302  3953  3966 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-12 01:27:44.305  3953  3966 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-12 01:27:44.373  3953  3966 I Gralloc4: mapper 4.x is not supported
+12-12 01:27:45.866  3953  3966 D EGL_emulation: app_time_stats: avg=456.29ms min=31.68ms max=1202.21ms count=3
+12-12 01:27:49.340  3953  3953 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-12 01:27:49.348  3953  4094 I GGUFNativeStderr: Emulator-only GGML_VK_VISIBLE_DEVICES=0; software Vulkan is not hardware acceleration
+12-12 01:27:49.349  3953  4094 E platform: Failed to open rendernode: No such file or directory
+12-12 01:27:49.367  3953  4094 D vulkan  : searching for layers in '/data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/lib/x86_64'
+12-12 01:27:49.368  3953  4094 D vulkan  : searching for layers in '/data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/base.apk!/lib/x86_64'
+12-12 01:27:49.368  3953  4094 I GGUFNativeStderr: Vulkan loader API 1.3.0; bundled ggml Vulkan requires >= 1.2
+12-12 01:27:49.368  3953  4094 D nativeloader: Load /data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/lib/x86_64/libggufdiagnostics.so using ns clns-7 from class loader (caller=/data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/base.apk): ok
+12-12 01:27:49.368  3953  4094 D nativeloader: Load /data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/lib/x86_64/libaijni.so using ns clns-7 from class loader (caller=/data/app/~~r75tohbaMg5ZiHWhxRU09A==/com.ggufchat.app-uoO6oQApPK2cESx5YsQzGA==/base.apk): ok
+12-12 01:27:49.369  3953  4094 I GGUFChatNative: libunwind.so preloaded (global)
+12-12 01:27:49.408  3953  3953 D AutofillManager: notifyViewReadyInner:1073741824
+12-12 01:27:49.609  3953  4095 I GGUFNativeStderr: ggml_vulkan: Found 1 Vulkan devices:
+12-12 01:27:49.619  3953  4095 I GGUFNativeStderr: ggml_vulkan: 0 = llvmpipe (LLVM 21.1.8, 256 bits) (llvmpipe) | uma: 0 | fp16: 0 | bf16: 0 | fp4: 0 | warp size: 8 | shared memory: 32768 | int dot: 0 | matrix cores: none
+12-12 01:27:49.619  3953  4095 I GGUFNativeStderr: ggml_vulkan: Warning: Device type is CPU. This is probably not the device you want.
+12-12 01:27:49.622  3953  4094 I GGUFChatNative: registered backend Vulkan from libggml-vulkan.so
+12-12 01:27:49.626  3953  4094 I GGUFChatNative: registered CPU backend (best score 1)
+12-12 01:27:49.620  3953  3953 W model-preload: type=1400 audit(0.0:41): avc:  denied  { read } for  name="/" dev="dm-5" ino=2 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=0 app=com.ggufchat.app
+12-12 01:27:49.649  3953  4094 I GGUFChatNative: engine loaded: libllama.so (Vulkan-ready)
+12-12 01:27:49.632  3953  3953 W model-preload: type=1400 audit(0.0:42): avc:  denied  { read } for  name="/" dev="dm-5" ino=2 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=0 app=com.ggufchat.app
+12-12 01:27:49.632  3953  3953 W model-preload: type=1400 audit(0.0:43): avc:  denied  { read } for  name="/" dev="dm-5" ino=2 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=0 app=com.ggufchat.app
+12-12 01:27:49.632  3953  3953 W model-preload: type=1400 audit(0.0:44): avc:  denied  { read } for  name="/" dev="dm-5" ino=2 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=0 app=com.ggufchat.app
+12-12 01:27:49.632  3953  3953 W model-preload: type=1400 audit(0.0:45): avc:  denied  { read } for  name="/" dev="dm-5" ino=2 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=0 app=com.ggufchat.app
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: loaded meta data with 37 key-value pairs and 272 tensors from /data/user/0/com.ggufchat.app/files/models/smollm2.gguf (version GGUF V3 (latest))
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   0:                       general.architecture str              = llama
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   1:                               general.type str              = model
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   2:                               general.name str              = Smollm2 135M 8k Lc100K Mix1 Ep2
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   3:                       general.organization str              = HuggingFaceTB
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   4:                           general.finetune str              = 8k-lc100k-mix1-ep2
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   5:                           general.basename str              = smollm2
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   6:                         general.size_label str              = 135M
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   7:                            general.license str              = apache-2.0
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   8:                          general.languages arr[str,1]       = ["en"]
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv   9:                          llama.block_count u32              = 30
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  10:                       llama.context_length u32              = 8192
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  11:                     llama.embedding_length u32              = 576
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  12:                  llama.feed_forward_length u32              = 1536
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  13:                 llama.attention.head_count u32              = 9
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  14:              llama.attention.head_count_kv u32              = 3
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  15:                       llama.rope.freq_base f32              = 100000.000000
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  16:     llama.attention.layer_norm_rms_epsilon f32              = 0.000010
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  17:                          general.file_type u32              = 15
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  18:                           llama.vocab_size u32              = 49152
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  19:                 llama.rope.dimension_count u32              = 64
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  20:            tokenizer.ggml.add_space_prefix bool             = false
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  21:               tokenizer.ggml.add_bos_token bool             = false
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  22:                       tokenizer.ggml.model str              = gpt2
+12-12 01:27:49.849  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  23:                         tokenizer.ggml.pre str              = smollm
+12-12 01:27:49.632  3953  3953 W model-preload: type=1400 audit(0.0:46): avc:  denied  { read } for  name="/" dev="dm-5" ino=2 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=0 app=com.ggufchat.app
+12-12 01:27:49.924  3953  3953 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-12 01:27:49.982  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  24:                      tokenizer.ggml.tokens arr[str,49152]   = ["<|endoftext|>", "<|im_start|>", "<|...
+12-12 01:27:49.982  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  25:                  tokenizer.ggml.token_type arr[i32,49152]   = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, ...
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  26:                      tokenizer.ggml.merges arr[str,48900]   = ["Ġ t", "Ġ a", "i n", "h e", "Ġ Ġ...
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  27:                tokenizer.ggml.bos_token_id u32              = 1
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  28:                tokenizer.ggml.eos_token_id u32              = 2
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  29:            tokenizer.ggml.unknown_token_id u32              = 0
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  30:            tokenizer.ggml.padding_token_id u32              = 2
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  31:                    tokenizer.chat_template str              = {% for message in messages %}{% if lo...
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  32:               general.quantization_version u32              = 2
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  33:                      quantize.imatrix.file str              = /models_out/SmolLM2-135M-Instruct-GGU...
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  34:                   quantize.imatrix.dataset str              = /training_dir/calibration_datav3.txt
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  35:             quantize.imatrix.entries_count i32              = 210
+12-12 01:27:50.046  3953  4095 I GGUFNativeStderr: llama_model_loader: - kv  36:              quantize.imatrix.chunks_count i32              = 141
+12-12 01:27:50.047  3953  4095 I GGUFNativeStderr: llama_model_loader: - type  f32:   61 tensors
+12-12 01:27:50.047  3953  4095 I GGUFNativeStderr: llama_model_loader: - type q5_0:  166 tensors
+12-12 01:27:50.047  3953  4095 I GGUFNativeStderr: llama_model_loader: - type q8_0:   15 tensors
+12-12 01:27:50.048  3953  4095 I GGUFNativeStderr: llama_model_loader: - type q4_K:   16 tensors
+12-12 01:27:50.048  3953  4095 I GGUFNativeStderr: llama_model_loader: - type q6_K:   14 tensors
+12-12 01:27:50.048  3953  4095 I GGUFNativeStderr: print_info: file format = GGUF V3 (latest)
+12-12 01:27:50.048  3953  4095 I GGUFNativeStderr: print_info: file type   = Q4_K - Medium
+12-12 01:27:50.048  3953  4095 I GGUFNativeStderr: print_info: file size   = 98.87 MiB (6.17 BPW) 
+12-12 01:27:50.048  3953  4095 I GGUFNativeStderr: llama_prepare_model_devices: using device Vulkan0 (llvmpipe (LLVM 21.1.8, 256 bits)) (unknown id) - 15983 MiB free
+12-12 01:27:50.129  3953  4095 I GGUFNativeStderr: init_tokenizer: initializing tokenizer for type 2
+12-12 01:27:50.136  3953  4095 I GGUFNativeStderr: load: 0 unused tokens
+12-12 01:27:50.138  3953  4095 I GGUFNativeStderr: load: control token:     15 '<jupyter_script>' is not marked as EOG
+12-12 01:27:50.139  3953  4095 I GGUFNativeStderr: load: control token:      7 '<gh_stars>' is not marked as EOG
+12-12 01:27:50.139  3953  4095 I GGUFNativeStderr: load: control token:      5 '<file_sep>' is not marked as EOG
+12-12 01:27:50.141  3953  4095 I GGUFNativeStderr: load: control token:     12 '<jupyter_text>' is not marked as EOG
+12-12 01:27:50.141  3953  4095 I GGUFNativeStderr: load: control token:     10 '<issue_closed>' is not marked as EOG
+12-12 01:27:50.141  3953  4095 I GGUFNativeStderr: load: control token:     11 '<jupyter_start>' is not marked as EOG
+12-12 01:27:50.141  3953  4095 I GGUFNativeStderr: load: control token:      1 '<|im_start|>' is not marked as EOG
+12-12 01:27:50.141  3953  4095 I GGUFNativeStderr: load: control token:      9 '<issue_comment>' is not marked as EOG
+12-12 01:27:50.142  3953  4095 I GGUFNativeStderr: load: control token:      8 '<issue_start>' is not marked as EOG
+12-12 01:27:50.150  3953  4095 I GGUFNativeStderr: load: control token:     13 '<jupyter_code>' is not marked as EOG
+12-12 01:27:50.151  3953  4095 I GGUFNativeStderr: load: control token:      3 '<repo_name>' is not marked as EOG
+12-12 01:27:50.153  3953  4095 I GGUFNativeStderr: load: control token:      6 '<filename>' is not marked as EOG
+12-12 01:27:50.153  3953  4095 I GGUFNativeStderr: load: control token:     14 '<jupyter_output>' is not marked as EOG
+12-12 01:27:50.153  3953  4095 I GGUFNativeStderr: load: control token:     16 '<empty_output>' is not marked as EOG
+12-12 01:27:50.170  3953  4095 I GGUFNativeStderr: load: printing all EOG tokens:
+12-12 01:27:50.170  3953  4095 I GGUFNativeStderr: load:   - 0 ('<|endoftext|>')
+12-12 01:27:50.171  3953  4095 I GGUFNativeStderr: load:   - 2 ('<|im_end|>')
+12-12 01:27:50.171  3953  4095 I GGUFNativeStderr: load:   - 4 ('<reponame>')
+12-12 01:27:50.171  3953  4095 I GGUFNativeStderr: load: special tokens cache size = 17
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: load: token to piece cache size = 0.3170 MB
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: arch                  = llama
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: vocab_only            = 0
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: no_alloc              = 0
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_ctx_train           = 8192
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_embd_inp            = 576
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_embd                = 576
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_embd_out            = 576
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_layer               = 30
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_layer_all           = 30
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_head                = 9
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_head_kv             = 3
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_rot                 = 64
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_swa                 = 0
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: is_swa_any            = 0
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_embd_head_k         = 64
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_embd_head_v         = 64
+12-12 01:27:50.206  3953  4095 I GGUFNativeStderr: print_info: n_gqa                 = 3
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_embd_k_gqa          = 192
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_embd_v_gqa          = 192
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_norm_eps            = 0.0e+00
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_norm_rms_eps        = 1.0e-05
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_clamp_kqv           = 0.0e+00
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_max_alibi_bias      = 0.0e+00
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_logit_scale         = 0.0e+00
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_attn_scale          = 0.0e+00
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: f_attn_value_scale    = 0.0000
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_ff                  = 1536
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_expert              = 0
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_expert_used         = 0
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_expert_groups       = 0
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_group_used          = 0
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: causal attn           = 1
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: pooling type          = -1
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: rope type             = 0
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: rope scaling          = linear
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: freq_base_train       = 100000.0
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: freq_scale_train      = 1
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_ctx_orig_yarn       = 8192
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: rope_yarn_log_mul     = 0.0000
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: rope_finetuned        = unknown
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: model type            = 256M
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: model params          = 134.52 M
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: general.name          = Smollm2 135M 8k Lc100K Mix1 Ep2
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: vocab type            = BPE
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_vocab               = 49152
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: n_merges              = 48900
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: BOS token             = 1 '<|im_start|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: EOS token             = 2 '<|im_end|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: EOT token             = 2 '<|im_end|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: UNK token             = 0 '<|endoftext|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: PAD token             = 2 '<|im_end|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: LF token              = 198 'Ċ'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: FIM REP token         = 4 '<reponame>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: EOG token             = 0 '<|endoftext|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: EOG token             = 2 '<|im_end|>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: EOG token             = 4 '<reponame>'
+12-12 01:27:50.207  3953  4095 I GGUFNativeStderr: print_info: max token length      = 162
+12-12 01:27:50.208  3953  4095 I GGUFNativeStderr: load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+12-12 01:27:50.232  3953  4094 I GGUFVulkanCompat: Core 1.1 16-bit storage verified; omitted unadvertised KHR alias; vkCreateDevice=0
+12-12 01:27:50.264  3953  4095 I GGUFNativeStderr: load_tensors: layer   0 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   1 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   2 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   3 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   4 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   5 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   6 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   7 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   8 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer   9 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  10 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  11 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  12 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  13 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  14 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  15 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  16 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  17 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  18 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  19 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  20 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  21 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.265  3953  4095 I GGUFNativeStderr: load_tensors: layer  22 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  23 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  24 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  25 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  26 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  27 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  28 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  29 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: load_tensors: layer  30 assigned to device Vulkan0, is_swa = 0
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor token_embd.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor output_norm.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor output.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor token_embd.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_norm.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_qkv.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_q.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_k.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_v.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_q.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_k.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_v.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_output.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_output.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_norm.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_gate.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_down.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_up.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_gate.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_down.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_up.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_norm.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_qkv.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_q.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_k.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_v.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_q.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_k.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_v.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_output.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_output.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_norm.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_gate.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_down.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_up.weight
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_gate.bias
+12-12 01:27:50.266  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_down.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_up.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_norm.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_qkv.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_q.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_k.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_v.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_q.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_k.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_v.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_output.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_output.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_norm.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_gate.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_down.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_up.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_gate.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_down.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_up.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_norm.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_qkv.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_q.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_k.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_v.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_q.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_k.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_v.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_output.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_output.bias
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_norm.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.267  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_gate.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_down.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_up.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_gate.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_down.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_up.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_norm.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_qkv.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_q.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_k.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_v.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_q.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_k.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_v.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_output.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_output.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_norm.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_gate.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_down.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_up.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_gate.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_down.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_up.bias
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_norm.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_qkv.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_q.weight
+12-12 01:27:50.268  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_gate.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_down.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_up.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_gate.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_down.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_up.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_qkv.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_q.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_gate.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_down.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_up.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_gate.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_down.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_up.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_qkv.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_q.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_gate.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_down.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_up.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_gate.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_down.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_up.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_qkv.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_q.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_gate.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_down.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_up.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_gate.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_down.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_up.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_qkv.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_q.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_gate.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_down.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_up.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_gate.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_down.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_up.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_qkv.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_q.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_gate.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_down.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_up.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_gate.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_down.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_up.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_qkv.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_q.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_k.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_v.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_q.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_k.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_v.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_output.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_output.bias
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_norm.weight
+12-12 01:27:50.272  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_gate.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_down.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_up.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_qkv.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_q.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_k.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_v.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_q.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_k.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_v.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_output.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_output.bias
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_norm.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_gate.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_down.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_up.weight
+12-12 01:27:50.273  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_gate.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_down.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_up.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_qkv.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_q.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_k.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_v.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_q.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_k.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_v.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_output.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_output.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_gate.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_down.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_up.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_gate.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_down.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_up.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_qkv.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_q.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_k.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_v.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_q.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_k.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_v.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_output.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_output.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_gate.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_down.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_up.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_gate.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_down.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_up.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_qkv.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_q.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_k.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_v.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_q.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_k.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_v.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_output.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_output.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_gate.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_down.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_up.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_gate.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_down.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_up.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_norm.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_qkv.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_q.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_k.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_v.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_q.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_k.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_v.bias
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_output.weight
+12-12 01:27:50.274  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_output.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_gate.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_down.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_up.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_gate.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_down.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_up.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_qkv.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_q.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_k.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_v.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_q.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_k.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_v.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_output.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_output.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_gate.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_down.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_up.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_gate.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_down.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_up.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_qkv.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_q.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_k.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_v.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_q.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_k.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_v.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_output.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_output.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_gate.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_down.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_up.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_gate.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_down.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_up.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_qkv.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_q.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_k.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_v.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_q.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_k.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_v.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_output.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_output.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_norm.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor rope_freqs.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_gate.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_down.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_up.weight
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_gate.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_down.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_up.bias
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_q.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_k.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_v.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_output.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_gate.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_down.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_up.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_q.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_k.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_v.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.attn_output.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_gate.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_down.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.0.ffn_up.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_q.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_k.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_v.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_output.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_gate.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_down.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_up.scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_q.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_k.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_v.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.attn_output.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_gate.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_down.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.1.ffn_up.input_scale
+12-12 01:27:50.275  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.2.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.3.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.4.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.5.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.6.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.7.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_k.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_v.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_output.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_gate.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_down.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_up.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_q.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_k.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_v.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.attn_output.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_gate.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_down.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.8.ffn_up.input_scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_q.scale
+12-12 01:27:50.276  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_k.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_v.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_output.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_gate.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_down.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_up.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_q.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_k.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_v.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.attn_output.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_gate.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_down.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.9.ffn_up.input_scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_q.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_k.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_v.scale
+12-12 01:27:50.277  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_output.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_gate.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_down.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_up.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_q.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_k.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_v.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.attn_output.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_gate.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_down.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.10.ffn_up.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_q.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_k.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_v.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_output.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_gate.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_down.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_up.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_q.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_k.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_v.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.attn_output.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_gate.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_down.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.11.ffn_up.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_q.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_k.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_v.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_output.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_gate.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_down.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_up.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_q.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_k.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_v.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.attn_output.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_gate.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_down.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.12.ffn_up.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_q.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_k.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_v.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_output.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_gate.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_down.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_up.scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_q.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_k.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_v.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.attn_output.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_gate.input_scale
+12-12 01:27:50.278  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_down.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.13.ffn_up.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_q.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_k.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_v.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_output.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_gate.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_down.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_up.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_q.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_k.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_v.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.attn_output.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_gate.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_down.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.14.ffn_up.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_q.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_k.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_v.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_output.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_gate.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_down.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_up.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_q.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_k.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_v.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.attn_output.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_gate.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_down.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.15.ffn_up.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_q.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_k.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_v.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_output.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_gate.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_down.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_up.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_q.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_k.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_v.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.attn_output.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_gate.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_down.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.16.ffn_up.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_q.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_k.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_v.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_output.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_gate.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_down.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_up.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_q.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_k.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_v.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.attn_output.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_gate.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_down.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.17.ffn_up.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_q.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_k.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_v.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_output.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_gate.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_down.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_up.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_q.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_k.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_v.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.attn_output.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_gate.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_down.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.18.ffn_up.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_q.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_k.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_v.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_output.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_gate.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_down.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_up.scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_q.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_k.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_v.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.attn_output.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_gate.input_scale
+12-12 01:27:50.279  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_down.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.19.ffn_up.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_q.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_k.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_v.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_output.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_gate.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_down.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_up.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_q.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_k.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_v.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.attn_output.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_gate.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_down.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.20.ffn_up.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_q.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_k.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_v.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_output.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_gate.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_down.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_up.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_q.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_k.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_v.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.attn_output.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_gate.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_down.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.21.ffn_up.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_q.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_k.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_v.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_output.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_gate.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_down.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_up.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_q.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_k.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_v.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.attn_output.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_gate.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_down.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.22.ffn_up.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_q.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_k.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_v.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_output.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_gate.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_down.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_up.scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_q.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_k.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_v.input_scale
+12-12 01:27:50.280  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.23.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_q.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_k.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_v.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_output.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_gate.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_down.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_up.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_q.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_k.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_v.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.24.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_q.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_k.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_v.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_output.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_gate.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_down.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_up.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_q.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_k.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_v.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.25.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_q.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_k.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_v.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_output.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_gate.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_down.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_up.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_q.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_k.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_v.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.26.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_q.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_k.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_v.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_output.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_gate.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_down.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_up.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_q.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_k.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_v.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.27.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_q.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_k.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_v.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_output.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_gate.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_down.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_up.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_q.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_k.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_v.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.28.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_q.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_k.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_v.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_output.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_gate.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_down.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_up.scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_q.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_k.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_v.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.attn_output.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_gate.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_down.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: create_tensor: loading tensor blk.29.ffn_up.input_scale
+12-12 01:27:50.281  3953  4095 I GGUFNativeStderr: done_getting_tensors: tensor 'token_embd.weight' (q8_0) (and 0 others) cannot be used with preferred buffer type Vulkan_Host, using CPU instead
+12-12 01:27:50.438  3953  4094 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:27:50.438  3953  4094 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:27:50.442  3953  4095 I GGUFNativeStderr: load_tensors: offloading output layer to GPU
+12-12 01:27:50.442  3953  4095 I GGUFNativeStderr: load_tensors: offloading 29 repeating layers to GPU
+12-12 01:27:50.442  3953  4095 I GGUFNativeStderr: load_tensors: offloaded 31/31 layers to GPU
+12-12 01:27:50.442  3953  4095 I GGUFNativeStderr: load_tensors:   CPU_Mapped model buffer size =    28.69 MiB
+12-12 01:27:50.442  3953  4095 I GGUFNativeStderr: load_tensors:      Vulkan0 model buffer size =    98.87 MiB
+12-12 01:27:50.618  3953  3966 D EGL_emulation: app_time_stats: avg=115.66ms min=24.77ms max=200.12ms count=10
+12-12 01:27:51.394  3953  4095 I GGUFNativeStderr: ..........................................................
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: constructing llama_context
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_seq_max             = 1
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_ctx                 = 1024
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_ctx_seq             = 1024
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_batch               = 512
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_ubatch              = 512
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: causal_attn           = 1
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: flash_attn            = auto
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: kv_unified            = false
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: freq_base             = 100000.0
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: freq_scale            = 1
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_rs_seq              = 0
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_outputs_max         = 512
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_outputs_max_per_seq = 1
+12-12 01:27:51.395  3953  4095 I GGUFNativeStderr: llama_context: n_ctx_seq (1024) < n_ctx_train (8192) -- the full capacity of the model will not be utilized
+12-12 01:27:51.397  3953  4094 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:27:51.397  3953  4094 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:27:51.397  3953  4095 I GGUFNativeStderr: set_abort_callback: call
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_context: Vulkan_Host  output buffer size =     0.19 MiB
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   0: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   1: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   2: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   3: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   4: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   5: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   6: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   7: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   8: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer   9: dev = Vulkan0
+12-12 01:27:51.399  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  10: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  11: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  12: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  13: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  14: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  15: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  16: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  17: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  18: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  19: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  20: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  21: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  22: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  23: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  24: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  25: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  26: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  27: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  28: dev = Vulkan0
+12-12 01:27:51.400  3953  4095 I GGUFNativeStderr: llama_kv_cache: layer  29: dev = Vulkan0
+12-12 01:27:51.400  3953  4094 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:27:51.400  3953  4094 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:27:51.401  3953  4095 I GGUFNativeStderr: llama_kv_cache:    Vulkan0 KV buffer size =    22.50 MiB
+12-12 01:27:51.429  3953  4095 I GGUFNativeStderr: llama_kv_cache: size =   22.50 MiB (  1024 cells,  30 layers,  1/1 seqs), K (f16):   11.25 MiB, V (f16):   11.25 MiB
+12-12 01:27:51.429  3953  4095 I GGUFNativeStderr: llama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 64
+12-12 01:27:51.429  3953  4095 I GGUFNativeStderr: llama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 64
+12-12 01:27:51.430  3953  4095 I GGUFNativeStderr: llama_context: enumerating backends
+12-12 01:27:51.430  3953  4095 I GGUFNativeStderr: llama_context: backend_ptrs.size() = 2
+12-12 01:27:51.430  3953  4095 I GGUFNativeStderr: sched_reserve: reserving ...
+12-12 01:27:51.430  3953  4095 I GGUFNativeStderr: sched_reserve: max_nodes = 2184
+12-12 01:27:51.431  3953  4095 I GGUFNativeStderr: sched_reserve: reserving full memory module
+12-12 01:27:51.431  3953  4095 I GGUFNativeStderr: sched_reserve: worst-case: n_tokens = 512, n_seqs = 1, n_outputs = 1
+12-12 01:27:51.431  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+12-12 01:27:51.437  3953  4095 I GGUFNativeStderr: resolve_fused_ops: Flash Attention enabled
+12-12 01:27:51.437  3953  4095 I GGUFNativeStderr: resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+12-12 01:27:51.437  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+12-12 01:27:51.458  3953  4095 I GGUFNativeStderr: resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+12-12 01:27:51.458  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+12-12 01:27:51.469  3953  4095 I GGUFNativeStderr: resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+12-12 01:27:51.471  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+12-12 01:27:51.471  3953  4095 I GGUFNativeStderr: resolve_fused_ops: fused DeepSeek V4 HC post enabled
+12-12 01:27:51.471  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =  512, n_seqs =  1, n_outputs =  512
+12-12 01:27:51.476  3953  4094 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:27:51.476  3953  4094 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:27:51.481  3953  4094 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:27:51.481  3953  4094 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:27:51.484  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+12-12 01:27:51.488  3953  4095 I GGUFNativeStderr: graph_reserve: reserving a graph for ubatch with n_tokens =  512, n_seqs =  1, n_outputs =  512
+12-12 01:27:51.491  3953  4095 I GGUFNativeStderr: sched_reserve:    Vulkan0 compute buffer size =   101.51 MiB
+12-12 01:27:51.491  3953  4095 I GGUFNativeStderr: sched_reserve: Vulkan_Host compute buffer size =     3.26 MiB
+12-12 01:27:51.491  3953  4095 I GGUFNativeStderr: sched_reserve: graph nodes  = 936
+12-12 01:27:51.491  3953  4095 I GGUFNativeStderr: sched_reserve: graph splits = 2
+12-12 01:27:51.491  3953  4095 I GGUFNativeStderr: sched_reserve: reserve took 61.16 ms, sched copies = 1
+12-12 01:27:51.491  3953  4094 I GGUFChatNative: model loaded: n_ctx=1024 n_params=134515008 gpu_offload=1
+12-12 01:27:56.340  3953  3953 I ImeTracker: com.ggufchat.app:e2c91273: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser true
+12-12 01:27:56.340  3953  3953 D InputMethodManager: showSoftInput() view=android.widget.EditText{de6cb90 VFED..CL. .F.P..ID 0,2-528,69 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-12 01:27:56.350  3953  3953 I AssistStructure: Flattened final assist data: 1920 bytes, containing 1 windows, 15 views
+12-12 01:27:56.354  3953  3966 D EGL_emulation: app_time_stats: avg=309.88ms min=7.59ms max=4838.68ms count=18
+12-12 01:27:57.524  3953  3966 D EGL_emulation: app_time_stats: avg=292.48ms min=53.75ms max=496.04ms count=4
+12-12 01:27:57.760  3953  3953 D InsetsController: show(ime(), fromIme=true)
+12-12 01:27:57.801  3953  4299 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.ggufchat.app
+12-12 01:27:57.833  3953  3953 I ImeTracker: com.google.android.inputmethod.latin:dcd445b: onShown
+12-12 01:27:58.578  3953  3966 D EGL_emulation: app_time_stats: avg=75.22ms min=11.83ms max=275.59ms count=13
+12-12 01:27:59.580  3953  3966 D EGL_emulation: app_time_stats: avg=49.30ms min=11.07ms max=96.90ms count=19
+12-12 01:28:00.756  3953  3966 D EGL_emulation: app_time_stats: avg=231.00ms min=19.19ms max=512.32ms count=5
+12-12 01:28:01.757  3953  3966 D EGL_emulation: app_time_stats: avg=500.02ms min=496.58ms max=503.45ms count=2
+12-12 01:28:02.779  3953  3966 D EGL_emulation: app_time_stats: avg=511.04ms min=496.77ms max=525.31ms count=2
+12-12 01:28:02.881  3953  3953 I ImeTracker: com.ggufchat.app:a6588ab9: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-12 01:28:03.119  3953  3953 D InsetsController: hide(ime(), fromIme=true)
+12-12 01:28:03.289  3953  3953 I ImeTracker: com.ggufchat.app:f33fd87f: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-12 01:28:03.290  3953  3953 I ImeTracker: com.ggufchat.app:a6588ab9: onHidden
+12-12 01:28:03.378  3953  3953 W FrameTracker: Missed App frame:JANK_APP_DEADLINE_MISSED, 6209, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@com.ggufchat.app>
+12-12 01:28:03.532  3953  4391 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:28:03.532  3953  4391 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:28:03.787  3953  3966 D EGL_emulation: app_time_stats: avg=69.87ms min=16.34ms max=325.38ms count=13
+12-12 01:28:04.960  3953  3966 D EGL_emulation: app_time_stats: avg=140.25ms min=15.77ms max=511.12ms count=8
+12-12 01:28:05.961  3953  3966 D EGL_emulation: app_time_stats: avg=500.71ms min=497.68ms max=503.73ms count=2
+12-12 01:28:06.962  3953  3966 D EGL_emulation: app_time_stats: avg=500.37ms min=497.16ms max=503.59ms count=2
+12-12 01:28:07.971  3953  3966 D EGL_emulation: app_time_stats: avg=504.20ms min=502.30ms max=506.10ms count=2
+12-12 01:28:08.986  3953  3966 D EGL_emulation: app_time_stats: avg=507.40ms min=505.16ms max=509.65ms count=2
+12-12 01:28:10.473  3953  3966 D EGL_emulation: app_time_stats: avg=495.81ms min=491.33ms max=504.45ms count=3
+12-12 01:28:11.481  3953  3966 D EGL_emulation: app_time_stats: avg=503.95ms min=499.66ms max=508.25ms count=2
+12-12 01:28:12.517  3953  3966 D EGL_emulation: app_time_stats: avg=517.72ms min=503.57ms max=531.86ms count=2
+12-12 01:28:13.560  3953  3953 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@0@com.ggufchat.app>
+12-12 01:28:14.031  3953  3966 D EGL_emulation: app_time_stats: avg=504.71ms min=488.25ms max=523.79ms count=3
+12-12 01:28:15.036  3953  3966 D EGL_emulation: app_time_stats: avg=502.05ms min=488.86ms max=515.24ms count=2
+12-12 01:28:16.523  3953  3966 D EGL_emulation: app_time_stats: avg=495.87ms min=492.32ms max=499.73ms count=3
+12-12 01:28:17.525  3953  3966 D EGL_emulation: app_time_stats: avg=500.98ms min=497.26ms max=504.71ms count=2
+12-12 01:28:18.584  3953  3966 D EGL_emulation: app_time_stats: avg=529.22ms min=522.21ms max=536.24ms count=2
+12-12 01:28:20.064  3953  3966 D EGL_emulation: app_time_stats: avg=493.29ms min=475.82ms max=506.41ms count=3
+12-12 01:28:21.557  3953  3966 D EGL_emulation: app_time_stats: avg=497.20ms min=485.88ms max=506.44ms count=3
+12-12 01:28:22.564  3953  3966 D EGL_emulation: app_time_stats: avg=503.53ms min=499.41ms max=507.65ms count=2
+12-12 01:28:23.596  3953  3966 D EGL_emulation: app_time_stats: avg=515.96ms min=510.28ms max=521.65ms count=2
+12-12 01:28:25.097  3953  3966 D EGL_emulation: app_time_stats: avg=500.23ms min=493.59ms max=510.88ms count=3
+12-12 01:28:26.590  3953  3966 D EGL_emulation: app_time_stats: avg=497.55ms min=488.72ms max=510.40ms count=3
+12-12 01:28:27.609  3953  3966 D EGL_emulation: app_time_stats: avg=509.31ms min=499.32ms max=519.29ms count=2
+12-12 01:28:28.622  3953  3966 D EGL_emulation: app_time_stats: avg=506.64ms min=478.65ms max=534.64ms count=2
+12-12 01:28:29.673  3953  3966 D EGL_emulation: app_time_stats: avg=525.48ms min=489.89ms max=561.06ms count=2
+12-12 01:28:31.121  3953  3966 D EGL_emulation: app_time_stats: avg=482.49ms min=449.95ms max=509.64ms count=3
+12-12 01:28:32.143  3953  3966 D EGL_emulation: app_time_stats: avg=511.32ms min=507.71ms max=514.93ms count=2
+12-12 01:28:33.635  3953  3966 D EGL_emulation: app_time_stats: avg=497.33ms min=480.46ms max=515.24ms count=3
+12-12 01:28:34.648  3953  3966 D EGL_emulation: app_time_stats: avg=506.39ms min=502.41ms max=510.37ms count=2
+12-12 01:28:36.137  3953  3966 D EGL_emulation: app_time_stats: avg=496.34ms min=495.13ms max=497.15ms count=3
+12-12 01:28:37.638  3953  3966 D EGL_emulation: app_time_stats: avg=500.29ms min=488.57ms max=506.35ms count=3
+12-12 01:28:37.756  3953  4391 I MESA    : on_vkAllocateMemory: has alloc flags
+12-12 01:28:37.759  3953  4391 I MESA    : allocateCoherentMemory: has alloc flags
+12-12 01:28:38.687  3953  3966 D EGL_emulation: app_time_stats: avg=54.25ms min=9.64ms max=272.00ms count=18
+12-12 01:28:39.757  3953  3966 D EGL_emulation: app_time_stats: avg=254.37ms min=19.20ms max=504.30ms count=4
+12-12 01:28:40.761  3953  3966 D EGL_emulation: app_time_stats: avg=163.22ms min=15.34ms max=495.82ms count=6
+12-12 01:28:41.768  3953  3966 D EGL_emulation: app_time_stats: avg=27.00ms min=10.09ms max=63.36ms count=26
+12-12 01:28:42.771  3953  3966 D EGL_emulation: app_time_stats: avg=30.78ms min=9.13ms max=69.98ms count=25
+12-12 01:28:43.814  3953  3966 D EGL_emulation: app_time_stats: avg=29.25ms min=9.46ms max=70.69ms count=28
+12-12 01:28:44.817  3953  3966 D EGL_emulation: app_time_stats: avg=31.01ms min=7.01ms max=72.91ms count=27
+12-12 01:28:45.841  3953  3966 D EGL_emulation: app_time_stats: avg=27.10ms min=9.98ms max=81.61ms count=27
+12-12 01:28:46.882  3953  3966 D EGL_emulation: app_time_stats: avg=26.66ms min=7.55ms max=68.22ms count=28
+12-12 01:28:47.901  3953  3966 D EGL_emulation: app_time_stats: avg=27.24ms min=8.61ms max=74.54ms count=27
+12-12 01:28:48.921  3953  3966 D EGL_emulation: app_time_stats: avg=28.55ms min=8.46ms max=57.49ms count=27
+12-12 01:28:49.956  3953  3966 D EGL_emulation: app_time_stats: avg=31.42ms min=10.33ms max=74.88ms count=26
+12-12 01:28:50.990  3953  3966 D EGL_emulation: app_time_stats: avg=27.54ms min=8.20ms max=52.53ms count=28
+12-12 01:28:51.992  3953  3966 D EGL_emulation: app_time_stats: avg=30.65ms min=9.20ms max=74.58ms count=25
+12-12 01:28:53.001  3953  3966 D EGL_emulation: app_time_stats: avg=25.33ms min=9.25ms max=65.81ms count=26
+12-12 01:28:54.009  3953  3966 D EGL_emulation: app_time_stats: avg=27.65ms min=10.79ms max=75.64ms count=26
+12-12 01:28:55.045  3953  3966 D EGL_emulation: app_time_stats: avg=30.47ms min=10.72ms max=105.03ms count=26
+12-12 01:28:56.048  3953  3966 D EGL_emulation: app_time_stats: avg=28.57ms min=10.93ms max=51.77ms count=25
+12-12 01:28:57.061  3953  3966 D EGL_emulation: app_time_stats: avg=30.82ms min=9.35ms max=62.25ms count=27
+12-12 01:28:58.086  3953  3966 D EGL_emulation: app_time_stats: avg=29.04ms min=10.50ms max=64.42ms count=27
+12-12 01:28:59.131  3953  3966 D EGL_emulation: app_time_stats: avg=29.63ms min=9.54ms max=94.52ms count=25
+12-12 01:29:00.151  3953  3966 D EGL_emulation: app_time_stats: avg=28.54ms min=10.28ms max=64.39ms count=27
+12-12 01:29:01.171  3953  3966 D EGL_emulation: app_time_stats: avg=27.98ms min=8.49ms max=83.09ms count=26
+12-12 01:29:02.254  3953  3966 D EGL_emulation: app_time_stats: avg=32.18ms min=9.00ms max=111.82ms count=27
+12-12 01:29:03.289  3953  3966 D EGL_emulation: app_time_stats: avg=27.73ms min=10.29ms max=69.15ms count=26
+12-12 01:29:04.302  3953  3966 D EGL_emulation: app_time_stats: avg=26.23ms min=10.47ms max=60.17ms count=27
+12-12 01:29:05.347  3953  3966 D EGL_emulation: app_time_stats: avg=29.78ms min=12.19ms max=53.52ms count=27
+12-12 01:29:06.368  3953  3966 D EGL_emulation: app_time_stats: avg=30.66ms min=9.91ms max=74.88ms count=26
+12-12 01:29:07.400  3953  3966 D EGL_emulation: app_time_stats: avg=30.42ms min=10.01ms max=59.82ms count=26
+12-12 01:29:08.441  3953  3966 D EGL_emulation: app_time_stats: avg=30.29ms min=12.80ms max=94.63ms count=28
+12-12 01:29:09.494  3953  3966 D EGL_emulation: app_time_stats: avg=34.51ms min=14.18ms max=57.20ms count=27
+12-12 01:29:10.578  3953  3966 D EGL_emulation: app_time_stats: avg=32.70ms min=11.68ms max=93.61ms count=27
+12-12 01:29:11.595  3953  3966 D EGL_emulation: app_time_stats: avg=34.63ms min=11.48ms max=64.08ms count=24
+12-12 01:29:12.648  3953  3966 D EGL_emulation: app_time_stats: avg=40.84ms min=10.46ms max=110.97ms count=21
+12-12 01:29:13.672  3953  3966 D EGL_emulation: app_time_stats: avg=34.83ms min=12.26ms max=116.59ms count=25
+12-12 01:29:14.688  3953  3966 D EGL_emulation: app_time_stats: avg=30.77ms min=10.47ms max=69.30ms count=26
+12-12 01:29:15.753  3953  3966 D EGL_emulation: app_time_stats: avg=32.52ms min=6.96ms max=63.15ms count=26
+12-12 01:29:16.756  3953  3966 D EGL_emulation: app_time_stats: avg=31.17ms min=11.51ms max=95.95ms count=26
+12-12 01:29:17.781  3953  3966 D EGL_emulation: app_time_stats: avg=32.60ms min=9.71ms max=74.11ms count=26
+12-12 01:29:18.791  3953  3966 D EGL_emulation: app_time_stats: avg=34.24ms min=15.82ms max=94.75ms count=24
+12-12 01:29:19.830  3953  3966 D EGL_emulation: app_time_stats: avg=29.09ms min=13.47ms max=43.85ms count=27
+12-12 01:29:20.832  3953  3966 D EGL_emulation: app_time_stats: avg=29.28ms min=9.79ms max=66.74ms count=26
+12-12 01:29:21.874  3953  3966 D EGL_emulation: app_time_stats: avg=30.79ms min=10.53ms max=71.42ms count=26
+12-12 01:29:22.901  3953  3966 D EGL_emulation: app_time_stats: avg=33.67ms min=11.70ms max=66.08ms count=25
+12-12 01:29:23.937  3953  3966 D EGL_emulation: app_time_stats: avg=27.12ms min=9.21ms max=80.92ms count=27
+12-12 01:29:25.019  3953  3966 D EGL_emulation: app_time_stats: avg=34.72ms min=10.11ms max=92.82ms count=26
+12-12 01:29:26.023  3953  3966 D EGL_emulation: app_time_stats: avg=34.04ms min=12.19ms max=65.21ms count=25
+12-12 01:29:27.084  3953  3966 D EGL_emulation: app_time_stats: avg=27.93ms min=13.55ms max=53.42ms count=27
+12-12 01:29:28.088  3953  3966 D EGL_emulation: app_time_stats: avg=32.77ms min=11.68ms max=67.15ms count=25
+12-12 01:29:29.124  3953  3966 D EGL_emulation: app_time_stats: avg=29.09ms min=13.93ms max=54.64ms count=26
+12-12 01:29:30.143  3953  3966 D EGL_emulation: app_time_stats: avg=40.67ms min=14.26ms max=76.66ms count=21
+12-12 01:29:31.187  3953  3966 D EGL_emulation: app_time_stats: avg=42.65ms min=14.83ms max=93.85ms count=21
+12-12 01:29:32.214  3953  3966 D EGL_emulation: app_time_stats: avg=41.39ms min=10.72ms max=100.34ms count=21
+12-12 01:29:33.307  3953  3966 D EGL_emulation: app_time_stats: avg=38.18ms min=16.26ms max=166.45ms count=24
+12-12 01:29:34.311  3953  3966 D EGL_emulation: app_time_stats: avg=36.57ms min=14.10ms max=65.68ms count=23
+12-12 01:29:35.371  3953  3966 D EGL_emulation: app_time_stats: avg=38.09ms min=11.73ms max=140.54ms count=22
+12-12 01:29:36.404  3953  3966 D EGL_emulation: app_time_stats: avg=32.50ms min=10.15ms max=59.34ms count=25
+12-12 01:29:36.648  3953  4391 I System.out: GGUF_REPAIR_GENERATION_OK
+12-12 01:29:37.419  3953  3966 D EGL_emulation: app_time_stats: avg=36.53ms min=8.54ms max=328.21ms count=22
