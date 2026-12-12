@@ -51,7 +51,12 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: NDK fixado para runtime C++ oficial e diagnósticos (llama/ggml preservados)
         run: |
-          sdkmanager --install "ndk;28.2.13676358"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /tmp/android-licenses.log
+          set -o pipefail
+          "$SDKMANAGER" --install "ndk;28.2.13676358"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - name: Reconstruir e verificar assinatura
         run: |
