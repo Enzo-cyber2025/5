@@ -11,7 +11,6 @@ lie in the part that is really there.
 Prints positions, sizes and times only.
 """
 import os, struct, subprocess, sys, time, zlib
-from concurrent.futures import ThreadPoolExecutor
 
 URL, DEST = sys.argv[1], sys.argv[2]
 NEED = int(sys.argv[3]) if len(sys.argv) > 3 else 17208606 + (256 << 10)
@@ -26,7 +25,8 @@ def fetch(a, b):
         r = subprocess.run(["curl", "-sS", "--fail", "-L", "--connect-timeout", "30", "--max-time", "600",
                             "-r", "%d-%d" % (a, b - 1), URL], capture_output=True)
         if r.returncode == 0 and len(r.stdout) == b - a: return r.stdout
-        say("range %d-%d: curl exit %d, %d of %d bytes, again" % (a, b - 1, r.returncode, len(r.stdout), b - a))
+        detail = r.stderr.decode("utf-8", "replace").strip().replace("\n", " ")[:240]
+        say("range %d-%d: curl exit %d, %d of %d bytes%s, again" % (a, b - 1, r.returncode, len(r.stdout), b - a, "; " + detail if detail else ""))
         time.sleep(5 * (attempt + 1))
     sys.exit("the installer could not be read at %d-%d" % (a, b - 1))
 
@@ -91,9 +91,10 @@ if method != 0: sys.exit("slice 1 is not stored as it is (method %d)" % method)
 ds = data_start(lho); need = min(NEED, usize)
 step = -(-need // PARTS); ranges = [(ds + i, ds + min(i + step, need)) for i in range(0, need, step)]
 t1 = time.time()
-with ThreadPoolExecutor(len(ranges)) as ex: parts = list(ex.map(lambda r: fetch(*r), ranges))
+# Keep the requests sequential: the publisher's CDN rejected several simultaneous range reads.
+parts = [fetch(*r) for r in ranges]
 head = b"".join(parts)
-say("slice 1: first %d of %d bytes in %d s over %d connections" % (len(head), usize, time.time() - t1, len(ranges)))
+say("slice 1: first %d of %d bytes in %d s (%d range requests)" % (len(head), usize, time.time() - t1, len(ranges)))
 if head[:8] != b"idska32\x1a": sys.exit("slice 1 does not start as an Inno Setup slice")
 path = os.path.join(DEST, os.path.basename(name))
 with open(path, "wb") as f: f.write(head); f.truncate(usize)
