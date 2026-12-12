@@ -44,7 +44,19 @@ jobs:
         run: |
           bash ci/log_step.sh tools bash scripts/fetch_tools.sh
           bash ci/log_step.sh original python3 scripts/fetch_original.py
-      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Usar o Android SDK pré-instalado no runner
+        run: |
+          test -d "$ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /tmp/android-licenses.log
+          set -o pipefail
       - name: NDK fixado para runtime C++ oficial e diagnósticos (llama/ggml preservados)
         run: |
           sdkmanager --install "ndk;28.2.13676358"
