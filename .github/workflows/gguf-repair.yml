@@ -48,15 +48,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: NDK fixado para runtime C++ oficial e diagnósticos (llama/ggml preservados)
+      - name: Usar o Android SDK já instalado no runner hospedado
         run: |
+          test -d "$ANDROID_HOME"
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          # Evita a ação setup-android, que falha neste runner.
           set +o pipefail
           yes | "$SDKMANAGER" --licenses > /tmp/android-licenses.log
           set -o pipefail
-          "$SDKMANAGER" --install "ndk;28.2.13676358"
+      - name: NDK fixado para runtime C++ oficial e diagnósticos (llama/ggml preservados)
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - name: Reconstruir e verificar assinatura
         run: |
