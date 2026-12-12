@@ -63,9 +63,9 @@ jobs:
           echo "APK_SIZE=$size" >> "$GITHUB_ENV"
           echo "APK_SHA256=$digest" >> "$GITHUB_ENV"
 
-          # Read ZIP structure and the binary manifest entry without unpacking assets.
+          # Inspect ZIP64/EOCD offsets and CRCs without extracting APK payloads.
           python3 - <<'PY'
-          import hashlib, json, os, zipfile
+          import hashlib, json, os, struct, zipfile
           from pathlib import Path
           apk = Path('intake/ets2-demo-full.apk')
           report = {
@@ -76,19 +76,66 @@ jobs:
               'apk_sha256': Path('apk-audit/apk-sha256.txt').read_text().strip(),
           }
           try:
+              with apk.open('rb') as stream:
+                  tail_size = min(apk.stat().st_size, 131072)
+                  stream.seek(apk.stat().st_size - tail_size)
+                  tail = stream.read(tail_size)
+                  eocd = tail.rfind(b'PK\x05\x06')
+                  locator = tail.rfind(b'PK\x06\x07', 0, eocd) if eocd >= 0 else -1
+                  report['zip_eocd_found'] = eocd >= 0
+                  if eocd >= 0:
+                      classic = struct.unpack_from('<4s4H2LH', tail, eocd)
+                      report['zip_classic_eocd'] = {
+                          'entries_on_disk': classic[3], 'entry_count': classic[4],
+                          'central_directory_bytes_u32': classic[5],
+                          'central_directory_offset_u32': classic[6],
+                          'comment_bytes': classic[7],
+                      }
+                  report['zip64_locator_found'] = locator >= 0
+                  if locator >= 0:
+                      loc = struct.unpack_from('<4sLQL', tail, locator)
+                      report['zip64_eocd_offset_from_locator'] = loc[2]
+                      stream.seek(loc[2])
+                      record = stream.read(56)
+                      report['zip64_eocd_record_readable'] = len(record) == 56 and record[:4] == b'PK\x06\x06'
+                      if report['zip64_eocd_record_readable']:
+                          z64 = struct.unpack('<4sQHHLLQQQQ', record)
+                          report['zip64_eocd'] = {
+                              'record_bytes': z64[1], 'entries_on_disk': z64[6],
+                              'entry_count': z64[7], 'central_directory_bytes': z64[8],
+                              'central_directory_offset': z64[9],
+                          }
+          except Exception as exc:
+              report['zip_eocd_inspection_error'] = type(exc).__name__
+          try:
               with zipfile.ZipFile(apk) as archive:
-                  names = archive.namelist()
+                  infos = archive.infolist()
+                  names = [item.filename for item in infos]
                   report['zip_directory_readable'] = True
-                  report['zip_entry_count'] = len(names)
+                  report['zip_entry_count'] = len(infos)
+                  report['python_central_directory_offset'] = archive.start_dir
                   report['android_manifest_present'] = 'AndroidManifest.xml' in names
+                  report['signature_related_entries'] = [name for name in names if name.upper().startswith('META-INF/')]
+                  report['largest_zip_entries'] = [
+                      {'name': item.filename, 'compressed_bytes': item.compress_size,
+                       'uncompressed_bytes': item.file_size, 'header_offset': item.header_offset}
+                      for item in sorted(infos, key=lambda item: item.file_size, reverse=True)[:8]
+                  ]
                   if report['android_manifest_present']:
                       manifest = archive.read('AndroidManifest.xml')
                       report['android_manifest_bytes'] = len(manifest)
                       report['android_manifest_sha256'] = hashlib.sha256(manifest).hexdigest()
+                  try:
+                      bad_entry = archive.testzip()
+                      report['zip_crc_pass'] = bad_entry is None
+                      report['zip_crc_first_bad_entry'] = bad_entry
+                  except Exception as exc:
+                      report['zip_crc_pass'] = False
+                      report['zip_crc_error'] = type(exc).__name__
           except Exception as exc:
               report['zip_directory_readable'] = False
               report['zip_error'] = type(exc).__name__
-          Path('apk-audit/identity-report.json').write_text(json.dumps(report, indent=2) + '\n')
+          Path('apk-audit/identity-report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
           PY
 
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
@@ -148,6 +195,10 @@ jobs:
               f"- Size: {report['apk_size_bytes']} bytes (expected {report['expected_size_bytes']}; match: {report['size_matches_expected']})",
               f"- SHA-256: `{report['apk_sha256']}`",
               f"- ZIP directory readable: {report.get('zip_directory_readable')}; AndroidManifest present: {report.get('android_manifest_present')}",
+              f"- ZIP64 locator/EOCD: {report.get('zip64_locator_found')} / {bool(report.get('zip64_eocd'))}; Python central-directory offset: `{report.get('python_central_directory_offset')}`; classic offset: `{report.get('zip_classic_eocd', {}).get('central_directory_offset_u32')}",
+              f"- ZIP CRC scan: {'PASS' if report.get('zip_crc_pass') else 'FAIL'} (first bad entry: `{report.get('zip_crc_first_bad_entry')}`)",
+              f"- Largest ZIP entry: `{report.get('largest_zip_entries', [{}])[0].get('name', 'not parsed')}` ({report.get('largest_zip_entries', [{}])[0].get('uncompressed_bytes', 'n/a')} uncompressed bytes)",
+              f"- Signature-related ZIP entries: `{json.dumps(report.get('signature_related_entries', []), ensure_ascii=False)}`",
               f"- Package/version: `{report.get('package_name', 'NOT PARSED')}` / `{report.get('version_name', 'NOT PARSED')}` (code `{report.get('version_code', 'NOT PARSED')}`)",
               f"- SDK: min `{report.get('min_sdk', 'NOT PARSED')}`, target `{report.get('target_sdk', 'NOT PARSED')}`",
               f"- ABIs: `{report.get('native_code', 'not declared by aapt')}`",
@@ -164,6 +215,8 @@ jobs:
           notice('ETS2 APK hash', f"bytes={report['apk_size_bytes']} sha256={report['apk_sha256']}")
           notice('ETS2 APK package', f"package={report.get('package_name')} version={report.get('version_name')} code={report.get('version_code')} minSdk={report.get('min_sdk')} targetSdk={report.get('target_sdk')} abis={report.get('native_code')}")
           notice('ETS2 APK signature', f"verifies={report['signature_verifies']} signers={','.join(report['signer_sha256'])} schemes={json.dumps(report['signature_schemes'], sort_keys=True)}")
+          notice('ETS2 ZIP64 layout', json.dumps({key: report.get(key) for key in ('zip_classic_eocd', 'zip64_locator_found', 'zip64_eocd_offset_from_locator', 'zip64_eocd', 'python_central_directory_offset', 'zip_entry_count', 'signature_related_entries', 'largest_zip_entries')}, ensure_ascii=False, sort_keys=True))
+          notice('ETS2 ZIP CRC scan', f"pass={report.get('zip_crc_pass')} first_bad_entry={report.get('zip_crc_first_bad_entry')}")
           PY
 
       - name: Upload only the compact audit report
@@ -191,6 +244,7 @@ jobs:
               report.get('size_matches_expected') is True,
               report.get('zip_directory_readable') is True,
               report.get('android_manifest_present') is True,
+              report.get('zip_crc_pass') is True,
               report.get('aapt_exit_code') == 0,
               report.get('package_name'),
               report.get('signature_verifies') is True,
