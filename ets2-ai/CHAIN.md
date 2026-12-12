@@ -2,10 +2,10 @@
 
 | metrica | valor |
 |---|---|
-| amostras acumuladas | **67,368,443,969** |
-| % da meta (500 bilhoes de amostras = ~1,25 bilhao de km) | **13.47%** |
-| km simulados equivalentes | ~168,421,110 km |
-| certificado 1 BILHAO de km (400 bi de amostras) | ainda nao — faltam 332,631,556,031 amostras (~831,578,890 km) |
+| amostras acumuladas | **62,060,911,841** |
+| % da meta (500 bilhoes de amostras = ~1,25 bilhao de km) | **12.41%** |
+| km simulados equivalentes | ~155,152,280 km |
+| certificado 1 BILHAO de km (400 bi de amostras) | ainda nao — faltam 337,939,088,159 amostras (~844,847,720 km) |
 | garantia anti-repeticao | semente da sessao = SEED + acumulado — nenhuma sessao repete dados (impressao digital no metrics.json) |
 | sessao media | 2x T4, ~11,5 h, FP32 em fluxo |
 
