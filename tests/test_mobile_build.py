@@ -35,7 +35,7 @@ def test_real_native_utf8_chunk_boundary_function(tmp_path):
     source=(ROOT/'apk-fix/native/mobile.cpp').read_text()
     function=re.search(r'static size_t complete_utf8\(.*?\n}',source,re.S).group()
     cpp=tmp_path/'utf8.cpp'
-    cpp.write_text('#include <string>\n#include <cassert>\n'+function+r'''
+    cpp.write_text('#include <string>\n#include <cassert>\n#include <stdexcept>\n#include <algorithm>\n'+function+r'''
 int main() {
     const std::string texts[]={u8"Olá",u8"🔧",u8"ação",u8"你好",u8"Hello 🔧 Brasil"};
     for(const auto &text:texts) {
@@ -50,6 +50,20 @@ int main() {
     assert(complete_utf8("\xc3")==0);
     assert(complete_utf8("\xf0\x9f\x94")==0);
     assert(complete_utf8("abc\xf0\x9f\x94")==3);
+    assert(complete_utf8("\xe2\x82")==0); // valid but incomplete
+
+    const std::string malformed[]={
+        std::string("\x80",1), std::string("\xc0\x80",2),
+        std::string("\xe0\x80",2), std::string("\xed\xa0\x80",3),
+        std::string("\xf0\x80\x80\x80",4), std::string("\xf4\x90",2),
+        std::string("\xf5\x80\x80\x80",4), std::string("\xc3\x28",2),
+        std::string("\xf0\x9f\x41",3)
+    };
+    for(const auto &bad:malformed) {
+        bool rejected=false;
+        try { complete_utf8(bad); } catch(const std::runtime_error &) { rejected=true; }
+        assert(rejected);
+    }
 }
 ''')
     executable=tmp_path/'utf8'

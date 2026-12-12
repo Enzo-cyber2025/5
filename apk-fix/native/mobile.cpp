@@ -90,9 +90,28 @@ static jstring java_string(JNIEnv *env,const std::string &s) {
 static size_t complete_utf8(const std::string &s) {
     size_t i=0;
     while(i<s.size()) {
-        unsigned char c=s[i]; size_t n=c<0x80?1:(c<0xe0?2:(c<0xf0?3:4));
-        if(i+n>s.size()) break;
-        i+=n;
+        const unsigned char lead=static_cast<unsigned char>(s[i]);
+        size_t width=0;
+        if(lead<=0x7f) width=1;
+        else if(lead>=0xc2 && lead<=0xdf) width=2;
+        else if(lead>=0xe0 && lead<=0xef) width=3;
+        else if(lead>=0xf0 && lead<=0xf4) width=4;
+        else throw std::runtime_error("Saída do modelo contém UTF-8 inválido");
+
+        const size_t available=s.size()-i;
+        const size_t present=std::min(width,available);
+        for(size_t j=1;j<present;j++) {
+            const unsigned char continuation=static_cast<unsigned char>(s[i+j]);
+            if((continuation&0xc0)!=0x80)
+                throw std::runtime_error("Saída do modelo contém UTF-8 inválido");
+            if(j==1 && ((lead==0xe0 && continuation<0xa0)  // overlong 3-byte form
+                     || (lead==0xed && continuation>=0xa0) // UTF-16 surrogate
+                     || (lead==0xf0 && continuation<0x90)  // overlong 4-byte form
+                     || (lead==0xf4 && continuation>0x8f)))// above U+10FFFF
+                throw std::runtime_error("Saída do modelo contém UTF-8 inválido");
+        }
+        if(available<width) break; // valid prefix of a character; wait for the next token
+        i+=width;
     }
     return i;
 }
@@ -668,7 +687,12 @@ static jboolean generate(JNIEnv *env,jlong h,jstring prompt,jint predict,jfloat 
             });
         }
         flush();
-        if(!pending.empty()) {auto text=java_string(env,"\xef\xbf\xbd");env->CallVoidMethod(callback,on_token,text);env->DeleteLocalRef(text);}
+        if(!pending.empty()) {
+            // A token stream may end mid-codepoint. Keep the UI on valid UTF-16
+            // and make this explicit replacement visible in diagnostics.
+            LOG("GGUF_UTF8_INCOMPLETE_FINAL bytes=%zu replacement=U+FFFD",pending.size());
+            auto text=java_string(env,"\xef\xbf\xbd");env->CallVoidMethod(callback,on_token,text);env->DeleteLocalRef(text);
+        }
         if(e->cancel || env->ExceptionCheck()) throw std::runtime_error("Geração cancelada ou callback falhou");
 #if defined(GGUF_EXPERIMENT_ROW_TILE)
         LOG("GGUF_ROW_TILE_CALLBACKS per_token=1 emitted=%d callbacks=%d",emitted,callbacks);
