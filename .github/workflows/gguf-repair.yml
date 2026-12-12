@@ -2,7 +2,7 @@ name: GGUF Chat repair
 
 on:
   push:
-    branches: [arena/01a09b42-5]
+    branches: [arena/51cc1547-5]
   workflow_dispatch:
     inputs:
       android_mode:
@@ -84,9 +84,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: arena/01a09b42-5
+          ref: ${{ github.sha }}
       - name: Fixar código na revisão que produziu o APK
-        run: git reset --hard "$GITHUB_SHA"
+        run: |
+          git reset --hard "$GITHUB_SHA"
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
       - uses: actions/download-artifact@v4
         with:
           name: gguf-chat-host-tested

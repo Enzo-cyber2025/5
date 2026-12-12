@@ -2,7 +2,7 @@
 # Bounded retry ONLY for concurrent fast-forward races. Never force a push,
 # change branches, retry credentials failures, or resolve conflicts silently.
 set -euo pipefail
-BRANCH=arena/01a09b42-5
+BRANCH=arena/51cc1547-5
 [[ "${GITHUB_REF:-}" == "refs/heads/$BRANCH" ]]
 [[ "$(git branch --show-current)" == "$BRANCH" ]]
 log=$(mktemp)

@@ -2,7 +2,7 @@
 # Publish only bounded reports/screenshots to THIS session branch. No other branch,
 # no model, APK, private key or token. This runs only on a disposable CI emulator.
 set -euo pipefail
-BRANCH=arena/01a09b42-5
+BRANCH=arena/51cc1547-5
 [[ "${GITHUB_REF:-}" == "refs/heads/$BRANCH" ]]
 [[ "$(git branch --show-current)" == "$BRANCH" ]]
 DEST="ci-results/${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
