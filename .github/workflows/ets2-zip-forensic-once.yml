@@ -1,0 +1,125 @@
+name: One-time ETS2 ZIP forensic check
+
+on:
+  push:
+    branches:
+      - arena/51cc1547-5
+    paths:
+      - .github/workflows/ets2-zip-forensic-once.yml
+
+permissions:
+  actions: read
+
+concurrency:
+  group: ets2-demo-zip-forensic-once
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Retrieve the previously validated GoFile APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gofile-apk-intake
+          path: intake
+          run-id: 48901434760
+          github-token: ${{ github.token }}
+
+      - name: Inspect ZIP64 offsets, APK entries, and member CRCs
+        shell: bash
+        env:
+          EXPECTED_SIZE: '6275782348'
+          EXPECTED_SHA256: '445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a'
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, struct, zipfile
+          from pathlib import Path
+
+          apk = Path('intake/ets2-demo-full.apk')
+          out = Path('zip-forensic')
+          out.mkdir()
+          report = {
+              'apk_size_bytes': apk.stat().st_size,
+              'expected_size_bytes': int(os.environ['EXPECTED_SIZE']),
+              'size_matches_expected': apk.stat().st_size == int(os.environ['EXPECTED_SIZE']),
+              'expected_sha256': os.environ['EXPECTED_SHA256'],
+          }
+
+          tail_size = min(apk.stat().st_size, 131072)
+          with apk.open('rb') as stream:
+              stream.seek(apk.stat().st_size - tail_size)
+              tail = stream.read(tail_size)
+              eocd = tail.rfind(b'PK\x05\x06')
+              locator = tail.rfind(b'PK\x06\x07', 0, eocd) if eocd >= 0 else -1
+              report['eocd_found'] = eocd >= 0
+              report['zip64_locator_found'] = locator >= 0
+              if eocd >= 0:
+                  classic = struct.unpack_from('<4s4H2LH', tail, eocd)
+                  report['classic_eocd'] = {
+                      'entries_on_disk': classic[3], 'entry_count': classic[4],
+                      'central_directory_bytes_u32': classic[5],
+                      'central_directory_offset_u32': classic[6],
+                      'comment_bytes': classic[7],
+                  }
+              if locator >= 0:
+                  loc = struct.unpack_from('<4sLQL', tail, locator)
+                  report['zip64_eocd_offset_from_locator'] = loc[2]
+                  stream.seek(loc[2])
+                  record = stream.read(56)
+                  report['zip64_eocd_record_readable'] = len(record) == 56 and record[:4] == b'PK\x06\x06'
+                  if report['zip64_eocd_record_readable']:
+                      z64 = struct.unpack('<4sQHHLLQQQQ', record)
+                      report['zip64_eocd'] = {
+                          'record_bytes': z64[1], 'entries_on_disk': z64[6],
+                          'entry_count': z64[7], 'central_directory_bytes': z64[8],
+                          'central_directory_offset': z64[9],
+                      }
+
+          digest = hashlib.sha256()
+          with apk.open('rb') as stream:
+              for block in iter(lambda: stream.read(8 * 1024 * 1024), b''):
+                  digest.update(block)
+          report['apk_sha256'] = digest.hexdigest()
+          report['sha256_matches_prior_audit'] = report['apk_sha256'] == os.environ['EXPECTED_SHA256']
+
+          try:
+              with zipfile.ZipFile(apk) as archive:
+                  infos = archive.infolist()
+                  report['python_zip_open'] = True
+                  report['python_entry_count'] = len(infos)
+                  report['python_central_directory_offset'] = archive.start_dir
+                  report['signature_related_entries'] = [x.filename for x in infos if x.filename.upper().startswith('META-INF/')]
+                  report['largest_entries'] = [
+                      {'name': x.filename, 'compressed_bytes': x.compress_size,
+                       'uncompressed_bytes': x.file_size, 'header_offset': x.header_offset}
+                      for x in sorted(infos, key=lambda x: x.file_size, reverse=True)[:10]
+                  ]
+                  try:
+                      bad = archive.testzip()
+                      report['crc_scan_pass'] = bad is None
+                      report['first_crc_failure'] = bad
+                  except Exception as exc:
+                      report['crc_scan_pass'] = False
+                      report['crc_scan_error'] = type(exc).__name__
+          except Exception as exc:
+              report['python_zip_open'] = False
+              report['zip_error'] = type(exc).__name__
+
+          (out / 'zip-forensic.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+          summary = json.dumps(report, ensure_ascii=False, sort_keys=True)
+          safe = summary.encode('unicode_escape').decode('ascii').replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print(f'::notice title=ETS2 ZIP forensic::{safe[:4000]}')
+          lines = ['# ETS2 demo APK ZIP forensic check', '', f'- Size: {report["apk_size_bytes"]} bytes', f'- SHA-256: `{report["apk_sha256"]}`', f'- Python ZIP open: `{report.get("python_zip_open")}`; entries: `{report.get("python_entry_count")}`', f'- Classic central-directory offset: `{report.get("classic_eocd", {}).get("central_directory_offset_u32")}`', f'- ZIP64 locator: `{report.get("zip64_locator_found")}`; ZIP64 central-directory offset: `{report.get("zip64_eocd", {}).get("central_directory_offset")}`', f'- Python central-directory offset: `{report.get("python_central_directory_offset")}`', f'- CRC scan: `{"PASS" if report.get("crc_scan_pass") else "FAIL"}`; first failed entry: `{report.get("first_crc_failure")}`']
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('\n'.join(lines) + '\n')
+          PY
+
+      - name: Upload the compact ZIP forensic report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ets2-demo-zip-forensic-report
+          path: zip-forensic/
+          if-no-files-found: warn
+          retention-days: 7
