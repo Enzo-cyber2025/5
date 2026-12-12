@@ -1,0 +1,137 @@
+name: One-time ETS2 v1 signature audit
+
+on:
+  push:
+    branches:
+      - arena/51cc1547-5
+    paths:
+      - .github/workflows/ets2-v1-signature-once.yml
+
+permissions:
+  actions: read
+
+concurrency:
+  group: ets2-demo-v1-signature-audit-once
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Retrieve the previously validated GoFile APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gofile-apk-intake
+          path: intake
+          run-id: 48901434760
+          github-token: ${{ github.token }}
+
+      - name: Set up Java signature utilities
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify JAR-v1 signatures and fingerprint the public certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK='intake/ets2-demo-full.apk'
+          mkdir -p v1-audit
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          apk = Path('intake/ets2-demo-full.apk')
+          with zipfile.ZipFile(apk) as archive:
+              names = set(archive.namelist())
+              wanted = ('META-INF/MANIFEST.MF', 'META-INF/CERT.SF', 'META-INF/CERT.RSA')
+              missing = [name for name in wanted if name not in names]
+              if missing:
+                  raise SystemExit('Expected v1 signing metadata missing: ' + ', '.join(missing))
+              Path('v1-audit/CERT.RSA').write_bytes(archive.read('META-INF/CERT.RSA'))
+          PY
+
+          set +e
+          jarsigner -verify -verbose -certs "$APK" > v1-audit/jarsigner-verify.txt 2>&1
+          jarsigner_rc=$?
+          keytool -printcert -file v1-audit/CERT.RSA > v1-audit/keytool-certificate.txt 2>&1
+          keytool_rc=$?
+          if [ -s v1-audit/CERT.RSA ]; then
+            openssl pkcs7 -inform DER -in v1-audit/CERT.RSA -print_certs -out v1-audit/certificate.pem > v1-audit/openssl-pkcs7.txt 2>&1
+            openssl_rc=$?
+            if [ "$openssl_rc" -eq 0 ]; then
+              openssl x509 -in v1-audit/certificate.pem -noout -subject -issuer -dates -fingerprint -sha256 > v1-audit/openssl-certificate.txt 2>&1
+              x509_rc=$?
+            else
+              x509_rc=1
+            fi
+          else
+            openssl_rc=1
+            x509_rc=1
+          fi
+          set -e
+          export JARSIGNER_EXIT="$jarsigner_rc"
+          export KEYTOOL_EXIT="$keytool_rc"
+          export OPENSSL_EXIT="$openssl_rc"
+          export X509_EXIT="$x509_rc"
+
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          jar = Path('v1-audit/jarsigner-verify.txt').read_text(errors='replace')
+          keytool = Path('v1-audit/keytool-certificate.txt').read_text(errors='replace')
+          openssl = Path('v1-audit/openssl-certificate.txt').read_text(errors='replace') if Path('v1-audit/openssl-certificate.txt').exists() else ''
+          jar_reported_verified = bool(re.search(r'^jar verified\.?$', jar, re.I | re.M))
+          jarsigner_exit = int(os.environ['JARSIGNER_EXIT'])
+          report = {
+              'apk_sha256': '445f2122f44e233b5c5878f6e015e7cda377aba0c0b53c4b22cc86f7d6c1691a',
+              'apk_size_bytes': 6275782348,
+              'v1_manifest_sf_rsa_present': True,
+              'jarsigner_exit_code': jarsigner_exit,
+              'jarsigner_reports_verified': jar_reported_verified,
+              'v1_signature_verified': jarsigner_exit == 0 and jar_reported_verified,
+              'jarsigner_summary': [line.strip() for line in jar.splitlines() if 'jar verified' in line.lower() or 'jar is unsigned' in line.lower() or 'warning' in line.lower() or 'error' in line.lower()],
+              'keytool_exit_code': int(os.environ['KEYTOOL_EXIT']),
+              'openssl_pkcs7_exit_code': int(os.environ['OPENSSL_EXIT']),
+              'openssl_x509_exit_code': int(os.environ['X509_EXIT']),
+              'certificate_sha256_keytool': re.search(r'SHA256:\s*([^\n]+)', keytool, re.I).group(1).strip() if re.search(r'SHA256:\s*([^\n]+)', keytool, re.I) else None,
+              'certificate_subject_keytool': re.search(r'Owner:\s*([^\n]+)', keytool).group(1).strip() if re.search(r'Owner:\s*([^\n]+)', keytool) else None,
+              'certificate_openssl_summary': [line.strip() for line in openssl.splitlines() if line.startswith(('subject=', 'issuer=', 'notBefore=', 'notAfter=', 'sha256 Fingerprint='))],
+          }
+          Path('v1-audit/v1-signature-report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+          lines = ['# ETS2 demo APK v1 signature audit', '', f"- APK SHA-256: `{report['apk_sha256']}`", f"- `jarsigner -verify`: {'PASS' if report['v1_signature_verified'] else 'FAIL/NOT VERIFIED'} (exit {report['jarsigner_exit_code']})", f"- Public certificate SHA-256 (keytool): `{report['certificate_sha256_keytool']}`", f"- Public certificate subject: `{report['certificate_subject_keytool']}`", f"- OpenSSL public certificate extraction exit: `{report['openssl_pkcs7_exit_code']}`", '', 'This checks JAR/v1 signing only. It does not validate APK Signature Scheme v2/v3 or prove Android installation compatibility.']
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('\n'.join(lines) + '\n')
+          def notice(title, text):
+              safe = str(text).encode('unicode_escape').decode('ascii').replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title={title}::{safe[:2000]}')
+          notice('ETS2 v1 signature result', json.dumps(report, ensure_ascii=False, sort_keys=True))
+          for label, content in (('jarsigner output', jar), ('keytool certificate', keytool), ('OpenSSL certificate', openssl)):
+              for line in content.splitlines():
+                  notice(label, line)
+          PY
+
+      - name: Upload only public signature evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ets2-demo-v1-signature-report
+          path: v1-audit/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Mark an unverified v1 signature as failure
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path('v1-audit/v1-signature-report.json')
+          if not path.is_file():
+              sys.exit('No v1 signature report was produced.')
+          report = json.loads(path.read_text())
+          ok = report.get('v1_signature_verified') is True
+          print('JAR/v1 signature verified.' if ok else 'JAR/v1 signature not verified; see audit artifact.')
+          sys.exit(0 if ok else 1)
+          PY
