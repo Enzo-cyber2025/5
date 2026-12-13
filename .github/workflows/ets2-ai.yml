@@ -1618,7 +1618,7 @@ jobs:
                   elseif ($u1 -notmatch '^https?://') { $u1 = 'https://eurotrucksimulator2.com/' + $u1 }
                   try {
                     $sub = & curl.exe -sSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' --max-time 60 $u1 2>&1
-                    (('PAGINA2 ' + $u1 + ' ::: ' + (($sub | Select-Object -First 25) -join ' ')) | Out-File (Join-Path $PWD 'demo-atual-page2.txt') -Append -Encoding utf8
+                    (('PAGINA2 ' + $u1 + ' ::: ' + (($sub | Select-Object -First 25) -join ' ')) | Out-File (Join-Path $PWD 'demo-atual-page2.txt') -Append -Encoding utf8)
                     $t2 = $sub -join ' '
                     $prof2 += @([regex]::Matches($t2, 'https?://[A-Za-z0-9./_%?&=:~-]+') | ForEach-Object { $_.Value })
                     $prof2 += @([regex]::Matches($t2, 'href="?([A-Za-z0-9./_%?&=:~-]{4,})') | ForEach-Object { $_.Groups[1].Value })
