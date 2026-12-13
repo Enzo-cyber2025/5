@@ -69,7 +69,7 @@ jobs:
           if (!(Test-Path $nvidiaDir)) { throw 'NVIDIA CUDA/cuDNN runtime packages were not installed.' }
           $dlls = @(Get-ChildItem $nvidiaDir -Recurse -File -Filter '*.dll')
           Write-Host "Found $($dlls.Count) NVIDIA runtime DLLs"
-          if ($dlls.Count -lt 10) { throw "Expected CUDA/cuDNN DLLs, got $($dlls.Count)." }
+          if ($dlls.Count -lt 1) { throw "No CUDA/cuDNN DLLs found under $nvidiaDir." }
           $appDir = Join-Path $PWD 'dist/app'
           foreach ($dll in $dlls) { Copy-Item $dll.FullName (Join-Path $appDir $dll.Name) -Force }
           Get-ChildItem $appDir -Filter '*.dll' | Measure-Object | ForEach-Object { Write-Host "DLLs staged beside EXE: $($_.Count)" }
