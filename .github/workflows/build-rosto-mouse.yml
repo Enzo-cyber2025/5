@@ -46,6 +46,25 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=None -p:DebugSymbols=false
 
+      - name: Smoke test that the published app stays open
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $PWD 'dist/app/RostoMouse.exe'
+          if (-not (Test-Path $exe)) { throw "Executable was not created: $exe" }
+          $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          try {
+            Start-Sleep -Seconds 8
+            $process.Refresh()
+            if ($process.HasExited) {
+              throw "RostoMouse exited during startup (exit code $($process.ExitCode))."
+            }
+            Write-Host "RostoMouse remained running for the startup smoke test (PID $($process.Id))."
+          }
+          finally {
+            if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
+          }
+
       - name: Download RetinaFace ResNet-50 model
         shell: pwsh
         run: |
