@@ -1,0 +1,85 @@
+name: Build RostoMouse for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/2e66c4f6-5
+    paths:
+      - 'RostoMouse/**'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: RostoMouse
+
+jobs:
+  publish:
+    name: Windows x64 · .NET 8 · CUDA 13
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install Python for NVIDIA redistributable CUDA dependencies
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Publish self-contained Windows executable
+        run: >-
+          dotnet publish RostoMouse.csproj --configuration Release --runtime win-x64
+          --self-contained true --output dist/app
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None -p:DebugSymbols=false
+
+      - name: Stage RetinaFace model and CUDA 13 / cuDNN 9 runtime libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $modelDir = Join-Path $PWD 'dist/app/models'
+          New-Item -ItemType Directory -Force -Path $modelDir | Out-Null
+          Invoke-WebRequest -Uri 'https://github.com/leandroveronezi/go-onnxface/releases/download/models-v1/retinaface.onnx' -OutFile (Join-Path $modelDir 'retinaface.onnx')
+          if ((Get-Item (Join-Path $modelDir 'retinaface.onnx')).Length -lt 10000000) { throw 'RetinaFace model download looks incomplete.' }
+          python -m pip install --disable-pip-version-check 'onnxruntime-gpu[cuda,cudnn]==1.32.0'
+          $sitePackages = python -c 'import site; print(site.getsitepackages()[0])'
+          $nvidiaDir = Join-Path $sitePackages 'nvidia'
+          if (!(Test-Path $nvidiaDir)) { throw 'NVIDIA CUDA/cuDNN runtime packages were not installed.' }
+          $dlls = Get-ChildItem $nvidiaDir -Recurse -File -Filter '*.dll'
+          if ($dlls.Count -lt 10) { throw "Expected CUDA/cuDNN DLLs, got $($dlls.Count)." }
+          foreach ($dll in $dlls) { Copy-Item $dll.FullName (Join-Path (Join-Path $PWD 'dist/app') $dll.Name) -Force }
+          Copy-Item 'NOTICE-TERCEIROS.txt' 'dist/app/NOTICE-TERCEIROS.txt'
+          @'
+          RostoMouse — pacote completo Windows x64
+
+          Execute RostoMouse.exe. Não separe o executável das DLLs e da pasta models.
+          A distribuição usa ONNX Runtime GPU 1.32 (CUDA 13 / cuDNN 9) e o modelo RetinaFace ResNet-50.
+          É necessário um driver NVIDIA compatível com CUDA 13 (RTX 5060/Blackwell requer driver atualizado).
+          O workflow de build não tem GPU NVIDIA; o uso efetivo de CUDA precisa ser confirmado no PC de destino.
+          As bibliotecas e o modelo estão sujeitos às licenças no arquivo NOTICE-TERCEIROS.txt.
+          '@ | Set-Content 'dist/app/LEIA-ME.txt' -Encoding utf8
+
+      - name: Create downloadable package
+        shell: pwsh
+        run: Compress-Archive -Path 'dist/app/*' -DestinationPath 'dist/RostoMouse-win-x64.zip' -CompressionLevel NoCompression
+
+      - name: Upload executable and complete runtime package
+        uses: actions/upload-artifact@v4
+        with:
+          name: RostoMouse-win-x64
+          path: |
+            RostoMouse/dist/RostoMouse-win-x64.zip
+            RostoMouse/dist/app/RostoMouse.exe
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
