@@ -57,11 +57,12 @@ jobs:
           if ($size -lt 10000000) { throw 'RetinaFace model download looks incomplete.' }
 
       - name: Install CUDA 13 and cuDNN 9 redistributable runtime DLLs
+        run: python -m pip install --disable-pip-version-check 'onnxruntime-gpu[cuda,cudnn]==1.32.0'
+
+      - name: Stage CUDA and cuDNN DLLs beside the executable
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          python -m pip install --disable-pip-version-check 'onnxruntime-gpu[cuda,cudnn]==1.32.0'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not install matching CUDA/cuDNN redistributable wheels.' }
           $sitePackages = python -c 'import site; print(site.getsitepackages()[0])'
           $nvidiaDir = Join-Path $sitePackages 'nvidia'
           Write-Host "Looking for NVIDIA wheels in $nvidiaDir"
