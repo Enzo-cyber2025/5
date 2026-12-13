@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v116: UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
+      - name: "v117: DEMO ATUAL DIRETO + UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1592,6 +1592,103 @@ jobs:
               $argsL | Select-Object -First 80 | Out-File (Join-Path $PWD 'updater-args.txt') -Encoding utf8
               Write-Host ('v115: ' + $argsL.Count + ' opcoes de linha de comando extraidas')
             } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'updater-args.txt') -Append -Encoding utf8 }
+            # v117: DEMO ATUAL DIRETO — a v116 provou que demo.php existe
+            # na raiz do site (301 pro dominio canonico) e que o download
+            # server responde 200/HTTPS. A v115 buscou /en/demo.php (404),
+            # mas a pagina CANONICA e /demo.php: se ela aponta o instalador
+            # da demo ATUAL (1.5x, que TEM o loader de plugins), baixamos e
+            # instalamos DIRETO em C:\ets2demo (backup do bin 1.40) — o
+            # online_updater com TLS quebrado deixa de ser necessario.
+            $diretoOK = $false
+            try {
+              $pgd = & curl.exe -sSL --max-time 90 'https://eurotrucksimulator2.com/demo.php' 2>&1
+              $pgd | Out-File (Join-Path $PWD 'demo-atual.html') -Encoding utf8
+              $txt = $pgd -join ' '
+              $cand = @([regex]::Matches($txt, 'https?://[A-Za-z0-9./_%?&=:~-]+') | ForEach-Object { $_.Value })
+              $cand += @([regex]::Matches($txt, 'href="?([A-Za-z0-9./_%?&=:~-]{4,})') | ForEach-Object { $_.Groups[1].Value })
+              # segunda profundidade: paginas .php de demo/download podem
+              # conter o link do arquivo de verdade
+              $prof2 = @()
+              foreach ($u1 in ($cand | Sort-Object -Unique)) {
+                if ($u1 -match '(?i)\.(php|html)$' -and $u1 -match '(?i)(demo|download)') {
+                  if ($u1 -match '^/') { $u1 = 'https://eurotrucksimulator2.com' + $u1 }
+                  elseif ($u1 -notmatch '^https?://') { $u1 = 'https://eurotrucksimulator2.com/' + $u1 }
+                  try {
+                    $sub = & curl.exe -sSL --max-time 60 $u1 2>&1
+                    $t2 = $sub -join ' '
+                    $prof2 += @([regex]::Matches($t2, 'https?://[A-Za-z0-9./_%?&=:~-]+') | ForEach-Object { $_.Value })
+                    $prof2 += @([regex]::Matches($t2, 'href="?([A-Za-z0-9./_%?&=:~-]{4,})') | ForEach-Object { $_.Groups[1].Value })
+                  } catch { }
+                }
+              }
+              $cand = @($cand + $prof2 | Sort-Object -Unique)
+              Write-Host ('v117: candidatos coletados: ' + $cand.Count)
+              $cand | Out-File (Join-Path $PWD 'demo-atual-links.txt') -Encoding utf8
+              $install = ''
+              foreach ($u0 in $cand) {
+                if ($u0 -notmatch '(?i)(demo|download|mirror|setup|instal|file)') { continue }
+                if ($u0 -match '(?i)\.(php|html|css|js|png|jpe?g|gif|svg|pdf)$') { continue }
+                if ($u0 -match '(?i)(facebook|instagram|twitter|youtube|store\.steampowered|blog\.|forum\.|crowdin|policies|bsky\.app|google|wikipedia)') { continue }
+                if ($u0 -match '^/') { $u0 = 'https://eurotrucksimulator2.com' + $u0 }
+                elseif ($u0 -notmatch '^https?://') { $u0 = 'https://eurotrucksimulator2.com/' + $u0 }
+                $hd = & curl.exe -sS -I -L --max-time 30 $u0 2>&1
+                $fin = ($hd | Select-String -Pattern '^HTTP/' | ForEach-Object { $_.Line.Trim() }) -join ' '
+                $len = ($hd | Select-String -Pattern '^[Cc]ontent-[Ll]ength' | ForEach-Object { ($_.Line -replace '[^0-9]', '') }) -join ''
+                $typ = ($hd | Select-String -Pattern '^[Cc]ontent-[Tt]ype' | ForEach-Object { $_.Line.Trim() }) -join ' '
+                (('[' + $u0 + '] ' + $fin + ' | len=' + $len + ' | ' + $typ)) | Out-File (Join-Path $PWD 'demo-atual-heads.txt') -Append -Encoding utf8
+                $big = ($len -match '^[0-9]+$' -and ([long]$len) -gt 200MB)
+                $est = ($u0 -match '(?i)\.(exe|zip|bin|7z)$' -and $typ -match 'application|octet')
+                if (($fin -match '200') -and ($big -or $est) -and ($typ -notmatch 'text/html')) { $install = $u0; break }
+              }
+              if ($install -ne '') {
+                Write-Host ('v117: INSTALADOR DIRETO ACHADO: ' + $install)
+                $dlp = 'C:\demo-atual.bin'
+                & curl.exe -sS -L --max-time 3000 -o $dlp $install 2>&1 | Out-File (Join-Path $PWD 'demo-atual-dl.txt') -Encoding utf8
+                if ((Test-Path $dlp) -and (Get-Item $dlp).Length -gt 100MB) {
+                  Write-Host ('v117: baixado ' + (Get-Item $dlp).Length + ' bytes')
+                  $dest = 'C:\ets2demo'
+                  $binDir = Join-Path $dest 'bin\win_x64'
+                  if ((Test-Path $binDir) -and -not (Test-Path (Join-Path $dest 'bin-140-bak'))) {
+                    Copy-Item (Join-Path $dest 'bin') (Join-Path $dest 'bin-140-bak') -Recurse -Force
+                  }
+                  $ex = & 7z x -y ('-o' + $dest) $dlp 2>&1
+                  $ex | Select-Object -Last 30 | Out-File (Join-Path $PWD 'demo-atual-7z.txt') -Encoding utf8
+                  if (-not (Test-Path $binDir)) {
+                    Write-Host 'v117: 7z nao produziu bin — tentando instalador silencioso /S'
+                    try {
+                      $pin = Start-Process -FilePath $dlp -ArgumentList '/S','-D=' + $dest -WorkingDirectory 'C:\' -PassThru -Wait
+                      Write-Host ('v117: instalador exit ' + $pin.ExitCode)
+                    } catch { Write-Host ('v117: instalador falhou: ' + $_.Exception.Message) }
+                  }
+                  if (Test-Path $binDir) {
+                    # reinstala a DLL de telemetria + steam_appid (a Prepara
+                    # a demo rodou ANTES da troca do bin)
+                    $srcDll = 'dlls/x64/scs-telemetry.dll'
+                    foreach ($pd0 in @((Join-Path $binDir 'plugins'), (Join-Path $dest 'plugins'), (Join-Path $dest 'bin\plugins'), (Join-Path $env:USERPROFILE 'Documents\Euro Truck Simulator 2\plugins'))) {
+                      New-Item -ItemType Directory -Force -Path $pd0 | Out-Null
+                      if (Test-Path $srcDll) { Copy-Item $srcDll (Join-Path $pd0 'scs-telemetry.dll') -Force }
+                    }
+                    Set-Content -Path (Join-Path $binDir 'steam_appid.txt') -Value '231120' -Encoding ascii
+                    $exe1 = Join-Path $binDir 'eurotrucks2.exe'
+                    if (Test-Path $exe1) {
+                      $vn = (Get-Item $exe1).VersionInfo.FileVersion
+                      Write-Host ('v117: NOVA versao do jogo: ' + $vn)
+                      $vn | Out-File (Join-Path $PWD 'demo-atual-versao.txt') -Encoding utf8
+                      if ($vn -match '^1\.[5-9]') { $diretoOK = $true }
+                    }
+                  }
+                }
+              } else {
+                Write-Host 'v117: nenhum instalador direto achado — lanes do updater seguem'
+              }
+            } catch {
+              Write-Host ('v117 excecao: ' + $_.Exception.Message)
+              $_.Exception.Message | Out-File (Join-Path $PWD 'demo-atual-erro.txt') -Encoding utf8
+            }
+            if ($diretoOK) {
+              Write-Host 'v117: DEMO ATUAL INSTALADA DIRETO (1.5x) — pulando as lanes do online_updater'
+              $okDl = $false
+            }
             if ($okDl) {
             foreach ($dirTry in @("C:\ets2demo", "C:\ets2demo\bin\win_x64")) {
               $tag0 = "raiz"
