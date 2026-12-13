@@ -73,7 +73,7 @@ jobs:
           $runtimeDir = Join-Path $PWD 'dist/app/cuda-runtime'
           New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
           foreach ($dll in $dlls) {
-            $relative = $dll.FullName.Substring($nvidiaDir.Length).TrimStart('\')
+            $relative = [System.IO.Path]::GetRelativePath($nvidiaDir, $dll.FullName)
             $destination = Join-Path $runtimeDir $relative
             New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
             Copy-Item $dll.FullName $destination -Force
