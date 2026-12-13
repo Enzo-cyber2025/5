@@ -7,6 +7,7 @@ on:
       - arena/2e66c4f6-5
     paths:
       - 'RostoMouse/**'
+      - '.github/workflows/build-rosto-mouse.yml'
 
 permissions:
   contents: read
@@ -43,21 +44,39 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=None -p:DebugSymbols=false
 
-      - name: Stage RetinaFace model and CUDA 13 / cuDNN 9 runtime libraries
+      - name: Download RetinaFace ResNet-50 model
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $modelDir = Join-Path $PWD 'dist/app/models'
           New-Item -ItemType Directory -Force -Path $modelDir | Out-Null
-          Invoke-WebRequest -Uri 'https://github.com/leandroveronezi/go-onnxface/releases/download/models-v1/retinaface.onnx' -OutFile (Join-Path $modelDir 'retinaface.onnx')
-          if ((Get-Item (Join-Path $modelDir 'retinaface.onnx')).Length -lt 10000000) { throw 'RetinaFace model download looks incomplete.' }
+          $modelPath = Join-Path $modelDir 'retinaface.onnx'
+          Invoke-WebRequest -Uri 'https://github.com/leandroveronezi/go-onnxface/releases/download/models-v1/retinaface.onnx' -OutFile $modelPath
+          $size = (Get-Item $modelPath).Length
+          Write-Host "RetinaFace model downloaded: $size bytes"
+          if ($size -lt 10000000) { throw 'RetinaFace model download looks incomplete.' }
+
+      - name: Install CUDA 13 and cuDNN 9 redistributable runtime DLLs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
           python -m pip install --disable-pip-version-check 'onnxruntime-gpu[cuda,cudnn]==1.32.0'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install matching CUDA/cuDNN redistributable wheels.' }
           $sitePackages = python -c 'import site; print(site.getsitepackages()[0])'
           $nvidiaDir = Join-Path $sitePackages 'nvidia'
+          Write-Host "Looking for NVIDIA wheels in $nvidiaDir"
           if (!(Test-Path $nvidiaDir)) { throw 'NVIDIA CUDA/cuDNN runtime packages were not installed.' }
-          $dlls = Get-ChildItem $nvidiaDir -Recurse -File -Filter '*.dll'
+          $dlls = @(Get-ChildItem $nvidiaDir -Recurse -File -Filter '*.dll')
+          Write-Host "Found $($dlls.Count) NVIDIA runtime DLLs"
           if ($dlls.Count -lt 10) { throw "Expected CUDA/cuDNN DLLs, got $($dlls.Count)." }
-          foreach ($dll in $dlls) { Copy-Item $dll.FullName (Join-Path (Join-Path $PWD 'dist/app') $dll.Name) -Force }
+          $appDir = Join-Path $PWD 'dist/app'
+          foreach ($dll in $dlls) { Copy-Item $dll.FullName (Join-Path $appDir $dll.Name) -Force }
+          Get-ChildItem $appDir -Filter '*.dll' | Measure-Object | ForEach-Object { Write-Host "DLLs staged beside EXE: $($_.Count)" }
+
+      - name: Add notices and package instructions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
           Copy-Item 'NOTICE-TERCEIROS.txt' 'dist/app/NOTICE-TERCEIROS.txt'
           @'
           RostoMouse — pacote completo Windows x64
