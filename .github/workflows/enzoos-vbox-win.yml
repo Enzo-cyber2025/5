@@ -63,24 +63,32 @@ jobs:
       - name: Criar VM + anexar ISO/disco + serial
         shell: pwsh
         run: |
-          $iso   = (Resolve-Path release/enzos.iso).Path
-          $disk  = (Resolve-Path release/disk.img).Path
+          # cada VBoxManage loga seu $LASTEXITCODE p/ o annotation revelar o comando falho
+          function VBM([string]$desc, [scriptblock]$act) {
+            Write-Host "::notice::VBM> $desc"
+            & $act 2>&1 | ForEach-Object { Write-Host $_ }
+            $rc = $LASTEXITCODE
+            Write-Host "::notice::VBM< $desc rc=$rc"
+            if ($rc -ne 0) { Write-Host "::warning::$desc falhou (rc=$rc)" }
+          }
+          $iso    = (Resolve-Path release/enzos.iso).Path
+          $disk   = (Resolve-Path release/disk.img).Path
           $serial = Join-Path $PWD "serial.log"
+          $vdi    = Join-Path $PWD "disk.vdi"
           $vm = "enzos"
-          VBoxManage createvm --name $vm --ostype other64 --register
-          VBoxManage modifyvm $vm --memory 512 --cpus 1 --acpi on --ioapic on --rtcuseutc on
-          VBoxManage modifyvm $vm --boot1 dvd --boot2 none --boot3 none --boot4 none
-          VBoxManage modifyvm $vm --nic1 none --paravirtprovider none
-          VBoxManage modifyvm $vm --graphicscontroller vboxvga
-          # COM1 -> arquivo (EnzoOS escreve o serial em 0x3F8/IRQ4)
-          VBoxManage modifyvm $vm --uart1 0x3F8 4 --uartmode1 file "$serial"
+          VBM "createvm"        { VBoxManage createvm --name $vm --ostype other64 --register }
+          VBM "modifyvm basic"  { VBoxManage modifyvm $vm --memory 512 --cpus 1 --acpi on --ioapic on --rtcuseutc on }
+          VBM "modifyvm boot"   { VBoxManage modifyvm $vm --boot1 dvd --boot2 none --boot3 none --boot4 none }
+          VBM "modifyvm dev"    { VBoxManage modifyvm $vm --nic1 none --paravirtprovider none }
+          VBM "modifyvm vga"    { VBoxManage modifyvm $vm --graphicscontroller vboxvga }
+          VBM "modifyvm serial" { VBoxManage modifyvm $vm --uart1 0x3F8 4 --uartmode1 file "$serial" }
           # IDE p/ o CD (boot El Torito) + AHCI p/ o disco de dados (ENZFS) — espelha o QEMU
-          VBoxManage storagectl add $vm --name IDE  --add ide  --controller PIIX4
-          VBoxManage storagectl add $vm --name SATA --add sata --controller IntelAhci --portcount 2
-          VBoxManage storageattach $vm --storagectl IDE --port 1 --device 0 --type dvddrive --medium "$iso"
-          # disco raw -> wrapper VMDK (attach instantâneo, sem cópia)
-          VBoxManage internalcommands createrawvmdk -filename disk.vmdk -rawdisk "$disk" 2>&1 | Out-Host
-          VBoxManage storageattach $vm --storagectl SATA --port 0 --type hdd --medium disk.vmdk
+          VBM "storagectl IDE"  { VBoxManage storagectl add $vm --name IDE  --add ide  --controller PIIX4 }
+          VBM "storagectl SATA" { VBoxManage storagectl add $vm --name SATA --add sata --controller IntelAhci --portcount 2 }
+          VBM "attach DVD"      { VBoxManage storageattach $vm --storagectl IDE --port 1 --device 0 --type dvddrive --medium "$iso" }
+          # disco raw -> VDI (convertfromraw é mais confiável que createrawvmdk no Windows)
+          VBM "convertfromraw"  { VBoxManage convertfromraw "$disk" "$vdi" --format VDI }
+          VBM "attach HDD"      { VBoxManage storageattach $vm --storagectl SATA --port 0 --type hdd --medium "$vdi" }
           Write-Host "::notice::VM criada com ISO + disco + serial"
 
       - name: Boot headless + sondar serial (até 120s)
@@ -110,10 +118,10 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          # screenshot em VM headless: o verbo varia entre versões do VBox — tentamos ambos.
-          VBoxManage controlvm enzos screenshotpunch screen.png 2>&1 | Out-Host
-          if (-not (Test-Path screen.png)) {
-            VBoxManage controlvm enzos screenshotpunch "$PWD\screen.png" 2>&1 | Out-Host
+          # screenshot de VM headless: tenta variantes do verbo (difere entre versões do VBox).
+          foreach ($v in @("screenshotpunch","screenshot")) {
+            VBoxManage controlvm enzos $v screen.png 2>&1 | Out-Host
+            if (Test-Path screen.png) { Write-Host "::notice::screenshot via $v"; break }
           }
           VBoxManage controlvm enzos poweroff 2>&1 | Out-Host
           exit 0
@@ -143,7 +151,6 @@ jobs:
             enzoos/serial.log
             enzoos/screen.png
             enzoos/vbox-start.log
-            enzoos/disk.vmdk
           if-no-files-found: ignore
 
       - name: Resumo no job
