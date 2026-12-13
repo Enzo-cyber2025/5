@@ -135,39 +135,82 @@ jobs:
           VBM "attach HDD"      @("storageattach",$vm,"--storagectl","SATA","--port","0","--type","hdd","--medium",$vdi)
           Write-Host "::notice::VM criada com ISO + disco + serial"
 
-      - name: Boot headless + sondar serial (até 120s)
+      - name: Boot (VBox startvm; fallback QEMU+WHPX se VBoxDrv bloqueado)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          VBoxManage startvm enzos --type headless 2>&1 | Tee-Object -FilePath vbox-start.log
-          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::startvm retornou $LASTEXITCODE (ver vbox-start.log)" }
-          $deadline = (Get-Date).AddSeconds(120)
+          $serial = Join-Path $PWD "serial.log"
+          # tenta registrar/iniciar VBoxDrv manualmente (choco nao instala no Actions Windows)
+          $drvSys = "C:\Program Files\Oracle\VirtualBox\VBoxDrv.sys"
+          if (Test-Path $drvSys) {
+            Write-Host "::notice::VBoxDrv.sys encontrado — tenta registrar/iniciar"
+            sc.exe create VBoxDrv type= kernel start= demand binPath= "`"$drvSys`"" 2>&1 | ForEach-Object { Write-Host $_ }
+            sc.exe start VBoxDrv 2>&1 | ForEach-Object { Write-Host "::notice::start VBoxDrv: $($_.ToString().Trim())" }
+          } else {
+            Write-Host "::warning::VBoxDrv.sys ausente — VBox nao podera executar guests"
+          }
+          # --- tentativa 1: VirtualBox ---
+          $method = "vbox"
+          VBoxManage startvm enzos --type headless 2>&1 | Tee-Object vbox-start.log | ForEach-Object { Write-Host $_ }
+          $vrc = $LASTEXITCODE
+          if ($vrc -ne 0) {
+            $err = ((Get-Content vbox-start.log -Raw -ErrorAction SilentlyContinue) -replace "`r`n"," | ")
+            if ($err -and $err.Length -gt 220) { $err = $err.Substring(0,220) }
+            Write-Host "::warning::VBox startvm rc=$vrc: $err"
+            Write-Host "::notice::Fallback QEMU+WHPX (WHPX usa a API do Hyper-V — roda 64-bit no Actions Windows)"
+            # --- tentativa 2: QEMU + WHPX (fallback tcg se whpx indisponivel) ---
+            $method = "qemu-whpx"
+            choco install qemu -y --no-progress 2>&1 | Select-Object -Last 4 | ForEach-Object { Write-Host $_ }
+            $qexe = Get-ChildItem "C:\Program Files\qemu\qemu-system-x86_64.exe","C:\Program Files*\qemu*\qemu-system-x86_64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $qexe) { throw "qemu-system-x86_64 nao encontrado apos choco install qemu" }
+            Write-Host "::notice::qemu=$($qexe.FullName) v=$(& $qexe.FullName --version | Select-Object -First 1)"
+            $iso  = (Resolve-Path release/enzos.iso).Path
+            $disk = (Resolve-Path release/disk.img).Path
+            $args = @("-accel","whpx","-accel","tcg","-m","512",
+                      "-cdrom",$iso,
+                      "-drive","file=$disk,format=raw,if=none,id=hd0",
+                      "-device","ahci,id=ahci","-device","ide-hd,drive=hd0,bus=ahci.0",
+                      "-serial","file:$serial","-display","none","-no-reboot")
+            $p = Start-Process -FilePath $qexe.FullName -ArgumentList $args -NoNewWindow -PassThru
+            Write-Host "::notice::qemu PID=$($p.Id)"
+            $p.Id | Set-Content qemu.pid
+          }
+          echo "boot_method=$method" >> $env:GITHUB_ENV
+          # sondar serial (vale p/ VBox ou QEMU)
+          $deadline = (Get-Date).AddSeconds(150)
           $state = "timeout"
           while ((Get-Date) -lt $deadline) {
             if (Test-Path serial.log) {
               $c = Get-Content serial.log -Raw -ErrorAction SilentlyContinue
               if ($c) {
-                if ($c -match "volume montado")   { $state = "mount";   break }
-                if ($c -match "sem volume")       { $state = "nodisk";  break }
-                if ($c -match "superbloco invalido") { $state = "badsb"; break }
+                if ($c -match "volume montado")        { $state = "mount";  break }
+                if ($c -match "sem volume")            { $state = "nodisk"; break }
+                if ($c -match "superbloco invalido")   { $state = "badsb";  break }
                 if ($c -match "excecao no app|triple fault|#DE|#GP") { $state = "crash"; break }
               }
             }
             Start-Sleep -Seconds 3
           }
           echo "boot_state=$state" >> $env:GITHUB_ENV
-          Write-Host "::notice::boot_state=$state"
+          Write-Host "::notice::boot_method=$method boot_state=$state"
 
-      - name: Screenshot (best-effort) + desligar VM
+      - name: Screenshot/desligar (VBox ou QEMU)
         if: always()
         shell: pwsh
         run: |
-          # screenshot de VM headless: tenta variantes do verbo (difere entre versões do VBox).
-          foreach ($v in @("screenshotpunch","screenshot")) {
-            VBoxManage controlvm enzos $v screen.png 2>&1 | Out-Host
-            if (Test-Path screen.png) { Write-Host "::notice::screenshot via $v"; break }
+          if ($env:boot_method -eq "qemu-whpx") {
+            if (Test-Path qemu.pid) {
+              $pidv = Get-Content qemu.pid
+              Stop-Process -Id $pidv -Force -ErrorAction SilentlyContinue
+              Write-Host "::notice::QEMU PID=$pidv encerrado"
+            }
+          } else {
+            foreach ($v in @("screenshotpunch","screenshot")) {
+              VBoxManage controlvm enzos $v screen.png 2>&1 | Out-Host
+              if (Test-Path screen.png) { Write-Host "::notice::screenshot via $v"; break }
+            }
+            VBoxManage controlvm enzos poweroff 2>&1 | Out-Host
           }
-          VBoxManage controlvm enzos poweroff 2>&1 | Out-Host
           exit 0
 
       - name: Validar boot
@@ -186,7 +229,7 @@ jobs:
             exit 1
           }
 
-      - name: Upload artefatos (serial + screenshot + logs VBox)
+      - name: Upload artefatos (serial + screenshot + logs)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -195,6 +238,7 @@ jobs:
             enzoos/serial.log
             enzoos/screen.png
             enzoos/vbox-start.log
+            enzoos/qemu.pid
           if-no-files-found: ignore
 
       - name: Resumo no job
