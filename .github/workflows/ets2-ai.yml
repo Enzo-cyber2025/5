@@ -1397,7 +1397,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v117: DEMO ATUAL DIRETO + UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
+      - name: "v118: DEMO ATUAL DIRETO 2.1 — v117 rodou mas NENHUM demo-atual-* chegou ao diag (a whitelist do Diag nao os copiava; agora commita) + UA de navegador no curl + dump incondicional do HTML da demo.php + snapshot web.archive.org da demo.php (formato historico do link direto) + UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
         shell: pwsh
         run: |
           # v109: A PROVA FECHADA DA v107 — o eurotrucks2.exe 1.40.4.8 (demo
@@ -1601,8 +1601,11 @@ jobs:
             # online_updater com TLS quebrado deixa de ser necessario.
             $diretoOK = $false
             try {
-              $pgd = & curl.exe -sSL --max-time 90 'https://eurotrucksimulator2.com/demo.php' 2>&1
+              $pgd = & curl.exe -sSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' --max-time 90 'https://eurotrucksimulator2.com/demo.php' 2>&1
               $pgd | Out-File (Join-Path $PWD 'demo-atual.html') -Encoding utf8
+              # v118: dump incondicional do comeco da demo.php — a v117
+              # deixou o diag CEGO (nada commitado)
+              ($pgd | Select-Object -First 80) | Out-File (Join-Path $PWD 'demo-atual-heads.txt') -Encoding utf8
               $txt = $pgd -join ' '
               $cand = @([regex]::Matches($txt, 'https?://[A-Za-z0-9./_%?&=:~-]+') | ForEach-Object { $_.Value })
               $cand += @([regex]::Matches($txt, 'href="?([A-Za-z0-9./_%?&=:~-]{4,})') | ForEach-Object { $_.Groups[1].Value })
@@ -1614,13 +1617,25 @@ jobs:
                   if ($u1 -match '^/') { $u1 = 'https://eurotrucksimulator2.com' + $u1 }
                   elseif ($u1 -notmatch '^https?://') { $u1 = 'https://eurotrucksimulator2.com/' + $u1 }
                   try {
-                    $sub = & curl.exe -sSL --max-time 60 $u1 2>&1
+                    $sub = & curl.exe -sSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' --max-time 60 $u1 2>&1
+                    (('PAGINA2 ' + $u1 + ' ::: ' + (($sub | Select-Object -First 25) -join ' ')) | Out-File (Join-Path $PWD 'demo-atual-page2.txt') -Append -Encoding utf8
                     $t2 = $sub -join ' '
                     $prof2 += @([regex]::Matches($t2, 'https?://[A-Za-z0-9./_%?&=:~-]+') | ForEach-Object { $_.Value })
                     $prof2 += @([regex]::Matches($t2, 'href="?([A-Za-z0-9./_%?&=:~-]{4,})') | ForEach-Object { $_.Groups[1].Value })
                   } catch { }
                 }
               }
+              # v118: snapshot arquivado da demo.php — o formato do link
+              # direto historico aparece la mesmo se a pagina atual
+              # for JS/Steam-only
+              try {
+                $arch = & curl.exe -sSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' --max-time 90 'https://web.archive.org/web/2024/https://www.eurotrucksimulator2.com/demo.php' 2>&1
+                $arch | Out-File (Join-Path $PWD 'demo-atual-archive.html') -Encoding utf8
+                $ta = $arch -join ' '
+                $prof2 += @([regex]::Matches($ta, 'https?://[A-Za-z0-9./_%?&=:~-]+') | ForEach-Object { $_.Value })
+                $prof2 += @([regex]::Matches($ta, 'href="?([A-Za-z0-9./_%?&=:~-]{4,})') | ForEach-Object { $_.Groups[1].Value })
+                (('ARCHIVE bytes=' + $ta.Length) | Out-File (Join-Path $PWD 'demo-atual-page2.txt') -Append -Encoding utf8)
+              } catch { $_.Exception.Message | Out-File (Join-Path $PWD 'demo-atual-page2.txt') -Append -Encoding utf8 }
               $cand = @($cand + $prof2 | Sort-Object -Unique)
               Write-Host ('v117: candidatos coletados: ' + $cand.Count)
               $cand | Out-File (Join-Path $PWD 'demo-atual-links.txt') -Encoding utf8
@@ -5799,7 +5814,7 @@ jobs:
           cp updater-scs-*.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.log.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.log.txt" 2>/dev/null || true
           cp "/c/Users/runneradmin/Documents/Euro Truck Simulator 2/game.crash.txt" "ci-logs/${{ github.run_id }}-demo/documents-game.crash.txt" 2>/dev/null || true
-          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt updater-net.txt updater-urls.txt updater-janela.txt updater-scssoft-probe.txt updater-config.sii updater-args.txt scs-root.html scs-root-links.txt scs-heads.txt scssoft-tls.txt default.scsc default-tls12.scsc default-http.scsc default-py.scsc demo-page.html demo-page-links.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
+          for f in d3d11shim-boot1.txt dxgishim-boot1.txt dxgishim-hibrido.txt autoteste-real.json autoteste-real.log demo-mmf.json game-log-GAMEWORLD.txt game-ets2ai-telemetry-GAMEWORLD.log bridge-cpp-v103.log bridge-cpp-v103.err amostras-reais.csv probe_mmf3.py dll-ctypes-load.txt dll-plugins-list.txt reg-scs.txt reg-scs-ets2.txt plugin-load-mark.txt mmf-mark.txt mmf-raw-01.bin mmf-raw-02.bin mmf-raw-03.bin mmf-raw-04.bin mmf-raw-05.bin mmf-raw-06.bin mmf-raw-07.bin mmf-raw-08.bin pmon-filtrado.csv pmon-jogo-todo.txt pmon-bruto-head.txt pmon-modulos.txt pmon-mini.txt console-sdk.txt updater-versao.txt updater-dump.txt updater-curl.txt updater-net.txt updater-urls.txt updater-janela.txt updater-scssoft-probe.txt updater-config.sii updater-args.txt scs-root.html scs-root-links.txt scs-heads.txt scssoft-tls.txt default.scsc default-tls12.scsc default-http.scsc default-py.scsc demo-page.html demo-page-links.txt demo-atual.html demo-atual-links.txt demo-atual-heads.txt demo-atual-page2.txt demo-atual-archive.html demo-atual-dl.txt demo-atual-7z.txt demo-atual-versao.txt demo-atual-erro.txt ocr-updater.ps1 rencloud-ab.txt strings-plugin.txt strings-plugin-run.txt strings_plugin.py /c/steamcmd/fase1.log /c/steamcmd/fase2.log /c/dd/dd.log /c/dd/stage2.err mesa-load.log /c/dd/setup.err /c/dd/7z.log /c/dd/mesa-7z.log /c/ets2demo/game.log.txt /c/ets2demo/game-ets2ai-telemetry.log; do
             cp "$f" "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           done
           git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
