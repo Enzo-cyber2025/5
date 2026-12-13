@@ -15,7 +15,8 @@ Aplicativo de acessibilidade Windows em C# que detecta a posição do rosto pela
 
 - Interface em português e radar visual de posição facial.
 - Atalho global configurável (padrão `F8`) para ativar/pausar o cursor.
-- Calibração do centro da cabeça, sensibilidade e suavização ajustáveis.
+- Calibração precisa por amostragem e mediana de 40 quadros: o ponto calibrado passa a mapear ao centro absoluto da tela, e o cursor é centralizado imediatamente.
+- Inversão horizontal e vertical independentes, além de sensibilidade e suavização ajustáveis.
 - Webcam via OpenCvSharp; detecção e execução do modelo via ONNX Runtime GPU.
 - Preferências locais em `%LOCALAPPDATA%\RostoMouse\settings.json`.
 
@@ -38,9 +39,9 @@ Em Windows com .NET 8 SDK, execute `./publicar-windows.ps1` para compilar o EXE.
 
 1. Extraia o ZIP inteiro e abra `RostoMouse.exe`.
 2. Clique em **Conectar câmera**. O primeiro carregamento de CUDA pode demorar alguns segundos.
-3. Olhe para a frente e clique em **Calibrar posição central**.
+3. Olhe para a frente e clique em **Calibrar posição central**. Mantenha a cabeça imóvel enquanto o app coleta 40 amostras; ao concluir, esse ponto vira o centro absoluto e o cursor salta ao centro da tela.
 4. Ative o cursor pelo botão ou atalho. `F8` é o padrão; o botão superior altera a tecla global.
-5. Ajuste sensibilidade e suavidade ao seu conforto. `Esc` cancela a escolha de nova tecla.
+5. Ajuste sensibilidade e suavidade; marque inversão horizontal e/ou vertical conforme preferir. `Esc` cancela a escolha de nova tecla.
 
 Se o CUDA não carregar, instale/atualize o driver NVIDIA e execute o EXE a partir da distribuição extraída completa. O app exige que as dependências CUDA 13 e cuDNN 9 empacotadas estejam junto do executável. Consulte `LEIA-ME.txt` e `NOTICE-TERCEIROS.txt` dentro do ZIP.
 

@@ -37,6 +37,12 @@ public partial class MainWindow : System.Windows.Window
     private int _hotkey = 0x77; // F8
     private bool _hasFace;
     private bool _hasCalibration;
+    private bool _invertX, _invertY;
+    private bool _isCalibrating;
+    private readonly List<double> _calibrationXs = [];
+    private readonly List<double> _calibrationYs = [];
+    private DateTime _calibrationStartedAt;
+    private const int CalibrationSampleTarget = 40;
     private double _faceX = .5, _faceY = .5;
     private double _centerX = .5, _centerY = .5;
     private double _smoothedX = .5, _smoothedY = .5;
@@ -313,11 +319,29 @@ public partial class MainWindow : System.Windows.Window
         FaceBadge.Foreground = (Brush)FindResource("AccentBrush");
         PositionText.Text = $"Rosto: {_faceX:P0} horizontal · {_faceY:P0} vertical · {confidence:P0} confiança";
         UpdateRadar();
+        if (_isCalibrating)
+        {
+            _calibrationXs.Add(_faceX);
+            _calibrationYs.Add(_faceY);
+            PositionText.Text = $"Amostras da calibração: {_calibrationXs.Count}/{CalibrationSampleTarget} · mantenha a cabeça imóvel";
+            if (_calibrationXs.Count >= CalibrationSampleTarget)
+                CompleteCalibration();
+            else if (DateTime.UtcNow - _calibrationStartedAt > TimeSpan.FromSeconds(6))
+            {
+                if (_calibrationXs.Count >= 15) CompleteCalibration();
+                else CancelCalibration("Rosto perdido durante a calibração. Tente novamente.");
+            }
+        }
         if (_isTracking) MoveMouse(_faceX, _faceY);
     }
 
     private void MarkFaceLost()
     {
+        if (_isCalibrating && DateTime.UtcNow - _calibrationStartedAt > TimeSpan.FromSeconds(6))
+        {
+            if (_calibrationXs.Count >= 15) CompleteCalibration();
+            else CancelCalibration("Rosto perdido durante a calibração. Tente novamente.");
+        }
         if (!_hasFace) return;
         _hasFace = false;
         FaceBadge.Text = "PROCURANDO ROSTO";
@@ -329,6 +353,7 @@ public partial class MainWindow : System.Windows.Window
     private void CameraLoopFailed(Exception exception)
     {
         if (!_isConnected) return;
+        if (_isCalibrating) CancelCalibration("Calibração interrompida.");
         SetTracking(false);
         _isConnected = false;
         CameraButton.Content = "Conectar câmera";
@@ -340,8 +365,8 @@ public partial class MainWindow : System.Windows.Window
 
     private void MoveMouse(double x, double y)
     {
-        var deltaX = x - _centerX;
-        var deltaY = y - _centerY;
+        var deltaX = (x - _centerX) * (_invertX ? -1 : 1);
+        var deltaY = (y - _centerY) * (_invertY ? -1 : 1);
         const double deadZone = .012;
         if (Math.Abs(deltaX) < deadZone) deltaX = 0;
         if (Math.Abs(deltaY) < deadZone) deltaY = 0;
@@ -376,23 +401,66 @@ public partial class MainWindow : System.Windows.Window
 
     private void CalibrateButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_hasFace)
+        if (_isCalibrating)
         {
-            MessageBox.Show(this, "Posicione-se diante da câmera e aguarde a detecção do rosto para calibrar.", "Calibração", MessageBoxButton.OK, MessageBoxImage.Information);
+            CancelCalibration("Calibração cancelada.");
             return;
         }
-        _centerX = _faceX;
-        _centerY = _faceY;
+        if (!_hasFace)
+        {
+            SetStatus("Aguarde a IA detectar seu rosto para calibrar", "#F2C879");
+            return;
+        }
+
+        if (_isTracking) SetTracking(false);
+        _calibrationXs.Clear();
+        _calibrationYs.Clear();
+        _calibrationStartedAt = DateTime.UtcNow;
+        _isCalibrating = true;
+        CalibrateButton.Content = "Cancelar calibração";
+        SetStatus("Calibrando · mantenha a cabeça imóvel", "#F2C879");
+        PositionText.Text = $"Amostras da calibração: 0/{CalibrationSampleTarget}";
+    }
+
+    private void CompleteCalibration()
+    {
+        if (!_isCalibrating || _calibrationXs.Count == 0 || _calibrationYs.Count == 0) return;
+        _centerX = Median(_calibrationXs);
+        _centerY = Median(_calibrationYs);
         _hasCalibration = true;
-        _smoothedX = CursorPositionX;
-        _smoothedY = CursorPositionY;
+        _isCalibrating = false;
+        CalibrateButton.Content = "◎   Calibrar posição central";
+
+        // This calibrated head position is the absolute desktop center, not a relative offset.
+        _smoothedX = VirtualScreenLeft + (VirtualScreenWidth - 1) / 2.0;
+        _smoothedY = VirtualScreenTop + (VirtualScreenHeight - 1) / 2.0;
+        SetCursorPos((int)Math.Round(_smoothedX), (int)Math.Round(_smoothedY));
+        PositionText.Text = "Centro absoluto calibrado · cursor centralizado";
+        SetStatus("Calibrado · este ponto é o centro absoluto", "#58E0C1");
         SaveSettings();
-        SetStatus("Centro calibrado · movimento neural ativo", "#58E0C1");
-        MessageBox.Show(this, "Centro calibrado! Mantenha a cabeça nesta posição para deixar o cursor centralizado.", "Calibração concluída", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void CancelCalibration(string message)
+    {
+        if (!_isCalibrating) return;
+        _isCalibrating = false;
+        _calibrationXs.Clear();
+        _calibrationYs.Clear();
+        CalibrateButton.Content = "◎   Calibrar posição central";
+        PositionText.Text = message;
+        SetStatus(message, "#F2C879");
+    }
+
+    private static double Median(IEnumerable<double> values)
+    {
+        var ordered = values.Order().ToArray();
+        var middle = ordered.Length / 2;
+        return ordered.Length % 2 == 0 ? (ordered[middle - 1] + ordered[middle]) / 2 : ordered[middle];
     }
 
     private async Task DisconnectCameraAsync()
     {
+        if (_isCalibrating) CancelCalibration("Calibração cancelada.");
         SetTracking(false);
         _isConnected = false;
         await StopCameraWorkerAsync();
@@ -493,6 +561,14 @@ public partial class MainWindow : System.Windows.Window
         SaveSettings();
     }
 
+    private void InversionCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (InvertXCheckBox is null || InvertYCheckBox is null) return;
+        _invertX = InvertXCheckBox.IsChecked == true;
+        _invertY = InvertYCheckBox.IsChecked == true;
+        SaveSettings();
+    }
+
     private void LoadSettings()
     {
         try
@@ -506,8 +582,12 @@ public partial class MainWindow : System.Windows.Window
             _centerX = Math.Clamp(settings.CenterX, .05, .95);
             _centerY = Math.Clamp(settings.CenterY, .05, .95);
             _hasCalibration = settings.HasCalibration;
+            _invertX = settings.InvertX;
+            _invertY = settings.InvertY;
             SensitivitySlider.Value = _sensitivity;
             SmoothSlider.Value = _smooth;
+            InvertXCheckBox.IsChecked = _invertX;
+            InvertYCheckBox.IsChecked = _invertY;
         }
         catch { }
     }
@@ -517,7 +597,7 @@ public partial class MainWindow : System.Windows.Window
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
-            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(new UserSettings(_hotkey, _sensitivity, _smooth, _centerX, _centerY, _hasCalibration), _jsonOptions));
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(new UserSettings(_hotkey, _sensitivity, _smooth, _centerX, _centerY, _hasCalibration, _invertX, _invertY), _jsonOptions));
         }
         catch { }
     }
@@ -600,7 +680,7 @@ public partial class MainWindow : System.Windows.Window
     private static double CursorPositionX => VirtualScreenLeft + VirtualScreenWidth / 2.0;
     private static double CursorPositionY => VirtualScreenTop + VirtualScreenHeight / 2.0;
 
-    private sealed record UserSettings(int Hotkey, double Sensitivity, double Smooth, double CenterX, double CenterY, bool HasCalibration);
+    private sealed record UserSettings(int Hotkey, double Sensitivity, double Smooth, double CenterX, double CenterY, bool HasCalibration, bool InvertX, bool InvertY);
     private sealed record Detection(double X1, double Y1, double X2, double Y2, float Score);
     private readonly record struct FaceHit(double X, double Y, float Score);
 }
