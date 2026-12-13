@@ -162,24 +162,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $c = if (Test-Path serial.log) { Get-Content serial.log -Raw -ErrorAction SilentlyContinue } else { "(sem serial.log)" }
-          $emoji = if ($env:boot_state -eq "mount") { "white_check_mark" } else { "x" }
-          $body = "## :$emoji: EnzoOS no VM/Windows runner — run ${{ github.run_id }}`n`n"
-          $body += "**Estado**: ``$env:boot_state`` (QEMU+WHPX; VirtualBox nao roda guests no Actions Windows — VBoxDrv bloqueado pelo Hyper-V)`n`n"
-          $body += "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`n`n"
-          $body += "### serial.log (tail)`n``````text`n"
-          $tail = ($c -split "`n") | Select-Object -Last 40
-          $body += ($tail | Out-String)
-          $body += "``````"
-          $body | Set-Content -Path prc.md -Encoding utf8
-          $br = "${{ github.head_ref }}"
-          if (-not $br) { $br = "${{ github.ref_name }}" }
-          $prn = gh pr list --repo "${{ github.repository }}" --head $br --json number --jq ".[0].number" 2>$null
-          if ($prn) {
-            gh pr comment $prn --repo "${{ github.repository }}" --body-file prc.md
-            Write-Host "::notice::comentado no PR #$prn"
-          } else {
-            Write-Host "(sem PR para $br — resumo abaixo)"
-            Get-Content prc.md
+          try {
+            $raw = if (Test-Path serial.log) { Get-Content serial.log -Raw -ErrorAction SilentlyContinue } else { "(sem serial.log)" }
+            # sanitiza: remove nulls e chars de controle (quebram Set-Content/JSON)
+            $raw = ($raw -replace "[\x00-\x08\x0B\x0C\x0E-\x1F]", "")
+            $emoji = if ($env:boot_state -eq "mount") { "white_check_mark" } else { "x" }
+            $body = "## :$emoji: EnzoOS no VM/Windows runner — run ${{ github.run_id }}`n`n"
+            $body += "**Estado**: ``$env:boot_state`` (QEMU+TCG no Windows; VirtualBox nao roda guests no Actions Windows — VBoxDrv bloqueado pelo Hyper-V)`n`n"
+            $body += "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`n`n"
+            $body += "### serial.log (tail)`n``````text`n"
+            $tail = ($raw -split "`n") | Select-Object -Last 40
+            $body += ($tail | Out-String)
+            $body += "``````"
+            Set-Content -Path prc.md -Value $body -Encoding utf8
+            $br = "${{ github.head_ref }}"
+            if (-not $br) { $br = "${{ github.ref_name }}" }
+            $prn = gh pr list --repo "${{ github.repository }}" --head $br --json number --jq ".[0].number" 2>$null
+            if ($prn) {
+              gh pr comment $prn --repo "${{ github.repository }}" --body-file prc.md 2>$null
+              Write-Host "::notice::comentado no PR #$prn"
+            } else {
+              Write-Host "::notice::sem PR para $br — resumo no log"
+            }
+          } catch {
+            Write-Host "::warning::comentario falhou: $($_.Exception.Message)"
           }
           exit 0
