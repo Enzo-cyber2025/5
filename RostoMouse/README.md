@@ -4,7 +4,7 @@ Aplicativo de acessibilidade Windows em C# que detecta a posição do rosto pela
 
 ## Rastreamento por IA e CUDA
 
-- Usa **RetinaFace ResNet-50**, detector facial de aproximadamente **25,5 milhões de parâmetros** (não é um modelo de reconhecimento/identificação de pessoas).
+- Usa **RetinaFace ResNet-50**, detector facial de aproximadamente **27,3 milhões de parâmetros** (não é um modelo de reconhecimento/identificação de pessoas).
 - Inferência obrigatoriamente criada com o **CUDA Execution Provider** do ONNX Runtime: GPU NVIDIA dispositivo 0. Não cai silenciosamente para CPU.
 - Perfil de publicação no Actions: ONNX Runtime GPU 1.32, CUDA 13 e cuDNN 9; o workflow inclui as DLLs NVIDIA redistribuíveis, o modelo ONNX e seus avisos de licença no ZIP.
 - O modelo é carregado localmente. Sem internet no primeiro uso, o modelo ainda estará presente no pacote completo publicado pelo Actions. Nenhuma imagem da câmera é salva ou enviada.
