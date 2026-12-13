@@ -60,35 +60,68 @@ jobs:
           bcdedit /set hypervisorlaunchtype off 2>&1 | Out-Host
           Write-Host "(bcdedit aplicado, mas sem reboot — VBox usará NEM se VT-x indisponível)"
 
+      - name: Diagnóstico VBox (driver + COM)
+        shell: pwsh
+        run: |
+          # Emite status do VBoxDrv e erros do VBoxManage como annotations
+          # (o log detalhado fica num host bloqueado — annotations vêm via api.github.com).
+          $drvRaw = (sc.exe query VBoxDrv 2>&1 | ForEach-Object { $_.ToString() } | Out-String)
+          $drv1 = ($drvRaw -replace "`r`n"," | ")
+          if ($drv1.Length -gt 220) { $drv1 = $drv1.Substring(0,220) }
+          Write-Host "::notice::VBoxDrv: $drv1"
+          $svc = (Get-Service -Name 'VBox*' -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name)=$($_.Status)" }) -join ','
+          Write-Host "::notice::services: $svc"
+          # tenta startar o driver (best-effort)
+          $sd = (sc.exe start VBoxDrv 2>&1 | ForEach-Object { $_.ToString() } | Out-String) -replace "`r`n"," | "
+          if ($sd.Length -gt 220) { $sd = $sd.Substring(0,220) }
+          Write-Host "::notice::start_drv: $sd"
+          # testa COM/VBoxSVC (list hostinfo precisa do VBoxSVC, que precisa do VBoxDrv)
+          $hi = & VBoxManage list hostinfo 2>&1 | ForEach-Object { $_.ToString() } | Out-String
+          Write-Host "::notice::hostinfo_rc=$LASTEXITCODE"
+          $hiErr = ($hi -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -First 3
+          foreach ($l in $hiErr) {
+            $m = $l.Trim(); if ($m.Length -gt 220) { $m = $m.Substring(0,220) }
+            Write-Host "::notice::hi: $m"
+          }
+
       - name: Criar VM + anexar ISO/disco + serial
         shell: pwsh
         run: |
-          # cada VBoxManage loga seu $LASTEXITCODE p/ o annotation revelar o comando falho
-          function VBM([string]$desc, [scriptblock]$act) {
+          # cada VBoxManage loga seu $LASTEXITCODE E o stderr como annotation
+          function VBM([string]$desc, [string[]]$a) {
             Write-Host "::notice::VBM> $desc"
-            & $act 2>&1 | ForEach-Object { Write-Host $_ }
+            $out = & VBoxManage @a 2>&1 | ForEach-Object { $_.ToString() } | Out-String
+            Write-Host $out
             $rc = $LASTEXITCODE
             Write-Host "::notice::VBM< $desc rc=$rc"
-            if ($rc -ne 0) { Write-Host "::warning::$desc falhou (rc=$rc)" }
+            if ($rc -ne 0) {
+              $i = 0
+              foreach ($l in ($out -split "`r?`n")) {
+                $t = $l.Trim()
+                if ($t.Length -eq 0) { continue }
+                if ($i -ge 4) { break }
+                if ($t.Length -gt 220) { $t = $t.Substring(0,220) }
+                Write-Host "::warning::$desc err$i : $t"
+                $i++
+              }
+            }
           }
           $iso    = (Resolve-Path release/enzos.iso).Path
           $disk   = (Resolve-Path release/disk.img).Path
           $serial = Join-Path $PWD "serial.log"
           $vdi    = Join-Path $PWD "disk.vdi"
           $vm = "enzos"
-          VBM "createvm"        { VBoxManage createvm --name $vm --ostype other64 --register }
-          VBM "modifyvm basic"  { VBoxManage modifyvm $vm --memory 512 --cpus 1 --acpi on --ioapic on --rtcuseutc on }
-          VBM "modifyvm boot"   { VBoxManage modifyvm $vm --boot1 dvd --boot2 none --boot3 none --boot4 none }
-          VBM "modifyvm dev"    { VBoxManage modifyvm $vm --nic1 none --paravirtprovider none }
-          VBM "modifyvm vga"    { VBoxManage modifyvm $vm --graphicscontroller vboxvga }
-          VBM "modifyvm serial" { VBoxManage modifyvm $vm --uart1 0x3F8 4 --uartmode1 file "$serial" }
-          # IDE p/ o CD (boot El Torito) + AHCI p/ o disco de dados (ENZFS) — espelha o QEMU
-          VBM "storagectl IDE"  { VBoxManage storagectl add $vm --name IDE  --add ide  --controller PIIX4 }
-          VBM "storagectl SATA" { VBoxManage storagectl add $vm --name SATA --add sata --controller IntelAhci --portcount 2 }
-          VBM "attach DVD"      { VBoxManage storageattach $vm --storagectl IDE --port 1 --device 0 --type dvddrive --medium "$iso" }
-          # disco raw -> VDI (convertfromraw é mais confiável que createrawvmdk no Windows)
-          VBM "convertfromraw"  { VBoxManage convertfromraw "$disk" "$vdi" --format VDI }
-          VBM "attach HDD"      { VBoxManage storageattach $vm --storagectl SATA --port 0 --type hdd --medium "$vdi" }
+          VBM "createvm"        @("createvm","--name",$vm,"--ostype","other64","--register")
+          VBM "modifyvm basic"  @("modifyvm",$vm,"--memory","512","--cpus","1","--acpi","on","--ioapic","on","--rtcuseutc","on")
+          VBM "modifyvm boot"   @("modifyvm",$vm,"--boot1","dvd","--boot2","none","--boot3","none","--boot4","none")
+          VBM "modifyvm dev"    @("modifyvm",$vm,"--nic1","none","--paravirtprovider","none")
+          VBM "modifyvm vga"    @("modifyvm",$vm,"--graphicscontroller","vboxvga")
+          VBM "modifyvm serial" @("modifyvm",$vm,"--uart1","0x3F8","4","--uartmode1","file",$serial)
+          VBM "storagectl IDE"  @("storagectl","add",$vm,"--name","IDE","--add","ide","--controller","PIIX4")
+          VBM "storagectl SATA" @("storagectl","add",$vm,"--name","SATA","--add","sata","--controller","IntelAhci","--portcount","2")
+          VBM "attach DVD"      @("storageattach",$vm,"--storagectl","IDE","--port","1","--device","0","--type","dvddrive","--medium",$iso)
+          VBM "convertfromraw"  @("convertfromraw",$disk,$vdi,"--format","VDI")
+          VBM "attach HDD"      @("storageattach",$vm,"--storagectl","SATA","--port","0","--type","hdd","--medium",$vdi)
           Write-Host "::notice::VM criada com ISO + disco + serial"
 
       - name: Boot headless + sondar serial (até 120s)
