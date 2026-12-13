@@ -25,7 +25,7 @@ def main() -> None:
 
     output.parent.mkdir(parents=True, exist_ok=True)
     names: set[str] = set()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1, allowZip64=True) as archive:
         for path in app.rglob("*"):
             if path.is_file():
                 name = path.relative_to(app).as_posix()

@@ -28,7 +28,7 @@ O workflow está em `.github/workflows/build-rosto-mouse.yml`. Ele publica um pa
 3. Quando terminar, baixe o artifact **RostoMouse-win-x64** e extraia `RostoMouse-win-x64.zip`.
 4. Abra `RostoMouse.exe` **dentro da pasta extraída**. Não copie só o EXE: CUDA, cuDNN, OpenCV e o modelo ONNX são necessários ao lado dele.
 
-O artifact do Actions fica disponível por 30 dias.
+Cada build também publica um **pre-release público** na página [Releases do repositório](https://github.com/Enzo-cyber2025/5/releases), com URL direta de download. O artifact do Actions continua disponível por 30 dias.
 
 ## Publicação local de desenvolvimento
 
