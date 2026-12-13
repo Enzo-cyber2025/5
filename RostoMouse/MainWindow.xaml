@@ -72,6 +72,9 @@
             <Slider x:Name="SensitivitySlider" Minimum="0.5" Maximum="2.0" Value="1" ValueChanged="SettingsSlider_ValueChanged"/>
             <Grid Margin="0,15,0,0"><TextBlock Text="Suavidade" FontWeight="SemiBold" FontSize="13"/><TextBlock x:Name="SmoothValue" Text="0,35" HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}" FontSize="12"/></Grid>
             <Slider x:Name="SmoothSlider" Minimum="0.1" Maximum="0.8" Value="0.35" ValueChanged="SettingsSlider_ValueChanged"/>
+            <Grid Margin="0,12,0,0"><TextBlock Text="Taxa-alvo de detecção" FontWeight="SemiBold" FontSize="13"/><TextBlock x:Name="TargetFpsValue" Text="120 FPS" HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}" FontSize="12"/></Grid>
+            <Slider x:Name="TargetFpsSlider" Minimum="15" Maximum="120" Value="120" TickFrequency="15" SmallChange="1" ValueChanged="TargetFpsSlider_ValueChanged"/>
+            <TextBlock x:Name="FpsStatusText" Text="Configure antes de conectar. A webcam será medida ao iniciar." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" FontSize="10" Margin="0,2,0,6"/>
             <CheckBox x:Name="InvertXCheckBox" Content="Inverter horizontal (esquerda ↔ direita)" Foreground="#C7D1E5" FontSize="12" Margin="1,7,0,0" Checked="InversionCheckBox_Changed" Unchecked="InversionCheckBox_Changed"/>
             <CheckBox x:Name="InvertYCheckBox" Content="Inverter vertical (cima ↔ baixo)" Foreground="#C7D1E5" FontSize="12" Margin="1,3,0,0" Checked="InversionCheckBox_Changed" Unchecked="InversionCheckBox_Changed"/>
             <TextBlock Text="Fique imóvel durante a calibração: o cursor será centralizado exatamente nesse ponto." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,8"/>

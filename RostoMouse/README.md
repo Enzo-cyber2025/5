@@ -17,6 +17,7 @@ Aplicativo de acessibilidade Windows em C# que detecta a posição do rosto pela
 - Atalho global configurável (padrão `F8`) para ativar/pausar o cursor.
 - Calibração precisa por amostragem e mediana de 40 quadros: o ponto calibrado passa a mapear ao centro absoluto da tela, e o cursor é centralizado imediatamente.
 - Inversão horizontal e vertical independentes, além de sensibilidade e suavização ajustáveis.
+- Taxa-alvo configurável de 15 a 120 FPS; a webcam é medida na conexão e a interface avisa se ela ou a inferência ficarem abaixo da meta. A taxa real depende da câmera, GPU e modelo.
 - Webcam via OpenCvSharp; detecção e execução do modelo via ONNX Runtime GPU.
 - Preferências locais em `%LOCALAPPDATA%\RostoMouse\settings.json`.
 
@@ -41,7 +42,8 @@ Em Windows com .NET 8 SDK, execute `./publicar-windows.ps1` para compilar o EXE.
 2. Clique em **Conectar câmera**. O primeiro carregamento de CUDA pode demorar alguns segundos.
 3. Olhe para a frente e clique em **Calibrar posição central**. Mantenha a cabeça imóvel enquanto o app coleta 40 amostras; ao concluir, esse ponto vira o centro absoluto e o cursor salta ao centro da tela.
 4. Ative o cursor pelo botão ou atalho. `F8` é o padrão; o botão superior altera a tecla global.
-5. Ajuste sensibilidade e suavidade; marque inversão horizontal e/ou vertical conforme preferir. `Esc` cancela a escolha de nova tecla.
+5. Antes de conectar, ajuste a taxa-alvo (15–120 FPS). O app mede os quadros recebidos pela webcam e mostra um aviso quando a câmera não alcança a meta; também informa se a inferência da IA fica abaixo dela. Para alterar a taxa com a câmera conectada, desconecte-a primeiro.
+6. Ajuste sensibilidade e suavidade; marque inversão horizontal e/ou vertical conforme preferir. `Esc` cancela a escolha de nova tecla.
 
 Se o CUDA não carregar, instale/atualize o driver NVIDIA e execute o EXE a partir da distribuição extraída completa. O app exige que as dependências CUDA 13 e cuDNN 9 empacotadas estejam junto do executável. Consulte `LEIA-ME.txt` e `NOTICE-TERCEIROS.txt` dentro do ZIP.
 

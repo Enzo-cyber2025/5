@@ -35,6 +35,8 @@ public partial class MainWindow : System.Windows.Window
     private volatile bool _isTracking;
     private bool _waitingForKey;
     private int _hotkey = 0x77; // F8
+    private int _targetFps = 120;
+    private double _measuredCameraFps;
     private bool _hasFace;
     private bool _hasCalibration;
     private bool _invertX, _invertY;
@@ -103,6 +105,7 @@ public partial class MainWindow : System.Windows.Window
             CameraButton.IsEnabled = true;
             ToggleButton.IsEnabled = true;
             CalibrateButton.IsEnabled = true;
+            TargetFpsSlider.IsEnabled = false;
             RadarHint.Visibility = Visibility.Collapsed;
             SetStatus("Webcam pronta · IA em CUDA", "#58E0C1");
             SaveSettings();
@@ -114,6 +117,7 @@ public partial class MainWindow : System.Windows.Window
             _session = null;
             CameraButton.Content = "Conectar câmera";
             CameraButton.IsEnabled = true;
+            TargetFpsSlider.IsEnabled = true;
             SetStatus("Desconectado", "#78849D");
             MessageBox.Show(this, ExplainStartupError(ex), "Não foi possível iniciar o RostoMouse", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -179,13 +183,28 @@ public partial class MainWindow : System.Windows.Window
             }
             capture.Set(VideoCaptureProperties.FrameWidth, 640);
             capture.Set(VideoCaptureProperties.FrameHeight, 480);
+            var requestedFps = Volatile.Read(ref _targetFps);
+            capture.Set(VideoCaptureProperties.Fps, requestedFps);
             using var frame = new Mat();
             using var resized = new Mat();
             var tensorValues = new float[3 * NetworkSize * NetworkSize];
-            started.TrySetResult(true);
-            var lastDetection = 0L;
-            var timer = System.Diagnostics.Stopwatch.StartNew();
 
+            // Measure actual frames delivered by the camera before neural inference begins.
+            var cameraProbe = System.Diagnostics.Stopwatch.StartNew();
+            var cameraProbeFrames = 0;
+            while (!token.IsCancellationRequested && cameraProbe.Elapsed < TimeSpan.FromSeconds(1))
+            {
+                if (capture.Read(frame) && !frame.Empty()) cameraProbeFrames++;
+            }
+            _measuredCameraFps = cameraProbeFrames / Math.Max(.001, cameraProbe.Elapsed.TotalSeconds);
+            var driverFps = capture.Get(VideoCaptureProperties.Fps);
+            Dispatcher.BeginInvoke(() => ReportCameraFps(_measuredCameraFps, driverFps, requestedFps));
+            started.TrySetResult(true);
+
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            var lastDetection = 0L;
+            var inferenceWindowStart = timer.ElapsedTicks;
+            var inferenceCount = 0;
             while (!token.IsCancellationRequested)
             {
                 if (!capture.Read(frame) || frame.Empty())
@@ -193,15 +212,27 @@ public partial class MainWindow : System.Windows.Window
                     Thread.Sleep(12);
                     continue;
                 }
-                var now = timer.ElapsedMilliseconds;
-                // Limita o processamento a ~30 análises/s; a câmera pode fornecer quadros mais rápidos.
-                if (now - lastDetection < 33) continue;
+                var targetFps = Math.Clamp(Volatile.Read(ref _targetFps), 15, 120);
+                var now = timer.ElapsedTicks;
+                var frameInterval = System.Diagnostics.Stopwatch.Frequency / (double)targetFps;
+                if (now - lastDetection < frameInterval) continue;
                 lastDetection = now;
+
                 var hit = DetectFace(frame, resized, tensorValues);
+                inferenceCount++;
                 if (hit is null)
                     Dispatcher.BeginInvoke(() => MarkFaceLost());
                 else
                     Dispatcher.BeginInvoke(() => UpdateFace(hit.Value.X, hit.Value.Y, hit.Value.Score));
+
+                var elapsedTicks = now - inferenceWindowStart;
+                if (elapsedTicks >= System.Diagnostics.Stopwatch.Frequency)
+                {
+                    var measuredInferenceFps = inferenceCount * (double)System.Diagnostics.Stopwatch.Frequency / elapsedTicks;
+                    Dispatcher.BeginInvoke(() => ReportInferenceFps(measuredInferenceFps));
+                    inferenceCount = 0;
+                    inferenceWindowStart = now;
+                }
             }
         }
         catch (Exception ex)
@@ -359,6 +390,7 @@ public partial class MainWindow : System.Windows.Window
         CameraButton.Content = "Conectar câmera";
         ToggleButton.IsEnabled = false;
         CalibrateButton.IsEnabled = false;
+        TargetFpsSlider.IsEnabled = true;
         SetStatus("Falha na captura da webcam", "#F2C879");
         MessageBox.Show(this, exception.Message, "A captura da webcam foi interrompida", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
@@ -470,6 +502,7 @@ public partial class MainWindow : System.Windows.Window
         CameraButton.Content = "Conectar câmera";
         ToggleButton.IsEnabled = false;
         CalibrateButton.IsEnabled = false;
+        TargetFpsSlider.IsEnabled = true;
         RadarHint.Visibility = Visibility.Visible;
         RadarHint.Text = "Ligue a câmera para iniciar";
         FaceBadge.Text = "SEM ROSTO";
@@ -561,6 +594,17 @@ public partial class MainWindow : System.Windows.Window
         SaveSettings();
     }
 
+    private void TargetFpsSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (TargetFpsSlider is null || TargetFpsValue is null) return;
+        _targetFps = Math.Clamp((int)Math.Round(TargetFpsSlider.Value), 15, 120);
+        TargetFpsValue.Text = $"{_targetFps} FPS";
+        FpsStatusText.Text = _isConnected
+            ? "Desconecte e reconecte a câmera para aplicar a nova taxa."
+            : "A webcam será testada ao conectar; a inferência pode ficar abaixo da meta.";
+        SaveSettings();
+    }
+
     private void InversionCheckBox_Changed(object sender, RoutedEventArgs e)
     {
         if (InvertXCheckBox is null || InvertYCheckBox is null) return;
@@ -584,8 +628,10 @@ public partial class MainWindow : System.Windows.Window
             _hasCalibration = settings.HasCalibration;
             _invertX = settings.InvertX;
             _invertY = settings.InvertY;
+            _targetFps = settings.TargetFps is >= 15 and <= 120 ? settings.TargetFps : 120;
             SensitivitySlider.Value = _sensitivity;
             SmoothSlider.Value = _smooth;
+            TargetFpsSlider.Value = _targetFps;
             InvertXCheckBox.IsChecked = _invertX;
             InvertYCheckBox.IsChecked = _invertY;
         }
@@ -597,7 +643,7 @@ public partial class MainWindow : System.Windows.Window
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
-            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(new UserSettings(_hotkey, _sensitivity, _smooth, _centerX, _centerY, _hasCalibration, _invertX, _invertY), _jsonOptions));
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(new UserSettings(_hotkey, _sensitivity, _smooth, _centerX, _centerY, _hasCalibration, _invertX, _invertY, _targetFps), _jsonOptions));
         }
         catch { }
     }
@@ -620,6 +666,41 @@ public partial class MainWindow : System.Windows.Window
         if (message.Contains("OpenCvSharp", StringComparison.OrdinalIgnoreCase) || message.Contains("opencv", StringComparison.OrdinalIgnoreCase))
             return "O runtime de captura OpenCV não carregou. Extraia o ZIP completo; não execute o EXE isolado.\n\nDetalhe: " + message;
         return message + "\n\nConfira a webcam, a conexão com a internet para baixar o modelo e a permissão de câmera do Windows.";
+    }
+
+    private void ReportCameraFps(double measuredFps, double driverReportedFps, int requestedFps)
+    {
+        var actual = measuredFps.ToString("0.0", CultureInfo.GetCultureInfo("pt-BR"));
+        var driver = driverReportedFps > 0 ? $" · driver informa {driverReportedFps:0} FPS" : string.Empty;
+        if (measuredFps + 2 < requestedFps)
+        {
+            FpsStatusText.Text = $"Aviso: webcam entregou {actual}/{requestedFps} FPS{driver}. Reduza a meta ou use uma câmera mais rápida.";
+            SetStatus($"Webcam abaixo da meta ({actual}/{requestedFps} FPS)", "#F2C879");
+        }
+        else
+        {
+            FpsStatusText.Text = $"Webcam: {actual}/{requestedFps} FPS medidos{driver} · medindo IA…";
+        }
+    }
+
+    private void ReportInferenceFps(double measuredFps)
+    {
+        if (!_isConnected) return;
+        var camera = _measuredCameraFps.ToString("0.0", CultureInfo.GetCultureInfo("pt-BR"));
+        var inference = measuredFps.ToString("0.0", CultureInfo.GetCultureInfo("pt-BR"));
+        if (_measuredCameraFps + 2 < _targetFps)
+        {
+            FpsStatusText.Text = $"Aviso: webcam {camera}/{_targetFps} FPS · IA {inference} FPS. A câmera não alcança a meta.";
+            SetStatus($"Webcam abaixo da meta ({camera}/{_targetFps} FPS)", "#F2C879");
+        }
+        else if (measuredFps + 2 < _targetFps)
+        {
+            FpsStatusText.Text = $"Webcam: {camera}/{_targetFps} FPS · IA: {inference}/{_targetFps} FPS. A inferência não alcança a meta.";
+        }
+        else
+        {
+            FpsStatusText.Text = $"Webcam: {camera} FPS · IA: {inference}/{_targetFps} FPS.";
+        }
     }
 
     private void SetStatus(string text, string color)
@@ -680,7 +761,7 @@ public partial class MainWindow : System.Windows.Window
     private static double CursorPositionX => VirtualScreenLeft + VirtualScreenWidth / 2.0;
     private static double CursorPositionY => VirtualScreenTop + VirtualScreenHeight / 2.0;
 
-    private sealed record UserSettings(int Hotkey, double Sensitivity, double Smooth, double CenterX, double CenterY, bool HasCalibration, bool InvertX, bool InvertY);
+    private sealed record UserSettings(int Hotkey, double Sensitivity, double Smooth, double CenterX, double CenterY, bool HasCalibration, bool InvertX, bool InvertY, int TargetFps = 120);
     private sealed record Detection(double X1, double Y1, double X2, double Y2, float Score);
     private readonly record struct FaceHit(double X, double Y, float Score);
 }
