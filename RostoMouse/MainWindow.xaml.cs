@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -40,7 +41,6 @@ public partial class MainWindow : System.Windows.Window
     private double _centerX = .5, _centerY = .5;
     private double _smoothedX = .5, _smoothedY = .5;
     private double _sensitivity = 1.0, _smooth = .35;
-    private double _lastStatusUpdate;
 
     public MainWindow()
     {
