@@ -59,29 +59,6 @@ jobs:
       - name: Install CUDA 13 and cuDNN 9 redistributable runtime DLLs
         run: python -m pip install --disable-pip-version-check 'onnxruntime-gpu[cuda,cudnn]==1.32.0'
 
-      - name: Stage CUDA and cuDNN DLLs beside the executable
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $env:ROSTOMOUSE_CUDA_DIR = Join-Path $PWD 'dist/app/cuda-runtime'
-          @'
-          import pathlib, shutil, site, os
-          source = pathlib.Path(site.getsitepackages()[0]) / "nvidia"
-          destination = pathlib.Path(os.environ["ROSTOMOUSE_CUDA_DIR"])
-          if not source.is_dir():
-              raise RuntimeError(f"NVIDIA runtime directory missing: {source}")
-          files = list(source.rglob("*.dll"))
-          print(f"Found {len(files)} CUDA/cuDNN DLLs in {source}")
-          if not files:
-              raise RuntimeError("No CUDA/cuDNN DLLs found in NVIDIA site-packages")
-          for item in files:
-              target = destination / item.relative_to(source)
-              target.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copy2(item, target)
-          print(f"Staged {len(files)} CUDA/cuDNN DLLs under {destination}")
-          '@ | python -
-          if ($LASTEXITCODE -ne 0) { throw 'Staging the NVIDIA CUDA/cuDNN runtime failed; see Python traceback above.' }
-
       - name: Add notices and package instructions
         shell: pwsh
         run: |
@@ -90,16 +67,53 @@ jobs:
           @'
           RostoMouse — pacote completo Windows x64
 
-          Execute RostoMouse.exe. Não separe o executável das DLLs e da pasta models.
-          A distribuição usa ONNX Runtime GPU 1.32 (CUDA 13 / cuDNN 9) e o modelo RetinaFace ResNet-50.
-          É necessário um driver NVIDIA compatível com CUDA 13 (RTX 5060/Blackwell requer driver atualizado).
-          O workflow de build não tem GPU NVIDIA; o uso efetivo de CUDA precisa ser confirmado no PC de destino.
-          As bibliotecas e o modelo estão sujeitos às licenças no arquivo NOTICE-TERCEIROS.txt.
+          Extraia o ZIP inteiro e execute RostoMouse.exe. Não separe o executável das DLLs e da pasta models.
+          O pacote usa ONNX Runtime GPU 1.32 (CUDA 13 / cuDNN 9) e RetinaFace ResNet-50.
+          RTX 5060/Blackwell requer driver NVIDIA compatível e atualizado.
+          O build no Actions não possui GPU NVIDIA; o funcionamento CUDA deve ser confirmado no PC de destino.
+          Licenças de código, modelo e runtimes em NOTICE-TERCEIROS.txt e THIRD-PARTY-CUDA-LICENSES/.
           '@ | Set-Content 'dist/app/LEIA-ME.txt' -Encoding utf8
 
-      - name: Create downloadable package
+      - name: Package app, model, and NVIDIA CUDA runtime
         shell: pwsh
-        run: Compress-Archive -Path 'dist/app/*' -DestinationPath 'dist/RostoMouse-win-x64.zip' -CompressionLevel NoCompression
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:ROSTOMOUSE_APP_DIR = Join-Path $PWD 'dist/app'
+          $env:ROSTOMOUSE_SITE_PACKAGES = python -c 'import site; print(site.getsitepackages()[0])'
+          $env:ROSTOMOUSE_ZIP = Join-Path $PWD 'dist/RostoMouse-win-x64.zip'
+          @'
+          import os, pathlib, site, zipfile
+          app = pathlib.Path(os.environ["ROSTOMOUSE_APP_DIR"])
+          site_packages = pathlib.Path(os.environ["ROSTOMOUSE_SITE_PACKAGES"])
+          nvidia = site_packages / "nvidia"
+          output = pathlib.Path(os.environ["ROSTOMOUSE_ZIP"])
+          if not nvidia.is_dir():
+              raise RuntimeError(f"NVIDIA runtime directory missing: {nvidia}")
+          cuda_dlls = list(nvidia.rglob("*.dll"))
+          if not cuda_dlls:
+              raise RuntimeError("No NVIDIA CUDA/cuDNN DLLs to package")
+          print(f"Packaging {len(cuda_dlls)} CUDA/cuDNN DLLs")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          seen = set()
+          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+              for item in app.rglob("*"):
+                  if item.is_file():
+                      name = item.relative_to(app).as_posix()
+                      archive.write(item, name)
+                      seen.add(name.casefold())
+              for item in cuda_dlls:
+                  name = (pathlib.PurePosixPath("cuda-runtime") / item.relative_to(nvidia)).as_posix()
+                  if name.casefold() not in seen:
+                      archive.write(item, name)
+                      seen.add(name.casefold())
+              for package in site_packages.glob("nvidia_*.dist-info"):
+                  for item in package.iterdir():
+                      if item.is_file() and any(token in item.name.upper() for token in ("LICENSE", "COPYING", "NOTICE")):
+                          name = (pathlib.PurePosixPath("THIRD-PARTY-CUDA-LICENSES") / package.name / item.name).as_posix()
+                          archive.write(item, name)
+          print(f"Created {output} ({output.stat().st_size} bytes)")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the Windows distribution ZIP.' }
 
       - name: Upload executable and complete runtime package
         uses: actions/upload-artifact@v4
