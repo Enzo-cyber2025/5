@@ -70,9 +70,15 @@ jobs:
           $dlls = @(Get-ChildItem $nvidiaDir -Recurse -File -Filter '*.dll')
           Write-Host "Found $($dlls.Count) NVIDIA runtime DLLs"
           if ($dlls.Count -lt 1) { throw "No CUDA/cuDNN DLLs found under $nvidiaDir." }
-          $appDir = Join-Path $PWD 'dist/app'
-          foreach ($dll in $dlls) { Copy-Item $dll.FullName (Join-Path $appDir $dll.Name) -Force }
-          Get-ChildItem $appDir -Filter '*.dll' | Measure-Object | ForEach-Object { Write-Host "DLLs staged beside EXE: $($_.Count)" }
+          $runtimeDir = Join-Path $PWD 'dist/app/cuda-runtime'
+          New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
+          foreach ($dll in $dlls) {
+            $relative = $dll.FullName.Substring($nvidiaDir.Length).TrimStart('\')
+            $destination = Join-Path $runtimeDir $relative
+            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
+            Copy-Item $dll.FullName $destination -Force
+          }
+          Write-Host "CUDA runtime staged under $runtimeDir; DLL count $($dlls.Count)"
 
       - name: Add notices and package instructions
         shell: pwsh

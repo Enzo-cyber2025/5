@@ -141,6 +141,7 @@ public partial class MainWindow : System.Windows.Window
 
     private void InitializeCudaSession()
     {
+        AddCudaRuntimeSearchPath();
         var packaged = Path.Combine(AppContext.BaseDirectory, "models", "retinaface.onnx");
         var model = File.Exists(packaged) ? packaged : _modelCachePath;
         var options = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL };
@@ -519,6 +520,16 @@ public partial class MainWindow : System.Windows.Window
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(new UserSettings(_hotkey, _sensitivity, _smooth, _centerX, _centerY, _hasCalibration), _jsonOptions));
         }
         catch { }
+    }
+
+    private static void AddCudaRuntimeSearchPath()
+    {
+        var runtimeRoot = Path.Combine(AppContext.BaseDirectory, "cuda-runtime");
+        if (!Directory.Exists(runtimeRoot)) return;
+        var directories = Directory.GetDirectories(runtimeRoot, "*", SearchOption.AllDirectories)
+            .Prepend(runtimeRoot);
+        var currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        Environment.SetEnvironmentVariable("PATH", string.Join(Path.PathSeparator, directories) + Path.PathSeparator + currentPath, EnvironmentVariableTarget.Process);
     }
 
     private string ExplainStartupError(Exception ex)
