@@ -86,7 +86,7 @@ jobs:
           $serial = Join-Path $PWD "serial.log"
           $iso  = (Resolve-Path release/enzos.iso).Path
           $disk = (Resolve-Path release/disk.img).Path
-          $qargs = @("-accel","whpx","-accel","tcg","-m","512",
+          $qargs = @("-accel","tcg","-m","512",
                      "-cdrom",$iso,
                      "-drive","file=$disk,format=raw,if=none,id=hd0",
                      "-device","ahci,id=ahci","-device","ide-hd,drive=hd0,bus=ahci.0",
@@ -95,7 +95,7 @@ jobs:
           $p = Start-Process -FilePath $env:QEXE -ArgumentList $qargs -NoNewWindow -PassThru
           Write-Host "::notice::qemu PID=$($p.Id)"
           $p.Id | Set-Content qemu.pid
-          $deadline = (Get-Date).AddSeconds(150)
+          $deadline = (Get-Date).AddSeconds(200)
           $state = "timeout"
           while ((Get-Date) -lt $deadline) {
             if (Test-Path serial.log) {
