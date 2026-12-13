@@ -1,0 +1,191 @@
+name: EnzoOS VirtualBox (Windows)
+
+# Testa o EnzoOS numa VM VirtualBox headless num runner Windows do GitHub Actions.
+# Boota o enzos.iso (CD, El Torito) + disco ENZFS mínimo (AHCI), captura a
+# saída serial (COM1 -> arquivo) e um screenshot. Passa se "[enzfs] volume
+# montado" aparece no serial (kernel bootou + montou o FS de dados).
+#
+# Nota sobre virtualização: runners Windows do Actions têm Hyper-V ativo (donos
+# do VT-x). VirtualBox 7.x cai em NEM (execução sem VT-x via API do Hyper-V)
+# para guests 64-bit — mais lento, mas funcional. bcdedit precisa de reboot
+# para desativar o Hyper-V por completo (não possível mid-job).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/be670e67-5]
+    paths:
+      - .github/workflows/enzoos-vbox-win.yml
+      - enzoos/release/enzos.iso
+      - enzoos/demos/**
+      - enzoos/tools/mkfs.py
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  vbox-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: enzoos
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build disco ENZFS mínimo (LEIA.TXT + ENZFS.TXT, só python)
+        shell: pwsh
+        run: |
+          # mkfs.py não precisa de nasm; usa demos/SCRIPT.RUN como LEIA.TXT
+          python tools/mkfs.py --blocks 8192 release/disk.img `
+            LEIA.TXT=demos/SCRIPT.RUN ENZFS.TXT=demos/ENZFS.TXT
+          if (-not (Test-Path release/disk.img)) { throw "disk.img não criado" }
+          Write-Host "::notice::disk.img=$((Get-Item release/disk.img).Length) bytes"
+          Write-Host "::notice::enzos.iso=$((Get-Item release/enzos.iso).Length) bytes"
+
+      - name: Instalar VirtualBox 7.x
+        shell: pwsh
+        run: |
+          choco install virtualbox -y --no-progress --ignore-checksums
+          $vbox = "C:\Program Files\Oracle\VirtualBox"
+          if (Test-Path $vbox) { echo "$vbox" >> $env:GITHUB_PATH }
+          & "$vbox\VBoxManage.exe" --version
+          Write-Host "::notice::vbox_instalado"
+
+      - name: Relaxar Hyper-V (best-effort, sem reboot)
+        shell: pwsh
+        run: |
+          # Sem efeito sem reboot — depende do fallback NEM do VBox 7.x.
+          bcdedit /set hypervisorlaunchtype off 2>&1 | Out-Host
+          Write-Host "(bcdedit aplicado, mas sem reboot — VBox usará NEM se VT-x indisponível)"
+
+      - name: Criar VM + anexar ISO/disco + serial
+        shell: pwsh
+        run: |
+          $iso   = (Resolve-Path release/enzos.iso).Path
+          $disk  = (Resolve-Path release/disk.img).Path
+          $serial = Join-Path $PWD "serial.log"
+          $vm = "enzos"
+          VBoxManage createvm --name $vm --ostype other64 --register
+          VBoxManage modifyvm $vm --memory 512 --cpus 1 --acpi on --ioapic on --rtcuseutc on
+          VBoxManage modifyvm $vm --boot1 dvd --boot2 none --boot3 none --boot4 none
+          VBoxManage modifyvm $vm --nic1 none --paravirtprovider none
+          VBoxManage modifyvm $vm --graphicscontroller vboxvga
+          # COM1 -> arquivo (EnzoOS escreve o serial em 0x3F8/IRQ4)
+          VBoxManage modifyvm $vm --uart1 0x3F8 4 --uartmode1 file "$serial"
+          # IDE p/ o CD (boot El Torito) + AHCI p/ o disco de dados (ENZFS) — espelha o QEMU
+          VBoxManage storagectl add $vm --name IDE  --add ide  --controller PIIX4
+          VBoxManage storagectl add $vm --name SATA --add sata --controller IntelAhci --portcount 2
+          VBoxManage storageattach $vm --storagectl IDE --port 1 --device 0 --type dvddrive --medium "$iso"
+          # disco raw -> wrapper VMDK (attach instantâneo, sem cópia)
+          VBoxManage internalcommands createrawvmdk -filename disk.vmdk -rawdisk "$disk" 2>&1 | Out-Host
+          VBoxManage storageattach $vm --storagectl SATA --port 0 --type hdd --medium disk.vmdk
+          Write-Host "::notice::VM criada com ISO + disco + serial"
+
+      - name: Boot headless + sondar serial (até 120s)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          VBoxManage startvm enzos --type headless 2>&1 | Tee-Object -FilePath vbox-start.log
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::startvm retornou $LASTEXITCODE (ver vbox-start.log)" }
+          $deadline = (Get-Date).AddSeconds(120)
+          $state = "timeout"
+          while ((Get-Date) -lt $deadline) {
+            if (Test-Path serial.log) {
+              $c = Get-Content serial.log -Raw -ErrorAction SilentlyContinue
+              if ($c) {
+                if ($c -match "volume montado")   { $state = "mount";   break }
+                if ($c -match "sem volume")       { $state = "nodisk";  break }
+                if ($c -match "superbloco invalido") { $state = "badsb"; break }
+                if ($c -match "excecao no app|triple fault|#DE|#GP") { $state = "crash"; break }
+              }
+            }
+            Start-Sleep -Seconds 3
+          }
+          echo "boot_state=$state" >> $env:GITHUB_ENV
+          Write-Host "::notice::boot_state=$state"
+
+      - name: Screenshot (best-effort) + desligar VM
+        if: always()
+        shell: pwsh
+        run: |
+          # screenshot em VM headless: o verbo varia entre versões do VBox — tentamos ambos.
+          VBoxManage controlvm enzos screenshotpunch screen.png 2>&1 | Out-Host
+          if (-not (Test-Path screen.png)) {
+            VBoxManage controlvm enzos screenshotpunch "$PWD\screen.png" 2>&1 | Out-Host
+          }
+          VBoxManage controlvm enzos poweroff 2>&1 | Out-Host
+          exit 0
+
+      - name: Validar boot
+        shell: pwsh
+        run: |
+          $c = ""
+          if (Test-Path serial.log) { $c = Get-Content serial.log -Raw -ErrorAction SilentlyContinue }
+          Write-Host "=== serial.log (primeiras 60 linhas) ==="
+          ($c -split "`n") | Select-Object -First 60 | ForEach-Object { Write-Host $_ }
+          Write-Host "=== estado: $env:boot_state ==="
+          $ok = ($env:boot_state -eq "mount")
+          if ($ok) {
+            Write-Host "::notice::VBOX_BOOT_OK — EnzoOS bootou e montou ENZFS no VirtualBox/Windows"
+          } else {
+            Write-Host "::error::boot falhou no VirtualBox (estado=$env:boot_state). Veja serial.log + vbox-start.log."
+            exit 1
+          }
+
+      - name: Upload artefatos (serial + screenshot + logs VBox)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enzos-vbox-win
+          path: |
+            enzoos/serial.log
+            enzoos/screen.png
+            enzoos/vbox-start.log
+            enzoos/disk.vmdk
+          if-no-files-found: ignore
+
+      - name: Resumo no job
+        if: always()
+        shell: pwsh
+        run: |
+          $c = if (Test-Path serial.log) { Get-Content serial.log -Raw -ErrorAction SilentlyContinue } else { "" }
+          $mount = if ($c -match "volume montado") { "SIM" } else { "NAO" }
+          $rtc   = if ($c -match "rtc ok") { "SIM" } else { "NAO" }
+          $crash = if ($c -match "excecao no app") { "SIM" } else { "NAO" }
+          $sb = "# EnzoOS no VirtualBox (Windows runner)`n`n"
+          $sb += "- **FS montado**: $mount`n"
+          $sb += "- **RTC/laço principal**: $rtc`n"
+          $sb += "- **Crash de app**: $crash`n"
+          $sb += "- **Estado**: $env:boot_state`n`n"
+          $sb += "### serial.log (tail)`n``````n"
+          $tail = ($c -split "`n") | Select-Object -Last 40
+          $sb += ($tail -join "`n")
+          $sb += "`n``````"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $sb
+
+      - name: Comentar resultado no PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $c = if (Test-Path serial.log) { Get-Content serial.log -Raw -ErrorAction SilentlyContinue } else { "(sem serial.log)" }
+          $emoji = if ($env:boot_state -eq "mount") { "white_check_mark" } else { "x" }
+          $body = "## :$emoji: EnzoOS no VirtualBox (Windows runner) — run ${{ github.run_id }}`n`n"
+          $body += "**Estado**: ``$env:boot_state```n`n"
+          $body += "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`n`n"
+          $body += "### serial.log (tail)`n``````text`n"
+          $body += (($c -split "`n") | Select-Object -Last 40 | Out-String)
+          $body += "``````"
+          $body | Set-Content -Path prc.md -Encoding utf8
+          $br = "${{ github.head_ref }}"
+          if (-not $br) { $br = "${{ github.ref_name }}" }
+          $prn = gh pr list --repo "${{ github.repository }}" --head $br --json number --jq ".[0].number" 2>$null
+          if ($prn) {
+            gh pr comment $prn --repo "${{ github.repository }}" --body-file prc.md
+          } else {
+            Write-Host "(sem PR para o branch $br — resumo abaixo)"
+            Get-Content prc.md
+          }
