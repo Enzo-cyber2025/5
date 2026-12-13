@@ -111,7 +111,18 @@ jobs:
           $serial = Join-Path $PWD "serial.log"
           $vdi    = Join-Path $PWD "disk.vdi"
           $vm = "enzos"
-          VBM "createvm"        @("createvm","--name",$vm,"--ostype","other64","--register")
+          # createvm: --ostype other64 é INVÁLIDO no VBox. Tenta ostypes 64-bit conhecidos.
+          $created = $false
+          foreach ($os in @("other-64","Linux26_64","Linux_64","Other_64","Windows10_64")) {
+            & VBoxManage createvm --name $vm --ostype $os --register 2>&1 | ForEach-Object { Write-Host $_ }
+            if ($LASTEXITCODE -eq 0) { Write-Host "::notice::createvm OK ostype=$os"; $created=$true; break }
+            Write-Host "::notice::ostype $os rc=$LASTEXITCODE"
+          }
+          if (-not $created) {
+            & VBoxManage createvm --name $vm --register 2>&1 | ForEach-Object { Write-Host $_ }
+            Write-Host "::notice::createvm fallback (sem ostype) rc=$LASTEXITCODE"
+            if ($LASTEXITCODE -ne 0) { throw "createvm falhou p/ todos os ostypes" }
+          }
           VBM "modifyvm basic"  @("modifyvm",$vm,"--memory","512","--cpus","1","--acpi","on","--ioapic","on","--rtcuseutc","on")
           VBM "modifyvm boot"   @("modifyvm",$vm,"--boot1","dvd","--boot2","none","--boot3","none","--boot4","none")
           VBM "modifyvm dev"    @("modifyvm",$vm,"--nic1","none","--paravirtprovider","none")
