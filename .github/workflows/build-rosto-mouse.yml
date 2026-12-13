@@ -63,29 +63,24 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          try {
-            $sitePackages = python -c 'import site; print(site.getsitepackages()[0])'
-            $nvidiaDir = Join-Path $sitePackages 'nvidia'
-            Write-Host "Looking for NVIDIA wheels in $nvidiaDir"
-            if (!(Test-Path $nvidiaDir)) { throw 'NVIDIA CUDA/cuDNN runtime packages were not installed.' }
-            $dlls = @(Get-ChildItem $nvidiaDir -Recurse -File -Filter '*.dll')
-            Write-Host "Found $($dlls.Count) NVIDIA runtime DLLs"
-            if ($dlls.Count -lt 1) { throw "No CUDA/cuDNN DLLs found under $nvidiaDir." }
-            $runtimeDir = Join-Path $PWD 'dist/app/cuda-runtime'
-            New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
-            foreach ($dll in $dlls) {
-              $relative = [System.IO.Path]::GetRelativePath($nvidiaDir, $dll.FullName)
-              $destination = Join-Path $runtimeDir $relative
-              New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
-              Copy-Item $dll.FullName $destination -Force
-            }
-            Write-Host "CUDA runtime staged under $runtimeDir; DLL count $($dlls.Count)"
-          } catch {
-            $detail = ($_ | Out-String).Trim()
-            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "CUDA staging error: $detail"
-            Write-Host "::error title=CUDA runtime staging::$detail"
-            throw
-          }
+          $env:ROSTOMOUSE_CUDA_DIR = Join-Path $PWD 'dist/app/cuda-runtime'
+          @'
+          import pathlib, shutil, site, os
+          source = pathlib.Path(site.getsitepackages()[0]) / "nvidia"
+          destination = pathlib.Path(os.environ["ROSTOMOUSE_CUDA_DIR"])
+          if not source.is_dir():
+              raise RuntimeError(f"NVIDIA runtime directory missing: {source}")
+          files = list(source.rglob("*.dll"))
+          print(f"Found {len(files)} CUDA/cuDNN DLLs in {source}")
+          if not files:
+              raise RuntimeError("No CUDA/cuDNN DLLs found in NVIDIA site-packages")
+          for item in files:
+              target = destination / item.relative_to(source)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(item, target)
+          print(f"Staged {len(files)} CUDA/cuDNN DLLs under {destination}")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Staging the NVIDIA CUDA/cuDNN runtime failed; see Python traceback above.' }
 
       - name: Add notices and package instructions
         shell: pwsh
