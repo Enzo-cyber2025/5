@@ -13,7 +13,7 @@ using OpenCvSharp;
 
 namespace RostoMouse;
 
-public partial class MainWindow : Window
+public partial class MainWindow : System.Windows.Window
 {
     private const int HotkeyId = 0x524D;
     private const int ModNoRepeat = 0x4000;
