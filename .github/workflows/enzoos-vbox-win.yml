@@ -140,16 +140,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           $serial = Join-Path $PWD "serial.log"
-          # tenta registrar/iniciar VBoxDrv manualmente (choco nao instala no Actions Windows)
-          $drvSys = "C:\Program Files\Oracle\VirtualBox\VBoxDrv.sys"
-          if (Test-Path $drvSys) {
-            Write-Host "::notice::VBoxDrv.sys encontrado — tenta registrar/iniciar"
-            sc.exe create VBoxDrv type= kernel start= demand binPath= "`"$drvSys`"" 2>&1 | ForEach-Object { Write-Host $_ }
-            sc.exe start VBoxDrv 2>&1 | ForEach-Object { Write-Host "::notice::start VBoxDrv: $($_.ToString().Trim())" }
-          } else {
-            Write-Host "::warning::VBoxDrv.sys ausente — VBox nao podera executar guests"
-          }
-          # --- tentativa 1: VirtualBox ---
+          Write-Host "::notice::boot-step-start"
+          # --- tentativa 1: VirtualBox (VBoxDrv nunca instala no Actions Windows sob Hyper-V,
+          #     mas tentamos p/ documentar; registro manual do driver é omitido pois precisa
+          #     de reboot e o Hyper-V bloqueia o VT-x de qualquer forma) ---
           $method = "vbox"
           VBoxManage startvm enzos --type headless 2>&1 | Tee-Object vbox-start.log | ForEach-Object { Write-Host $_ }
           $vrc = $LASTEXITCODE
@@ -157,21 +151,31 @@ jobs:
             $err = ((Get-Content vbox-start.log -Raw -ErrorAction SilentlyContinue) -replace "`r`n"," | ")
             if ($err -and $err.Length -gt 220) { $err = $err.Substring(0,220) }
             Write-Host "::warning::VBox startvm rc=$vrc: $err"
-            Write-Host "::notice::Fallback QEMU+WHPX (WHPX usa a API do Hyper-V — roda 64-bit no Actions Windows)"
-            # --- tentativa 2: QEMU + WHPX (fallback tcg se whpx indisponivel) ---
+            Write-Host "::notice::Fallback QEMU+WHPX (usa API do Hyper-V — roda 64-bit no Actions Windows)"
             $method = "qemu-whpx"
             choco install qemu -y --no-progress 2>&1 | Select-Object -Last 4 | ForEach-Object { Write-Host $_ }
-            $qexe = Get-ChildItem "C:\Program Files\qemu\qemu-system-x86_64.exe","C:\Program Files*\qemu*\qemu-system-x86_64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (-not $qexe) { throw "qemu-system-x86_64 nao encontrado apos choco install qemu" }
-            Write-Host "::notice::qemu=$($qexe.FullName) v=$(& $qexe.FullName --version | Select-Object -First 1)"
+            # busca robusta do binario: shim no PATH, depois arquivos
+            $qexe = $null
+            $c = Get-Command qemu-system-x86_64.exe -ErrorAction SilentlyContinue
+            if ($c) { $qexe = $c.Source }
+            if (-not $qexe) {
+              $qexe = (Get-ChildItem "C:\Program Files\qemu\qemu-system-x86_64.exe","C:\Program Files*\qemu*\qemu-system-x86_64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+            }
+            if (-not $qexe) {
+              Write-Host "::error::qemu-system-x86_64 nao encontrado apos choco install qemu"
+              echo "boot_state=noqemu" >> $env:GITHUB_ENV
+              echo "boot_method=$method" >> $env:GITHUB_ENV
+              exit 1
+            }
+            Write-Host "::notice::qemu=$qexe"
             $iso  = (Resolve-Path release/enzos.iso).Path
             $disk = (Resolve-Path release/disk.img).Path
-            $args = @("-accel","whpx","-accel","tcg","-m","512",
-                      "-cdrom",$iso,
-                      "-drive","file=$disk,format=raw,if=none,id=hd0",
-                      "-device","ahci,id=ahci","-device","ide-hd,drive=hd0,bus=ahci.0",
-                      "-serial","file:$serial","-display","none","-no-reboot")
-            $p = Start-Process -FilePath $qexe.FullName -ArgumentList $args -NoNewWindow -PassThru
+            $qargs = @("-accel","whpx","-accel","tcg","-m","512",
+                       "-cdrom",$iso,
+                       "-drive","file=$disk,format=raw,if=none,id=hd0",
+                       "-device","ahci,id=ahci","-device","ide-hd,drive=hd0,bus=ahci.0",
+                       "-serial","file:$serial","-display","none","-no-reboot")
+            $p = Start-Process -FilePath $qexe -ArgumentList $qargs -NoNewWindow -PassThru
             Write-Host "::notice::qemu PID=$($p.Id)"
             $p.Id | Set-Content qemu.pid
           }
