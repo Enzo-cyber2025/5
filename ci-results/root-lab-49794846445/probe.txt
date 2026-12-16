@@ -1,0 +1,90 @@
+
+===== identity =====
+release=7.1.1
+sdk=25
+fingerprint=Android/sdk_google_phone_x86_64/generic_x86_64:7.1.1/NYC/6695155:userdebug/test-keys
+security_patch=2018-01-01
+build.type=userdebug debuggable=1
+qemu=1 abi=x86_64
+
+===== kernel =====
+Linux localhost 3.10.0+ #257 SMP PREEMPT Fri May 19 12:01:07 PDT 2017 x86_64
+Linux version 3.10.0+ (bjoernj@bjoernj.mtv.corp.google.com) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #257 SMP PREEMPT Fri May 19 12:01:07 PDT 2017
+/system/bin/sh: cat: /proc/cmdline: Permission denied
+
+===== selinux =====
+$ adb shell getenforce
+Enforcing
+[exit=0]
+$ adb shell cat /sys/fs/selinux/enforce /sys/fs/selinux/policyvers /sys/fs/selinux/checkreqprot /sys/fs/selinux/mls
+13001[exit=0]
+$ adb shell id
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc) context=u:r:shell:s0
+[exit=0]
+
+===== key files ownership/labels =====
+$ adb shell ls -laZ /system/xbin/su /system/bin/run-as /system/bin/sh /system/bin/app_process64 /system/bin/toolbox /system/bin/toybox /system/bin/debuggerd /system/bin/installd /system/bin/vold /system/bin/netd /system/bin/healthd /system/bin/logd /system/bin/lmkd /system/bin/sh /system/bin/dalvikvm /system/bin/dumpsys 2>&1
+ls: /system/bin/debuggerd: Permission denied
+ls: /system/bin/installd: Permission denied
+ls: /system/bin/vold: Permission denied
+ls: /system/bin/netd: Permission denied
+ls: /system/bin/healthd: No such file or directory
+ls: /system/bin/logd: Permission denied
+ls: /system/bin/lmkd: Permission denied
+-rwxr-xr-x 1 root shell u:object_r:zygote_exec:s0   22720 2020-07-20 23:51 /system/bin/app_process64
+lrwxr-xr-x 1 root shell u:object_r:system_file:s0      10 2020-07-20 23:51 /system/bin/dalvikvm -> dalvikvm64
+-rwxr-xr-x 1 root shell u:object_r:system_file:s0   18784 2020-07-20 23:52 /system/bin/dumpsys
+-rwxr-x--- 1 root shell u:object_r:runas_exec:s0    14440 2020-07-20 23:53 /system/bin/run-as
+-rwxr-xr-x 1 root shell u:object_r:shell_exec:s0   293776 2020-07-20 23:53 /system/bin/sh
+-rwxr-xr-x 1 root shell u:object_r:shell_exec:s0   293776 2020-07-20 23:53 /system/bin/sh
+-rwxr-xr-x 1 root shell u:object_r:toolbox_exec:s0 119536 2020-07-20 23:53 /system/bin/toolbox
+-rwxr-xr-x 1 root shell u:object_r:toolbox_exec:s0 356192 2020-07-20 23:54 /system/bin/toybox
+-rwsr-x--- 1 root shell u:object_r:su_exec:s0       10344 2020-07-20 23:59 /system/xbin/su
+[exit=1]
+
+===== su from adb shell (shell domain, uid 2000) =====
+--- su with no args (timeout 5) ---
+/system/xbin/su: failed to exec 0: No such file or directory
+[exit=1]
+/system/xbin/su: failed to exec 0: No such file or directory
+[exit=1]
+
+===== policy dump =====
+policy.bin bytes=0
+policy.bin.gz bytes=31
+
+===== mounts =====
+$ adb shell mount
+rootfs on / type rootfs (ro,seclabel,relatime)
+tmpfs on /dev type tmpfs (rw,seclabel,nosuid,relatime,mode=755)
+devpts on /dev/pts type devpts (rw,seclabel,relatime,mode=600)
+proc on /proc type proc (rw,relatime,gid=3009,hidepid=2)
+sysfs on /sys type sysfs (rw,seclabel,relatime)
+selinuxfs on /sys/fs/selinux type selinuxfs (rw,relatime)
+debugfs on /sys/kernel/debug type debugfs (rw,seclabel,relatime,mode=755)
+none on /acct type cgroup (rw,relatime,cpuacct)
+tmpfs on /mnt type tmpfs (rw,seclabel,relatime,mode=755,gid=1000)
+none on /config type configfs (rw,relatime)
+none on /dev/cpuctl type cgroup (rw,relatime,cpu)
+/dev/block/vda on /system type ext4 (ro,seclabel,relatime,data=ordered)
+/dev/block/vdb on /cache type ext4 (rw,seclabel,nosuid,nodev,noatime,errors=panic,data=ordered)
+tmpfs on /storage type tmpfs (rw,seclabel,relatime,mode=755,gid=1000)
+/dev/block/dm-0 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,errors=panic,data=ordered)
+/dev/block/dm-0 on /data/var/run/netns type ext4 (rw,seclabel,nosuid,nodev,noatime,errors=panic,data=ordered)
+proc on net:[4026532233] type proc (rw,relatime,gid=3009,hidepid=2)
+proc on net:[4026532233] type proc (rw,relatime,gid=3009,hidepid=2)
+/dev/fuse on /mnt/runtime/default/emulated type fuse (rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other)
+/dev/fuse on /storage/emulated type fuse (rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other)
+/dev/fuse on /mnt/runtime/read/emulated type fuse (rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other)
+/dev/fuse on /mnt/runtime/write/emulated type fuse (rw,nosuid,nodev,noexec,noatime,user_id=1023,group_id=1023,default_permissions,allow_other)
+[exit=0]
+
+===== Dirty COW kernel probe (shell domain; harmless target /system/build.prop) =====
+dcow exit=124 elapsed=90s
+--- first bytes of /system/build.prop after probe ---
+head: not integer: c
+
+===== can write /system/build.prop normally (must fail: ro + no write) =====
+/system/bin/sh: can't create /system/build.prop: Read-only file system
+
+===== done =====

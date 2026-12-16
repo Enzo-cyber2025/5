@@ -1,0 +1,138 @@
+
+===== adb root =====
+restarting adbd as root
+$ adb shell id
+uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc) context=u:r:su:s0
+[exit=0]
+$ adb shell getenforce
+Enforcing
+[exit=0]
+$ adb shell cat /proc/sys/kernel/kptr_restrict /proc/sys/kernel/modprobe /proc/sys/kernel/randomize_va_space 2>&1
+2
+/system/bin/sh: cat: /proc/sys/kernel/modprobe: No such file or directory
+2
+[exit=1]
+$ adb shell ls -la /proc/config.gz /proc/kcore /proc/kallsyms /proc/slabinfo 2>&1
+ls: /proc/config.gz: No such file or directory
+-r--r--r-- 1 root root               0 2026-12-16 12:21 /proc/kallsyms
+-r-------- 1 root root 140737486262272 2026-12-16 12:21 /proc/kcore
+-r--r----- 1 root log                0 2026-12-16 12:21 /proc/slabinfo
+[exit=1]
+
+===== kernel config (/proc/config.gz) =====
+kernel-config bytes=0
+
+===== kallsyms (selected symbols) =====
+0000000000000000 D irq_stack_union
+0000000000000000 D __per_cpu_start
+0000000000000000 t run_init_process
+32505 /proc/kallsyms
+0000000000000000 T _stext
+0000000000000000 T call_usermodehelper
+0000000000000000 T commit_creds
+0000000000000000 T prepare_kernel_cred
+0000000000000000 t sel_read_enforce
+0000000000000000 t sel_write_enforce
+0000000000000000 t binder_init
+kallsyms-selected lines=7
+
+===== kallsyms data-symbol check (KALLSYMS_ALL?) =====
+2
+
+===== slab allocator kmalloc-256 =====
+slabinfo - version: 2.1
+# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
+nf_conntrack_ffff880046738000     98     98    288   14    1 : tunables    0    0    0 : slabdata      7      7      0
+kmalloc-256         5589   7312    256   16    1 : tunables    0    0    0 : slabdata    457    457      0
+aliases
+align
+alloc_calls
+cache_dma
+cpu_partial
+cpu_slabs
+ctor
+destroy_by_rcu
+free_calls
+hwcache_align
+min_partial
+object_size
+objects
+objects_partial
+objs_per_slab
+order
+partial
+poison
+reclaim_account
+red_zone
+reserved
+sanity_checks
+shrink
+slab_size
+slabs
+slabs_cpu_partial
+store_user
+total_objects
+trace
+validate
+kmalloc-256/object_size=256
+kmalloc-256/align=8
+kmalloc-256/objs_per_slab=16
+kmalloc-256/order=0
+kmalloc-256/cpu_partial=13
+kmalloc-256/sanity_checks=0
+kmalloc-256/red_zone=0
+kmalloc-256/poison=0
+kmalloc-256/store_user=0
+kmalloc-256/trace=0
+
+===== cpu topology =====
+0-1
+0-1
+/system/bin/sh: nproc: not found
+processor	: 0
+model name	: Android virtual processor
+siblings	: 2
+cpu cores	: 2
+processor	: 1
+model name	: Android virtual processor
+siblings	: 2
+cpu cores	: 2
+
+===== kcore segments and needle scan =====
+$ adb shell /data/local/tmp/kcore_scan -m | head -30
+phnum=8
+1: vaddr=ffffffffff600000 memsz=8388608 off=140737477873664
+2: vaddr=ffffffff81000000 memsz=15581184 off=140735357652992
+3: vaddr=ffffc90000000000 memsz=35184372088831 off=80264348831744
+4: vaddr=ffff880000001000 memsz=647168 off=8796093030400
+5: vaddr=ffffea0000000000 memsz=12288 off=116548232548352
+6: vaddr=ffff880000100000 memsz=2146271232 off=8796094074880
+7: vaddr=ffffea0000004000 memsz=33538048 off=116548232564736
+[exit=0]
+$ adb shell /data/local/tmp/kcore_scan '/sbin/modprobe' -lo ffffffff80000000 -hi ffffffffc0000000
+found=0
+[exit=0]
+$ adb shell /data/local/tmp/kcore_scan 'selinux' -lo ffffffff80000000 -hi ffffffffc0000000 | head -20
+hit ffffffff816050b0
+hit ffffffff816051b0
+hit ffffffff816052b0
+hit ffffffff816053b0
+hit ffffffff816054b0
+hit ffffffff816055b0
+hit ffffffff816056b0
+hit ffffffff816057b0
+hit ffffffff816058b0
+hit ffffffff816059b0
+hit ffffffff81605ab0
+hit ffffffff81605bb0
+hit ffffffff81605cb0
+hit ffffffff8164f7c4
+hit ffffffff8176eb23
+hit ffffffff8176eb45
+hit ffffffff8176eb82
+hit ffffffff81773180
+hit ffffffff81774b00
+hit ffffffff817d8b0a
+[exit=0]
+
+===== done =====
