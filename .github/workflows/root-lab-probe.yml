@@ -1,0 +1,79 @@
+name: Root lab - Android 7.1.1 environment probe
+on:
+  push:
+    branches: [arena/19f1eef4-5]
+    paths:
+      - 'root-lab/**'
+      - '.github/workflows/root-lab-probe.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: root-lab-probe-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK packages (platform 25, build-tools, emulator, system image, NDK)
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /tmp/licenses.log
+          set -o pipefail
+          "$SDKMANAGER" --install 'platform-tools' 'emulator' 'platforms;android-25' 'build-tools;35.0.0' 'system-images;android-25;google_apis;x86_64' 'ndk;28.2.13676358'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          ls "$ANDROID_HOME/system-images/android-25/google_apis/x86_64" | head
+      - name: Build native probe
+        run: bash root-lab/build_probe.sh
+      - name: KVM
+        run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 25
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          ram-size: 2048M
+          heap-size: 512M
+          disk-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-boot-anim -noaudio -gpu swiftshader_indirect
+          script: |
+            adb wait-for-device
+            adb shell getprop ro.build.version.release
+            adb shell getprop ro.build.version.sdk
+            adb push dist/root-lab/dcow_probe_x86_64 /data/local/tmp/dcow_probe_x86_64
+            bash root-lab/probe_android.sh
+      - name: Upload probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: root-lab-probe-evidence
+          path: evidence/
+      - name: Annotate key facts
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('evidence/probe.txt')
+          text = p.read_text(errors='replace') if p.exists() else 'missing probe.txt'
+          keep = []
+          for line in text.splitlines():
+              if any(k in line for k in ('Linux version', 'security_patch', 'ro.build.type', 'ro.debuggable',
+                                         'dcow_probe', 'verified=', 'Enforcing', 'Permissive', 'su', 'uid=',
+                                         'flags', 'vda', 'vdc')):
+                  keep.append(line)
+          out = '\n'.join(keep)[:9000] or text[:9000]
+          for i in range(0, len(out), 2800):
+              chunk = out[i:i+2800].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title=RootLab probe {i//2800+1}::{chunk}')
+          PY
