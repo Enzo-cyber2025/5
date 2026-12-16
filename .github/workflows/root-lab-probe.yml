@@ -49,31 +49,73 @@ jobs:
           emulator-options: -no-window -no-snapshot -no-boot-anim -noaudio -gpu swiftshader_indirect
           script: |
             adb wait-for-device
-            adb shell getprop ro.build.version.release
-            adb shell getprop ro.build.version.sdk
             adb push dist/root-lab/dcow_probe_x86_64 /data/local/tmp/dcow_probe_x86_64
             bash root-lab/probe_android.sh
-      - name: Upload probe evidence
+      - name: SELinux policy analysis with setools
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: root-lab-probe-evidence
-          path: evidence/
+        run: |
+          python3 -m pip install --quiet 'setools==4.4.4' 2>&1 | tail -2 || true
+          python3 - <<'PY' | tee evidence/policy-analysis.txt
+          import subprocess, shutil
+          pol = 'evidence/policy.bin'
+          queries = [
+            ('untrusted_app', 'su_exec', 'file'),
+            ('untrusted_app', 'runas_exec', 'file'),
+            ('untrusted_app', 'shell_exec', 'file'),
+            ('untrusted_app', 'system_file', 'file'),
+            ('system_server', 'su_exec', 'file'),
+            ('system_server', 'shell_exec', 'file'),
+            ('system_server', 'system_file', 'file'),
+            ('system_server', 'system_data_file', 'file'),
+            ('system_server', 'app_data_file', 'file'),
+            ('init', 'shell_exec', 'file'),
+            ('init', 'su_exec', 'file'),
+            ('su', 'su_exec', 'file'),
+            ('adbd', 'su_exec', 'file'),
+            ('su', 'shell_exec', 'file'),
+          ]
+          if not shutil.which('sesearch'):
+              print('sesearch missing')
+          else:
+              for src, tgt, cls in queries:
+                  r = subprocess.run(['sesearch', '--allow', '-s', src, '-t', tgt, '-c', cls, pol],
+                                     capture_output=True, text=True)
+                  lines = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
+                  print(f'### allow {src} -> {tgt}:{cls}')
+                  for l in lines[:6]:
+                      print('   ', l)
+          # permissive domains
+          r = subprocess.run(['sedta', '--permissive', pol], capture_output=True, text=True) if shutil.which('sedta') else None
+          print('### permissive (from semanage/seinfo if available)')
+          for tool, args in (('seinfo', ['--permissive', pol]),):
+              if shutil.which(tool):
+                  r = subprocess.run([tool] + args, capture_output=True, text=True)
+                  print(r.stdout[:2000], r.stderr[:500])
+          PY
+      - name: Publish evidence on this session branch (bounded text only)
+        if: always()
+        run: |
+          DEST="ci-results/root-lab-${GITHUB_RUN_ID}"
+          mkdir -p "$DEST"
+          cp -f evidence/probe.txt evidence/policy-analysis.txt "$DEST/" 2>/dev/null || true
+          gzip -c evidence/policy.bin > "$DEST/policy.bin.gz" 2>/dev/null || true
+          ls -la "$DEST"
+          git config user.name 'Root lab evidence'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Record Android 7.1.1 root-lab probe evidence ${GITHUB_RUN_ID} [skip ci]" || true
+          git pull --rebase origin arena/19f1eef4-5 || true
+          for i in 1 2 3; do git push origin arena/19f1eef4-5 && break || sleep 3; done
       - name: Annotate key facts
         if: always()
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('evidence/probe.txt')
-          text = p.read_text(errors='replace') if p.exists() else 'missing probe.txt'
-          keep = []
-          for line in text.splitlines():
-              if any(k in line for k in ('Linux version', 'security_patch', 'ro.build.type', 'ro.debuggable',
-                                         'dcow_probe', 'verified=', 'Enforcing', 'Permissive', 'su', 'uid=',
-                                         'flags', 'vda', 'vdc')):
-                  keep.append(line)
-          out = '\n'.join(keep)[:9000] or text[:9000]
+          text = Path('evidence/probe.txt').read_text(errors='replace') if Path('evidence/probe.txt').exists() else 'missing'
+          pa = Path('evidence/policy-analysis.txt').read_text(errors='replace') if Path('evidence/policy-analysis.txt').exists() else ''
+          keep = [l for l in text.splitlines() if not l.startswith('$ adb shell mount')]
+          out = '\n'.join(keep)[:6000] + '\n' + pa[:2500]
           for i in range(0, len(out), 2800):
               chunk = out[i:i+2800].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-              print(f'::notice title=RootLab probe {i//2800+1}::{chunk}')
+              print(f'::notice title=RootLab {i//2800+1}::{chunk}')
           PY
