@@ -51,6 +51,8 @@ jobs:
             adb wait-for-device
             adb push dist/root-lab/dcow_probe_x86_64 /data/local/tmp/dcow_probe_x86_64
             bash root-lab/probe_android.sh
+            adb push dist/root-lab/kcore_scan_x86_64 /data/local/tmp/kcore_scan
+            bash root-lab/recon_root.sh
       - name: SELinux policy analysis with setools
         if: always()
         run: |
@@ -97,7 +99,8 @@ jobs:
         run: |
           DEST="ci-results/root-lab-${GITHUB_RUN_ID}"
           mkdir -p "$DEST"
-          cp -f evidence/probe.txt evidence/policy-analysis.txt "$DEST/" 2>/dev/null || true
+          cp -f evidence/probe.txt evidence/policy-analysis.txt evidence/recon.txt evidence/kallsyms-selected.txt "$DEST/" 2>/dev/null || true
+          cp -f evidence/kernel-config.txt "$DEST/kernel-config.txt" 2>/dev/null || true
           gzip -c evidence/policy.bin > "$DEST/policy.bin.gz" 2>/dev/null || true
           ls -la "$DEST"
           git config user.name 'Root lab evidence'
