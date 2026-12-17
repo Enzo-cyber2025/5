@@ -8,7 +8,7 @@ on:
       - '.github/workflows/roadlink-windows.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows-x64:
@@ -45,6 +45,19 @@ jobs:
           $file = Get-Item 'beamng-roadlink/companion/windows/RoadLink-Companion.exe'
           if ($file.Length -lt 10000) { throw 'Output is unexpectedly small; native build failed.' }
           Write-Host "Built $($file.FullName) ($($file.Length) bytes)"
+      - name: Publish executable to current branch
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f beamng-roadlink/companion/windows/RoadLink-Companion.exe
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m 'Publish RoadLink Windows companion executable'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git push origin "HEAD:${{ github.ref_name }}"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
         with:
