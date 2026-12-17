@@ -24,7 +24,7 @@ jobs:
         shell: pwsh
         working-directory: beamng-roadlink/companion/windows
         run: |
-          $output = & cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 roadlink_companion.c /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe 2>&1
+          $output = & cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 roadlink_companion.c /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe user32.lib gdi32.lib comdlg32.lib shell32.lib ws2_32.lib bcrypt.lib 2>&1
           $compileExit = $LASTEXITCODE
           $output | Tee-Object -FilePath compile.log
           if ($compileExit -ne 0) {
