@@ -1,37 +1,24 @@
-# RoadLink — Android Auto real sobre BeamNG (Windows, sem ADB)
+# RoadLink — Android Auto sobre BeamNG (Windows)
 
-`RoadLink-BeamNG.zip` instala o app clicável na UI do BeamNG. `RoadLink-Windows-Companion.zip` contém o auxiliar Windows: ele executa o Android Auto Desktop Head Unit (DHU) 2.x usando **Android Open Accessory (AOA) por USB**. Esse modo não usa ADB, `adb forward` nem depuração USB. O telefone executa a interface Android Auto real e o Spotify instalado nele pode ser selecionado na projeção.
+O executável C **RoadLink-Companion.exe** incorpora o pacote do mod BeamNG e pode instalá-lo no diretório padrão `Documentos/BeamNG.drive/mods/` com um clique. Ele inicia o Android Auto Desktop Head Unit (DHU) 2.x por **Android Open Accessory (AOA) USB**, sem ADB ou depuração USB. O Spotify é executado pelo telefone dentro da projeção Android Auto.
 
-## Downloads pelo GitHub
+## Downloads diretos pelo GitHub
 
-- [Mod BeamNG (.zip)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/RoadLink-BeamNG.zip)
-- [Auxiliar C + executável (.zip)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/RoadLink-Windows-Companion.zip)
-- [Executável Windows x64 (.exe)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/beamng-roadlink/companion/windows/RoadLink-Companion.exe)
+- [Executável completo Windows x64 (.exe)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/beamng-roadlink/companion/windows/RoadLink-Companion.exe)
+- [Mod BeamNG (.zip)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/RoadLink-BeamNG.zip) — alternativa à instalação feita pelo EXE
+- [Pacote auxiliar C + EXE (.zip)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/RoadLink-Windows-Companion.zip)
 
-## Instalar o mod
+## Preparação única
 
-1. Copie `RoadLink-BeamNG.zip` para `Documents/BeamNG.drive/mods/` (ou a pasta `mods` da instalação).
-2. Abra o BeamNG.drive, entre em **UI Apps** e adicione **RoadLink** ao painel.
+1. Instale **Android Auto Desktop Head Unit Emulator (DHU) 2.x** pelo Android Studio / SDK Manager. O DHU é um componente Google separado e não é redistribuído dentro do EXE. O guia oficial documenta `--usb` em modo AOA: [Android Auto DHU — Accessory Mode](https://developer.android.com/training/cars/testing/dhu#connection-aoap).
+2. Instale/atualize Android Auto e Spotify no telefone. Use um cabo USB de dados; não habilite depuração USB para este fluxo.
+3. Inicie `RoadLink-Companion.exe`. Se necessário, aponte para `desktop-head-unit.exe` do DHU 2.x.
+4. Conecte o Android por USB e pressione **Instalar mod + conectar**. O EXE grava `RoadLink-BeamNG.zip` na pasta padrão de mods e inicia a projeção DHU.
+5. Copie o token no auxiliar e cole em **RoadLink → Conexão** dentro do jogo. Depois use **Música → Abrir projeção**. Aceite no telefone qualquer aviso de conexão Android Auto.
+6. Para mostrar a projeção sobre a área do rádio, configure X/Y/largura/altura no auxiliar e clique **Sobrepor DHU no BeamNG**. Use janela sem bordas; é uma janela do Windows, não uma textura 3D.
 
-## Preparar Android Auto por USB/AOA
+## Limite do “só plugar”
 
-1. No Android Studio / SDK Manager, instale **Android Auto Desktop Head Unit Emulator 2.x**. O executável costuma ficar em `Android/Sdk/extras/google/auto/desktop-head-unit.exe`. O guia oficial descreve o modo AOA e o comando DHU `--usb`: [Android Auto DHU — Connect using Accessory Mode](https://developer.android.com/training/cars/testing/dhu#connection-aoap).
-2. Instale/atualize Android Auto e Spotify no telefone Android. Use um **cabo USB de dados** ligado diretamente ao PC. Não ative depuração USB para este fluxo; a conexão não passa pelo ADB.
-3. [Baixe diretamente RoadLink-Companion.exe](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/beamng-roadlink/companion/windows/RoadLink-Companion.exe) e execute-o. É build nativo C x64 compilado pela GitHub Action. Se necessário, aponte para `desktop-head-unit.exe`.
-4. Copie o token aleatório do auxiliar para **RoadLink → Conexão → Salvar e testar**.
-5. Com o telefone conectado/desbloqueado, escolha **Música → Abrir projeção**. O DHU inicia em modo `--usb`; aceite no telefone qualquer solicitação de conexão que aparecer. Escolha Spotify na tela Android Auto projetada.
-6. Para sobrepor a janela DHU ao BeamNG, configure X/Y/largura/altura no auxiliar e clique **Sobrepor DHU no BeamNG** ou **Música → Sobrepor**. Ajuste esses valores manualmente para coincidir com o painel multimídia. Recomenda-se BeamNG em janela sem bordas.
+Tudo que é nosso (interface nativa C, ponte e mod) está dentro do EXE; ele instala o mod automaticamente. **Não é possível fazer Android Auto genuíno funcionar só conectando o cabo sem o DHU 2.x**: o DHU é a implementação de head unit usada aqui e precisa ser instalada separadamente pelo SDK Manager. O Android também exige confirmação de conexão no telefone quando solicitado. O computador deve ter uma porta USB de dados e o telefone precisa executar Android Auto/Spotify compatíveis.
 
-O DHU 2.x procura dispositivos USB compatíveis em AOA. Use um cabo que transmita dados e uma porta USB do PC; hubs/cabos apenas de carga podem impedir a conexão. O serviço RoadLink escuta somente em `127.0.0.1`, exige o token local e só aceita origens locais conhecidas. Não compartilhe o token.
-
-## Funcionalidades do mod
-
-- Interface de UI clicável e ponte Lua para o veículo vanilla do jogador.
-- Telemetria de velocidade, posição XY, direção e marcha quando disponíveis.
-- Minijogo Snack bloqueado acima de **5 km/h**, com validação de ações no lado Lua.
-- Mapa vetorial esquemático, sem tiles cartográficos do jogo.
-- Projeção Android Auto real iniciada pelo DHU 2.x em USB/AOA. O Spotify é executado no telefone; o widget não captura credenciais nem controla a reprodução internamente.
-
-## Limites importantes
-
-O DHU é a ferramenta desktop oficial de desenvolvimento/teste Android Auto; isto não transforma o BeamNG nem um PC comum em um head unit automotivo certificado. A janela Android Auto pode ser colocada sempre à frente, com tamanho/posição configuráveis, sobre a área da tela multimídia, mas continua sendo uma **janela Windows**, não uma textura do render 3D. Ela não acompanha a câmera e pode ficar atrás do jogo em tela cheia exclusiva. A experiência depende do telefone, versão DHU/Android Auto, compatibilidade USB/AOA e permissões do dispositivo. O auxiliar não inclui DHU, Android Auto ou Spotify; instale-os das fontes oficiais.
+O mod inclui painel clicável, telemetria de veículo vanilla, mapa esquemático e bloqueio do Snack acima de 5 km/h. A tela DHU fica sobreposta ao jogo em uma janela externa; não acompanha a câmera 3D.

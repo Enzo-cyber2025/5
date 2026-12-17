@@ -23,6 +23,7 @@
 #define MAX_HTTP 8192
 
 enum { ID_DHU_PATH=1001, ID_BROWSE, ID_TOKEN, ID_COPY, ID_CONNECT, ID_STOP, ID_OVERLAY, ID_X, ID_Y, ID_WIDTH, ID_HEIGHT };
+#define IDR_ROADLINK_MOD 201
 
 static HINSTANCE g_instance;
 static HWND g_window, g_status, g_path, g_token;
@@ -118,6 +119,34 @@ static HWND add_control(DWORD ex, const WCHAR *klass, const WCHAR *text, DWORD s
   HWND hnd=CreateWindowExW(ex,klass,text,WS_CHILD|WS_VISIBLE|style,x,y,w,h,g_window,(HMENU)(INT_PTR)id,g_instance,NULL);
   if (hnd && g_font) SendMessageW(hnd,WM_SETFONT,(WPARAM)g_font,TRUE);
   return hnd;
+}
+
+static BOOL install_mod(void) {
+  WCHAR documents[MAX_PATH], game_folder[MAX_PATH], mods[MAX_PATH], destination[MAX_PATH];
+  HRSRC resource; HGLOBAL loaded; const void *bytes; DWORD size, written; HANDLE output;
+  if (SHGetFolderPathW(NULL,CSIDL_PERSONAL,NULL,SHGFP_TYPE_CURRENT,documents)!=S_OK) {
+    set_status(L"Nao encontrei a pasta Documentos do Windows."); return FALSE;
+  }
+  swprintf_s(game_folder,MAX_PATH,L"%s\\BeamNG.drive",documents);
+  swprintf_s(mods,MAX_PATH,L"%s\\mods",game_folder);
+  CreateDirectoryW(game_folder,NULL);
+  CreateDirectoryW(mods,NULL);
+  if (GetFileAttributesW(mods)==INVALID_FILE_ATTRIBUTES) {
+    set_status(L"Nao consegui criar Documentos\\BeamNG.drive\\mods."); return FALSE;
+  }
+  swprintf_s(destination,MAX_PATH,L"%s\\RoadLink-BeamNG.zip",mods);
+  resource=FindResourceW(g_instance,MAKEINTRESOURCEW(IDR_ROADLINK_MOD),RT_RCDATA);
+  if (!resource) { set_status(L"O mod nao foi incluido neste executavel."); return FALSE; }
+  loaded=LoadResource(g_instance,resource); size=SizeofResource(g_instance,resource); bytes=LockResource(loaded);
+  if (!bytes || !size) { set_status(L"Nao consegui ler o mod incorporado."); return FALSE; }
+  output=CreateFileW(destination,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+  if (output==INVALID_HANDLE_VALUE) { set_status(L"Nao consegui gravar o ZIP na pasta de mods do BeamNG."); return FALSE; }
+  if (!WriteFile(output,bytes,size,&written,NULL) || written!=size) {
+    CloseHandle(output); DeleteFileW(destination); set_status(L"Falha ao copiar o mod para BeamNG.drive\\mods."); return FALSE;
+  }
+  CloseHandle(output);
+  set_status(L"Mod instalado no BeamNG. Abrindo Android Auto USB...");
+  return TRUE;
 }
 
 static BOOL launch_dhu(void) {
@@ -266,7 +295,7 @@ static void create_ui(HWND hwnd) {
   g_font_bold=CreateFontW(27,0,0,0,FW_BOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_SWISS,L"Segoe UI");
   HWND h;
   h=add_control(0,L"STATIC",L"ROADLINK  ·  ANDROID AUTO",SS_LEFT,28,20,700,38,0); if (h) SendMessageW(h,WM_SETFONT,(WPARAM)g_font_bold,TRUE);
-  add_control(0,L"STATIC",L"Conecte o telefone por USB. Sem ADB e sem depuracao USB.",SS_LEFT,30,58,690,26,0);
+  add_control(0,L"STATIC",L"Um clique instala o mod no BeamNG e abre Android Auto USB/AOA. Sem ADB.",SS_LEFT,30,58,690,26,0);
   add_control(0,L"STATIC",L"Desktop Head Unit 2.x",SS_LEFT,30,98,300,24,0);
   g_path=add_control(WS_EX_CLIENTEDGE,L"EDIT",g_dhu,ES_AUTOHSCROLL|WS_TABSTOP,30,125,570,32,ID_DHU_PATH);
   add_control(0,L"BUTTON",L"Procurar...",BS_PUSHBUTTON|WS_TABSTOP,612,125,120,32,ID_BROWSE);
@@ -274,7 +303,7 @@ static void create_ui(HWND hwnd) {
   add_control(0,L"STATIC",L"Token de pareamento para RoadLink no BeamNG",SS_LEFT,30,205,400,22,0);
   g_token=add_control(WS_EX_CLIENTEDGE,L"EDIT",L"",ES_READONLY|ES_AUTOHSCROLL,30,232,570,34,ID_TOKEN);
   add_control(0,L"BUTTON",L"Copiar token",BS_PUSHBUTTON|WS_TABSTOP,612,232,120,34,ID_COPY);
-  add_control(0,L"BUTTON",L"CONECTAR ANDROID AUTO",BS_PUSHBUTTON|WS_TABSTOP,30,288,300,50,ID_CONNECT);
+  add_control(0,L"BUTTON",L"INSTALAR MOD + CONECTAR",BS_PUSHBUTTON|WS_TABSTOP,30,288,300,50,ID_CONNECT);
   add_control(0,L"BUTTON",L"Fechar DHU",BS_PUSHBUTTON|WS_TABSTOP,340,288,150,50,ID_STOP);
   add_control(0,L"STATIC",L"Sobreposicao sobre o jogo (posicao em pixels da tela)",SS_LEFT,30,355,690,24,0);
   add_control(0,L"STATIC",L"X",SS_LEFT,30,386,30,20,0); g_x=add_control(WS_EX_CLIENTEDGE,L"EDIT",L"",ES_NUMBER|WS_TABSTOP,30,408,72,30,ID_X);
@@ -295,7 +324,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) 
       switch (LOWORD(wp)) {
         case ID_BROWSE: choose_dhu(); return 0;
         case ID_COPY: copy_token(); return 0;
-        case ID_CONNECT: launch_dhu(); return 0;
+        case ID_CONNECT: if (install_mod()) launch_dhu(); return 0;
         case ID_STOP:
           EnterCriticalSection(&g_lock); if (g_dhu_process) { TerminateProcess(g_dhu_process,0); CloseHandle(g_dhu_process); g_dhu_process=NULL; } LeaveCriticalSection(&g_lock);
           set_status(L"DHU fechado."); return 0;

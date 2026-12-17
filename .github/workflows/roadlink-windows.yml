@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - 'beamng-roadlink/companion/windows/roadlink_companion.c'
+      - 'beamng-roadlink/companion/windows/roadlink_resources.rc'
+      - 'RoadLink-BeamNG.zip'
       - '.github/workflows/roadlink-windows.yml'
 
 permissions:
@@ -24,7 +26,10 @@ jobs:
         shell: pwsh
         working-directory: beamng-roadlink/companion/windows
         run: |
-          $output = & cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 roadlink_companion.c /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe user32.lib gdi32.lib comdlg32.lib shell32.lib ws2_32.lib bcrypt.lib 2>&1
+          Copy-Item ../../../RoadLink-BeamNG.zip RoadLink-BeamNG.zip
+          & rc.exe /nologo /fo roadlink_resources.res roadlink_resources.rc
+          if ($LASTEXITCODE -ne 0) { throw 'Resource compiler failed.' }
+          $output = & cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 roadlink_companion.c roadlink_resources.res /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe user32.lib gdi32.lib comdlg32.lib shell32.lib ws2_32.lib bcrypt.lib 2>&1
           $compileExit = $LASTEXITCODE
           $output | Tee-Object -FilePath compile.log
           if ($compileExit -ne 0) {
