@@ -2,6 +2,12 @@
 
 `RoadLink-BeamNG.zip` instala o app clicável na UI do BeamNG. `RoadLink-Windows-Companion.zip` contém o auxiliar Windows: ele executa o Android Auto Desktop Head Unit (DHU) 2.x usando **Android Open Accessory (AOA) por USB**. Esse modo não usa ADB, `adb forward` nem depuração USB. O telefone executa a interface Android Auto real e o Spotify instalado nele pode ser selecionado na projeção.
 
+## Downloads pelo GitHub
+
+- [Mod BeamNG (.zip)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/RoadLink-BeamNG.zip)
+- [Auxiliar C + executável (.zip)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/RoadLink-Windows-Companion.zip)
+- [Executável Windows x64 (.exe)](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/beamng-roadlink/companion/windows/RoadLink-Companion.exe)
+
 ## Instalar o mod
 
 1. Copie `RoadLink-BeamNG.zip` para `Documents/BeamNG.drive/mods/` (ou a pasta `mods` da instalação).
