@@ -1,0 +1,79 @@
+<section class="rl-shell" ng-class="{'rl-moving': moving, 'rl-expanded': activeTab !== 'home'}" aria-label="RoadLink multimídia">
+  <header class="rl-topbar">
+    <div class="rl-brand"><span class="rl-mark">R</span><span>ROADLINK <small>DRIVE</small></span></div>
+    <div class="rl-status"><span class="rl-dot"></span>{{ moving ? 'VEÍCULO EM MOVIMENTO' : 'ESTACIONADO' }} <b>{{ speedKmh }} km/h</b></div>
+    <button class="rl-icon-button" ng-click="toggleExpanded()" title="Expandir/recolher">{{ expanded ? '−' : '↗' }}</button>
+  </header>
+
+  <main class="rl-content" ng-switch="activeTab">
+    <div class="rl-home" ng-switch-when="home">
+      <div class="rl-welcome">
+        <div><div class="rl-eyebrow">PAINEL DO VEÍCULO</div><h1>Boa viagem<span>.</span></h1><p>{{ vehicleName || 'Seu veículo' }} <i>·</i> {{ gearLabel }}</p></div>
+        <div class="rl-speed"><strong>{{ speedKmh }}</strong><span>km/h</span></div>
+      </div>
+      <div class="rl-connect-card">
+        <div class="rl-connect-top"><span class="rl-aa-badge">AA</span><div><b>Android Auto</b><small>{{ companionReady ? 'Auxiliar pronto · USB/AOA' : 'Conecte seu telefone Android por USB' }}</small></div><span class="rl-connect-state" ng-class="{'is-ready': companionReady}">{{ companionReady ? 'PRONTO' : 'CONFIGURAR' }}</span></div>
+        <div class="rl-connect-actions"><button class="rl-primary" ng-click="startAndroidAuto()" ng-disabled="companionBusy">{{ companionBusy ? 'Abrindo…' : 'Conectar telefone' }} <span>→</span></button><button class="rl-outline-button" ng-click="open('settings')">Configuração</button></div>
+      </div>
+      <div class="rl-grid">
+        <button class="rl-tile rl-map-tile" ng-click="open('map')">
+          <div class="rl-tile-icon">⌖</div><span class="rl-tile-label">Mapa do jogo</span><small>Posição e direção</small>
+          <div class="rl-mini-map"><span class="rl-road road-a"></span><span class="rl-road road-b"></span><span class="rl-road road-c"></span><span class="rl-map-pin">▲</span></div>
+        </button>
+        <button class="rl-tile rl-music-tile" ng-click="open('music')">
+          <div class="rl-tile-icon">♫</div><span class="rl-tile-label">Música</span><small>Controles de reprodução</small>
+          <div class="rl-now-playing"><span class="rl-album">♫</span><span><b>{{ trackTitle }}</b><small>{{ trackArtist }}</small></span></div>
+        </button>
+        <button class="rl-tile rl-app-tile" ng-click="open('apps')">
+          <div class="rl-tile-icon">▦</div><span class="rl-tile-label">Apps</span><small>Atalhos e entretenimento</small>
+          <div class="rl-app-icons"><i>♪</i><i>⌖</i><i ng-class="{'rl-locked-icon': moving}">{{ moving ? '▣' : '♟' }}</i></div>
+        </button>
+        <button class="rl-tile rl-settings-tile" ng-click="open('settings')">
+          <div class="rl-tile-icon">⚙</div><span class="rl-tile-label">Conexão</span><small>{{ bridgeStatus }}</small>
+          <div class="rl-usb"><span>USB</span><div><b>{{ bridgeStatus }}</b><small>{{ connectionHint }}</small></div></div>
+        </button>
+      </div>
+      <div class="rl-safety" ng-class="{'is-locked': moving}"><span>{{ moving ? '▣' : '✓' }}</span><div><b>{{ moving ? 'Entretenimento bloqueado' : 'Modo estacionado' }}</b><small>{{ moving ? 'Jogos e snacks ficam indisponíveis acima de 5 km/h.' : 'Jogos e snacks liberados enquanto parado.' }}</small></div><span class="rl-safety-state">{{ moving ? 'BLOQUEADO' : 'LIBERADO' }}</span></div>
+    </div>
+
+    <div class="rl-subpage" ng-switch-when="map">
+      <div class="rl-page-heading"><button class="rl-back" ng-click="open('home')">‹</button><div><div class="rl-eyebrow">NAVEGAÇÃO LOCAL</div><h2>Mapa do jogo</h2></div><span class="rl-map-coordinate">{{ mapPosition }}</span></div>
+      <div class="rl-large-map">
+        <div class="rl-map-grid"></div>
+        <svg class="rl-map-lines" ng-style="{'transform': 'scale(' + (mapScale || 1) + ')'}" viewBox="0 0 900 500" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 390 C130 330 100 225 240 230 S380 320 470 242 590 210 690 110 800 115 920 35"/><path d="M80 -10 C130 90 240 70 260 180 S220 340 340 390 500 410 570 510"/><path d="M520 -20 C510 70 630 105 620 190 S530 315 640 355 820 350 940 450"/><path class="rl-route" d="M-20 390 C130 330 100 225 240 230 S380 320 470 242 590 210 690 110 800 115 920 35"/></svg>
+        <div class="rl-map-label label-one">{{ mapRegion }}</div><div class="rl-map-label label-two">Rota atual</div><div class="rl-player-marker" ng-style="{'transform': 'translate(-50%, -50%) rotate(' + heading + 'deg)'}">▲</div>
+        <div class="rl-map-controls"><button ng-click="zoomMap(1)">+</button><button ng-click="zoomMap(-1)">−</button><button ng-click="recenter()" title="Centralizar">◎</button></div>
+        <div class="rl-map-caption"><span class="rl-live-dot"></span>MAPA ESQUEMÁTICO · POSIÇÃO DO VEÍCULO</div>
+      </div>
+      <p class="rl-map-note">O jogo não expõe tiles cartográficos por esta interface. Este painel mostra uma rota ilustrativa e a posição/direção recebidas do veículo.</p>
+    </div>
+
+    <div class="rl-subpage" ng-switch-when="music">
+      <div class="rl-page-heading"><button class="rl-back" ng-click="open('home')">‹</button><div><div class="rl-eyebrow">CENTRAL DE ÁUDIO</div><h2>Música</h2></div></div>
+      <div class="rl-player"><div class="rl-record"><span>♫</span></div><div class="rl-player-copy"><div class="rl-eyebrow">AGORA TOCANDO · DEMONSTRAÇÃO</div><h3>{{ trackTitle }}</h3><p>{{ trackArtist }}</p></div><div class="rl-play-controls"><button ng-click="previousTrack()" title="Anterior">◀|</button><button class="rl-play" ng-click="togglePlayback()" title="Play/Pause">{{ playing ? 'Ⅱ' : '▶' }}</button><button ng-click="nextTrack()" title="Próxima">|▶</button></div><div class="rl-progress"><span ng-style="{'width': progress + '%'}"></span></div><div class="rl-time"><span>{{ elapsed }}</span><span>{{ duration }}</span></div></div>
+      <div class="rl-aa-card"><div class="rl-aa-badge">AA</div><div class="rl-aa-copy"><b>Android Auto real · telefone USB</b><small>{{ companionMessage }}</small></div><div class="rl-aa-actions"><button class="rl-spotify-button" ng-click="connectAndroidAuto()" ng-disabled="companionBusy">{{ companionBusy ? 'Conectando…' : 'Abrir projeção' }}</button><button class="rl-outline-button" ng-click="overlayAndroidAuto()">Sobrepor</button></div></div>
+      <div class="rl-integration-card"><div class="rl-spotify-mark">●</div><div><b>Spotify pelo Android Auto</b><small>Com o telefone projetado no DHU, escolha Spotify na tela Android Auto. Sua conta e reprodução continuam no telefone.</small></div></div>
+    </div>
+
+    <div class="rl-subpage" ng-switch-when="apps">
+      <div class="rl-page-heading"><button class="rl-back" ng-click="open('home')">‹</button><div><div class="rl-eyebrow">APLICATIVOS</div><h2>Seus atalhos</h2></div></div>
+      <div class="rl-shortcut-grid">
+        <button class="rl-shortcut" ng-click="open('music')"><span class="shortcut-music">♫</span><b>Música</b><small>Controles demonstrativos</small></button>
+        <button class="rl-shortcut" ng-click="open('map')"><span class="shortcut-map">⌖</span><b>Mapa</b><small>Mapa esquemático do jogo</small></button>
+        <button class="rl-shortcut" ng-click="openSpotify()"><span class="shortcut-spotify">●</span><b>Spotify</b><small>Abrir aplicativo externo</small></button>
+        <button class="rl-shortcut" ng-click="startSnack()" ng-class="{'is-disabled': moving}" ng-disabled="moving"><span class="shortcut-game">♟</span><b>Jogo: Snack</b><small>{{ moving ? 'Bloqueado em movimento' : 'Clique para jogar' }}</small></button>
+      </div>
+      <div class="rl-snack" ng-if="snackOpen"><div><span class="rl-eyebrow">SNACK · MINIJOGO</span><button ng-click="snackOpen=false">×</button></div><h3>{{ snackMessage }}</h3><p>Recolha pontos no painel enquanto o veículo está parado.</p><button class="rl-primary" ng-click="tapSnack()" ng-disabled="moving">Marcar ponto <span>＋</span></button><b class="rl-score">{{ snackScore }} pts</b></div>
+      <div class="rl-safety rl-safety-compact" ng-class="{'is-locked': moving}"><span>{{ moving ? '▣' : '✓' }}</span><div><b>{{ moving ? 'Bloqueio de movimento ativo' : 'Jogos liberados' }}</b><small>O bloqueio é aplicado no jogo e atualizado com a velocidade do veículo.</small></div></div>
+    </div>
+
+    <div class="rl-subpage" ng-switch-when="settings">
+      <div class="rl-page-heading"><button class="rl-back" ng-click="open('home')">‹</button><div><div class="rl-eyebrow">CONFIGURAÇÃO</div><h2>Conexão</h2></div></div>
+      <div class="rl-connection-panel"><div class="rl-connection-symbol">⌁</div><div><div class="rl-eyebrow">INTEGRAÇÃO COM O VEÍCULO</div><h3>{{ bridgeStatus }}</h3><p>{{ connectionHint }}</p></div></div>
+      <div class="rl-setup-steps"><div><span>1</span><p>Instale o <b>DHU 2.x</b> no PC</p></div><div><span>2</span><p>Conecte o Android com cabo USB de dados</p></div><div><span>3</span><p>Faça o pareamento abaixo e toque em Conectar</p></div></div>
+      <div class="rl-info-card rl-pair-card"><b>Parear o software auxiliar do Windows</b><p>Abra <code>RoadLink-Companion.exe</code> no PC, copie o token exibido e cole abaixo. O auxiliar inicia o DHU 2.x em USB/AOA direto, sem ADB, numa janela separada.</p><div class="rl-pair-row"><input type="password" ng-model="companionToken" placeholder="Cole o token do RoadLink Companion"><button class="rl-spotify-button" ng-click="saveCompanionToken()">Salvar e testar</button></div><small class="rl-companion-status">{{ companionStatus }}</small></div>
+      <div class="rl-info-card"><b>O que é projetado</b><p>O telefone Android conectado por USB executa o Android Auto e os apps compatíveis, incluindo Spotify instalado e autorizado no telefone. A janela DHU fica separada do jogo; este mod não captura nem desenha a projeção sobre a tela do veículo.</p></div>
+    </div>
+  </main>
+  <footer class="rl-footer"><span>ROADLINK <i>·</i> CONCEITO PARA BEAMNG.DRIVE</span><span>{{ clock }}</span></footer>
+</section>

@@ -1,0 +1,42 @@
+name: Build RoadLink native Windows companion
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'beamng-roadlink/companion/windows/roadlink_companion.c'
+      - '.github/workflows/roadlink-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Compile native GUI
+        shell: cmd
+        working-directory: beamng-roadlink\companion\windows
+        run: >-
+          cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601
+          roadlink_companion.c
+          /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $file = Get-Item 'beamng-roadlink/companion/windows/RoadLink-Companion.exe'
+          if ($file.Length -lt 10000) { throw 'Output is unexpectedly small; native build failed.' }
+          Write-Host "Built $($file.FullName) ($($file.Length) bytes)"
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoadLink-Companion-Windows-x64
+          path: beamng-roadlink/companion/windows/RoadLink-Companion.exe
+          if-no-files-found: error
+          retention-days: 30
