@@ -21,12 +21,24 @@ jobs:
         with:
           arch: x64
       - name: Compile native GUI
-        shell: cmd
-        working-directory: beamng-roadlink\companion\windows
-        run: >-
-          cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601
-          roadlink_companion.c
-          /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe
+        shell: pwsh
+        working-directory: beamng-roadlink/companion/windows
+        run: |
+          $output = & cl.exe /nologo /W4 /O2 /MT /utf-8 /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 roadlink_companion.c /link /SUBSYSTEM:WINDOWS /OUT:RoadLink-Companion.exe 2>&1
+          $compileExit = $LASTEXITCODE
+          $output | Tee-Object -FilePath compile.log
+          if ($compileExit -ne 0) {
+            foreach ($line in $output) { Write-Output "::error::$line" }
+            exit $compileExit
+          }
+      - name: Upload compiler diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoadLink-build-log
+          path: beamng-roadlink/companion/windows/compile.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify executable
         shell: pwsh
         run: |
