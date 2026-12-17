@@ -11,7 +11,7 @@
 
 1. No Android Studio / SDK Manager, instale **Android Auto Desktop Head Unit Emulator 2.x**. O executável costuma ficar em `Android/Sdk/extras/google/auto/desktop-head-unit.exe`. O guia oficial descreve o modo AOA e o comando DHU `--usb`: [Android Auto DHU — Connect using Accessory Mode](https://developer.android.com/training/cars/testing/dhu#connection-aoap).
 2. Instale/atualize Android Auto e Spotify no telefone Android. Use um **cabo USB de dados** ligado diretamente ao PC. Não ative depuração USB para este fluxo; a conexão não passa pelo ADB.
-3. [Baixe o artifact Windows](https://github.com/Enzo-cyber2025/5/actions/runs/50122507752/artifacts/17149030287), extraia `RoadLink-Companion.exe` e execute-o. É build nativo C x64 compilado pela GitHub Action. Se necessário, aponte para `desktop-head-unit.exe`.
+3. [Baixe diretamente RoadLink-Companion.exe](https://raw.githubusercontent.com/Enzo-cyber2025/5/arena/cd1b31a7-5/beamng-roadlink/companion/windows/RoadLink-Companion.exe) e execute-o. É build nativo C x64 compilado pela GitHub Action. Se necessário, aponte para `desktop-head-unit.exe`.
 4. Copie o token aleatório do auxiliar para **RoadLink → Conexão → Salvar e testar**.
 5. Com o telefone conectado/desbloqueado, escolha **Música → Abrir projeção**. O DHU inicia em modo `--usb`; aceite no telefone qualquer solicitação de conexão que aparecer. Escolha Spotify na tela Android Auto projetada.
 6. Para sobrepor a janela DHU ao BeamNG, configure X/Y/largura/altura no auxiliar e clique **Sobrepor DHU no BeamNG** ou **Música → Sobrepor**. Ajuste esses valores manualmente para coincidir com o painel multimídia. Recomenda-se BeamNG em janela sem bordas.
