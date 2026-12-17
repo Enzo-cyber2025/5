@@ -1,6 +1,6 @@
 # RoadLink Companion nativo C para Windows
 
-O executável `RoadLink-Companion.exe` é compilado de `roadlink_companion.c` com MSVC no GitHub Actions. O workflow publica o `.exe` como artifact `RoadLink-Companion-Windows-x64`. A interface e a ponte local são código C/Win32; não requer Python.
+O executável [`RoadLink-Companion.exe`](https://github.com/Enzo-cyber2025/5/actions/runs/50122507752/artifacts/17149030287) é compilado de `roadlink_companion.c` com MSVC no GitHub Actions. O artifact `RoadLink-Companion-Windows-x64` contém o `.exe` (baixe e extraia). A interface e a ponte local são código C/Win32; não requer Python.
 
 1. Instale Android Auto Desktop Head Unit (DHU) 2.x pelo SDK Manager.
 2. Conecte o telefone Android ao PC com um cabo USB de dados. Este fluxo usa Android Open Accessory (AOA): não chama ADB e não requer depuração USB.
