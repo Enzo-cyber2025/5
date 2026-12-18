@@ -1228,6 +1228,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: arena/01a0f37d-5
+      # v120.1: o runner novo veio com python 3.13 (torch<2.8 nao tem wheel
+      # cp313 — o pip falhava em Dependencias); fixa o python da build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Dependencias (torch CPU + numpy)
         run: |
           set -x
