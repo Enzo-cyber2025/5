@@ -1,0 +1,294 @@
+[20:51:24] bind :80 recusado (PermissionError(13, 'An attempt was made to access a socket in a way forbidden by its access permissions', None, 10013, None)) — danca do winnat
+[20:51:27] bind :80 falhou MESMO com winnat parado: PermissionError(13, 'An attempt was made to access a socket in a way forbidden by its access permissions', None, 10013, None)
+[20:51:28] excludedportrange:
+
+Protocol tcp Port Exclusion Ranges
+
+Start Port    End Port      
+----------    --------      
+        80          80      
+      5985        5985      
+      5986        5986      
+     47001       47001      
+
+* - Administered port exclusions.
+
+
+[20:51:28] netstat 80/443:
+  TCP    0.0.0.0:80             0.0.0.0:0              LISTENING       4
+  TCP    10.1.0.21:49687        168.63.129.16:80       ESTABLISHED     3216
+  TCP    10.1.0.21:49938        52.110.19.133:443      ESTABLISHED     7496
+  TCP    10.1.0.21:49941        52.110.19.160:443      ESTABLISHED     7496
+  TCP    10.1.0.21:49944        104.208.203.88:443     ESTABLISHED     4108
+  TCP    10.1.0.21:49986        20.85.130.105:443      ESTABLISHED     5932
+  TCP    10.1.0.21:49988        20.85.130.105:443      ESTABLISHED     5932
+  TCP    10.1.0.21:49989        140.82.113.21:443      ESTABLISHED     3896
+  TCP    10.1.0.21:49994        104.208.203.90:443     ESTABLISHED     4108
+  TCP    10.1.0.21:49996        20.85.130.105:443      ESTABLISHED     3896
+  TCP    10.1.0.21:54179        140.82.114.23:443      ESTABLISHED     8744
+  TCP    10.1.0.21:54198        140.82.113.22:443      ESTABLISHED     3896
+[20:51:28] !!! porta 80 indisponivel — seguindo SO com TLS (o updater pode falhar no master.scsc http)
+[20:51:28] ponte TLS https://127.0.0.1:443 (cert self-signed) -> http://['188.68.35.202', '188.68.34.209']
+[20:51:28] ponte viva
+[20:51:32] >> GET /ets2updater/channels/default.scsc (porta 443)
+[20:51:32] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[20:51:58] ponte viva
+[20:51:59] >> GET /ets2updater/channels/default.scsc (porta 443)
+[20:51:59] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[20:52:28] ponte viva
+[20:52:32] >> GET /ets2updater/channels/default.scsc (porta 443)
+[20:52:33] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[20:52:33] >> GET /ets2updater/channels/default.scsc (porta 443)
+[20:52:33] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[20:52:58] ponte viva
+[20:53:28] ponte viva
+[20:53:58] ponte viva
+[20:54:28] ponte viva
+[20:54:58] ponte viva
+[20:55:28] ponte viva
+[20:55:58] ponte viva
+[20:56:28] ponte viva
+[20:56:58] ponte viva
+[20:57:28] ponte viva
+[20:57:58] ponte viva
+[20:58:28] ponte viva
+[20:58:58] ponte viva
+[20:59:28] ponte viva
+[20:59:58] ponte viva
+[21:00:28] ponte viva
+[21:00:58] ponte viva
+[21:01:28] ponte viva
+[21:01:58] ponte viva
+[21:02:28] ponte viva
+[21:02:58] ponte viva
+[21:03:28] ponte viva
+[21:03:58] ponte viva
+[21:04:28] ponte viva
+[21:04:58] ponte viva
+[21:05:28] ponte viva
+[21:05:58] ponte viva
+[21:06:28] ponte viva
+[21:06:58] ponte viva
+[21:07:28] ponte viva
+[21:07:58] ponte viva
+[21:08:28] ponte viva
+[21:08:58] ponte viva
+[21:09:28] ponte viva
+[21:09:58] ponte viva
+[21:10:28] ponte viva
+[21:10:58] ponte viva
+[21:11:28] ponte viva
+[21:11:58] ponte viva
+[21:12:28] ponte viva
+[21:12:58] ponte viva
+[21:13:28] ponte viva
+[21:13:58] ponte viva
+[21:14:28] ponte viva
+[21:14:58] ponte viva
+[21:15:28] ponte viva
+[21:15:58] ponte viva
+[21:16:28] ponte viva
+[21:16:58] ponte viva
+[21:17:28] ponte viva
+[21:17:58] ponte viva
+[21:18:28] ponte viva
+[21:18:58] ponte viva
+[21:19:28] ponte viva
+[21:19:58] ponte viva
+[21:20:28] ponte viva
+[21:20:58] ponte viva
+[21:21:28] ponte viva
+[21:21:58] ponte viva
+[21:22:28] ponte viva
+[21:22:58] ponte viva
+[21:23:28] ponte viva
+[21:23:58] ponte viva
+[21:24:28] ponte viva
+[21:24:58] ponte viva
+[21:25:28] ponte viva
+[21:25:58] ponte viva
+[21:26:28] ponte viva
+[21:26:58] ponte viva
+[21:27:28] ponte viva
+[21:27:58] ponte viva
+[21:28:28] ponte viva
+[21:28:58] ponte viva
+[21:29:28] ponte viva
+[21:29:58] ponte viva
+[21:30:28] ponte viva
+[21:30:58] ponte viva
+[21:31:28] ponte viva
+[21:31:58] ponte viva
+[21:32:28] ponte viva
+[21:32:58] ponte viva
+[21:33:28] ponte viva
+[21:33:58] ponte viva
+[21:34:28] ponte viva
+[21:34:58] ponte viva
+[21:35:28] ponte viva
+[21:35:58] ponte viva
+[21:36:28] ponte viva
+[21:36:58] ponte viva
+[21:37:28] ponte viva
+[21:37:58] ponte viva
+[21:38:28] ponte viva
+[21:38:58] ponte viva
+[21:39:28] ponte viva
+[21:39:58] ponte viva
+[21:40:28] ponte viva
+[21:40:58] ponte viva
+[21:41:28] ponte viva
+[21:41:58] ponte viva
+[21:42:28] ponte viva
+[21:42:58] ponte viva
+[21:43:28] ponte viva
+[21:43:58] ponte viva
+[21:44:28] ponte viva
+[21:44:58] ponte viva
+[21:45:28] ponte viva
+[21:45:58] ponte viva
+[21:46:28] ponte viva
+[21:46:58] ponte viva
+[21:47:28] ponte viva
+[21:47:58] ponte viva
+[21:48:28] ponte viva
+[21:48:58] ponte viva
+[21:49:28] ponte viva
+[21:49:58] ponte viva
+[21:50:28] ponte viva
+[21:50:58] ponte viva
+[21:51:28] ponte viva
+[21:51:58] ponte viva
+[21:52:28] ponte viva
+[21:52:58] ponte viva
+[21:53:28] ponte viva
+[21:53:58] ponte viva
+[21:54:28] ponte viva
+[21:54:58] ponte viva
+[21:55:28] ponte viva
+[21:55:58] ponte viva
+[21:56:28] ponte viva
+[21:56:58] ponte viva
+[21:57:28] ponte viva
+[21:57:58] ponte viva
+[21:58:28] ponte viva
+[21:58:58] ponte viva
+[21:59:28] ponte viva
+[21:59:58] ponte viva
+[22:00:28] ponte viva
+[22:00:58] ponte viva
+[22:01:28] ponte viva
+[22:01:58] ponte viva
+[22:02:28] ponte viva
+[22:02:58] ponte viva
+[22:03:28] ponte viva
+[22:03:58] ponte viva
+[22:04:28] ponte viva
+[22:04:58] ponte viva
+[22:05:28] ponte viva
+[22:05:58] ponte viva
+[22:06:28] ponte viva
+[22:06:58] ponte viva
+[22:07:28] ponte viva
+[22:07:58] ponte viva
+[22:08:28] ponte viva
+[22:08:58] ponte viva
+[22:09:28] ponte viva
+[22:09:58] ponte viva
+[22:10:28] ponte viva
+[22:10:58] ponte viva
+[22:11:28] ponte viva
+[22:11:58] ponte viva
+[22:12:28] ponte viva
+[22:12:58] ponte viva
+[22:13:28] ponte viva
+[22:13:58] ponte viva
+[22:14:28] ponte viva
+[22:14:58] ponte viva
+[22:15:28] ponte viva
+[22:15:58] ponte viva
+[22:16:28] ponte viva
+[22:16:58] ponte viva
+[22:17:28] ponte viva
+[22:17:58] ponte viva
+[22:18:28] ponte viva
+[22:18:58] ponte viva
+[22:19:28] ponte viva
+[22:19:58] ponte viva
+[22:20:28] ponte viva
+[22:20:58] ponte viva
+[22:21:28] ponte viva
+[22:21:58] ponte viva
+[22:22:28] ponte viva
+[22:22:58] ponte viva
+[22:23:28] ponte viva
+[22:23:58] ponte viva
+[22:24:28] ponte viva
+[22:24:58] ponte viva
+[22:25:28] ponte viva
+[22:25:58] ponte viva
+[22:26:28] ponte viva
+[22:26:58] ponte viva
+[22:27:28] ponte viva
+[22:27:58] ponte viva
+[22:28:28] ponte viva
+[22:28:58] ponte viva
+[22:29:28] ponte viva
+[22:29:58] ponte viva
+[22:30:28] ponte viva
+[22:30:58] ponte viva
+[22:31:28] ponte viva
+[22:31:58] ponte viva
+[22:32:28] ponte viva
+[22:32:58] ponte viva
+[22:33:28] ponte viva
+[22:33:58] ponte viva
+[22:34:28] ponte viva
+[22:34:58] ponte viva
+[22:35:28] ponte viva
+[22:35:58] ponte viva
+[22:36:28] ponte viva
+[22:36:58] ponte viva
+[22:37:28] ponte viva
+[22:37:58] ponte viva
+[22:38:28] ponte viva
+[22:38:58] ponte viva
+[22:39:28] ponte viva
+[22:39:58] ponte viva
+[22:40:28] ponte viva
+[22:40:58] ponte viva
+[22:41:28] ponte viva
+[22:41:58] ponte viva
+[22:42:28] ponte viva
+[22:42:58] ponte viva
+[22:43:28] ponte viva
+[22:43:58] ponte viva
+[22:44:28] ponte viva
+[22:44:58] ponte viva
+[22:45:28] ponte viva
+[22:45:58] ponte viva
+[22:46:28] ponte viva
+[22:46:58] ponte viva
+[22:47:28] ponte viva
+[22:47:58] ponte viva
+[22:48:28] ponte viva
+[22:48:58] ponte viva
+[22:49:28] ponte viva
+[22:49:58] ponte viva
+[22:50:28] ponte viva
+[22:50:58] ponte viva
+[22:51:28] ponte viva
+[22:51:58] ponte viva
+[22:52:28] ponte viva
+[22:52:58] ponte viva
+[22:53:28] ponte viva
+[22:53:58] ponte viva
+[22:54:28] ponte viva
+[22:54:58] ponte viva
+[22:55:28] ponte viva
+[22:55:58] ponte viva
+[22:56:28] ponte viva
+[22:56:58] ponte viva
+[22:57:28] ponte viva
+[22:57:58] ponte viva
+[22:58:28] ponte viva
