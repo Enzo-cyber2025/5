@@ -1427,93 +1427,37 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v119.2: MITM BRIDGE DUPLA — v119 provou: hosts+cert+sii OK, manifest 200 pela ponte (TLS aceito!), o updater avancou e pediu http://update.scssoft.com:80/ets2updater/master.scsc (porta 80 — que a ponte nao escutava) e a ponte MORREU na transicao de steps (job object do pwsh). Agora: ponte nas DUAS portas (443 TLS + 80 plain), lancada por WMI Win32_Process (escapa do job object), heartbeat de 30 s no log, clicker UIA com log (janela+botoes), monitor de 15 min"
+      - name: "v119.3: MITM BRIDGE INFRA — PROTOCOLO DECODIFICADO (master.scsc lido do servidor real por HTTP:80): channels/<CH>.scsc, master.scsc, patches/<D>/<S>.scsc, diff_metadatas|storage|containers — TUDO HTTP:80 no update.scssoft.com; o updater so quebra no HTTPS:443 (TLS do vhost morto). Ponte dupla (443 TLS + 80 plain, streaming, winnat dance se a porta 80 estiver excluida) lancada por WMI; o step v118 lanca/clica no updater com as lanes provadas — agora ATRAVESSANDO a ponte viva"
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          New-Item -ItemType Directory -Force 'C:\ets2demo' | Out-Null
-          try {
-            Invoke-WebRequest -Uri 'https://download.eurotrucksimulator2.com/online_updater.exe' -OutFile 'C:\ets2demo\online_updater.exe' -UseBasicParsing -TimeoutSec 300
-            Write-Host ('v119: updater baixado ' + (Get-Item 'C:\ets2demo\online_updater.exe').Length + ' bytes')
-          } catch { Write-Host ('v119: download do updater falhou: ' + $_.Exception.Message) }
           python ets2-ai/ci/mitm/setup_mitm.py 2>&1 | Tee-Object -FilePath mitm-setup.log
-          # v119.2: WMI — o Start-Process do pwsh morre com o job object do
-          # step na transicao; Win32_Process.Create vive alem do step
+          # WMI: escapa do job object do pwsh do step (a v119.1 morreu na
+          # transicao); bridge.py faz bind 443+80 com winnat dance + streaming
           $pyPath = (Get-Command python -ErrorAction SilentlyContinue).Source
           if (-not $pyPath) { $pyPath = 'python' }
           $bridgeScript = ('' + "$PWD" + '\ets2-ai\ci\mitm\bridge.py')
           $cmdLine = ('cmd /c ""' + $pyPath + '" "' + $bridgeScript + '" > "' + "$PWD" + '\mitm-bridge.out" 2> "' + "$PWD" + '\mitm-bridge.err""')
           $null = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine }
-          Write-Host ('v119.2: ponte lancada via WMI: ' + $cmdLine)
-          Start-Sleep -Seconds 6
-          # PROVA da ponte nas DUAS portas ANTES de lancar o updater
+          Write-Host 'v119.3: ponte lancada via WMI'
+          Start-Sleep -Seconds 8
+          # PROVA das DUAS portas ANTES de qualquer updater
+          $tlsOK = 'nao'
+          $plainOK = 'nao'
           try {
             $r = Invoke-WebRequest -Uri 'https://update.scssoft.com/ets2updater/channels/default.scsc' -UseBasicParsing -TimeoutSec 90 -SkipCertificateCheck
             [IO.File]::WriteAllBytes(("$PWD" + '\default-mitm.scsc'), $r.Content)
-            Write-Host ('v119: PONTE TLS VIVA — manifest ' + $r.Content.Length + ' bytes (443 local -> 80 real)')
-          } catch { Write-Host ('v119: ponte TLS respondeu errado: ' + $_.Exception.Message) }
+            $tlsOK = ('sim ' + $r.Content.Length + 'b')
+            Write-Host ('v119.3: PONTE TLS OK — manifest ' + $r.Content.Length + ' bytes')
+          } catch { Write-Host ('v119.3: ponte TLS: ' + $_.Exception.Message) }
           try {
-            $r2 = Invoke-WebRequest -Uri 'http://update.scssoft.com/ets2updater/channels/default.scsc' -UseBasicParsing -TimeoutSec 90
-            [IO.File]::WriteAllBytes(("$PWD" + '\default-mitm80.scsc'), $r2.Content)
-            Write-Host ('v119: PONTE PLAIN VIVA — ' + $r2.Content.Length + ' bytes (80 local -> 80 real)')
-          } catch { Write-Host ('v119: porta 80: ' + $_.Exception.Message) }
-          # lanca o updater e clica nos botoes habilitados (UIA, v108-proven,
-          # AGORA COM LOG de janela/botoes — a v119 nao clicou e nao deixou pistas)
-          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          function Shot119($tag) {
-            try {
-              $bnds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-              $b = New-Object System.Drawing.Bitmap($bnds.Width, $bnds.Height)
-              $g = [System.Drawing.Graphics]::FromImage($b)
-              $g.CopyFromScreen(0, 0, 0, 0, $b.Size)
-              $b.Save(("$PWD" + '\shot-mitm-' + $tag + '.jpg'), [System.Drawing.Imaging.ImageFormat]::Jpeg)
-              $g.Dispose(); $b.Dispose()
-            } catch { }
-          }
-          $null = Start-Process -FilePath 'C:\ets2demo\online_updater.exe' -WorkingDirectory 'C:\ets2demo' -PassThru
-          Start-Sleep -Seconds 12
-          Shot119 '01-abre'
-          $t0 = Get-Date
-          while (((Get-Date) - $t0).TotalMinutes -lt 15) {
-            try {
-              $upds = @(Get-Process -Name online_updater -ErrorAction SilentlyContinue)
-              if ($upds.Count -eq 0) { Write-Host 'v119: updater ENCERROU sozinho'; break }
-              $root = [System.Windows.Automation.AutomationElement]::RootElement
-              foreach ($u in $upds) {
-                $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $u.Id)
-                $win = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
-                if ($win) {
-                  $btnCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
-                  $btns = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, $btnCond)
-                  $names = @()
-                  foreach ($bt in $btns) { $names += $bt.Current.Name }
-                  ((Get-Date -Format 'HH:mm:ss') + ' janela="' + $win.Current.Name + '" pid=' + $u.Id + ' botoes=[' + ($names -join ' | ') + ']') | Out-File -FilePath ("$PWD" + '\mitm-clicker.log') -Append -Encoding utf8
-                  foreach ($bt in $btns) {
-                    $nm = $bt.Current.Name
-                    if ($nm -match 'Continue|OK|Yes|Install|Next|Update|Start') {
-                      try { $bt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Write-Host ('v119: clicado ' + $nm) } catch { }
-                    }
-                  }
-                } else {
-                  ((Get-Date -Format 'HH:mm:ss') + ' pid=' + $u.Id + ' SEM JANELA') | Out-File -FilePath ("$PWD" + '\mitm-clicker.log') -Append -Encoding utf8
-                }
-              }
-            } catch { ($_.Exception.Message) | Out-File -FilePath ("$PWD" + '\mitm-clicker.log') -Append -Encoding utf8 }
-            Start-Sleep -Seconds 25
-          }
-          Shot119 '02-fim'
-          Get-Process -Name online_updater -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 3
-          $exe0 = 'C:\ets2demo\bin\win_x64\eurotrucks2.exe'
-          $vNow = ''
-          try { $vNow = (Get-Item $exe0).VersionInfo.FileVersion } catch { }
-          Write-Host ('v119: versao do exe DEPOIS da ponte: ' + $vNow)
-          ('mitm-versao-depois: ' + $vNow) | Out-File -FilePath ("$PWD" + '\mitm-versao.txt') -Encoding utf8
-          Get-ChildItem $env:TEMP -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object { ($_.Name -like 'ets2_patch*') -and ($_.LastWriteTime -gt (Get-Date).AddMinutes(-25)) } |
-            ForEach-Object { Copy-Item $_.FullName (("$PWD" + '\updater-mitm-' + $_.Name)) -Force -ErrorAction SilentlyContinue }
-          Write-Host 'v119: ponte (WMI) segue VIVA para os proximos steps' 
+            $r2 = Invoke-WebRequest -Uri 'http://update.scssoft.com/ets2updater/master.scsc' -UseBasicParsing -TimeoutSec 90
+            [IO.File]::WriteAllBytes(("$PWD" + '\master-mitm.scsc'), $r2.Content)
+            $plainOK = ('sim ' + $r2.Content.Length + 'b')
+            Write-Host ('v119.3: PONTE PLAIN OK — master ' + $r2.Content.Length + ' bytes')
+          } catch { Write-Host ('v119.3: porta 80: ' + $_.Exception.Message) }
+          ('mitm-selftest tls=' + $tlsOK + ' | plain=' + $plainOK) | Out-File -FilePath ("$PWD" + '\mitm-selftest.txt') -Encoding utf8
+          Write-Host 'v119.3: ponte viva para o step do updater — ele lanca e interage (lanes A/B/C)' 
       - name: "v118: DEMO ATUAL DIRETO 2.1 — v117 rodou mas NENHUM demo-atual-* chegou ao diag (a whitelist do Diag nao os copiava; agora commita) + UA de navegador no curl + dump incondicional do HTML da demo.php + snapshot web.archive.org da demo.php (formato historico do link direto) + UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
         shell: pwsh
         run: |
