@@ -147,7 +147,12 @@ if _tf is not None and len(_gpus) >= 1:
                 _h, activation="tanh", kernel_initializer="he_normal"))
         _model.add(_tf.keras.layers.Dense(
             N_OUT, activation="linear", kernel_initializer="he_normal"))
-        _model.compile(_tf.keras.optimizers.Adam(learning_rate=_CosineFloor(5e-4, _total_steps)), loss="mse")
+        _model.compile(_tf.keras.optimizers.Adam(learning_rate=5e-4), loss="mse")
+        # v43: LR agora e atribuido por TEMPO a cada bloco de val (abaixo) —
+        # o cosine antigo (_CosineFloor escalado por _SAMPLES=30 bi) nunca
+        # anelava porque a sessao e limitada por TEMPO (~11 bi em 11,5 h):
+        # o val estacionava acima do resume, o best-val caia na zona de
+        # perturbacao do warm restart e o closed-loop colapsava (0% rotas).
         if _resume_w is not None:
             _rl, _rmeta = load_weights(_resume_w)
             for _i, _l in enumerate(_model.layers):
@@ -161,7 +166,10 @@ if _tf is not None and len(_gpus) >= 1:
     _consumed = 0
     _best_val = float("inf")
     _best_w = None
+    _best_key = None       # v43: chave de DIRECAO (finish+dock+faixa)
     _last_val = 0
+    _last_probe = -1       # v43: cadencia da sonda closed-loop
+    _probe_n = 0
     # +1 fecha o furo do caso-limite: com checkpoint vazio (cum=0) a sessao
     # usaria SEED puro — os MESMOS dados do treino ORIGINAL (v0.4.4). Com
     # SEED+1+cum nenhuma sessao da cadeia jamais colide, nem a primeira.
@@ -231,14 +239,49 @@ if _tf is not None and len(_gpus) >= 1:
                 break
         if _consumed - _last_val >= 20_000_000 or _consumed >= _SAMPLES \
                 or (_time.time() - _t0) > max(60.0, _MAX_SEC - 480):
+            # v43: cosine pelo TEMPO — de 5e-4 ate 5% ao longo do orcamento
+            # REAL (a sessao acaba anelada, o loss fecha e o val volta a
+            # baixar do valor do resume).
+            _frac = min(max((_time.time() - _t0) / max(60.0, _MAX_SEC), 0.0), 1.0)
+            _lr_now = 5e-4 * (0.05 + 0.95 * 0.5 * (1.0 + _math.cos(_math.pi * _frac)))
+            try:
+                _model.optimizer.learning_rate.assign(_lr_now)
+            except Exception:
+                try:
+                    _model.optimizer.lr = _lr_now
+                except Exception:
+                    pass
             _va = float(_model.evaluate(_xva.astype(_DTYPE), _yva.astype(_DTYPE),
                                         verbose=0, batch_size=8192))
             if _va < _best_val:
                 _best_val = _va
-                _best_w = _model.get_weights()
+            # v43: SONDA DE DIRECAO — o gate da cadeia e a DIRECAO, nao o
+            # MSE. Escolher o checkpoint so pelo val guardava pontos de
+            # MSE-ok com politica colapsada (0% rotas, 8 dias de loop).
+            # Sondamos o closed-loop na 1a val e a cada 200M e guardamos os
+            # pesos com a melhor pontuacao de direcao (empate: menor val).
+            if _probe_n == 0 or _consumed - _last_probe >= 200_000_000:
+                _w_now = _model.get_weights()
+                _lay_now = [(np.asarray(_w_now[2 * i], dtype=_DTYPE),
+                             np.asarray(_w_now[2 * i + 1], dtype=_DTYPE))
+                            for i in range(len(_w_now) // 2)]
+                _agg_p, _ = closed_loop_eval(_lay_now, n_roads=5)
+                _key = (round(_agg_p["finish_rate"] + _agg_p["dock_rate"]
+                              + _agg_p["in_lane_pct"], 3), -_va)
+                if _best_key is None or _key > _best_key:
+                    _best_key = _key
+                    _best_w = _model.get_weights()
+                print(f"[kaggle] sonda: {_agg_p['finish_rate']*100:.0f}% rotas | "
+                      f"{_agg_p['in_lane_pct']*100:.1f}% faixa | "
+                      f"{_agg_p['dock_rate']*100:.0f}% dock | "
+                      f"chave {_key[0]:.3f} (melhor "
+                      f"{(_best_key[0] if _best_key else 0):.3f})", flush=True)
+                _last_probe = _consumed
+                _probe_n += 1
             _h_elapsed = (_time.time() - _t0) / 3600
             print(f"[kaggle] {_consumed:,} amostras | val {_va:.5f} "
-                  f"(melhor {_best_val:.5f}) | {_h_elapsed:.2f} h", flush=True)
+                  f"(melhor {_best_val:.5f}) | lr {_lr_now:.2e} | "
+                  f"{_h_elapsed:.2f} h", flush=True)
             _last_val = _consumed
     if _best_w is not None:
         _model.set_weights(_best_w)          # restaura os melhores pesos
