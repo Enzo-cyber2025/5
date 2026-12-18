@@ -301,6 +301,31 @@ def harvest(user):
         (ROOT / ".cache" / "cumulative.txt").write_text("NONE\n")
         _bump_health(+1)
         return 0
+    # v42: deteccao de output STALE. `kaggle kernels output` sirva a saida
+    # da ultima versao que TEM saida — se a sessao nova morreu sem produzir
+    # nada, baixamos os MESMOS bytes de sempre e a cadeia fingia progresso
+    # (8 dias congelados em 62.06 bi com "colheita success"). Se o sha256 do
+    # checkpoint baixado for IDENTICO ao da colheita anterior, nao houve
+    # sessao nova de verdade: conta como "sem saida" para o circuit breaker.
+    import hashlib as _hl
+    _sha = _hl.sha256(weights.read_bytes()).hexdigest()
+    try:
+        _prev_sha = json.loads(HEALTH.read_text()).get("last_weights_sha")
+    except Exception:
+        _prev_sha = None
+    if _prev_sha == _sha:
+        print("::warning::SAIDA STALE — checkpoint com sha256 identico ao da "
+              "colheita anterior: a sessao empurrada NAO produziu saida nova "
+              "(morreu). Contando como sem saida (circuit breaker).")
+        (ROOT / ".cache" / "cumulative.txt").write_text("NONE\n")
+        _bump_health(+1)
+        return 0
+    try:
+        _h = json.loads(HEALTH.read_text())
+    except Exception:
+        _h = {}
+    _h["last_weights_sha"] = _sha
+    HEALTH.write_text(json.dumps(_h))
     import json as _j
     metrics = outdir / "metrics.json"
     if not metrics.exists():

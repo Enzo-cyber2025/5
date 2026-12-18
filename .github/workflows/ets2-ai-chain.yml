@@ -264,6 +264,21 @@ jobs:
 
           Fonte: API do Kaggle consultada pelo workflow da cadeia em cada janela.
           MD
+          # v119-chain: VISIBILIDADE — o log do kernel (ets2ai-train.log) e
+          # baixado pelo harvest mas NUNCA foi commitado; as sessoes morrem
+          # sem diagnostico e o output stale passou 8 dias despercebido.
+          # Commita o log do kernel + estado bruto (kernels list/status).
+          mkdir -p ../ci-logs/chain-last
+          { echo "=== $(date -u '+%Y-%m-%d %H:%M:%S UTC') ==="
+            echo "--- kernels list --mine (versao/ultima execucao)"
+            kaggle kernels list --mine --page-size 10 2>&1 | head -12
+            echo "--- kernels status (raw)"
+            kaggle kernels status enzoaimv/ets2ai-train 2>&1
+            echo "--- arquivos em .cache/kaggle-out"
+            find .cache/kaggle-out -type f -printf '%s\t%p\n' 2>/dev/null | head -20
+          } > ../ci-logs/chain-last/kernel-estado.txt 2>&1 || true
+          tail -c 24000 .cache/kaggle-out/ets2ai-train.log \
+            > ../ci-logs/chain-last/ets2ai-train.log 2>/dev/null || true
           git config user.name "ets2ai-chain"; git config user.email "chain@users.noreply.github.com"
           git add STATUS.md
           git add .chain-sessions.json 2>/dev/null || true   # ledger do governador de cota
@@ -344,6 +359,19 @@ jobs:
             echo "passo falhou — backoff de 5 min e tenta de novo"
             sleep 300
           fi
-          gh api repos/Enzo-cyber2025/5/actions/workflows/374074831/dispatches \
-            -f ref=arena/01a0f37d-5
+          # v119-chain: o dispatch falhou UMA vez (transiente, ~12:18 de
+          # 18/12) e a cadeia MORREU por 7 h — ponto unico de falha. Agora:
+          # 6 tentativas com 2 min de intervalo antes de desistir.
+          ok=1
+          for i in 1 2 3 4 5 6; do
+            if gh api repos/Enzo-cyber2025/5/actions/workflows/374074831/dispatches \
+                 -f ref=arena/01a0f37d-5; then
+              echo "dispatch ok na tentativa $i"
+              ok=0
+              break
+            fi
+            echo "dispatch falhou (tentativa $i) — espera 2 min e repete"
+            sleep 120
+          done
+          exit $ok
           echo "[cadeia] proximo ciclo agendado — a cadeia so para nos 1,25 bilhao de km (dispatch por ID)"
