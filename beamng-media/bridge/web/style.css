@@ -44,6 +44,50 @@ header {
 .pill.on { background: rgba(63,185,80,.15); color: #3fb950; border-color: rgba(63,185,80,.4); }
 .pill.aa { background: rgba(163,113,247,.15); color: #a371f7; border-color: rgba(163,113,247,.4); }
 main { padding: 14px; }
+.card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #8b949e;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.live {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #21262d;
+  color: #8b949e;
+  border: 1px solid #30363d;
+}
+.live.on { background: rgba(63,185,80,.15); color: #3fb950; border-color: rgba(63,185,80,.4); }
+.hint { font-size: 10px; color: #6e7681; margin-top: 6px; line-height: 1.4; }
+.connect .wifi { margin-top: 0; }
+.row-actions { display: flex; gap: 8px; margin-top: 10px; }
+.row-actions button {
+  flex: 1; padding: 11px 6px; font-size: 12px; font-weight: 700;
+  background: #21262d; border: 1px solid #30363d; color: #e6edf3;
+  border-radius: 10px; cursor: pointer;
+}
+.row-actions button.aa { background: rgba(163,113,247,.15); border-color: rgba(163,113,247,.4); color: #a371f7; }
+.row-actions button:hover { background: #30363d; }
+.speed-row { display: flex; align-items: baseline; gap: 8px; }
+.speed-value {
+  font-size: 44px; font-weight: 800; color: #58a6ff; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.speed-unit { font-size: 14px; font-weight: 700; color: #8b949e; }
+.speed-map { margin-left: auto; font-size: 12px; color: #8b949e; text-align: right; }
 .art {
   height: 96px;
   border-radius: 12px;

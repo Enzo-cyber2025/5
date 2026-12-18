@@ -57,6 +57,13 @@ O `.delivery/BeamNGMediaDeck-dist.zip` traz **só duas coisas**:
 2. **`MediaDeckBridge.exe`** — o software de apoio compilado para Windows x64
    (Bun standalone, roda sem Node instalado) em `http://127.0.0.1:8377`.
 
+**Sem terminal:** o `.exe` é um programa GUI (subsystem 3, garantido por
+`tools/pe_gui.py`) — dois cliques e **não abre janela de prompt**; ele sobe
+em silêncio e **abre o navegador já na interface** (conectar celular,
+velocidade do BeamNG, Android Auto, player). Para desligar, feche o
+serviço pelo gerenciador ou use `BEAMNG_MEDIA_NO_OPEN=1` para não abrir o
+navegador automaticamente.
+
 ## Peças
 
 | Peça | Caminho | Papel |

@@ -10,6 +10,19 @@
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
 
+  async function refreshVehicle() {
+    try {
+      var res = await fetch('/api/vehicle');
+      var v = await res.json();
+      $('veh-speed').textContent = Math.round(v.speedKmh || 0);
+      $('veh-map').textContent = v.mapName || 'BeamNG';
+      var fresh = v.updatedAt && (Date.now() - v.updatedAt < 4000);
+      var live = $('veh-live');
+      live.textContent = fresh ? 'ao vivo' : 'aguardando jogo';
+      live.className = 'live' + (fresh ? ' on' : '');
+    } catch (e) {}
+  }
+
   async function refresh() {
     try {
       var res = await fetch('/api/state');
@@ -114,5 +127,7 @@
   };
 
   refresh();
+  refreshVehicle();
   setInterval(refresh, 1200);
+  setInterval(refreshVehicle, 700);
 })();

@@ -92,8 +92,18 @@ jobs:
           node tools/gen-webbundle.js
           npx bun build ./server.js --compile --target=bun-windows-x64 \
             --outfile ../../dist/MediaDeckBridge.exe
-          # Confirma que é mesmo um executável Windows (header MZ)
+          # Garante modo GUI (sem janela de terminal) — idempotente
+          python3 tools/pe_gui.py ../../dist/MediaDeckBridge.exe
+          # Confirma que é mesmo um executável Windows (header MZ) e GUI (3)
           head -c 2 ../../dist/MediaDeckBridge.exe | od -c | head -1 | grep -q 'M *Z'
+          python3 - <<'PY'
+          import struct
+          d = open('../../dist/MediaDeckBridge.exe','rb').read()
+          e = struct.unpack_from('<I', d, 0x3C)[0]
+          sub = struct.unpack_from('<H', d, e+24+68)[0]
+          assert d[:2] == b'MZ' and sub == 3, f'MZ/subsystem inválido: {d[:2]} {sub}'
+          print('exe OK: Windows GUI (subsystem 3, sem terminal)')
+          PY
           sha256sum ../../dist/MediaDeckBridge.exe | tee ../../dist/MediaDeckBridge.exe.sha256
       - name: Monta o pacote final (só o .zip do mod e o .exe)
         run: |

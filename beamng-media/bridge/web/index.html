@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MediaDeck — celular emulado</title>
+  <title>MediaDeck — painel</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -17,29 +17,54 @@
       </div>
     </header>
     <main>
-      <div class="art" id="art">♪</div>
-      <div class="title" id="title">—</div>
-      <div class="artist" id="artist">—</div>
-      <input type="range" id="seek" min="0" max="0" step="1000" value="0" />
-      <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
-      <div class="controls">
-        <button id="prev" title="Anterior">⏮</button>
-        <button id="play" class="main" title="Play/Pause">▶</button>
-        <button id="next" title="Próxima">⏭</button>
-      </div>
-      <div class="volume">🔊 <input type="range" id="vol" min="0" max="100" value="80" /> <span id="vol-label">80%</span></div>
-      <div class="actions">
-        <button id="btn-aa" class="aa">Android Auto (celular)</button>
-        <button id="btn-app">Abrir app</button>
-        <button id="btn-emulator">Emulador</button>
-      </div>
-      <div class="wifi">
-        <input id="wifi" placeholder="ip:5555 do celular (Wi-Fi)" />
-        <button id="btn-connect" class="primary">Conectar celular</button>
-      </div>
-      <div class="section">Faixas do dispositivo</div>
-      <ul id="tracks" class="list"></ul>
-      <div class="status" id="status">Bridge offline</div>
+      <!-- Conexão: o primeiro passo do usuário -->
+      <section class="card connect">
+        <div class="card-title">Conectar celular</div>
+        <div class="wifi">
+          <input id="wifi" placeholder="ip:5555 (ex.: 192.168.0.10:5555)" />
+          <button id="btn-connect" class="primary">Conectar</button>
+        </div>
+        <div class="hint">Depuração USB + Depuração sem fio ativas no celular. USB também funciona.</div>
+        <div class="row-actions">
+          <button id="btn-aa" class="aa">▶ Android Auto</button>
+          <button id="btn-app">📱 Abrir app</button>
+          <button id="btn-emulator">🧪 Emulador</button>
+        </div>
+      </section>
+
+      <!-- Velocidade do BeamNG → Android Auto -->
+      <section class="card vehicle">
+        <div class="card-title">BeamNG <span class="live" id="veh-live">…</span></div>
+        <div class="speed-row">
+          <span class="speed-value" id="veh-speed">0</span>
+          <span class="speed-unit">km/h</span>
+          <span class="speed-map" id="veh-map">BeamNG</span>
+        </div>
+        <div class="hint">Velocidade enviada ao Android Auto · trajeto no BeamNG Nav</div>
+      </section>
+
+      <!-- Player -->
+      <section class="card">
+        <div class="art" id="art">♪</div>
+        <div class="title" id="title">—</div>
+        <div class="artist" id="artist">—</div>
+        <input type="range" id="seek" min="0" max="0" step="1000" value="0" />
+        <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+        <div class="controls">
+          <button id="prev" title="Anterior">⏮</button>
+          <button id="play" class="main" title="Play/Pause">▶</button>
+          <button id="next" title="Próxima">⏭</button>
+        </div>
+        <div class="volume">🔊 <input type="range" id="vol" min="0" max="100" value="80" /> <span id="vol-label">80%</span></div>
+      </section>
+
+      <!-- Faixas -->
+      <section class="card">
+        <div class="section">Faixas do dispositivo</div>
+        <ul id="tracks" class="list"></ul>
+      </section>
+
+      <div class="status" id="status">Bridge offline — execute o MediaDeckBridge.exe</div>
     </main>
   </div>
   <script src="app.js"></script>

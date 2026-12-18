@@ -261,12 +261,38 @@ emulator.refresh().catch(() => {});
 androidAuto.refresh();
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[MediaDeck] bridge em http://127.0.0.1:${PORT} (web: / , API: /api/*)`);
+  log(`[MediaDeck] bridge em http://127.0.0.1:${PORT} (web: / , API: /api/*)`);
+  // No .exe (subsystem GUI, sem terminal) a UI é o navegador: abre sozinho.
+  // BEAMNG_MEDIA_NO_OPEN=1 desliga (testes/CI/servidor em background).
+  if (!process.env.BEAMNG_MEDIA_NO_OPEN) openBrowser();
 });
+
+// Logs tolerantes: em modo GUI não há stdout e um EPIPE não pode derrubar
+// o servidor.
+function log(msg) {
+  try { console.log(msg); } catch (e) { /* sem console */ }
+}
+
+function openBrowser() {
+  const url = `http://127.0.0.1:${PORT}`;
+  try {
+    const { spawn } = require('child_process');
+    let cmd, args;
+    if (process.platform === 'win32') {
+      cmd = 'cmd'; args = ['/c', 'start', '', url];
+    } else if (process.platform === 'darwin') {
+      cmd = 'open'; args = [url];
+    } else {
+      cmd = 'xdg-open'; args = [url];
+    }
+    const child = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+    child.unref();
+  } catch (e) { /* sem navegador — a UI continua em / */ }
+}
 
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') {
-    console.error(`[MediaDeck] porta ${PORT} em uso — encerre o processo anterior ou defina BEAMNG_MEDIA_PORT.`);
+    log(`[MediaDeck] porta ${PORT} em uso — encerre o processo anterior ou defina BEAMNG_MEDIA_PORT.`);
     process.exit(1);
   }
   throw e;

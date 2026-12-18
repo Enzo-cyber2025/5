@@ -136,6 +136,56 @@ def test_bridge_e_app_android_no_lugar():
         assert perm in text
 
 
+def test_exe_sem_terminal_e_ui_facil():
+    """O .exe do bridge roda sem janela de console e abre a UI no navegador."""
+    bridge = ROOT / "beamng-media" / "bridge"
+    # Patch PE: console (2) → GUI (3) — sem terminal no Windows
+    pe = bridge / "tools" / "pe_gui.py"
+    assert pe.exists(), "pe_gui.py ausente"
+    # Servidor: auto-abre a navegador e tolera a ausência de stdout (GUI)
+    server = (bridge / "server.js").read_text(encoding="utf-8")
+    assert "BEAMNG_MEDIA_NO_OPEN" in server, "precisa poder desligar o auto-open"
+    assert "openBrowser" in server and "start" in server
+    assert "function log" in server, "logs tolerantes (GUI sem stdout)"
+    # A UI web é o painel fácil do exe
+    html = (bridge / "web" / "index.html").read_text(encoding="utf-8")
+    assert "Conectar celular" in html
+    assert "veh-speed" in html, "card de velocidade do BeamNG"
+    assert "btn-aa" in html and "btn-connect" in html
+
+
+def test_pe_gui_converte_console_em_gui():
+    """pe_gui.py troca subsystem 2 (console) → 3 (GUI) num PE válido."""
+    import struct
+    import subprocess
+    import sys
+    import tempfile
+
+    # Monta um PE mínimo de teste (MZ + PE32+ + subsystem console)
+    data = bytearray(512)
+    data[0:2] = b"MZ"
+    struct.pack_into("<I", data, 0x3C, 0x80)
+    data[0x80:0x84] = b"PE\0\0"
+    struct.pack_into("<H", data, 0x80 + 24, 0x20B)
+    struct.pack_into("<H", data, 0x80 + 24 + 68, 2)
+
+    pe_script = ROOT / "beamng-media" / "bridge" / "tools" / "pe_gui.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = Path(tmp) / "test.exe"
+        exe.write_bytes(bytes(data))
+        r = subprocess.run([sys.executable, str(pe_script), str(exe)],
+                           capture_output=True, text=True, timeout=30)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "GUI" in r.stdout
+        patched = exe.read_bytes()
+        subsystem = struct.unpack_from("<H", patched, 0x80 + 24 + 68)[0]
+        assert subsystem == 3, f"subsystem deveria ser 3 (GUI), veio {subsystem}"
+        # Idempotente: rodar de novo não quebra
+        r2 = subprocess.run([sys.executable, str(pe_script), str(exe)],
+                            capture_output=True, text=True, timeout=30)
+        assert r2.returncode == 0
+
+
 def test_avd_de_referencia_android_13_4gb():
     """O emulador de referência precisa ser Android 13 com 4 GB de RAM."""
     setup = (ROOT / "beamng-media" / "scripts" / "beamng_media_emulator_setup.sh")

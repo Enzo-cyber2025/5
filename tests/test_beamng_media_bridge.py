@@ -28,7 +28,12 @@ def bridge():
     port = _free_port()
     proc = subprocess.Popen(
         ["node", str(BRIDGE_DIR / "server.js")],
-        env={**__import__("os").environ, "BEAMNG_MEDIA_PORT": str(port)},
+        env={
+            **__import__("os").environ,
+            "BEAMNG_MEDIA_PORT": str(port),
+            # sem abrir navegador nos testes
+            "BEAMNG_MEDIA_NO_OPEN": "1",
+        },
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
