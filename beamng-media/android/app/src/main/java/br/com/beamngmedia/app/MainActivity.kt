@@ -129,7 +129,7 @@ class MainActivity : Activity() {
         }
 
         findViewById<Button>(R.id.btnAndroidAuto).setOnClickListener {
-            aaText.text = "Android Auto: conectando ao Desktop Head Unit…"
+            aaText.text = "Android Auto: abrindo no aparelho e iniciando DHU…"
             thread {
                 try {
                     val conn = java.net.URL("${BridgeClient.BASE}/api/android-auto/start")
@@ -141,7 +141,7 @@ class MainActivity : Activity() {
                     val code = conn.responseCode
                     mainHandler.post {
                         aaText.text = if (code in 200..299)
-                            "Android Auto: DHU iniciando — pare o app no dispositivo e conecte"
+                            "Android Auto: DHU no PC + app aberto neste aparelho (USB/Wi-Fi)"
                         else "Android Auto: bridge offline (rode node server.js)"
                     }
                 } catch (e: Exception) {

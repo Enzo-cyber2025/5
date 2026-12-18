@@ -17,6 +17,7 @@ const path = require('path');
 const os = require('os');
 const store = require('./state');
 const adb = require('./adb');
+const device = require('./device');
 
 const DHU_URL = process.env.AA_DHU_URL ||
   'https://dl.google.com/android/desktop-head-unit/google-desktop-head-unit-latest.zip';
@@ -100,16 +101,16 @@ async function start() {
   });
   store.state.androidAuto.dhuRunning = true;
   store.state.androidAuto.dhuPath = DHU_DIR;
-  store.state.androidAuto.status = 'DHU em execução — pare o Android Auto no dispositivo e conecte';
+  store.state.androidAuto.status = 'DHU em execução — abra o Android Auto no celular e conecte ao PC (USB/Wi-Fi)';
 
-  // Abre o modo carro / app Android Auto no emulador, se presente.
-  const st = store.state.emulator;
-  if (st.serial) {
-    const pkg = 'com.google.android.projection.gearhead';
-    await adb.shell(st.serial, ['am', 'start', '-a', 'android.intent.action.MAIN',
-      '-c', 'android.intent.category.APP_CAR_MODE', '-p', pkg], { timeoutMs: 15000 });
+  // Abre o Android Auto DIRETO no aparelho ativo (celular real preferido).
+  await device.refresh();
+  const launch = await device.launchAndroidAuto();
+  if (!launch.ok && store.state.device.kind !== 'none') {
+    store.state.androidAuto.status = launch.error;
+    return { ok: false, error: launch.error };
   }
-  return { ok: true, pid: dhuProc.pid };
+  return { ok: true, pid: dhuProc.pid, device: store.state.device.name, launch };
 }
 
 async function stop() {

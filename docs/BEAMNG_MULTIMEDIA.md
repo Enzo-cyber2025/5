@@ -43,16 +43,20 @@ um servidor.
 Node.js **sem dependências externas** (`node server.js`).
 
 * `server.js` — HTTP + CORS + arquivos estáticos (`web/`).
-* `lib/state.js` — estado agregado, **mock do player** (demo sem emulador),
+* `lib/state.js` — estado agregado, **mock do player** (demo sem aparelho),
   fila de comandos (`pushCommand`/`commandsAfter`) e log de eventos.
 * `lib/adb.js` — detecção de `adb`/`emulator`/`avdmanager` e execução com
   timeout (nunca trava o event loop).
+* `lib/device.js` — **dispositivo ativo**: classifica aparelhos do `adb
+  devices` em `real` (celular físico, USB ou Wi-Fi `ip:5555`) e `emulated`
+  (AVD), com preferência pelo **real**; faz `adb reverse`, conecta/desconecta
+  o celular pela rede, abre o app e o Android Auto no aparelho ativo. Um
+  evento `device` recente (< 15 s) não é apagado pelo refresh sem adb.
 * `lib/emulator.js` — cria/ajusta o AVD **BeamNGMedia13**
-  (`hw.ramSize=4096`, system image `android-33;google_apis;x86_64`),
-  inicia o emulador, espera boot, instala/abre o APK e monta
-  `adb reverse tcp:8377 tcp:8377`.
+  (`hw.ramSize=4096`, system image `android-33;google_apis;x86_64`) — o
+  fallback de demo quando não há celular real.
 * `lib/androidauto.js` — baixa o **Desktop Head Unit oficial do Google**,
-  executa (Java 11+) e abre o modo carro no emulador.
+  executa (Java 11+) e **abre o Android Auto direto no aparelho ativo**.
 * `web/` — espelho do celular no navegador (mesmo contrato REST).
 
 Contrato REST (porta `BEAMNG_MEDIA_PORT`, padrão 8377):
@@ -62,11 +66,15 @@ Contrato REST (porta `BEAMNG_MEDIA_PORT`, padrão 8377):
 | `/api/health` | GET | `{ok, version, uptimeMs}` |
 | `/api/state` | GET | `{bridge, source: mock\|device, player, tracks, device, androidAuto, emulator}` |
 | `/api/tracks` | GET | `{tracks:[{id,title,artist,durationMs}]}` |
-| `/api/command` | POST | `{action, args}` → enfileira; sem dispositivo, executa no mock |
+| `/api/command` | POST | `{action, args}` → enfileira; sem aparelho, executa no mock |
 | `/api/commands?after=N` | GET | fila consumida pelo app Android |
 | `/api/events` | POST | `{type: player\|device\|tracks\|androidAuto, ...}` |
-| `/api/emulator`, `/api/emulator/start|stop|install` | GET/POST | status e controle do AVD |
-| `/api/android-auto`, `/install|start|stop` | GET/POST | DHU (Desktop Head Unit) |
+| `/api/device` | GET | dispositivo ativo: `{kind: real\|emulated\|none, serial, model, ...}` |
+| `/api/device/connect` | POST | `{address:"ip:5555"}` → `adb connect` (celular real) |
+| `/api/device/disconnect` | POST | `adb disconnect` do celular real |
+| `/api/device/app` | POST | abre o app MediaDeck no aparelho ativo |
+| `/api/emulator`, `/start\|stop\|install` | GET/POST | AVD Android 13 (4 GB) — fallback |
+| `/api/android-auto`, `/install\|start\|stop` | GET/POST | DHU + Android Auto no aparelho ativo |
 
 Fluxo de um toque no jogo até o áudio no emulador:
 

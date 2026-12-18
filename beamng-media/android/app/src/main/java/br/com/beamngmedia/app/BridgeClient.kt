@@ -56,13 +56,35 @@ object BridgeClient {
         }
     }
 
-    fun devicePayload(): JSONObject =
-        JSONObject()
+    /**
+     * Detecta se está rodando em celular real ou emulador: o bridge usa isso
+     * para priorizar o aparelho físico (Android Auto direto dele) e para o
+     * ícone/status no jogo mostrarem "celular" em vez de "emulador".
+     */
+    fun deviceKind(): String {
+        val blob = listOf(
+            android.os.Build.FINGERPRINT, android.os.Build.MODEL,
+            android.os.Build.PRODUCT, android.os.Build.HARDWARE,
+            android.os.Build.DEVICE
+        ).joinToString(" ").lowercase()
+        val markers = listOf(
+            "emulator", "sdk_gphone", "sdk_x86", "goldfish", "ranchu",
+            "generic", "android sdk", "cuttlefish", "vbox86"
+        )
+        return if (markers.any { blob.contains(it) }) "emulated" else "real"
+    }
+
+    fun devicePayload(): JSONObject {
+        val kind = deviceKind()
+        val label = if (kind == "real") "Celular real" else "Emulador"
+        return JSONObject()
             .put("connected", true)
-            .put("serial", "emulator-media")
+            .put("kind", kind)
+            .put("serial", "local")
             .put("model", android.os.Build.MODEL)
             .put("apiLevel", android.os.Build.VERSION.SDK_INT)
-            .put("name", "Emulador ${android.os.Build.MODEL} (Android ${android.os.Build.VERSION.SDK_INT}, 4 GB)")
+            .put("name", "$label ${android.os.Build.MODEL} (Android ${android.os.Build.VERSION.SDK_INT})")
+    }
 
     fun playerPayload(state: PlayerState): JSONObject =
         JSONObject()

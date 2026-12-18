@@ -88,8 +88,32 @@ def test_state_inicial_com_mock(bridge):
     assert len(state["tracks"]) >= 3
     assert state["player"]["title"]
     assert state["device"]["connected"] is False
-    # Especificação do dispositivo emulado de referência
-    assert "Android 13" in state["device"]["name"]
+    # Sem aparelho o bridge fica no modo demo (mock local)
+    assert state["device"]["kind"] == "none"
+
+
+def test_device_sem_aparelho(bridge):
+    status, dev = get(bridge, "/api/device")
+    assert status == 200
+    assert dev["kind"] == "none"
+    assert dev["connected"] is False
+
+
+def test_conectar_celular_real_valida_endereco(bridge):
+    # Endereço inválido é rejeitado com motivo claro (sem chamar o adb).
+    _, body = post(bridge, "/api/device/connect", {"address": "xyz"})
+    assert body["ok"] is False
+    assert "ip:porta" in body["error"]
+    # Endereço válido: sem adb no host, o erro é explícito (não genérico).
+    _, body = post(bridge, "/api/device/connect", {"address": "192.168.0.10:5555"})
+    assert body["ok"] is False
+    assert "adb" in body["error"].lower()
+
+
+def test_disconnect_sem_celular(bridge):
+    _, body = post(bridge, "/api/device/disconnect", {})
+    assert body["ok"] is False
+    assert "celular" in body["error"]
 
 
 def test_comando_play_ative_o_mock(bridge):
@@ -109,6 +133,14 @@ def test_comando_select_troca_faixa(bridge):
     _, state = get(bridge, "/api/state")
     assert state["player"]["trackId"] == target["id"]
     assert state["player"]["title"] == target["title"]
+
+
+def test_comando_toggle(bridge):
+    _, before = get(bridge, "/api/state")
+    post(bridge, "/api/command", {"action": "toggle"})
+    time.sleep(0.7)
+    _, after = get(bridge, "/api/state")
+    assert after["player"]["playing"] != before["player"]["playing"]
 
 
 def test_comando_desconhecido_rejeitado(bridge):
@@ -136,7 +168,7 @@ def test_evento_do_dispositivo_assume_o_estado(bridge):
         "type": "player",
         "player": {
             "playing": True,
-            "title": "Faixa do Emulador",
+            "title": "Faixa do Celular Real",
             "artist": "MediaDeck",
             "trackId": "ms-7",
             "positionMs": 1234,
@@ -147,8 +179,23 @@ def test_evento_do_dispositivo_assume_o_estado(bridge):
     post(bridge, "/api/events", payload)
     _, state = get(bridge, "/api/state")
     assert state["source"] == "device"
-    assert state["player"]["title"] == "Faixa do Emulador"
+    assert state["player"]["title"] == "Faixa do Celular Real"
     assert state["player"]["volume"] == 55
+
+
+def test_evento_de_dispositivo_real_vira_kind_real(bridge):
+    # O app no celular real reporta kind=real — ele substitui o emulador.
+    post(bridge, "/api/events", {
+        "type": "device",
+        "device": {"kind": "real", "model": "Moto G", "apiLevel": 33},
+    })
+    # /api/state (snapshot) reflete o evento; /api/device falaria com o adb.
+    _, state = get(bridge, "/api/state")
+    dev = state["device"]
+    assert dev["kind"] == "real"
+    assert dev["connected"] is True
+    assert "Moto G" in dev["name"]
+    assert "Celular real" in dev["name"]
 
 
 def test_rota_desconhecida_404(bridge):

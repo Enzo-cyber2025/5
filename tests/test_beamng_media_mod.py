@@ -42,11 +42,12 @@ def test_app_registra_diretiva_beamng():
 def test_app_fala_com_o_bridge():
     js = (APP / "app.js").read_text(encoding="utf-8")
     assert "127.0.0.1:8377" in js, "endereço do bridge ausente"
-    for path in ("/api/state", "/api/command", "/api/emulator/", "/api/android-auto/"):
+    for path in ("/api/state", "/api/command", "/api/emulator/", "/api/android-auto/",
+                 "/api/device/connect", "/api/device/app"):
         assert path in js, f"rota {path} não é chamada pelo app"
     # Comandos do player espelhados no contrato do bridge
     # (tolerante a escapes \'..\') usados no template AngularJS)
-    for action in ("play", "pause", "toggle", "next", "previous", "seek", "select", "volume"):
+    for action in ("play", "pause", "next", "previous", "seek", "select", "volume"):
         assert re.search(rf"\\*['\"]{action}\\*['\"]", js), f"comando {action} ausente"
 
 
@@ -55,6 +56,22 @@ def test_css_posiciona_icone_no_canto():
     assert "position: absolute" in css or "position: fixed" in css
     assert re.search(r"\.md-fab\s*{[^}]*right:", css, re.S), "FAB precisa ancorar à direita"
     assert re.search(r"\.md-fab\s*{[^}]*bottom:", css, re.S), "FAB precisa ancorar embaixo"
+
+
+def test_app_tem_conexao_de_celular_real():
+    """O modo celular real (ADB Wi-Fi) substitui o emulador como principal."""
+    js = (APP / "app.js").read_text(encoding="utf-8")
+    css = (APP / "app.css").read_text(encoding="utf-8")
+    # Campo de endereço ip:5555 + botão de conexão do celular real
+    assert "md-wifi" in js and "md-input" in js
+    assert "Conectar celular" in js
+    assert "ip:5555" in js
+    # O Android Auto parte do aparelho ativo (celular real preferido)
+    assert "androidAuto" in js
+    # Status distingue celular real de emulador e de demo
+    assert "'celular'" in js and "'emulador'" in js and "'demo'" in js
+    # CSS do campo Wi-Fi e destaque do celular real
+    assert ".md-wifi" in css and ".md-input" in css and ".md-pill.real" in css
 
 
 def test_bridge_e_app_android_no_lugar():

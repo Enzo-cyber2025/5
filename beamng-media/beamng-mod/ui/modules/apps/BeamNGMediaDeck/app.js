@@ -1,6 +1,8 @@
 // MediaDeck — app UI do BeamNG.drive
-// Ícone no canto → painel "celular" que controla o dispositivo emulado
-// (Android 13, 4 GB) e o Android Auto real via bridge local (porta 8377).
+// Ícone no canto → painel "celular" que controla o dispositivo ATIVO:
+//   • celular real (ADB USB/Wi-Fi) — preferido; o Android Auto vem direto dele;
+//   • emulador Android 13 (4 GB) — fallback de demo;
+//   • sem aparelho — mock local do bridge (porta 8377).
 angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', function (bngApi) {
   'use strict';
 
@@ -14,13 +16,13 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       '      <path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z"/>',
       '      <path d="M10 8.5v7l5.5-3.5z"/>',
       '    </svg>',
-      '    <span class="md-dot" ng-class="{on: deviceConnected}"></span>',
+      '    <span class="md-dot" ng-class="{on: deviceConnected, real: deviceKind === \'real\'}"></span>',
       '  </button>',
       '  <div class="md-panel" ng-show="open">',
       '    <div class="md-header">',
       '      <div class="md-title">',
       '        <span>MediaDeck</span>',
-      '        <span class="md-pill" ng-class="{on: deviceConnected}">{{deviceConnected ? "emulador" : "bridge"}}</span>',
+      '        <span class="md-pill" ng-class="{on: deviceConnected, real: deviceKind === \'real\'}">{{deviceLabel}}</span>',
       '        <span class="md-pill aa" ng-show="aaRunning">Android Auto</span>',
       '      </div>',
       '      <button class="md-close" ng-click="toggle()" title="Fechar">✕</button>',
@@ -46,9 +48,13 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       '        <span>{{player.volume}}%</span>',
       '      </div>',
       '      <div class="md-actions">',
-      '        <button class="md-action primary" ng-click="cmd(\'toggle\')">Alternar</button>',
-      '        <button class="md-action" ng-click="emulator(\'start\')">Emulador</button>',
       '        <button class="md-action aa" ng-click="androidAuto()">Android Auto</button>',
+      '        <button class="md-action" ng-click="openApp()">Abrir app</button>',
+      '        <button class="md-action" ng-click="emulator(\'start\')">Emulador</button>',
+      '      </div>',
+      '      <div class="md-wifi">',
+      '        <input class="md-input" placeholder="ip:5555 do celular (Wi-Fi)" ng-model="wifiAddress" />',
+      '        <button class="md-action primary" ng-click="connectDevice()">Conectar celular</button>',
       '      </div>',
       '      <div class="md-section">Faixas do dispositivo</div>',
       '      <ul class="md-list">',
@@ -58,7 +64,8 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       '      </ul>',
       '      <div class="md-status">',
       '        <b>Bridge:</b> {{bridgeOk ? "online" : "offline"}} · porta 8377<br/>',
-      '        <b>Dispositivo:</b> {{device.name || "—"}} <span ng-show="device.apiLevel">(Android {{device.apiLevel}})</span>',
+      '        <b>Dispositivo:</b> {{device.name || "—"}}',
+      '        <span ng-show="device.battery"> · {{device.battery}}%</span>',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -69,7 +76,10 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       scope.open = false;
       scope.bridgeOk = false;
       scope.deviceConnected = false;
+      scope.deviceKind = 'none';
+      scope.deviceLabel = 'demo';
       scope.aaRunning = false;
+      scope.wifiAddress = '';
       scope.tracks = [];
       scope.player = {
         playing: false, title: '', artist: '', trackId: null,
@@ -91,7 +101,11 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
               scope.bridgeOk = true;
               scope.player = data.player || scope.player;
               scope.device = data.device || {};
-              scope.deviceConnected = !!(data.device && data.device.connected);
+              scope.deviceKind = scope.device.kind || 'none';
+              scope.deviceConnected = !!scope.device.connected;
+              // O celular real substitui o emulador como principal.
+              scope.deviceLabel = scope.deviceKind === 'real' ? 'celular'
+                : scope.deviceKind === 'emulated' ? 'emulador' : 'demo';
               scope.aaRunning = !!(data.androidAuto && data.androidAuto.dhuRunning);
               if (data.tracks && data.tracks.length) scope.tracks = data.tracks;
             });
@@ -134,10 +148,20 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
         scope.cmd('volume', { volume: parseInt(ev.target.value, 10) || 0 });
       };
 
+      // Celular real: ADB via Wi-Fi (ip:5555) ou USB já plugado.
+      scope.connectDevice = function () {
+        post('/api/device/connect', { address: scope.wifiAddress });
+      };
+
+      scope.openApp = function () {
+        post('/api/device/app', {});
+      };
+
       scope.emulator = function (action) {
         post('/api/emulator/' + action, {});
       };
 
+      // Android Auto direto do aparelho ativo (celular real preferido).
       scope.androidAuto = function () {
         post('/api/android-auto/start', {});
       };

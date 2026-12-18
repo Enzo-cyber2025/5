@@ -17,6 +17,7 @@ const path = require('path');
 const { URL } = require('url');
 const store = require('./lib/state');
 const emulator = require('./lib/emulator');
+const device = require('./lib/device');
 const androidAuto = require('./lib/androidauto');
 
 const PORT = parseInt(process.env.BEAMNG_MEDIA_PORT || '8377', 10);
@@ -130,7 +131,18 @@ const server = http.createServer(async (req, res) => {
       } else if (body.type === 'tracks' && Array.isArray(body.tracks)) {
         store.state.tracks = body.tracks;
       } else if (body.type === 'device' && body.device) {
-        Object.assign(store.state.device, body.device, { connected: true });
+        // O aparelho (celular real ou emulador) reporta a própria presença;
+        // o refresh via adb não pode apagar isso imediatamente — o evento
+        // vale por ~15 s (ver lib/device.js).
+        const d = body.device;
+        store.state.device = Object.assign({}, store.state.device, d, {
+          connected: true,
+          name: d.name ||
+            ((d.kind === 'real' ? 'Celular real' : 'Emulador') +
+              (d.model ? ' ' + d.model : '') +
+              (d.apiLevel ? ` (Android ${d.apiLevel})` : '')),
+          _lastEventAt: Date.now()
+        });
       } else if (body.type === 'androidAuto' && body.androidAuto) {
         Object.assign(store.state.androidAuto, body.androidAuto);
       }
@@ -138,7 +150,26 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // ---- emulador (Android 13, 4 GB) ----
+    // ---- dispositivo ativo: celular real (preferido) ou emulador ----
+    if (p === '/api/device' && req.method === 'GET') {
+      json(res, 200, await device.refresh());
+      return;
+    }
+    if (p === '/api/device/connect' && req.method === 'POST') {
+      const body = await readBody(req);
+      json(res, 200, await device.connect(body && body.address));
+      return;
+    }
+    if (p === '/api/device/disconnect' && req.method === 'POST') {
+      json(res, 200, await device.disconnect());
+      return;
+    }
+    if (p === '/api/device/app' && req.method === 'POST') {
+      json(res, 200, await device.startApp());
+      return;
+    }
+
+    // ---- emulador (Android 13, 4 GB) — fallback quando não há celular real ----
     if (p === '/api/emulator' && req.method === 'GET') {
       json(res, 200, await emulator.refresh());
       return;
@@ -154,7 +185,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/emulator/install' && req.method === 'POST') {
       const body = await readBody(req);
       const apk = (body && body.apk) || path.join(__dirname, '..', 'dist', 'MediaDeck.apk');
-      json(res, 200, await emulator.installApk(apk));
+      json(res, 200, await device.installApk(apk));
       return;
     }
 
@@ -191,8 +222,12 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Descobre o emulador em segundo plano (não bloqueia a subida do servidor).
-setInterval(() => { emulator.refresh().catch(() => {}); }, 5000);
+// Descobre aparelhos (celular real > emulador) em segundo plano.
+setInterval(() => {
+  device.refresh().catch(() => {});
+  emulator.refresh().catch(() => {});
+}, 5000);
+device.refresh().catch(() => {});
 emulator.refresh().catch(() => {});
 androidAuto.refresh();
 

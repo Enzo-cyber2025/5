@@ -236,6 +236,45 @@
   margin-top: 12px;
 }
 
+/* Conexão do celular real (ADB Wi-Fi) */
+.md-wifi {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.md-input {
+  flex: 1;
+  min-width: 0;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  color: #e6edf3;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+.md-input:focus {
+  outline: none;
+  border-color: #1f6feb;
+}
+
+.md-input::placeholder {
+  color: #6e7681;
+}
+
+/* Pill/dot do celular real em destaque */
+.md-pill.real {
+  background: rgba(63, 185, 80, 0.15);
+  color: #3fb950;
+  border-color: rgba(63, 185, 80, 0.4);
+}
+
+.md-dot.real {
+  background: #3fb950;
+}
+
 .md-action {
   flex: 1;
   background: #21262d;

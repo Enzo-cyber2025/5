@@ -30,11 +30,16 @@ const state = {
   },
   tracks: DEMO_TRACKS.slice(),
   device: {
+    // 'real' = celular físico (ADB USB/Wi-Fi) · 'emulated' = AVD · 'none' = demo
+    kind: 'none',
     connected: false,
     serial: null,
     model: null,
     apiLevel: null,
-    name: 'Dispositivo emulado (Android 13, 4 GB)'
+    name: 'Nenhum dispositivo (modo demo)',
+    battery: null,
+    address: null,
+    usb: false
   },
   androidAuto: {
     dhuInstalled: false,

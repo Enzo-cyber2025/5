@@ -29,8 +29,13 @@
       </div>
       <div class="volume">🔊 <input type="range" id="vol" min="0" max="100" value="80" /> <span id="vol-label">80%</span></div>
       <div class="actions">
-        <button id="btn-emulator">Iniciar emulador</button>
-        <button id="btn-aa" class="aa">Conectar Android Auto</button>
+        <button id="btn-aa" class="aa">Android Auto (celular)</button>
+        <button id="btn-app">Abrir app</button>
+        <button id="btn-emulator">Emulador</button>
+      </div>
+      <div class="wifi">
+        <input id="wifi" placeholder="ip:5555 do celular (Wi-Fi)" />
+        <button id="btn-connect" class="primary">Conectar celular</button>
       </div>
       <div class="section">Faixas do dispositivo</div>
       <ul id="tracks" class="list"></ul>

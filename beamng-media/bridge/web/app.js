@@ -28,8 +28,10 @@
       if (document.activeElement !== $('vol')) $('vol').value = p.volume;
       $('vol-label').textContent = p.volume + '%';
       var pd = $('pill-device');
-      pd.textContent = data.device.connected ? 'emulador conectado' : 'sem dispositivo';
-      pd.className = 'pill' + (data.device.connected ? ' on' : '');
+      var kind = data.device.kind || 'none';
+      pd.textContent = kind === 'real' ? 'celular real'
+        : kind === 'emulated' ? 'emulador' : 'sem dispositivo';
+      pd.className = 'pill' + (kind === 'real' ? ' on real' : kind === 'emulated' ? ' on' : '');
       $('pill-aa').style.opacity = data.androidAuto.dhuRunning ? '1' : '0.55';
       $('pill-aa').textContent = data.androidAuto.dhuRunning ? 'Android Auto ativo' : 'Android Auto';
       var list = $('tracks');
@@ -81,10 +83,34 @@
       .then(function (r) { return r.json(); })
       .then(function (d) { $('status').textContent = d.ok ? 'Emulador iniciando (Android 13, 4 GB)…' : 'Erro: ' + (d.error || ''); });
   };
+  // Android Auto direto do celular real (ou emulador, como fallback).
   $('btn-aa').onclick = function () {
     fetch('/api/android-auto/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { $('status').textContent = d.ok ? 'Android Auto (DHU) iniciando…' : 'Erro: ' + (d.error || ''); });
+      .then(function (d) {
+        $('status').textContent = d.ok
+          ? 'Android Auto: ' + (d.device || 'dispositivo') + ' — abra o app e conecte ao PC'
+          : 'Erro: ' + (d.error || '');
+      });
+  };
+  $('btn-app').onclick = function () {
+    fetch('/api/device/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { $('status').textContent = d.ok ? 'App MediaDeck aberto no aparelho' : 'Erro: ' + (d.error || ''); });
+  };
+  $('btn-connect').onclick = function () {
+    var address = $('wifi').value.trim();
+    fetch('/api/device/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ address: address })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        $('status').textContent = d.ok
+          ? 'Celular conectado: ' + (d.device ? d.device.name : address)
+          : 'Erro: ' + (d.error || '');
+      });
   };
 
   refresh();

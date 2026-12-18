@@ -14,25 +14,31 @@ software de apoio (APK, mod e ponte).
 │            ▼                                           │
 │  bridge (node beamng-media/bridge/server.js)           │
 │   ├─ fila de comandos · espelho web · mock local       │
-│   ├─ adb reverse tcp:8377 ──────────────┐              │
-│   └─ Desktop Head Unit (Android Auto) ──┼──► DHU       │
-└─────────────────────────────────────────┼──────────────┘
-                                          │ túnel adb
-                    ┌─────────────────────▼──────────────┐
-                    │ Dispositivo emulado: Android 13,   │
-                    │ 4 GB de RAM (AVD BeamNGMedia13)    │
-                    │  app MediaDeck (APK)               │
-                    │   ├─ player + MediaBrowserService  │
-                    │   └─ Android Auto (app real) ◄─────┼── se conecta ao
-                    └────────────────────────────────────┘   head unit do carro
+│   ├─ celular real (ADB USB/Wi-Fi) ◄── preferido        │
+│   ├─ emulador Android 13 (4 GB) ◄──── fallback         │
+│   └─ Desktop Head Unit (Android Auto) ──► DHU          │
+└─────────────────────────┬──────────────────────────────┘
+                          │ túnel adb reverse :8377
+        ┌─────────────────▼──────────────┐  ┌────────────▼─────────────┐
+        │ CELULAR REAL (preferido)       │  │ Emulador (fallback)      │
+        │  Android Auto direto dele      │  │  AVD BeamNGMedia13       │
+        │  app MediaDeck (APK)           │  │  Android 13 · 4 GB RAM   │
+        │  USB ou Wi-Fi ip:5555          │  └──────────────────────────┘
+        └────────────────────────────────┘
 ```
+
+**Modo celular real:** conecte seu aparelho (USB com depuração, ou Wi-Fi com
+`ip:5555`) pelo campo **Conectar celular** no painel — ele **substitui o
+emulador** como dispositivo principal e o **Android Auto vem direto dele**
+(o app abre no celular e o DHU no PC faz o papel do carro). Sem aparelho, o
+emulador e o modo demo mantêm tudo funcionando.
 
 ## Peças
 
 | Peça | Caminho | Papel |
 |---|---|---|
 | Mod do BeamNG | `beamng-mod/` | Ícone no canto → painel "celular" (player, faixas, botões) |
-| Bridge (software de apoio) | `bridge/` | REST na porta 8377, fila de comandos, gerência do emulador e do DHU |
+| Bridge (software de apoio) | `bridge/` | REST na porta 8377, fila de comandos, **celular real (ADB)**, emulador e DHU |
 | App Android | `android/` | App "MediaDeck" do emulador: player + `MediaBrowserService` (o que o Android Auto consome) |
 | Setup do emulador | `scripts/beamng_media_emulator_setup.sh` | Cria o AVD **Android 13 com 4 GB de RAM**, instala o APK, monta o túnel |
 | Teste no emulador | `scripts/beamng_media_test_emulator.py` | Valida RAM/API, APK, serviço de mídia e ponte com o bridge |
@@ -60,36 +66,46 @@ aparece no canto; deixe-o ancorado no canto da tela. Clique para abrir o
 celular: player, volume, lista de faixas e os botões **Emulador** e
 **Android Auto**.
 
-### 3. Suba o dispositivo emulado (Android 13, 4 GB)
+### 3. Conecte um celular real (opcional, substitui o emulador)
 
-Requer Android SDK + Java 17 no PC:
+Abra o painel no jogo (ou `http://127.0.0.1:8377/`), digite o `ip:5555` do
+seu celular (Depuração USB + Depuração sem fio ativas) e toque em
+**Conectar celular**. O bridge faz `adb connect`, monta o túnel
+`adb reverse tcp:8377` e o aparelho passa a ser o **dispositivo principal** —
+o ícone no jogo muda para "celular" (verde). Também funciona via USB
+(`adb devices` já o enxerga).
+
+### 4. Emulador de fallback (Android 13, 4 GB)
+
+Sem celular real, o emulador de referência mantém a demo completa. Requer
+Android SDK + Java 17 no PC:
 
 ```bash
 bash beamng-media/scripts/beamng_media_emulator_setup.sh dist/MediaDeck.apk
 ```
 
 O script cria o AVD `BeamNGMedia13` (API 33, `hw.ramSize=4096`), inicia o
-emulador, instala o APK, abre o app e monta o `adb reverse tcp:8377` — o app
-no emulador passa a falar com o bridge como se fosse o próprio PC.
+emulador, instala o APK, abre o app e monta o `adb reverse tcp:8377`.
 
-### 4. Conecte ao Android Auto real
+### 5. Android Auto direto do aparelho
 
-O Android Auto funciona em dois papéis: o **app** (no telefone/emulador) e o
+O Android Auto funciona em dois papéis: o **app** (no celular) e o
 **head unit** (a tela do carro). O MediaDeck entrega os dois lados:
 
 - o app publica um **`MediaBrowserService`** — é exatamente o mecanismo que o
   Android Auto usa para listar apps de mídia;
 - o bridge baixa e executa o **Desktop Head Unit (DHU) oficial do Google**
-  (requer Java 11+): com o DHU rodando, pare o Android Auto no emulador (ou
-  no seu celular real) e conecte-o ao "carro" via USB/Wi-Fi. O MediaDeck
-  aparece como fonte de mídia no head unit.
+  (requer Java 11+): com o DHU rodando, toque em **Android Auto** — o bridge
+  **abre o app Android Auto direto no celular real** (ou no emulador, como
+  fallback) e ele se conecta ao "carro" (DHU no PC) via USB/Wi-Fi. O
+  MediaDeck aparece como fonte de mídia no head unit.
 
-Por botão: toque em **Android Auto** no celular (no jogo ou na web) — o
-bridge instala/inicia o DHU e abre o modo carro no emulador. Por linha de
-comando:
+Por linha de comando:
 
 ```bash
 curl -X POST http://127.0.0.1:8377/api/android-auto/start
+curl -X POST http://127.0.0.1:8377/api/device/connect \
+  -H 'Content-Type: application/json' -d '{"address":"192.168.0.10:5555"}'
 curl http://127.0.0.1:8377/api/android-auto
 ```
 
@@ -103,8 +119,12 @@ Variáveis: `AA_DHU_DIR` (onde instalar), `AA_DHU_URL` (fonte do zip).
 | `/api/command` | POST | `play, pause, toggle, stop, next, previous, seek, select, volume` |
 | `/api/commands?after=ID` | GET | Fila lida pelo app Android (túnel adb reverse) |
 | `/api/events` | POST | App Android reporta player/dispositivo/tracks |
-| `/api/emulator[/start|stop|install]` | GET/POST | Gerencia o AVD Android 13 (4 GB) |
-| `/api/android-auto[/install|start|stop]` | GET/POST | Desktop Head Unit do Android Auto |
+| `/api/device` | GET | Dispositivo ativo (`kind: real\|emulated\|none`) |
+| `/api/device/connect` | POST | Conecta celular real: `{address:"ip:5555"}` (ADB Wi-Fi) |
+| `/api/device/disconnect` | POST | Desconecta o celular real |
+| `/api/device/app` | POST | Abre o app MediaDeck no aparelho ativo |
+| `/api/emulator[/start|stop|install]` | GET/POST | AVD Android 13 (4 GB) — fallback |
+| `/api/android-auto[/install|start|stop]` | GET/POST | DHU + app Android Auto **direto do aparelho** |
 | `/` | GET | Espelho do celular no navegador |
 
 Porta: `BEAMNG_MEDIA_PORT` (padrão `8377`).
