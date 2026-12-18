@@ -1,0 +1,130 @@
+name: MediaDeck — build APK + mod e publica release
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - 'beamng-media/**'
+      - '.github/workflows/beamng-media-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mediadeck-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Licenças do Android SDK do runner
+        run: |
+          test -d "$ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /tmp/android-licenses.log
+          set -o pipefail
+          "$SDKMANAGER" 'platforms;android-34' 'build-tools;34.0.0' > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compila o app MediaDeck (release, sem minify)
+        run: gradle -p beamng-media/android assembleRelease --no-daemon
+      - name: Assina o APK com keystore do projeto
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          KEYSTORE=dist/mediadeck.keystore
+          # Keystore do projeto gerado no CI; configure secrets.BEAMNG_MEDIA_KEYSTORE_B64
+          # para manter a mesma assinatura entre releases.
+          if [ -n "${{ secrets.BEAMNG_MEDIA_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.BEAMNG_MEDIA_KEYSTORE_B64 }}" | base64 -d > "$KEYSTORE"
+          else
+            keytool -genkeypair -v -keystore "$KEYSTORE" -alias mediadeck \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass mediadeck -keypass mediadeck \
+              -dname "CN=MediaDeck, OU=BeamNG Media, O=Enzo-cyber2025, BR=Brazil" \
+              > /dev/null 2>&1
+            echo "::notice::Keystore efêmero gerado; defina o secret BEAMNG_MEDIA_KEYSTORE_B64 para assinatura estável."
+          fi
+          APKTOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          UNSIGNED=beamng-media/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$UNSIGNED"
+          cp "$UNSIGNED" dist/MediaDeck-unsigned.apk
+          "$APKTOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:mediadeck \
+            --key-pass pass:mediadeck --out dist/MediaDeck.apk dist/MediaDeck-unsigned.apk
+          "$APKTOOLS/apksigner" verify --print-certs dist/MediaDeck.apk | head -3
+          rm -f "$KEYSTORE"
+          sha256sum dist/MediaDeck.apk | tee dist/MediaDeck.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mediadeck-apk
+          path: |
+            dist/MediaDeck.apk
+            dist/MediaDeck.apk.sha256
+  mod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Empacota o mod do BeamNG (zip instalável em User folder/mods)
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          (cd beamng-media && zip -qr ../dist/BeamNGMediaDeck.zip beamng-mod)
+          unzip -l dist/BeamNGMediaDeck.zip | grep -q 'mod_info.lua'
+          unzip -l dist/BeamNGMediaDeck.zip | grep -q 'BeamNGMediaDeck/app.js'
+          sha256sum dist/BeamNGMediaDeck.zip | tee dist/BeamNGMediaDeck.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mediadeck-mod
+          path: |
+            dist/BeamNGMediaDeck.zip
+            dist/BeamNGMediaDeck.zip.sha256
+  release:
+    needs: [apk, mod]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mediadeck-*
+          path: dist
+          merge-multiple: true
+      - name: Publica a release com APK assinado e mod
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f dist/MediaDeck.apk
+          test -f dist/BeamNGMediaDeck.zip
+          TAG="beamng-media-${GITHUB_SHA::7}"
+          NOTES="$(printf '%s\n' \
+            'MediaDeck — sistema multimídia para BeamNG.drive' \
+            '' \
+            '- **MediaDeck.apk**: app do dispositivo emulado (Android 13, 4 GB de RAM).' \
+            '  Ele publica um MediaBrowserService, o mesmo mecanismo que o' \
+            '  Android Auto real usa para listar apps de mídia no head unit.' \
+            '- **BeamNGMediaDeck.zip**: mod do BeamNG — ícone no canto da tela' \
+            '  abre o "celular" do carro, ligado ao bridge na porta 8377.' \
+            '' \
+            'Instalação: descompacte o zip em `User folder/mods/`, rode' \
+            '`node beamng-media/bridge/server.js` e use o script' \
+            '`beamng-media/scripts/beamng_media_emulator_setup.sh` para subir' \
+            'o emulador com o APK.')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/MediaDeck.apk dist/MediaDeck.apk.sha256 \
+              dist/BeamNGMediaDeck.zip dist/BeamNGMediaDeck.zip.sha256 --clobber
+          else
+            gh release create "$TAG" dist/MediaDeck.apk dist/MediaDeck.apk.sha256 \
+              dist/BeamNGMediaDeck.zip dist/BeamNGMediaDeck.zip.sha256 \
+              --title "MediaDeck ${GITHUB_SHA::7}" --notes "$NOTES"
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[].name'

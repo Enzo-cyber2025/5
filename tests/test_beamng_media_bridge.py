@@ -1,0 +1,165 @@
+"""Testes do MediaDeck Bridge (software de apoio) — rodam em qualquer host,
+sem Android SDK: o mock mantém o mod BeamNG funcional para demonstração."""
+from __future__ import annotations
+
+import json
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+BRIDGE_DIR = ROOT / "beamng-media" / "bridge"
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def bridge():
+    port = _free_port()
+    proc = subprocess.Popen(
+        ["node", str(BRIDGE_DIR / "server.js")],
+        env={**__import__("os").environ, "BEAMNG_MEDIA_PORT": str(port)},
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    base = f"http://127.0.0.1:{port}"
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(base + "/api/health", timeout=1) as r:
+                if r.status == 200:
+                    break
+        except Exception:
+            if proc.poll() is not None:
+                out = proc.stdout.read() if proc.stdout else ""
+                pytest.fail(f"bridge morreu ao subir:\n{out}")
+            time.sleep(0.3)
+    else:
+        proc.kill()
+        pytest.fail("bridge não respondeu em 15 s")
+
+    yield base
+
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+def get(base: str, path: str):
+    with urllib.request.urlopen(base + path, timeout=5) as r:
+        return r.status, json.loads(r.read().decode())
+
+
+def post(base: str, path: str, payload: dict):
+    req = urllib.request.Request(
+        base + path,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return r.status, json.loads(r.read().decode())
+
+
+def test_health(bridge):
+    status, body = get(bridge, "/api/health")
+    assert status == 200
+    assert body["ok"] is True
+    assert body["version"]
+
+
+def test_state_inicial_com_mock(bridge):
+    status, state = get(bridge, "/api/state")
+    assert status == 200
+    assert state["source"] == "mock"
+    assert len(state["tracks"]) >= 3
+    assert state["player"]["title"]
+    assert state["device"]["connected"] is False
+    # Especificação do dispositivo emulado de referência
+    assert "Android 13" in state["device"]["name"]
+
+
+def test_comando_play_ative_o_mock(bridge):
+    status, body = post(bridge, "/api/command", {"action": "play"})
+    assert status == 200 and body["ok"] is True
+    time.sleep(1.3)
+    _, state = get(bridge, "/api/state")
+    assert state["player"]["playing"] is True
+    assert state["player"]["positionMs"] > 0
+
+
+def test_comando_select_troca_faixa(bridge):
+    post(bridge, "/api/command", {"action": "pause"})
+    _, tracks = get(bridge, "/api/tracks")
+    target = tracks["tracks"][-1]
+    post(bridge, "/api/command", {"action": "select", "args": {"trackId": target["id"]}})
+    _, state = get(bridge, "/api/state")
+    assert state["player"]["trackId"] == target["id"]
+    assert state["player"]["title"] == target["title"]
+
+
+def test_comando_desconhecido_rejeitado(bridge):
+    req = urllib.request.Request(
+        bridge + "/api/command",
+        data=json.dumps({"action": "explode"}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(req, timeout=5)
+    assert exc.value.code == 400
+
+
+def test_fila_de_comandos_para_o_app_android(bridge):
+    _, body = post(bridge, "/api/command", {"action": "next"})
+    cmd_id = body["queued"]["id"]
+    _, queue = get(bridge, f"/api/commands?after={cmd_id - 1}")
+    ids = [c["id"] for c in queue["commands"]]
+    assert cmd_id in ids
+
+
+def test_evento_do_dispositivo_assume_o_estado(bridge):
+    payload = {
+        "type": "player",
+        "player": {
+            "playing": True,
+            "title": "Faixa do Emulador",
+            "artist": "MediaDeck",
+            "trackId": "ms-7",
+            "positionMs": 1234,
+            "durationMs": 9000,
+            "volume": 55,
+        },
+    }
+    post(bridge, "/api/events", payload)
+    _, state = get(bridge, "/api/state")
+    assert state["source"] == "device"
+    assert state["player"]["title"] == "Faixa do Emulador"
+    assert state["player"]["volume"] == 55
+
+
+def test_rota_desconhecida_404(bridge):
+    req = urllib.request.Request(bridge + "/api/nao-existe")
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(req, timeout=5)
+    assert exc.value.code == 404
+
+
+def test_web_espelho_do_celular(bridge):
+    with urllib.request.urlopen(bridge + "/", timeout=5) as r:
+        html = r.read().decode()
+    assert r.status == 200
+    assert "MediaDeck" in html

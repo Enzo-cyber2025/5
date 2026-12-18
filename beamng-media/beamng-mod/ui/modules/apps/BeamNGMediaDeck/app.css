@@ -1,0 +1,324 @@
+/* MediaDeck — app UI do BeamNG (celular + Android Auto) */
+.md-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.md-root * {
+  box-sizing: border-box;
+}
+
+/* Ícone no canto (FAB) */
+.md-fab {
+  pointer-events: auto;
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #1f6feb, #a371f7);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  z-index: 30;
+}
+
+.md-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.md-fab svg {
+  width: 26px;
+  height: 26px;
+  fill: #fff;
+}
+
+.md-fab .md-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #57606a;
+  border: 2px solid #0d1117;
+}
+
+.md-fab .md-dot.on {
+  background: #3fb950;
+}
+
+/* Painel "celular" */
+.md-panel {
+  pointer-events: auto;
+  position: absolute;
+  right: 10px;
+  bottom: 74px;
+  width: 320px;
+  max-height: calc(100% - 20px);
+  display: flex;
+  flex-direction: column;
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  z-index: 31;
+}
+
+.md-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.md-header .md-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.md-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #21262d;
+  color: #8b949e;
+  border: 1px solid #30363d;
+}
+
+.md-pill.on {
+  background: rgba(63, 185, 80, 0.15);
+  color: #3fb950;
+  border-color: rgba(63, 185, 80, 0.4);
+}
+
+.md-pill.aa {
+  background: rgba(163, 113, 247, 0.15);
+  color: #a371f7;
+  border-color: rgba(163, 113, 247, 0.4);
+}
+
+.md-close {
+  background: transparent;
+  border: none;
+  color: #8b949e;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.md-close:hover {
+  color: #e6edf3;
+}
+
+.md-body {
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.md-art {
+  height: 92px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #161b22, #21262d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin-bottom: 10px;
+  border: 1px solid #30363d;
+}
+
+.md-track-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-track-artist {
+  font-size: 12px;
+  color: #8b949e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.md-seek {
+  width: 100%;
+  margin-top: 10px;
+  accent-color: #1f6feb;
+}
+
+.md-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #8b949e;
+  margin-top: 2px;
+}
+
+.md-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.md-btn {
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #e6edf3;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease;
+}
+
+.md-btn:hover {
+  background: #30363d;
+}
+
+.md-btn.main {
+  width: 48px;
+  height: 48px;
+  font-size: 18px;
+  background: #1f6feb;
+  border-color: #1f6feb;
+}
+
+.md-btn.main:hover {
+  background: #388bfd;
+}
+
+.md-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #8b949e;
+}
+
+.md-volume input {
+  flex: 1;
+  accent-color: #a371f7;
+}
+
+.md-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.md-action {
+  flex: 1;
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #e6edf3;
+  border-radius: 8px;
+  padding: 7px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.md-action:hover {
+  background: #30363d;
+}
+
+.md-action.primary {
+  background: rgba(63, 185, 80, 0.15);
+  border-color: rgba(63, 185, 80, 0.4);
+  color: #3fb950;
+}
+
+.md-action.aa {
+  background: rgba(163, 113, 247, 0.15);
+  border-color: rgba(163, 113, 247, 0.4);
+  color: #a371f7;
+}
+
+.md-section {
+  margin-top: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b949e;
+}
+
+.md-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  max-height: 132px;
+  overflow-y: auto;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+}
+
+.md-list li {
+  padding: 7px 9px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #21262d;
+}
+
+.md-list li:last-child {
+  border-bottom: none;
+}
+
+.md-list li:hover {
+  background: #161b22;
+}
+
+.md-list li.active {
+  background: rgba(31, 111, 235, 0.18);
+  color: #58a6ff;
+}
+
+.md-list .dur {
+  color: #8b949e;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.md-status {
+  font-size: 11px;
+  color: #8b949e;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+.md-status b {
+  color: #e6edf3;
+}

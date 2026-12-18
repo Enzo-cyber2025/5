@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MediaDeck — celular emulado</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="phone">
+    <div class="phone-notch"></div>
+    <header>
+      <div class="brand">MediaDeck</div>
+      <div class="pills">
+        <span class="pill" id="pill-device">sem dispositivo</span>
+        <span class="pill aa" id="pill-aa">Android Auto</span>
+      </div>
+    </header>
+    <main>
+      <div class="art" id="art">♪</div>
+      <div class="title" id="title">—</div>
+      <div class="artist" id="artist">—</div>
+      <input type="range" id="seek" min="0" max="0" step="1000" value="0" />
+      <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+      <div class="controls">
+        <button id="prev" title="Anterior">⏮</button>
+        <button id="play" class="main" title="Play/Pause">▶</button>
+        <button id="next" title="Próxima">⏭</button>
+      </div>
+      <div class="volume">🔊 <input type="range" id="vol" min="0" max="100" value="80" /> <span id="vol-label">80%</span></div>
+      <div class="actions">
+        <button id="btn-emulator">Iniciar emulador</button>
+        <button id="btn-aa" class="aa">Conectar Android Auto</button>
+      </div>
+      <div class="section">Faixas do dispositivo</div>
+      <ul id="tracks" class="list"></ul>
+      <div class="status" id="status">Bridge offline</div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

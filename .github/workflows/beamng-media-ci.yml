@@ -1,0 +1,50 @@
+name: MediaDeck CI (mod + bridge + contratos)
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - 'beamng-media/**'
+      - 'tests/test_beamng_media_*'
+      - 'scripts/beamng_media_*'
+      - '.github/workflows/beamng-media-ci.yml'
+  pull_request:
+    paths:
+      - 'beamng-media/**'
+      - 'tests/test_beamng_media_*'
+      - 'scripts/beamng_media_*'
+      - '.github/workflows/beamng-media-ci.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Sintaxe do bridge (Node, zero dependências)
+        working-directory: beamng-media/bridge
+        run: |
+          node --check server.js
+          for f in lib/*.js web/app.js; do node --check "$f"; done
+      - name: Sintaxe da UI do mod (JS)
+        run: node --check beamng-media/beamng-mod/ui/modules/apps/BeamNGMediaDeck/app.js
+      - name: Estrutura Lua do mod
+        run: |
+          test -f beamng-media/beamng-mod/mod_info.lua
+          grep -q 'return M' beamng-media/beamng-mod/mod_info.lua
+      - name: Dependências de teste
+        run: python3 -m pip install --quiet pytest
+      - name: Testes do bridge e do mod
+        run: python3 -m pytest tests/test_beamng_media_bridge.py tests/test_beamng_media_mod.py -v
+      - name: Estrutura do projeto Android
+        run: |
+          test -f beamng-media/android/app/src/main/AndroidManifest.xml
+          grep -q 'android.media.browse.MediaBrowserService' beamng-media/android/app/src/main/AndroidManifest.xml
+          grep -q 'android-33' beamng-media/scripts/beamng_media_emulator_setup.sh
+          grep -q '4096' beamng-media/scripts/beamng_media_emulator_setup.sh

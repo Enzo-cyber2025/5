@@ -1,0 +1,75 @@
+name: MediaDeck — teste real no emulador (Android 13, 4 GB)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - 'beamng-media/android/**'
+      - 'beamng-media/bridge/**'
+      - 'beamng-media/scripts/beamng_media_*'
+      - 'scripts/beamng_media_test_emulator.py'
+      - '.github/workflows/beamng-media-emulator.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mediadeck-emulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  emulator-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Licenças do Android SDK do runner
+        run: |
+          test -d "$ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /tmp/android-licenses.log
+          set -o pipefail
+          "$SDKMANAGER" 'platforms;android-34' 'build-tools;34.0.0' > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compila o APK
+        run: gradle -p beamng-media/android assembleDebug --no-daemon
+      - name: Prepara KVM (emulador rápido)
+        run: |
+          if [ -e /dev/kvm ]; then
+            sudo chmod a+rw /dev/kvm
+          fi
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          # Dispositivo emulado de referência do MediaDeck:
+          # Android 13 (API 33) com 4 GB de RAM.
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          ram-size: 4096M
+          heap-size: 1024M
+          disk-size: 8192M
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            APK=beamng-media/android/app/build/outputs/apk/debug/app-debug.apk
+            test -f "$APK"
+            # Sobe o bridge (software de apoio) antes do teste do aparelho
+            node beamng-media/bridge/server.js > /tmp/mediadeck-bridge.log 2>&1 &
+            BRIDGE_PID=$!
+            sleep 2
+            curl -fsS http://127.0.0.1:8377/api/health
+            python3 scripts/beamng_media_test_emulator.py --apk "$APK"
+            kill "$BRIDGE_PID" || true
+      - name: Log do bridge
+        if: always()
+        run: |
+          if [ -f /tmp/mediadeck-bridge.log ]; then
+            tail -50 /tmp/mediadeck-bridge.log
+          fi
