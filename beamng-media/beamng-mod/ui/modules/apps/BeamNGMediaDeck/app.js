@@ -62,10 +62,16 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       '          <span>{{t.title}}</span><span class="dur">{{fmt(t.durationMs)}}</span>',
       '        </li>',
       '      </ul>',
+      '      <div class="md-speed" ng-show="speedKmh >= 0">',
+      '        <span class="md-speed-value">{{speedKmh | number:0}}</span>',
+      '        <span class="md-speed-unit">km/h</span>',
+      '        <span class="md-speed-map">{{mapName || "BeamNG"}}</span>',
+      '      </div>',
       '      <div class="md-status">',
       '        <b>Bridge:</b> {{bridgeOk ? "online" : "offline"}} · porta 8377<br/>',
       '        <b>Dispositivo:</b> {{device.name || "—"}}',
-      '        <span ng-show="device.battery"> · {{device.battery}}%</span>',
+      '        <span ng-show="device.battery"> · {{device.battery}}%</span><br/>',
+      '        <b>Velocidade → Android Auto:</b> enviando {{speedKmh | number:0}} km/h',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -80,6 +86,8 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       scope.deviceLabel = 'demo';
       scope.aaRunning = false;
       scope.wifiAddress = '';
+      scope.speedKmh = 0;
+      scope.mapName = '';
       scope.tracks = [];
       scope.player = {
         playing: false, title: '', artist: '', trackId: null,
@@ -125,6 +133,104 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
             body: JSON.stringify(body || {})
           });
         } catch (e) { /* bridge offline — ignorado */ }
+      }
+
+      // ---- Velocidade/posição do veículo → Android Auto ----
+      // Fonte primária: streams oficiais do BeamNG (electrics.wheelspeed, m/s).
+      // Fallback: bngApi.engineLua com retorno (padrão documentado do BeamNG).
+      var VEHICLE_LUA = [
+        'local veh = be:getPlayerVehicle(0)',
+        'if not veh then return {speed=0, x=0, y=0, z=0, heading=0, map=""} end',
+        'local vel = vec3(veh:getVelocity())',
+        'local speed = vel:len() * 3.6',
+        'local pos = vec3(veh:getPosition())',
+        'local dir = vec3(veh:getDirectionVector())',
+        'local heading = math.deg(math.atan2(dir.y, dir.x))',
+        'local map = ""',
+        'pcall(function()',
+        '  if core_levels then',
+        '    local lv = core_levels.getCurrentLevel and core_levels.getCurrentLevel() or core_levels.currentLevel',
+        '    if lv then map = tostring(lv.name or lv.id or "") end',
+        '  end',
+        'end)',
+        'return {speed=speed, x=pos.x, y=pos.y, z=pos.z, heading=heading, map=map}'
+      ].join('\n');
+
+      var veh = { speedKmh: 0, x: 0, y: 0, z: 0, heading: 0, mapName: '', trail: [] };
+      var lastVehiclePost = 0;
+      var streamsList = ['electrics'];
+
+      function handleVehicle(data) {
+        if (!data) return;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch (e) { return; }
+        }
+        if (typeof data.speed === 'number') veh.speedKmh = data.speed;
+        if (typeof data.x === 'number') {
+          veh.x = data.x;
+          veh.y = typeof data.y === 'number' ? data.y : 0;
+          veh.z = typeof data.z === 'number' ? data.z : 0;
+        }
+        if (typeof data.heading === 'number') veh.heading = data.heading;
+        if (typeof data.map === 'string' && data.map) veh.mapName = data.map;
+        // Breadcrumb do trajeto — vira o "mapa do BeamNG" no app de navegação.
+        var last = veh.trail[veh.trail.length - 1];
+        if (!last || Math.abs(last[0] - veh.x) + Math.abs(last[1] - veh.y) > 4) {
+          veh.trail.push([Math.round(veh.x), Math.round(veh.y)]);
+          if (veh.trail.length > 80) veh.trail.shift();
+        }
+        safe(function () {
+          scope.$applyAsync(function () {
+            scope.speedKmh = veh.speedKmh;
+            scope.mapName = veh.mapName;
+          });
+        });
+      }
+
+      function readVehicleLua() {
+        try {
+          if (bngApi && typeof bngApi.engineLua === 'function') {
+            bngApi.engineLua(VEHICLE_LUA, function (res) { handleVehicle(res); });
+          }
+        } catch (e) { /* sem retorno disponível */ }
+      }
+
+      // Streams por frame: wheelspeed (m/s) → km/h
+      try {
+        if (typeof StreamsManager !== 'undefined' && StreamsManager.add) {
+          StreamsManager.add(streamsList);
+        }
+      } catch (e) { /* sem streams */ }
+      scope.$on('streamsUpdate', function (event, streams) {
+        try {
+          var values = streams && streams.electrics && streams.electrics.values;
+          var w = values && values.wheelspeed;
+          if (typeof w === 'number') {
+            veh.speedKmh = w * 3.6;
+            safe(function () {
+              scope.$applyAsync(function () { scope.speedKmh = veh.speedKmh; });
+            });
+          }
+        } catch (e) { /* stream ausente */ }
+      });
+
+      // Envia velocidade/posição ao bridge → app Android → Android Auto.
+      function postVehicle(force) {
+        var now = Date.now();
+        if (!force && now - lastVehiclePost < 700) return;
+        lastVehiclePost = now;
+        post('/api/events', {
+          type: 'vehicle',
+          vehicle: {
+            speedKmh: Math.round(veh.speedKmh * 10) / 10,
+            x: Math.round(veh.x * 100) / 100,
+            y: Math.round(veh.y * 100) / 100,
+            z: Math.round(veh.z * 100) / 100,
+            heading: Math.round(veh.heading * 10) / 10,
+            mapName: veh.mapName || 'BeamNG',
+            trail: veh.trail
+          }
+        });
       }
 
       scope.toggle = function () {
@@ -175,8 +281,20 @@ angular.module('beamng.apps').directive('appBeamngMediaDeck', ['bngApi', functio
       };
 
       refresh();
-      var timer = setInterval(refresh, 1500);
-      element.on('$destroy', function () { clearInterval(timer); });
+      readVehicleLua();
+      var timer = setInterval(function () {
+        refresh();
+        readVehicleLua();
+        postVehicle();
+      }, 1500);
+      element.on('$destroy', function () {
+        clearInterval(timer);
+        try {
+          if (typeof StreamsManager !== 'undefined' && StreamsManager.remove) {
+            StreamsManager.remove(streamsList);
+          }
+        } catch (e) { /* sem streams */ }
+      });
     }
   };
 }]);

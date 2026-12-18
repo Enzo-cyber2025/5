@@ -33,13 +33,37 @@ emulador** como dispositivo principal e o **Android Auto vem direto dele**
 (o app abre no celular e o DHU no PC faz o papel do carro). Sem aparelho, o
 emulador e o modo demo mantêm tudo funcionando.
 
+## Velocidade no Android Auto + BeamNG Nav (o "Waze do BeamNG")
+
+O mod lê a **velocidade real do veículo** (streams `electrics.wheelspeed` +
+`bngApi.engineLua` com `getVelocity()`), envia ao bridge (`/api/vehicle`)
+junto com **posição, heading, nome do mapa e trajeto** — e o app **BeamNG Nav**
+desenha tudo no Android Auto:
+
+- **NavigationTemplate** do Android Auto (categoria NAVIGATION) com o mapa
+  desenhado na superfície: trajeto real do BeamNG, carro rotacionado e
+  **HUD de velocidade**;
+- o mesmo mapa roda em modo standalone no celular (`BeamNG Nav`);
+- o painel do celular no jogo também mostra a velocidade enviada.
+
+Fluxo: `mod (streams/engineLua) → POST /api/events {type:'vehicle'} →
+GET /api/vehicle → VehicleClient → BeamNavRenderer (Android Auto)`.
+
+## Pacote de entrega (.zip com o mod e o .exe)
+
+O `.delivery/BeamNGMediaDeck-dist.zip` traz **só duas coisas**:
+
+1. **`BeamNGMediaDeck.zip`** — o mod, para descompactar em `User folder/mods/`;
+2. **`MediaDeckBridge.exe`** — o software de apoio compilado para Windows x64
+   (Bun standalone, roda sem Node instalado) em `http://127.0.0.1:8377`.
+
 ## Peças
 
 | Peça | Caminho | Papel |
 |---|---|---|
-| Mod do BeamNG | `beamng-mod/` | Ícone no canto → painel "celular" (player, faixas, botões) |
-| Bridge (software de apoio) | `bridge/` | REST na porta 8377, fila de comandos, **celular real (ADB)**, emulador e DHU |
-| App Android | `android/` | App "MediaDeck" do emulador: player + `MediaBrowserService` (o que o Android Auto consome) |
+| Mod do BeamNG | `beamng-mod/` | Ícone no canto → painel "celular" (player, faixas, **velocidade**) |
+| Bridge (software de apoio) | `bridge/` | REST na porta 8377, fila de comandos, **celular real (ADB)**, emulador, DHU e **estado do veículo** |
+| App Android | `android/` | MediaDeck (player) + **BeamNG Nav** (o "Waze do BeamNG" no Android Auto) |
 | Setup do emulador | `scripts/beamng_media_emulator_setup.sh` | Cria o AVD **Android 13 com 4 GB de RAM**, instala o APK, monta o túnel |
 | Teste no emulador | `scripts/beamng_media_test_emulator.py` | Valida RAM/API, APK, serviço de mídia e ponte com o bridge |
 | GitHub Actions | `.github/workflows/beamng-media-*.yml` | CI, build + release (APK assinado + mod zip) e teste real no emulador |

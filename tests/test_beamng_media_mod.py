@@ -58,6 +58,53 @@ def test_css_posiciona_icone_no_canto():
     assert re.search(r"\.md-fab\s*{[^}]*bottom:", css, re.S), "FAB precisa ancorar embaixo"
 
 
+def test_mod_informa_velocidade_ao_android_auto():
+    """O mod lê a velocidade do veículo e envia ao bridge (→ Android Auto)."""
+    js = (APP / "app.js").read_text(encoding="utf-8")
+    css = (APP / "app.css").read_text(encoding="utf-8")
+    # Leitura da velocidade: streams (electrics.wheelspeed) + engineLua
+    assert "streamsUpdate" in js
+    assert "wheelspeed" in js
+    assert "engineLua" in js
+    assert "getVelocity" in js and "3.6" in js, "m/s → km/h"
+    # Envio ao bridge com tipo vehicle + mapa/trajeto
+    assert "'vehicle'" in js or '"vehicle"' in js
+    assert "speedKmh" in js
+    assert "trail" in js and "mapName" in js
+    # Exibição da velocidade no painel do celular
+    assert "md-speed" in js and "md-speed" in css
+    # Posição/heading para o mapa do app de navegação
+    assert "getPosition" in js and "heading" in js
+
+
+def test_app_waze_com_mapa_do_beamng():
+    """App de navegação Android Auto com o mapa/velocidade do BeamNG."""
+    base = ROOT / "beamng-media" / "android" / "app" / "src" / "main"
+    manifest = (base / "AndroidManifest.xml").read_text(encoding="utf-8")
+    # Categoria NAVIGATION do Android Auto + permissões de template/superfície
+    assert "androidx.car.app.CarAppService" in manifest
+    assert "androidx.car.app.category.NAVIGATION" in manifest
+    assert "androidx.car.app.NAVIGATION_TEMPLATES" in manifest
+    assert "androidx.car.app.ACCESS_SURFACE" in manifest
+    assert ".BeamNavCarAppService" in manifest
+    assert ".BeamNavActivity" in manifest
+    # Gradle: dependência da Car App Library
+    gradle = (ROOT / "beamng-media" / "android" / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+    assert "androidx.car.app:app-projected" in gradle
+    # Fontes do app de navegação
+    src = base / "java" / "br" / "com" / "beamngmedia" / "app"
+    nav_service = (src / "BeamNavCarAppService.kt").read_text(encoding="utf-8")
+    assert "NavigationTemplate" in nav_service
+    assert "SurfaceCallback" in nav_service
+    assert "BeamNavRenderer.draw" in nav_service
+    renderer = (src / "BeamNavRenderer.kt").read_text(encoding="utf-8")
+    assert "speedKmh" in renderer, "HUD de velocidade no mapa"
+    assert "trail" in renderer, "trajeto do BeamNG no mapa"
+    assert "mapName" in renderer
+    client = (src / "VehicleClient.kt").read_text(encoding="utf-8")
+    assert "/api/vehicle" in client
+
+
 def test_app_tem_conexao_de_celular_real():
     """O modo celular real (ADB Wi-Fi) substitui o emulador como principal."""
     js = (APP / "app.js").read_text(encoding="utf-8")

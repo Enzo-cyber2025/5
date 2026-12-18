@@ -41,6 +41,17 @@ const state = {
     address: null,
     usb: false
   },
+  // Estado do veículo no BeamNG — informado ao Android Auto (velocidade!)
+  vehicle: {
+    speedKmh: 0,
+    x: 0,
+    y: 0,
+    z: 0,
+    heading: 0,
+    mapName: 'BeamNG',
+    trail: [],
+    updatedAt: 0
+  },
   androidAuto: {
     dhuInstalled: false,
     dhuRunning: false,

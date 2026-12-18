@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Android Auto: templates de navegação + superfície do mapa. -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
     <!-- Biblioteca de músicas do dispositivo (Android 13+) e legado. -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission
@@ -35,6 +38,18 @@
             </intent-filter>
         </activity>
 
+        <!-- "Waze do BeamNG" em modo standalone (mapa + velocidade no celular). -->
+        <activity
+            android:name=".BeamNavActivity"
+            android:exported="true"
+            android:label="@string/nav_app_name"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!--
           Ponto de integração do Android Auto: o Android Auto (app real do
           Google) lista apps que publicam um MediaBrowserService. Por isso o
@@ -48,6 +63,23 @@
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
+        </service>
+
+        <!--
+          "Waze do BeamNG": app de navegação do Android Auto. O mapa desenhado
+          na superfície traz o trajeto real do BeamNG e o HUD de velocidade
+          informado pelo mod.
+        -->
+        <service
+            android:name=".BeamNavCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.car.app.minCarApiLevel"
+                android:value="1" />
         </service>
     </application>
 </manifest>

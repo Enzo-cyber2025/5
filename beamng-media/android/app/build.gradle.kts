@@ -33,8 +33,8 @@ android {
     }
 }
 
-// Sem dependências externas: apenas o SDK do Android (MediaPlayer,
-// MediaSession, MediaBrowserService — todos nativos e compatíveis com
-// o Android Auto, que consome exatamente essas APIs).
 dependencies {
+    // Android for Cars App Library — NavigationTemplate + Surface do mapa
+    // (o "Waze do BeamNG" no Android Auto). Única dependência externa.
+    implementation("androidx.car.app:app-projected:1.4.0")
 }

@@ -351,6 +351,43 @@
   flex-shrink: 0;
 }
 
+/* Velocidade do veículo — enviada ao Android Auto */
+.md-speed {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: rgba(31, 111, 235, 0.12);
+  border: 1px solid rgba(31, 111, 235, 0.35);
+  border-radius: 10px;
+}
+
+.md-speed-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: #58a6ff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-speed-unit {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b949e;
+}
+
+.md-speed-map {
+  margin-left: auto;
+  font-size: 10px;
+  color: #8b949e;
+  text-align: right;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .md-status {
   font-size: 11px;
   color: #8b949e;

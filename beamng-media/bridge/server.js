@@ -22,6 +22,10 @@ const androidAuto = require('./lib/androidauto');
 
 const PORT = parseInt(process.env.BEAMNG_MEDIA_PORT || '8377', 10);
 const WEB_DIR = path.join(__dirname, 'web');
+// Bundle embutido (gerado por tools/gen-webbundle.js) — usado no .exe,
+// onde a pasta web não existe como arquivo solto.
+let webBundle = {};
+try { webBundle = require('./lib/webbundle'); } catch (e) { webBundle = {}; }
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -62,7 +66,12 @@ function serveStatic(req, res, pathname) {
   const full = path.normalize(path.join(WEB_DIR, file));
   if (!full.startsWith(WEB_DIR)) { res.writeHead(403); res.end(); return; }
   fs.readFile(full, (err, buf) => {
-    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return; }
+    if (err && webBundle[file] != null) buf = Buffer.from(webBundle[file], 'utf8');
+    if (err && buf == null) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('not found');
+      return;
+    }
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(full)] || 'application/octet-stream',
       'Access-Control-Allow-Origin': '*'
@@ -93,6 +102,12 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/tracks' && req.method === 'GET') {
       json(res, 200, { tracks: store.state.tracks });
+      return;
+    }
+
+    // ---- veículo do BeamNG: velocidade/posição → Android Auto ----
+    if (p === '/api/vehicle' && req.method === 'GET') {
+      json(res, 200, store.state.vehicle);
       return;
     }
 
@@ -128,6 +143,20 @@ const server = http.createServer(async (req, res) => {
       if (body.type === 'player' && body.player) {
         store.state.source = 'device';
         Object.assign(store.state.player, body.player);
+      } else if (body.type === 'vehicle' && body.vehicle) {
+        // Velocidade/posição vinda do mod BeamNG — repassada ao Android Auto.
+        const v = body.vehicle;
+        const trail = Array.isArray(v.trail) ? v.trail.slice(-80) : store.state.vehicle.trail;
+        store.state.vehicle = Object.assign({}, store.state.vehicle, {
+          speedKmh: typeof v.speedKmh === 'number' ? v.speedKmh : 0,
+          x: typeof v.x === 'number' ? v.x : 0,
+          y: typeof v.y === 'number' ? v.y : 0,
+          z: typeof v.z === 'number' ? v.z : 0,
+          heading: typeof v.heading === 'number' ? v.heading : 0,
+          mapName: v.mapName || 'BeamNG',
+          trail,
+          updatedAt: Date.now()
+        });
       } else if (body.type === 'tracks' && Array.isArray(body.tracks)) {
         store.state.tracks = body.tracks;
       } else if (body.type === 'device' && body.device) {

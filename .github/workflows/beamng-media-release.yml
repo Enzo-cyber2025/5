@@ -68,11 +68,14 @@ jobs:
           path: |
             dist/MediaDeck.apk
             dist/MediaDeck.apk.sha256
-  mod:
+  dist:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - name: Empacota o mod do BeamNG (zip instalável em User folder/mods)
         run: |
           set -euo pipefail
@@ -81,16 +84,45 @@ jobs:
           unzip -l dist/BeamNGMediaDeck.zip | grep -q 'mod_info.lua'
           unzip -l dist/BeamNGMediaDeck.zip | grep -q 'BeamNGMediaDeck/app.js'
           sha256sum dist/BeamNGMediaDeck.zip | tee dist/BeamNGMediaDeck.zip.sha256
+      - name: Compila o .exe do software de apoio (Bun → Windows x64)
+        working-directory: beamng-media/bridge
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund bun
+          node tools/gen-webbundle.js
+          npx bun build ./server.js --compile --target=bun-windows-x64 \
+            --outfile ../../dist/MediaDeckBridge.exe
+          # Confirma que é mesmo um executável Windows (header MZ)
+          head -c 2 ../../dist/MediaDeckBridge.exe | od -c | head -1 | grep -q 'M *Z'
+          sha256sum ../../dist/MediaDeckBridge.exe | tee ../../dist/MediaDeckBridge.exe.sha256
+      - name: Monta o pacote final (só o .zip do mod e o .exe)
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/distpkg && mkdir -p /tmp/distpkg
+          cp dist/BeamNGMediaDeck.zip dist/MediaDeckBridge.exe /tmp/distpkg/
+          printf '%s\n' \
+            'MediaDeck — para BeamNG.drive' '' \
+            '1) BeamNGMediaDeck.zip  → User folder/mods/ (mod do jogo)' \
+            '2) MediaDeckBridge.exe → software de apoio no PC (porta 8377)' \
+            > /tmp/distpkg/LEIA-ME.txt
+          (cd /tmp/distpkg && zip -qr "$GITHUB_WORKSPACE/dist/BeamNGMediaDeck-dist.zip" *)
+          unzip -l dist/BeamNGMediaDeck-dist.zip | grep -q 'BeamNGMediaDeck.zip'
+          unzip -l dist/BeamNGMediaDeck-dist.zip | grep -q 'MediaDeckBridge.exe'
+          sha256sum dist/BeamNGMediaDeck-dist.zip | tee dist/BeamNGMediaDeck-dist.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: mediadeck-mod
+          name: mediadeck-dist
           path: |
             dist/BeamNGMediaDeck.zip
             dist/BeamNGMediaDeck.zip.sha256
+            dist/MediaDeckBridge.exe
+            dist/MediaDeckBridge.exe.sha256
+            dist/BeamNGMediaDeck-dist.zip
+            dist/BeamNGMediaDeck-dist.zip.sha256
   release:
-    needs: [apk, mod]
+    needs: [apk, dist]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -98,33 +130,36 @@ jobs:
           pattern: mediadeck-*
           path: dist
           merge-multiple: true
-      - name: Publica a release com APK assinado e mod
+      - name: Publica a release (pacote mod + exe, APK opcional)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -f dist/MediaDeck.apk
-          test -f dist/BeamNGMediaDeck.zip
+          test -f dist/BeamNGMediaDeck-dist.zip
+          test -f dist/MediaDeckBridge.exe
           TAG="beamng-media-${GITHUB_SHA::7}"
           NOTES="$(printf '%s\n' \
-            'MediaDeck — sistema multimídia para BeamNG.drive' \
+            'MediaDeck — multimídia + velocidade no Android Auto para BeamNG.drive' \
             '' \
-            '- **MediaDeck.apk**: app do dispositivo emulado (Android 13, 4 GB de RAM).' \
-            '  Ele publica um MediaBrowserService, o mesmo mecanismo que o' \
-            '  Android Auto real usa para listar apps de mídia no head unit.' \
-            '- **BeamNGMediaDeck.zip**: mod do BeamNG — ícone no canto da tela' \
-            '  abre o "celular" do carro, ligado ao bridge na porta 8377.' \
+            '- **BeamNGMediaDeck-dist.zip**: pacote com o **.zip do mod** e o **.exe**' \
+            '  do software de apoio (MediaDeckBridge.exe, Windows x64).' \
+            '- **BeamNGMediaDeck.zip**: só o mod (User folder/mods/).' \
+            '- **MediaDeckBridge.exe**: ponte na porta 8377 (celular real, Android Auto, velocidade).' \
+            '- **MediaDeck.apk**: app do celular/emulador com BeamNG Nav (mapa + velocidade).' \
             '' \
-            'Instalação: descompacte o zip em `User folder/mods/`, rode' \
-            '`node beamng-media/bridge/server.js` e use o script' \
-            '`beamng-media/scripts/beamng_media_emulator_setup.sh` para subir' \
-            'o emulador com o APK.')"
+            'Velocidade do carro vai do mod → bridge → Android Auto; o BeamNG Nav' \
+            'desenha o trajeto do BeamNG com o HUD de velocidade.')"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/MediaDeck.apk dist/MediaDeck.apk.sha256 \
-              dist/BeamNGMediaDeck.zip dist/BeamNGMediaDeck.zip.sha256 --clobber
-          else
-            gh release create "$TAG" dist/MediaDeck.apk dist/MediaDeck.apk.sha256 \
+            gh release upload "$TAG" dist/BeamNGMediaDeck-dist.zip dist/BeamNGMediaDeck-dist.zip.sha256 \
               dist/BeamNGMediaDeck.zip dist/BeamNGMediaDeck.zip.sha256 \
+              dist/MediaDeckBridge.exe dist/MediaDeckBridge.exe.sha256 --clobber
+          else
+            gh release create "$TAG" dist/BeamNGMediaDeck-dist.zip dist/BeamNGMediaDeck-dist.zip.sha256 \
+              dist/BeamNGMediaDeck.zip dist/BeamNGMediaDeck.zip.sha256 \
+              dist/MediaDeckBridge.exe dist/MediaDeckBridge.exe.sha256 \
               --title "MediaDeck ${GITHUB_SHA::7}" --notes "$NOTES"
+          fi
+          if [ -f dist/MediaDeck.apk ]; then
+            gh release upload "$TAG" dist/MediaDeck.apk dist/MediaDeck.apk.sha256 --clobber || true
           fi
           gh release view "$TAG" --json assets --jq '.assets[].name'

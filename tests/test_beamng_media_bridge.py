@@ -198,6 +198,38 @@ def test_evento_de_dispositivo_real_vira_kind_real(bridge):
     assert "Celular real" in dev["name"]
 
 
+def test_evento_vehicle_alimenta_android_auto(bridge):
+    # O mod BeamNG envia velocidade/posição; o app de navegação lê daqui.
+    _, before = get(bridge, "/api/vehicle")
+    assert before["speedKmh"] == 0
+    post(bridge, "/api/events", {
+        "type": "vehicle",
+        "vehicle": {
+            "speedKmh": 126.5,
+            "x": 120.0, "y": -45.0, "z": 3.2,
+            "heading": 90.0,
+            "mapName": "West Coast USA",
+            "trail": [[100, -40], [110, -42], [120, -45]],
+        },
+    })
+    _, v = get(bridge, "/api/vehicle")
+    assert v["speedKmh"] == 126.5
+    assert v["mapName"] == "West Coast USA"
+    assert v["heading"] == 90.0
+    assert len(v["trail"]) == 3
+    assert v["updatedAt"] > 0
+    # O estado agregado (o que o mod e a web leem) carrega o veículo junto.
+    _, state = get(bridge, "/api/state")
+    assert state["vehicle"]["speedKmh"] == 126.5
+
+
+def test_vehicle_trail_limitado(bridge):
+    trail = [[i, i] for i in range(200)]
+    post(bridge, "/api/events", {"type": "vehicle", "vehicle": {"trail": trail}})
+    _, v = get(bridge, "/api/vehicle")
+    assert len(v["trail"]) <= 80
+
+
 def test_rota_desconhecida_404(bridge):
     req = urllib.request.Request(bridge + "/api/nao-existe")
     with pytest.raises(urllib.error.HTTPError) as exc:
