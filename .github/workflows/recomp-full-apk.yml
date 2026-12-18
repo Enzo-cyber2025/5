@@ -1,0 +1,289 @@
+name: recomp - full Android APK (all ETS2 demo data embedded)
+
+# Takes the already-built, Xclipse-safe APK and restores the official installer from the
+# existing Actions cache (the same cache API used by demo_fulldata.sh). It extracts and
+# verifies all game data, embeds it, then installs without a separate data folder.
+# The final package is retained as a plain, 7-day GitHub Actions artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/51cc1547-5']
+    paths:
+      - 'recomp/ci/full.trigger'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: recomp-full-apk
+  cancel-in-progress: false
+
+env:
+  BRANCH: arena/51cc1547-5
+  BASE_RUN_ID: '49020391784'
+  BASE_SOURCE_COMMIT: c89767265571d41a4b718db39cb714027e6fd905
+  BASE_ANDROID_TREE: 69405aeb2a9fab1c5e468133f935623ebded84af
+  BASE_RUNTIME_TREE: 9343b79817831e4cb178634984958655b3fa58c8
+  BASE_LIFTER_TREE: 3d9dcdf2c073fd68c4dce426b0e8d315ff541658
+  BASE_DATA_TREE: ce60aa208562f647dfd257bad201674ec505ad1e
+  BASE_LIBS_BLOB: 4a1a63a5715a18305306f4372652c1ee36a6fa89
+  BASE_SHADER_PACK_BLOB: a478419bb4a20014076c23583236771a58a10f71
+  BASE_SHADER_CENSUS_BLOB: dc6b12bf0cb94155ad8f64eb3d44a323ff843729
+  BASE_APK_SIZE: '70348321'
+  BASE_APK_SHA256: fe120866b5ac4459e466d9c8944c18c3ecf6199a41f561db5043faf004b7229e
+  EXPECTED_CERT_SHA256: ad39353d4010a38b1119d437ffa26497db3c5aba18ca2044053bad2bb63ef4e6
+
+jobs:
+  build:
+    name: build and verify the complete APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    outputs:
+      apk: ${{ steps.summary.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/51cc1547-5
+
+      - name: Tools and free disk space for the ZIP64 package
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/report" "$RUNNER_TEMP/base-apk" "$RUNNER_TEMP/apk" "$RUNNER_TEMP/full" "$RUNNER_TEMP/demo-data"
+          sudo apt-get update -qq
+          sudo timeout 600 apt-get install -y -qq innoextract p7zip-full zstd zip unzip glslang-tools > /dev/null
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/android /usr/local/share/powershell /opt/microsoft 2>/dev/null || true
+          docker image prune -af > /dev/null 2>&1 || true
+          command -v python3 openssl keytool jarsigner zip unzip zstd 7z innoextract glslangValidator
+          df -h / | tail -1
+
+      - name: Xclipse graphics-default policy
+        run: |
+          cc -std=c99 -Wall -Wextra -Werror -o "$RUNNER_TEMP/vkr-policy" recomp/tests/vkr/test_policy.c
+          "$RUNNER_TEMP/vkr-policy"
+
+      - name: Download the already-built APK from the corrected branch build
+        uses: actions/download-artifact@v8
+        with:
+          name: ets2-demo.apk
+          run-id: ${{ env.BASE_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/base-apk
+
+      - name: Verify the base APK and ensure its app code still matches this branch
+        run: |
+          set -euo pipefail
+          APK="$(find "$RUNNER_TEMP/base-apk" -type f -name 'ets2-demo.apk' -print -quit)"
+          test -s "$APK"
+          size="$(stat -c %s "$APK")"
+          sha="$(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "base APK from run $BASE_RUN_ID: $size bytes, sha256 $sha" | tee "$RUNNER_TEMP/report/base-apk.txt"
+          test "$size" = "$BASE_APK_SIZE"
+          test "$sha" = "$BASE_APK_SHA256"
+          check_object() {
+            path="$1"; expected="$2"; actual="$(git rev-parse "HEAD:$path")"
+            echo "source $path: $actual"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::The Android/game sources changed since the base APK was built at $BASE_SOURCE_COMMIT."
+              exit 1
+            fi
+          }
+          check_object recomp/android/game "$BASE_ANDROID_TREE"
+          check_object recomp/runtime "$BASE_RUNTIME_TREE"
+          check_object recomp/lifter "$BASE_LIFTER_TREE"
+          check_object recomp/data "$BASE_DATA_TREE"
+          check_object recomp/ci/demo_libs.sh "$BASE_LIBS_BLOB"
+          check_object recomp/ci/shader_pack.py "$BASE_SHADER_PACK_BLOB"
+          check_object recomp/ci/shader_census.py "$BASE_SHADER_CENSUS_BLOB"
+          cp "$APK" "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk"
+
+      - name: Restore the branch signing key
+        id: signer
+        uses: actions/cache/restore@v4
+        with:
+          path: apk-keys
+          key: recomp-apk-key-v1
+          fail-on-cache-miss: true
+
+      - name: Extract and verify the signing key for the full APK
+        run: |
+          set -euo pipefail
+          KS="$GITHUB_WORKSPACE/apk-keys/recomp.keystore"
+          test -s "$KS"
+          T="$RUNNER_TEMP/apk"
+          keytool -importkeystore -noprompt -srckeystore "$KS" -srcstorepass android -srckeypass android -srcalias recomp \
+            -destkeystore "$T/key.p12" -deststoretype PKCS12 -deststorepass android -destkeypass android > "$T/p12.log" 2>&1
+          for legacy in "" "-legacy"; do
+            if openssl pkcs12 $legacy -in "$T/key.p12" -passin pass:android -nodes -nocerts 2>/dev/null | openssl pkey -out "$T/sign-key.pem" 2>/dev/null \
+              && openssl pkcs12 $legacy -in "$T/key.p12" -passin pass:android -nokeys -clcerts 2>/dev/null | openssl x509 -out "$T/sign-cert.pem" 2>/dev/null \
+              && test -s "$T/sign-key.pem" && test -s "$T/sign-cert.pem"; then
+              break
+            fi
+          done
+          test -s "$T/sign-key.pem"
+          test -s "$T/sign-cert.pem"
+          chmod 600 "$T/sign-key.pem"
+          cert="$(openssl x509 -in "$T/sign-cert.pem" -outform DER | sha256sum | cut -d' ' -f1)"
+          echo "APK certificate SHA-256: $cert" | tee -a "$RUNNER_TEMP/report/base-apk.txt"
+          test "$cert" = "$EXPECTED_CERT_SHA256"
+      - name: Grant this job access to the existing Actions cache
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
+            core.exportVariable('ACTIONS_RESULTS_URL', process.env.ACTIONS_RESULTS_URL)
+
+      - name: Restore all six SCS files from the existing installer cache
+        run: |
+          set -euo pipefail
+          bash recomp/ci/demo_fulldata.sh "$RUNNER_TEMP/demo-data" full | tee "$RUNNER_TEMP/report/cache-data-extraction.txt"
+          python3 recomp/ci/verify_full_data.py recomp/android/game/data_list.txt "$RUNNER_TEMP/demo-data" \
+            | tee "$RUNNER_TEMP/report/full-data-verification.txt"
+          df -h / | tail -1 | tee -a "$RUNNER_TEMP/report/full-data-verification.txt"
+
+      - name: Ensure the base APK contains one valid shader pack for manual native Vulkan
+        run: |
+          set -euo pipefail
+          APK="$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk"
+          python3 - "$APK" <<'PY' > "$RUNNER_TEMP/report/shader-pack-base.txt"
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              names = [i.filename for i in z.infolist()]
+              if len(names) != len(set(names)):
+                  raise SystemExit("base APK contains duplicate ZIP entries")
+              if any(name.startswith("assets/game/") for name in names):
+                  raise SystemExit("the small base APK unexpectedly already contains game data")
+              if z.testzip() is not None:
+                  raise SystemExit("base APK has a corrupt ZIP entry")
+              count = names.count("assets/vkr/shaders.vkpack")
+              print(f"shader pack entries in base APK: {count}")
+              if count not in (0, 1):
+                  raise SystemExit("base APK has duplicate Vulkan shader packs")
+          PY
+          if ! grep -q 'shader pack entries in base APK: 1' "$RUNNER_TEMP/report/shader-pack-base.txt"; then
+            mkdir -p "$RUNNER_TEMP/vkr/assets/vkr"
+            python3 recomp/ci/shader_pack.py pack \
+              "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack" \
+              "$RUNNER_TEMP/report/vulkan-shaders.txt" "$RUNNER_TEMP/demo-data/effect.scs"
+            test -s "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack"
+            (cd "$RUNNER_TEMP/vkr" && zip -q -0 -X "$APK" assets/vkr/shaders.vkpack)
+            ls -lh "$RUNNER_TEMP/vkr/assets/vkr/shaders.vkpack" | tee -a "$RUNNER_TEMP/report/vulkan-shaders.txt"
+          fi
+          python3 - "$APK" <<'PY' >> "$RUNNER_TEMP/report/shader-pack-base.txt"
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              names = [i.filename for i in z.infolist()]
+              if names.count("assets/vkr/shaders.vkpack") != 1:
+                  raise SystemExit("full package must contain exactly one shader pack")
+              print("RESULT native Vulkan shader pack: one entry, base APK ready for full-data signing")
+          PY
+
+      - name: Embed all game data, sign and verify the full APK
+        run: |
+          set -euo pipefail
+          df -h / | tail -1
+          bash recomp/ci/demo_fullapk.sh "$RUNNER_TEMP/apk" "$RUNNER_TEMP/demo-data" "$RUNNER_TEMP/full/ets2-demo-full.apk" "$RUNNER_TEMP/report"
+          test -s "$RUNNER_TEMP/full/ets2-demo-full.apk"
+          # After byte-for-byte proof, retain only the finished APK and text reports.
+          rm -rf "$RUNNER_TEMP/demo-data" "$RUNNER_TEMP/base-apk" "$RUNNER_TEMP/apk/ets2-nodata-unsigned.apk" "$GITHUB_WORKSPACE/apk-keys"
+          rm -f "$RUNNER_TEMP/apk/sign-key.pem" "$RUNNER_TEMP/apk/key.p12"
+          df -h / | tail -1
+
+      - name: Record the full APK checksum
+        id: summary
+        run: |
+          APK="$RUNNER_TEMP/full/ets2-demo-full.apk"
+          size="$(stat -c %s "$APK")"
+          sha="$(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "package: $size bytes, sha256 $sha"
+            echo "signer: $EXPECTED_CERT_SHA256"
+            echo "game data: embedded; no first-run data download required"
+          } | tee "$RUNNER_TEMP/report/package.txt"
+
+      - name: Publish the full APK as a plain GitHub Actions artifact
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ets2-demo-full.apk
+          path: ${{ runner.temp }}/full/ets2-demo-full.apk
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Publish the build report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=ci-results/recomp/full-apk
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/report/* "$R/" 2>/dev/null || true
+          {
+            echo "run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "artifact: id '${{ steps.upload.outputs.artifact-id }}' url '${{ steps.upload.outputs.artifact-url }}' sha256 '${{ steps.upload.outputs.artifact-digest }}' outcome '${{ steps.upload.outcome }}'"
+            if [ -s "$RUNNER_TEMP/full/ets2-demo-full.apk" ]; then
+              echo "full APK: $(stat -c %s "$RUNNER_TEMP/full/ets2-demo-full.apk") bytes, sha256 $(sha256sum "$RUNNER_TEMP/full/ets2-demo-full.apk" | cut -d' ' -f1)"
+            fi
+          } > "$R/package.txt"
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"$(git rev-parse HEAD)\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): full Android APK report for run ${GITHUB_RUN_ID}"
+
+  android-smoke:
+    name: install the complete APK on Android 14 and check embedded data
+    needs: build
+    if: needs.build.outputs.apk == '1'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Download the full APK artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ets2-demo-full.apk
+          path: ${{ runner.temp }}/full
+
+      - name: Install and launch on Android 14
+        env:
+          LEAN: 1
+          BRANCH: arena/51cc1547-5
+          RECOMP_MIN_FPS: 12
+        run: |
+          set -euo pipefail
+          APK="$(find "$RUNNER_TEMP/full" -type f -name 'ets2-demo-full.apk' -print -quit)"
+          test -s "$APK"
+          mkdir -p "$RUNNER_TEMP/android-report"
+          timeout 5000 bash recomp/ci/demo_android.sh "$APK" - 2 "$RUNNER_TEMP/android-report"
+          if ! grep -Fq 'RECOMP_EMBED 6 data files, 6203253253 bytes' "$RUNNER_TEMP/android-report/android.log"; then
+            echo "::error::Android did not report all six embedded game-data files."
+            exit 1
+          fi
+          if grep -q 'RECOMP_NODATA' "$RUNNER_TEMP/android-report/android.log"; then
+            echo "::error::Android reported that the game data is missing."
+            exit 1
+          fi
+          if ! grep -Fq 'RESULT installed file: byte for byte the package that was built' "$RUNNER_TEMP/android-report/android.log"; then
+            echo "::error::Android's installed APK did not pass the byte-for-byte check."
+            exit 1
+          fi
+          echo "RESULT Android accepted the exact full APK; all game data is embedded and no data folder was supplied."
+
+      - name: Publish the Android smoke-test report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: arena/51cc1547-5
+        run: |
+          docker rm -f redroid > /dev/null 2>&1 || true
+          R=ci-results/recomp/full-apk-android
+          rm -rf "$R" && mkdir -p "$R"
+          cp "$RUNNER_TEMP"/android-report/* "$R/" 2>/dev/null || true
+          echo "{\"run_id\": \"${GITHUB_RUN_ID}\", \"sha\": \"${GITHUB_SHA}\", \"status\": \"${{ job.status }}\"}" > "$R/run.json"
+          bash recomp/ci/publish.sh "$R" "ci(recomp): full Android APK smoke-test report for run ${GITHUB_RUN_ID}"

@@ -25,11 +25,19 @@ say "--- check 1: read back with Python's ZIP reader, every entry against the si
 python3 "$EMBED" verify "$APK" --cert "$IN/sign-cert.pem" --data "$DATA" 2>&1 | tee -a "$LOG"
 [ "${PIPESTATUS[0]}" = 0 ] || { say "RESULT: the package with the data does not pass its own check"; exit 1; }
 say "--- check 2: unzip -t"
-if command -v unzip > /dev/null; then unzip -tq "$APK" 2>&1 | tail -2 | tee -a "$LOG"; else say "unzip is not on this machine"; fi
+if command -v unzip > /dev/null; then
+  if ! unzip -tq "$APK" > "$OUT/unzip.txt" 2>&1; then tail -n 8 "$OUT/unzip.txt" | tee -a "$LOG"; say "RESULT ZIP integrity check failed"; exit 1; fi
+  tail -n 2 "$OUT/unzip.txt" | tee -a "$LOG"
+else say "unzip is not on this machine"; fi
 say "--- check 3: Java's jarsigner (the same kind of signature check Android makes for a JAR-signed package)"
 JS="$(command -v jarsigner || ls -d /usr/lib/jvm/*/bin/jarsigner "${JAVA_HOME:-/nonexistent}/bin/jarsigner" 2>/dev/null | head -1)"
 if [ -n "$JS" ]; then
-  "$JS" -verify "$APK" > "$OUT/jarsigner.txt" 2>&1; say "jarsigner exit $?"
+  if ! "$JS" -verify "$APK" > "$OUT/jarsigner.txt" 2>&1 || ! grep -q '^jar verified' "$OUT/jarsigner.txt"; then
+    head -n 12 "$OUT/jarsigner.txt" | cut -c1-300 | tee -a "$LOG"
+    say "RESULT JAR signature validation failed"
+    exit 1
+  fi
+  say "jarsigner: jar verified"
   grep -E "^jar verified|^jar is unsigned|[Ee]rror|SecurityException|not signed" "$OUT/jarsigner.txt" | head -5 | cut -c1-300 | tee -a "$LOG"
 else say "jarsigner is not on this machine"; fi
 say "--- check 4: the game archives themselves, every file inside against the archive's own table of contents (length and CRC-32)"
