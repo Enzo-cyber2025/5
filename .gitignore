@@ -21,3 +21,6 @@ node_modules/
 # lixo de teste local (autoteste grava ao lado do CWD)
 ets2-ai-state.json
 **/ets2-ai-state.json
+
+# v119: cert/key da ponte MITM do updater (nao sao segredos — self-signed de CI)
+!ets2-ai/ci/mitm/*.pem
