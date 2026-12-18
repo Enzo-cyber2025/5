@@ -1,46 +1,51 @@
 #!/usr/bin/env python3
-"""v119: ponte MITM para o online_updater da SCS.
+"""v119.2: ponte MITM para o online_updater da SCS — DUAS PORTAS.
 
-PROVA (v114, log .scs do patcher): o updater so tenta
-https://update.scssoft.com:443/ets2updater/channels/default.scsc e falha
-com SSL error 35 (TLS do vhost quebrado no servidor — quebra para TODOS os
-stacks: schannel, OpenSSL do updater, python).
+PROVA (v114, log .scs): o updater pedia https://update.scssoft.com:443/
+ets2updater/channels/default.scsc e morria com SSL 35 (TLS do vhost quebrado
+no servidor).
 
-PROVA (v116): o MESMO caminho responde 200 OK em HTTP puro (porta 80).
+PROVA (v119, run 50321407198): hosts->127.0.0.1 + HTTPS local funcionaram
+(manifest 200/2716 pela ponte); o updater COM CONFIG (sii) avancou e pediu
+http://update.scssoft.com:80/ets2updater/master.scsc — porta 80, que a
+ponte v119 NAO escutava (e a ponte morreu entre steps: job object do
+pwsh).
 
-A ponte: mapeia update.scssoft.com -> 127.0.0.1 (hosts) e serve HTTPS
-local (cert self-signed do repo) repassando CADA requisicao para o IP real
-via HTTP:80. Se o updater nao verificar certificados (ou aceitar o nosso,
-importado na raiz do Windows pelo setup_mitm.py), o manifest chega, o
-wizard avanca e a demo atualiza para 1.5x — o que acorda o loader de
-plugins e a MMF de telemetria.
-
-Roda FOREVER ate ser morto — as requisicoes ficam logadas em
-mitm-bridge.log (lado a lado com o log do updater, da para reconstituir o
-protocolo inteiro).
+Esta versao:
+- escuta 443 (TLS, cert do repo) E 80 (plain HTTP) — o updater escolhe a
+  porta, a ponte cobre as duas;
+- heartbeat a cada 30 s no log (a ponte prova que esta viva e quando
+  morreu, se morrer);
+- lancada via WMI Win32_Process (escapa do job object do step — sobrevive
+  a transicao de steps; a v119 morreu ali).
 """
 import http.server
 import os
 import socketserver
 import ssl
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TARGET_HOST = "update.scssoft.com"
-# A records do host (v115 provou por DNS no runner)
 REAL_IPS = os.environ.get("MITM_REAL_IPS", "188.68.35.202,188.68.34.209").split(",")
-PORT = int(os.environ.get("MITM_PORT", "443"))
+TLS_PORT = int(os.environ.get("MITM_TLS_PORT", "443"))
+PLAIN_PORT = int(os.environ.get("MITM_PLAIN_PORT", "80"))
 LOG = open(HERE / "mitm-bridge.log", "a", buffering=1)
+
+
+def log(msg):
+    LOG.write(time.strftime("[%H:%M:%S] ") + msg + "\n")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, fmt, *args):          # tudo vai pro arquivo
-        LOG.write("http: " + (fmt % args) + "\n")
+    def log_message(self, fmt, *args):
+        pass  # o log customizado abaixo ja cobre
 
     def _fwd(self, send_body=True):
         try:
@@ -48,7 +53,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except Exception:
             n = 0
         body = self.rfile.read(n) if n else None
-        LOG.write(f">> {self.command} {self.path} headers={dict(self.headers)}\n")
+        log(f">> {self.command} {self.path} (via porta {self.server.server_address[1]})")
         err = None
         for ip in REAL_IPS:
             try:
@@ -72,18 +77,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     self.end_headers()
                     if send_body and self.command != "HEAD":
                         self.wfile.write(data)
-                    LOG.write(f"<< {r.status} {len(data)} bytes via {ip}\n")
+                    log(f"<< {r.status} {len(data)} bytes via {ip} ({self.path})")
                     return
-            except Exception as e:                      # tenta o proximo IP
+            except Exception as e:
                 err = e
-                LOG.write(f"-- {ip} falhou: {e!r}\n")
+                log(f"-- {ip} falhou: {e!r}")
         try:
             self.send_response(502)
             self.send_header("Content-Length", "0")
             self.end_headers()
         except Exception:
             pass
-        LOG.write(f"<< FAIL {err!r}\n")
+        log(f"<< FAIL {err!r} ({self.path})")
 
     def do_GET(self):
         self._fwd()
@@ -100,16 +105,31 @@ class ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
+def heartbeat():
+    while True:
+        log(f"ponte viva | requests={REQUESTS[0]}")
+        time.sleep(30)
+
+
+REQUESTS = [0]
+
+
 def main():
-    srv = ThreadingServer(("127.0.0.1", PORT), Handler)
+    plain = ThreadingServer(("127.0.0.1", PLAIN_PORT), Handler)
+    threading.Thread(target=plain.serve_forever, daemon=True).start()
+    log(f"ponte PLAIN http://127.0.0.1:{PLAIN_PORT} -> http://{REAL_IPS} (Host: {TARGET_HOST})")
+
+    tls_srv = ThreadingServer(("127.0.0.1", TLS_PORT), Handler)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(str(HERE / "mitm-cert.pem"), str(HERE / "mitm-key.pem"))
-    srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
-    LOG.write(f"=== ponte MITM {TARGET_HOST} -> HTTP:80 {REAL_IPS} "
-              f"ouvindo em 127.0.0.1:{PORT} — {time.ctime()}\n")
-    print(f"[mitm] ponte no ar: https://127.0.0.1:{PORT} -> "
-          f"http://{REAL_IPS} (Host: {TARGET_HOST})", flush=True)
-    srv.serve_forever()
+    tls_srv.socket = ctx.wrap_socket(tls_srv.socket, server_side=True)
+    threading.Thread(target=tls_srv.serve_forever, daemon=True).start()
+    log(f"ponte TLS https://127.0.0.1:{TLS_PORT} (cert self-signed) -> http://{REAL_IPS}")
+
+    threading.Thread(target=heartbeat, daemon=True).start()
+    print(f"[mitm] ponte DUPLA no ar: 127.0.0.1:{TLS_PORT} (tls) + 127.0.0.1:{PLAIN_PORT} (plain)", flush=True)
+    while True:
+        time.sleep(3600)
 
 
 if __name__ == "__main__":
