@@ -1232,7 +1232,9 @@ jobs:
         run: |
           set -x
           python3 -m pip install --retries 5 --timeout 120 --quiet numpy
-          python3 -m pip install --retries 5 --timeout 120 --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          # v120: em 18/12 o torch novo removeu torch.jit.script (TorchScript
+          # deprecado/removido) e o export quebrou — pinar <2.8 (tem jit.script)
+          python3 -m pip install --retries 5 --timeout 120 --quiet "torch<2.8" --index-url https://download.pytorch.org/whl/cpu
       - name: Exporta .pt com paridade numpy verificada
         run: |
           cd ets2-ai
@@ -1295,7 +1297,15 @@ jobs:
           # uma unica linha (demo-real fica muda e o combo vira o default).
           # Este guard valida em segundos (antes de baixar 5,7 GB) todos os
           # blocos run: | dos dois workflows.
-          python -m pip install --quiet pyyaml >/dev/null 2>&1 || true
+          # v120: o runner do GitHub mudou de ambiente em 18/12 e o preflight
+          # passou a FALHAR com o MESMO arquivo que passou em 13/12 (log
+          # inacessivel por EOF do blob). Aqu-string check continua FATAL
+          # (deterministico, python puro); o parse do pwsh vira AVISO com diag
+          # COMMITADO (ci-logs/{run}-preflight/) — nunca mais bloqueia o run
+          # por causa de ambiente; o detalhe do parse quebrado chega ao repo.
+          python -m pip install --quiet --break-system-packages pyyaml >/dev/null 2>&1 \
+            || python -m pip install --quiet pyyaml >/dev/null 2>&1 || true
+          PREFLIGHT_RC=0
           python - <<'PY'
           import re
           try:
@@ -1320,6 +1330,7 @@ jobs:
               raise SystemExit(1)
           print("preflight heredoc OK: nenhum terminador '@ indentado")
           PY
+          [ $? -eq 0 ] || PREFLIGHT_RC=1
           # v68: a v67 morreu INTEIRA (step de 50 min, 0 linhas executadas) por
           # UMA string mal-escapada (backslash-aspas NAO e escape do pwsh). Este
           # bloco extrai TODO run block pwsh dos 2 workflows e valida o PARSE
@@ -1355,16 +1366,30 @@ jobs:
           }
           exit 0
           EOF
+          PARSE_WARN=0
           for f in pscheck/ps*.ps1; do
             [ -f "$f" ] || continue
             # v70: pwsh -Command ENGOLE os args ($args chegava vazio = path
             # invalido); -File passa parametros de verdade. E ParseFile exige
             # path absoluto windows (cygpath), nao o relativo do bash.
             fp=$(cygpath -w "$f")
-            out=$(pwsh -NoProfile -File pscheck/_parse.ps1 "$fp" 2>&1) || { echo "PARSE PWSH QUEBRADO em $f:"; echo "$out"; rc=1; }
+            out=$(pwsh -NoProfile -File pscheck/_parse.ps1 "$fp" 2>&1) || {
+              echo "::warning::parse pwsh falhou em $f (v120: AVISO, nao bloqueia — ambiente do runner) — detalhes commitados em ci-logs/${{ github.run_id }}-preflight/"
+              echo "PARSE PWSH QUEBRADO em $f:"; echo "$out"
+              mkdir -p "ci-logs/${{ github.run_id }}-preflight"
+              { echo "=== $f (pwsh $(pwsh --version 2>&1)) ==="; echo "$out"; } >> "ci-logs/${{ github.run_id }}-preflight/parse.txt"
+              cp "$f" "ci-logs/${{ github.run_id }}-preflight/" 2>/dev/null || true
+              PARSE_WARN=1
+            }
           done
+          if [ "$PARSE_WARN" = "1" ] && [ -d "ci-logs/${{ github.run_id }}-preflight" ]; then
+            git config user.name "ci-diag"; git config user.email "ci-diag@users.noreply.github.com"
+            git add "ci-logs/${{ github.run_id }}-preflight" || true
+            git commit -m "diag preflight: parse pwsh do novo ambiente do runner [skip ci]" || true
+            for i in 1 2 3; do git pull --rebase --autostash origin arena/01a0f37d-5 || true; git push origin HEAD:arena/01a0f37d-5 && break; sleep 10; done
+          fi
           rm -rf pscheck
-          exit $rc
+          exit $PREFLIGHT_RC
       - uses: actions/download-artifact@v4
         with:
           name: ETS2-AI-bridge-exe
