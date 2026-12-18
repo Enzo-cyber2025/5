@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "D:\a\5\5\ets2-ai\ci\mitm\bridge.py", line 136, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "D:\a\5\5\ets2-ai\ci\mitm\bridge.py", line 118, in main
+    plain = ThreadingServer(("127.0.0.1", PLAIN_PORT), Handler)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\socketserver.py", line 456, in __init__
+    self.server_bind()
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\http\server.py", line 136, in server_bind
+    socketserver.TCPServer.server_bind(self)
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\socketserver.py", line 472, in server_bind
+    self.socket.bind(self.server_address)
+PermissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions
