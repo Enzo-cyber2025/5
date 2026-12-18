@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v119.3: ponte MITM para o online_updater da SCS — DUAS PORTAS + STREAMING.
+"""v119.4: ponte MITM para o online_updater da SCS — DUAS PORTAS + STREAMING.
 
 PROTOCOL DECODIFICADO (master.scsc do servidor real, lido por HTTP:80):
   /ets2updater/channels/<CHANNEL>.scsc          <- o updater pede por HTTPS:443
@@ -13,7 +13,7 @@ O TLS do vhost quebrou no servidor (SSL 35 para todos os stacks); a porta
 http://127.0.0.1:80 (plain), ambos repassando ao IP real por HTTP:80 — o
 updater nem percebe.
 
-Porta 80 no runner: exclusao do WinNAT da WinError 10013 — tentamos bind,
+Porta 80 no runner (run 50383346667): exclusao ADMINISTERED (deletavel) + http.sys (PID 4) em 0.0.0.0:80 — liberacao: delete excludedportrange + iplisten 127.0.0.2 + restart http. Antes: exclusao do WinNAT da WinError 10013 — tentamos bind,
 se falhar: net stop winnat -> retry -> net start winnat (liberacao canonica
 de porta em CI). Patches grandes: STREAMING (nunca carrega o arquivo todo
 na RAM).
@@ -138,31 +138,56 @@ class ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
+def _run(cmd, t=90):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=t)
+        return (r.returncode, (r.stdout or "") + (r.stderr or ""))
+    except Exception as e:
+        return (None, repr(e))
+
+
+def _free_port80():
+    """Run 50383346667: porta 80 tem EXCLUSAO 'administered' (netsh) E o
+    http.sys (PID 4) escuta em 0.0.0.0:80. Liberacao, na ordem:
+    1) deletar a exclusao administrada (admin pode);
+    2) iplisten 127.0.0.2 => http.sys so escuta nesse IP;
+    3) restart do servico http p/ valer;
+    4) danca do winnat (exclusoes dinamicas).
+    Logs de tudo em mitm-bridge.log (netsh http show servicestate antes)."""
+    rc, out = _run(["netsh", "http", "show", "servicestate", "view=requestq"])
+    log("http servicestate (antes):\n" + out[:2000])
+    rc, out = _run(["netsh", "int", "ipv4", "delete", "excludedportrange",
+                    "protocol=tcp", "startport=80", "numberofports=1"])
+    log(f"delete excludedportrange 80: rc={rc} {out.strip()[:300]}")
+    rc, out = _run(["netsh", "http", "add", "iplisten", "127.0.0.2"])
+    log(f"iplisten 127.0.0.2: rc={rc} {out.strip()[:300]}")
+    rc, out = _run(["net", "stop", "http", "/y"], t=180)
+    log(f"net stop http /y: rc={rc} {out.strip()[:500]}")
+    rc, out = _run(["net", "start", "http"], t=180)
+    log(f"net start http: rc={rc} {out.strip()[:500]}")
+    rc, out = _run(["net", "stop", "winnat"], t=90)
+    log(f"net stop winnat: rc={rc} {out.strip()[:300]}")
+
+
 def _bind_with_winnat(port):
     try:
         return ThreadingServer(("127.0.0.1", port), Handler)
     except PermissionError as e:
-        log(f"bind :{port} recusado ({e!r}) — danca do winnat")
-        try:
-            subprocess.run(["net", "stop", "winnat"], capture_output=True,
-                           text=True, timeout=60)
-            time.sleep(2)
-        except Exception as ex:
-            log(f"net stop winnat falhou: {ex!r}")
+        log(f"bind :{port} recusado ({e!r}) — liberando a porta")
+        _free_port80()
+        time.sleep(3)
         try:
             srv = ThreadingServer(("127.0.0.1", port), Handler)
-            subprocess.run(["net", "start", "winnat"], capture_output=True,
-                           text=True, timeout=60)
-            log(f"bind :{port} OK depois do winnat (recomecado)")
-            return srv
-        except Exception as ex:
-            log(f"bind :{port} falhou MESMO com winnat parado: {ex!r}")
-            _diag_ports()
             try:
                 subprocess.run(["net", "start", "winnat"], capture_output=True,
-                               text=True, timeout=60)
+                               text=True, timeout=90)
             except Exception:
                 pass
+            log(f"bind :{port} OK depois da liberacao")
+            return srv
+        except Exception as ex:
+            log(f"bind :{port} falhou MESMO liberado: {ex!r}")
+            _diag_ports()
             return None
 
 
