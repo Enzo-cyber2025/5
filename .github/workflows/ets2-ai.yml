@@ -1493,7 +1493,7 @@ jobs:
           Get-ChildItem $env:TEMP -Recurse -File -ErrorAction SilentlyContinue |
             Where-Object { ($_.Name -like 'ets2_patch*') -and ($_.LastWriteTime -gt (Get-Date).AddMinutes(-20)) } |
             ForEach-Object { Copy-Item $_.FullName (("$PWD" + '\updater-mitm-' + $_.Name)) -Force -ErrorAction SilentlyContinue }
-          Write-Host 'v119: ponte segue VIVA para os proximos steps (hosts + processo persistem)
+          Write-Host 'v119: ponte segue VIVA para os proximos steps (hosts + processo persistem)'
       - name: "v118: DEMO ATUAL DIRETO 2.1 — v117 rodou mas NENHUM demo-atual-* chegou ao diag (a whitelist do Diag nao os copiava; agora commita) + UA de navegador no curl + dump incondicional do HTML da demo.php + snapshot web.archive.org da demo.php (formato historico do link direto) + UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
         shell: pwsh
         run: |
