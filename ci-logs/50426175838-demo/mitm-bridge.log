@@ -1,0 +1,342 @@
+[01:52:51] bind :80 recusado (PermissionError(13, 'An attempt was made to access a socket in a way forbidden by its access permissions', None, 10013, None)) — liberando a porta
+[01:52:51] http servicestate (antes):
+
+Snapshot of HTTP service state (Request Queue View): 
+----------------------------------------------------- 
+
+Request queue name: DefaultAppPool
+    Security descriptor: O:BAG:SYD:AI(A;;FR;;;S-1-5-82-3006700770-424185619-1745488364-794895919-4004696415)(A;;FA;;;SY)
+    Version: 2.0
+    State: Active
+    Request queue 503 verbosity level: Limited
+    Max requests: 1000
+    Active requests: 0
+    Queued requests: 0
+    Max queued request age: 0s
+    Requests arrived: 0
+    Requests rejected: 0
+    Cache hits: 0
+    Number of active processes attached: 0
+    Controller process:
+        ID: 3788, image: C:\Windows\System32\svchost.exe
+        Services: WAS, W3SVC
+        Tagged Service: WAS
+    Processes:
+    URL groups:
+    URL group ID: FE00000020000001
+        State: Active
+        Request queue name: DefaultAppPool
+        Properties:
+            Max bandwidth: inherited
+            Max connections: 4294967295
+            Timeouts:
+                Entity body timeout (secs): 120
+                Drain entity body timeout (secs): 120
+                Request queue timeout (secs): 65535
+                Idle connection timeout (secs): 120
+                Header wait timeout (secs): 0
+                Minimum send rate (bytes/sec): 0
+            Logging information:
+                Log directory: C:\inetpub\logs\LogFiles\W3SVC1
+                Log format: 0
+            Authentication Configuration:
+                Authentication schemes enabled:
+            Number of registered URLs: 1
+            Registered URLs:
+                HTTP://*:80/
+        Server session ID: FF00000010000001
+            Version: 2.0
+            State: Active
+            Properties:
+                Max bandwidth: 4294967295
+                Timeouts:
+                    Entity body timeout (secs): 120
+                    Drain entity body timeout (secs): 120
+                    Request queue timeout (secs): 65535
+                    Idle connection timeout (secs): 120
+                    Header w
+[01:52:51] delete excludedportrange 80: rc=1 Access is denied.
+[01:52:51] iplisten 127.0.0.2: rc=0 IP address successfully added
+[01:53:00] net stop http /y: rc=0 The following services are dependent on the HTTP Service service.
+Stopping the HTTP Service service will also stop these services.
+
+   Windows Remote Management (WS-Management)
+   World Wide Web Publishing Service
+   Print Spooler
+
+The Windows Remote Management (WS-Management) service is stopping.
+The Windows Remote Management (WS-Management) service was stopped successfully.
+
+The World Wide Web Publishing Service service is stopping.
+The World Wide Web Publishing Service service was stopped suc
+[01:53:00] net start http: rc=0 The HTTP Service service was started successfully.
+[01:53:00] net stop winnat: rc=0 The Windows NAT Driver service was stopped successfully.
+[01:53:03] bind :80 OK depois da liberacao
+[01:53:03] ponte PLAIN http://127.0.0.1:80 -> http://['188.68.35.202', '188.68.34.209']
+[01:53:03] ponte TLS https://127.0.0.1:443 (cert self-signed) -> http://['188.68.35.202', '188.68.34.209']
+[01:53:03] ponte viva
+[01:53:25] >> GET /ets2updater/channels/default.scsc (porta 443)
+[01:53:25] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[01:53:33] ponte viva
+[01:53:54] >> GET /ets2updater/channels/default.scsc (porta 443)
+[01:53:54] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[01:53:54] >> GET /ets2updater/channels/default.scsc (porta 80)
+[01:53:55] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[01:53:55] >> GET /ets2updater/channels/default.scsc (porta 443)
+[01:53:55] << 200 2716 bytes via 188.68.35.202 (/ets2updater/channels/default.scsc)
+[01:54:03] ponte viva
+[01:54:21] >> GET /ets2updater/master.scsc (porta 80)
+[01:54:21] << 200 2834 bytes via 188.68.35.202 (/ets2updater/master.scsc)
+[01:54:33] ponte viva
+[01:55:03] ponte viva
+[01:55:33] ponte viva
+[01:56:03] ponte viva
+[01:56:33] ponte viva
+[01:57:03] ponte viva
+[01:57:33] ponte viva
+[01:58:03] ponte viva
+[01:58:33] ponte viva
+[01:59:03] ponte viva
+[01:59:33] ponte viva
+[02:00:03] ponte viva
+[02:00:33] ponte viva
+[02:01:03] ponte viva
+[02:01:33] ponte viva
+[02:02:03] ponte viva
+[02:02:33] ponte viva
+[02:03:03] ponte viva
+[02:03:33] ponte viva
+[02:04:03] ponte viva
+[02:04:33] ponte viva
+[02:05:03] ponte viva
+[02:05:33] ponte viva
+[02:06:03] ponte viva
+[02:06:33] ponte viva
+[02:07:03] ponte viva
+[02:07:33] ponte viva
+[02:08:03] ponte viva
+[02:08:33] ponte viva
+[02:09:03] ponte viva
+[02:09:33] ponte viva
+[02:10:03] ponte viva
+[02:10:33] ponte viva
+[02:11:03] ponte viva
+[02:11:33] ponte viva
+[02:12:03] ponte viva
+[02:12:33] ponte viva
+[02:13:03] ponte viva
+[02:13:33] ponte viva
+[02:14:03] ponte viva
+[02:14:33] ponte viva
+[02:15:03] ponte viva
+[02:15:33] ponte viva
+[02:16:03] ponte viva
+[02:16:33] ponte viva
+[02:17:03] ponte viva
+[02:17:33] ponte viva
+[02:18:03] ponte viva
+[02:18:33] ponte viva
+[02:19:03] ponte viva
+[02:19:33] ponte viva
+[02:20:03] ponte viva
+[02:20:33] ponte viva
+[02:21:03] ponte viva
+[02:21:33] ponte viva
+[02:22:03] ponte viva
+[02:22:33] ponte viva
+[02:23:03] ponte viva
+[02:23:33] ponte viva
+[02:24:03] ponte viva
+[02:24:33] ponte viva
+[02:25:03] ponte viva
+[02:25:33] ponte viva
+[02:26:03] ponte viva
+[02:26:33] ponte viva
+[02:27:03] ponte viva
+[02:27:33] ponte viva
+[02:28:03] ponte viva
+[02:28:33] ponte viva
+[02:29:03] ponte viva
+[02:29:33] ponte viva
+[02:30:03] ponte viva
+[02:30:10] >> GET /ets2updater/master.scsc (porta 80)
+[02:30:10] << 200 2834 bytes via 188.68.35.202 (/ets2updater/master.scsc)
+[02:30:33] ponte viva
+[02:31:03] ponte viva
+[02:31:33] ponte viva
+[02:32:03] ponte viva
+[02:32:33] ponte viva
+[02:33:03] ponte viva
+[02:33:33] ponte viva
+[02:34:03] ponte viva
+[02:34:33] ponte viva
+[02:35:03] ponte viva
+[02:35:33] ponte viva
+[02:36:03] ponte viva
+[02:36:33] ponte viva
+[02:37:03] ponte viva
+[02:37:33] ponte viva
+[02:38:03] ponte viva
+[02:38:33] ponte viva
+[02:39:03] ponte viva
+[02:39:33] ponte viva
+[02:40:03] ponte viva
+[02:40:33] ponte viva
+[02:41:03] ponte viva
+[02:41:33] ponte viva
+[02:42:03] ponte viva
+[02:42:33] ponte viva
+[02:43:03] ponte viva
+[02:43:33] ponte viva
+[02:44:03] ponte viva
+[02:44:33] ponte viva
+[02:45:03] ponte viva
+[02:45:33] ponte viva
+[02:46:03] ponte viva
+[02:46:33] ponte viva
+[02:47:03] ponte viva
+[02:47:33] ponte viva
+[02:48:03] ponte viva
+[02:48:33] ponte viva
+[02:49:03] ponte viva
+[02:49:33] ponte viva
+[02:50:03] ponte viva
+[02:50:33] ponte viva
+[02:51:03] ponte viva
+[02:51:33] ponte viva
+[02:52:03] ponte viva
+[02:52:33] ponte viva
+[02:53:03] ponte viva
+[02:53:33] ponte viva
+[02:54:03] ponte viva
+[02:54:33] ponte viva
+[02:55:03] ponte viva
+[02:55:33] ponte viva
+[02:56:03] ponte viva
+[02:56:33] ponte viva
+[02:57:03] ponte viva
+[02:57:33] ponte viva
+[02:58:03] ponte viva
+[02:58:33] ponte viva
+[02:59:03] ponte viva
+[02:59:33] ponte viva
+[03:00:03] ponte viva
+[03:00:33] ponte viva
+[03:01:03] ponte viva
+[03:01:33] ponte viva
+[03:02:03] ponte viva
+[03:02:33] ponte viva
+[03:03:03] ponte viva
+[03:03:33] ponte viva
+[03:04:03] ponte viva
+[03:04:33] ponte viva
+[03:05:03] ponte viva
+[03:05:33] ponte viva
+[03:06:03] ponte viva
+[03:06:33] ponte viva
+[03:07:03] ponte viva
+[03:07:33] ponte viva
+[03:08:03] ponte viva
+[03:08:33] ponte viva
+[03:09:03] ponte viva
+[03:09:33] ponte viva
+[03:10:03] ponte viva
+[03:10:33] ponte viva
+[03:11:03] ponte viva
+[03:11:33] ponte viva
+[03:12:03] ponte viva
+[03:12:33] ponte viva
+[03:13:03] ponte viva
+[03:13:33] ponte viva
+[03:14:03] ponte viva
+[03:14:33] ponte viva
+[03:15:03] ponte viva
+[03:15:33] ponte viva
+[03:16:03] ponte viva
+[03:16:33] ponte viva
+[03:17:03] ponte viva
+[03:17:33] ponte viva
+[03:18:03] ponte viva
+[03:18:33] ponte viva
+[03:19:03] ponte viva
+[03:19:33] ponte viva
+[03:20:03] ponte viva
+[03:20:33] ponte viva
+[03:21:03] ponte viva
+[03:21:33] ponte viva
+[03:22:03] ponte viva
+[03:22:33] ponte viva
+[03:23:03] ponte viva
+[03:23:33] ponte viva
+[03:24:03] ponte viva
+[03:24:33] ponte viva
+[03:25:03] ponte viva
+[03:25:33] ponte viva
+[03:26:03] ponte viva
+[03:26:33] ponte viva
+[03:27:03] ponte viva
+[03:27:33] ponte viva
+[03:28:03] ponte viva
+[03:28:33] ponte viva
+[03:29:03] ponte viva
+[03:29:33] ponte viva
+[03:30:03] ponte viva
+[03:30:33] ponte viva
+[03:31:03] ponte viva
+[03:31:33] ponte viva
+[03:32:03] ponte viva
+[03:32:33] ponte viva
+[03:33:03] ponte viva
+[03:33:33] ponte viva
+[03:34:03] ponte viva
+[03:34:33] ponte viva
+[03:35:03] ponte viva
+[03:35:33] ponte viva
+[03:36:03] ponte viva
+[03:36:33] ponte viva
+[03:37:03] ponte viva
+[03:37:33] ponte viva
+[03:38:03] ponte viva
+[03:38:33] ponte viva
+[03:39:03] ponte viva
+[03:39:33] ponte viva
+[03:40:03] ponte viva
+[03:40:33] ponte viva
+[03:41:03] ponte viva
+[03:41:33] ponte viva
+[03:42:03] ponte viva
+[03:42:33] ponte viva
+[03:43:03] ponte viva
+[03:43:33] ponte viva
+[03:44:03] ponte viva
+[03:44:33] ponte viva
+[03:45:03] ponte viva
+[03:45:33] ponte viva
+[03:46:03] ponte viva
+[03:46:33] ponte viva
+[03:47:03] ponte viva
+[03:47:33] ponte viva
+[03:48:03] ponte viva
+[03:48:33] ponte viva
+[03:49:03] ponte viva
+[03:49:33] ponte viva
+[03:50:03] ponte viva
+[03:50:33] ponte viva
+[03:51:03] ponte viva
+[03:51:33] ponte viva
+[03:52:03] ponte viva
+[03:52:33] ponte viva
+[03:53:03] ponte viva
+[03:53:33] ponte viva
+[03:54:03] ponte viva
+[03:54:33] ponte viva
+[03:55:03] ponte viva
+[03:55:33] ponte viva
+[03:56:03] ponte viva
+[03:56:33] ponte viva
+[03:57:03] ponte viva
+[03:57:33] ponte viva
+[03:58:03] ponte viva
+[03:58:33] ponte viva
+[03:59:03] ponte viva
+[03:59:33] ponte viva
