@@ -1427,7 +1427,7 @@ jobs:
         with:
           path: C:\dd
           key: ets2demo-parts-v16-${{ github.run_id }}
-      - name: "v119.4: MITM BRIDGE INFRA — PROTOCOLO DECODIFICADO (master.scsc lido do servidor real por HTTP:80): channels/<CH>.scsc, master.scsc, patches/<D>/<S>.scsc, diff_metadatas|storage|containers — TUDO HTTP:80 no update.scssoft.com; o updater so quebra no HTTPS:443 (TLS do vhost morto). Ponte dupla (443 TLS + 80 plain, streaming, winnat dance se a porta 80 estiver excluida) lancada por WMI; o step v118 lanca/clica no updater com as lanes provadas — agora ATRAVESSANDO a ponte viva"
+      - name: "v119.5: MITM BRIDGE INFRA + REA DO PINNING — PROTOCOLO DECODIFICADO (master.scsc lido do servidor real por HTTP:80): channels/<CH>.scsc, master.scsc, patches/<D>/<S>.scsc, diff_metadatas|storage|containers — TUDO HTTP:80 no update.scssoft.com; o updater so quebra no HTTPS:443 (TLS do vhost morto). Ponte dupla (443 TLS + 80 plain, streaming, winnat dance se a porta 80 estiver excluida) lancada por WMI; o step v118 lanca/clica no updater com as lanes provadas — agora ATRAVESSANDO a ponte viva"
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
@@ -1445,19 +1445,19 @@ jobs:
           $tlsOK = 'nao'
           $plainOK = 'nao'
           try {
-            $r = Invoke-WebRequest -Uri 'https://update.scssoft.com/ets2updater/channels/default.scsc' -UseBasicParsing -TimeoutSec 90 -SkipCertificateCheck
-            [IO.File]::WriteAllBytes(("$PWD" + '\default-mitm.scsc'), $r.Content)
-            $tlsOK = ('sim ' + $r.Content.Length + 'b')
-            Write-Host ('v119.4: PONTE TLS OK — manifest ' + $r.Content.Length + ' bytes')
-          } catch { Write-Host ('v119.4: ponte TLS: ' + $_.Exception.Message) }
+            Invoke-WebRequest -Uri 'https://update.scssoft.com/ets2updater/channels/default.scsc' -UseBasicParsing -TimeoutSec 90 -SkipCertificateCheck -OutFile ("$PWD" + '\default-mitm.scsc')
+            $tlsOK = ('sim ' + (Get-Item ("$PWD" + '\default-mitm.scsc')).Length + 'b')
+            Write-Host ('v119.5: PONTE TLS OK — manifest salvo em default-mitm.scsc')
+          } catch { Write-Host ('v119.5: ponte TLS: ' + $_.Exception.Message) }
           try {
-            $r2 = Invoke-WebRequest -Uri 'http://update.scssoft.com/ets2updater/master.scsc' -UseBasicParsing -TimeoutSec 90
-            [IO.File]::WriteAllBytes(("$PWD" + '\master-mitm.scsc'), $r2.Content)
-            $plainOK = ('sim ' + $r2.Content.Length + 'b')
-            Write-Host ('v119.4: PONTE PLAIN OK — master ' + $r2.Content.Length + ' bytes')
-          } catch { Write-Host ('v119.4: porta 80: ' + $_.Exception.Message) }
+            Invoke-WebRequest -Uri 'http://update.scssoft.com/ets2updater/master.scsc' -UseBasicParsing -TimeoutSec 90 -OutFile ("$PWD" + '\master-mitm.scsc')
+            $plainOK = ('sim ' + (Get-Item ("$PWD" + '\master-mitm.scsc')).Length + 'b')
+            Write-Host ('v119.5: PONTE PLAIN OK — master salvo em master-mitm.scsc')
+          } catch { Write-Host ('v119.5: porta 80: ' + $_.Exception.Message) }
           ('mitm-selftest tls=' + $tlsOK + ' | plain=' + $plainOK) | Out-File -FilePath ("$PWD" + '\mitm-selftest.txt') -Encoding utf8
-          Write-Host 'v119.4: ponte viva para o step do updater — ele lanca e interage (lanes A/B/C)' 
+          Write-Host 'v119.5: REA do online_updater.exe — allowlist de certs do pinning'
+          python ets2-ai/ci/mitm/rea_updater.py 'C:\ets2demo\bin\win_x64\online_updater.exe' 'C:\ets2demo\bin\win_x86\online_updater.exe' 'C:\ets2demo\online_updater.exe' 2>&1 | Tee-Object -FilePath rea-updater.log | Select-Object -First 5
+          Write-Host 'v119.5: ponte viva para o step do updater (lanes A/B/C no v118)' 
       - name: "v118: DEMO ATUAL DIRETO 2.1 — v117 rodou mas NENHUM demo-atual-* chegou ao diag (a whitelist do Diag nao os copiava; agora commita) + UA de navegador no curl + dump incondicional do HTML da demo.php + snapshot web.archive.org da demo.php (formato historico do link direto) + UPDATER 2.7 — v115 PROVOU: update.scssoft.com quebra o handshake TLS para TODOS os stacks (schannel SEC_E_UNSUPPORTED_FUNCTION; OpenSSL do updater SSL 35; fetcher externo tambem falha) MESMO resolvendo para os MESMOS IPs de download.eurotrucksimulator2.com (que responde 200!) — TLS do vhost quebrado no servidor. A /en/demo.php deu 404 (nginx vivo). v116: baixa a RAIZ do site da SCS e faz HEAD em TODOS os links (o link da demo ATUAL com instalador direto deve estar la — hosted no download server que FUNCIONA); matriz TLS no update.scssoft.com (forcar TLS 1.2, python/OpenSSL, HTTP porta 80) para tentar salvar o manifest; copia o online_updater.sii DEPOIS das tentativas"
         shell: pwsh
         run: |
@@ -5873,7 +5873,8 @@ jobs:
           cp shot-upd-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp updater-ocr-*.txt "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp updater-scs-*.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
-          cp mitm-setup.log mitm-bridge.out mitm-bridge.err mitm-versao.txt mitm-clicker.log default-mitm.scsc default-mitm80.scsc "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
+          cp mitm-setup.log mitm-bridge.out mitm-bridge.err mitm-selftest.txt default-mitm.scsc master-mitm.scsc rea-updater.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
+          cp rea-updater-certs/*.der "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp ets2-ai/ci/mitm/mitm-bridge.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp shot-mitm-*.jpg "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
           cp updater-mitm-*.log "ci-logs/${{ github.run_id }}-demo/" 2>/dev/null || true
