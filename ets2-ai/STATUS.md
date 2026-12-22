@@ -7,6 +7,6 @@
 | amostras acumuladas (ultima colheita) | NONE |
 | meta | 500.000.000.000 amostras (~1,25 bilhao de km simulados) |
 | janelas | seg, qui e sab, 08:00 UTC — colhe, promove e empurra sozinho |
-| atualizado | 2026-12-22 07:13 UTC |
+| atualizado | 2026-12-22 13:09 UTC |
 
 Fonte: API do Kaggle consultada pelo workflow da cadeia em cada janela.
