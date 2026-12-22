@@ -3,11 +3,13 @@
 
 Escreve em mod/vehicles/bloco_gelatina/ os .jbeam, a malha .dae, os materiais, as
 configuracoes (.pc) e os info*.json, e empacota tudo em bloco_gelatina.zip.
-O controlador (lua/controller/gelatina.lua) e as fotos (.jpg) ja ficam na pasta.
+O bloco nao anda: sao so nos e barras. O ajuste de forma (lua/controller/gelatina.lua) e
+as fotos (.jpg) ja ficam na pasta.
 
 Uso: python3 gerar_mod.py
 """
 
+import itertools
 import json
 import math
 import random
@@ -24,25 +26,15 @@ ANO = 2026
 
 DENSIDADE = 1000  # kg/m3: gelatina e quase toda agua
 
-# lado em metros; nos = nos por aresta; frequencia = balanco lateral em Hz
-# zero_cem = segundos de 0 a 100 km/h, medidos num simulador (o pequeno nao chega a 100)
+# lado em metros; nos = nos por aresta; frequencia = balanco lateral em Hz; camera = distancia em metros
 TAMANHOS = {
-    "pequeno": dict(
-        nome="Pequeno", medida="20 x 20 x 20 cm", lado=0.2, nos=5, prefixo="p", frequencia=3.8,
-        velMax=22, velRe=6, acel=5.5, potencia=90, freio=7.5, aderencia=0.75, raioMin=0.9,
-        camera=1.3, voltaDeVolante=300, zero_cem=None, valor=50,
-    ),
-    "medio": dict(
-        nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=1.6,
-        velMax=50, velRe=12, acel=5.5, potencia=110, freio=7.5, aderencia=0.75, raioMin=3.2,
-        camera=4.2, voltaDeVolante=360, zero_cem=5.7, valor=1500,
-    ),
-    "grande": dict(
-        nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.95,
-        velMax=36, velRe=9, acel=4.5, potencia=60, freio=7, aderencia=0.72, raioMin=7.5,
-        camera=10.5, voltaDeVolante=450, zero_cem=8.6, valor=27000,
-    ),
+    "pequeno": dict(nome="Pequeno", medida="20 x 20 x 20 cm", lado=0.2, nos=5, prefixo="p", frequencia=3.8, camera=1.3, valor=50),
+    "medio": dict(nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=1.6, camera=4.2, valor=1500),
+    "grande": dict(nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.95, camera=10.5, valor=27000),
 }
+
+AMORTECIMENTO = 0.09  # fracao do critico no balanco lateral: balanca umas 5 vezes e para
+ATRITO = 0.7
 
 # sabor -> (nome, cor base linear, opacidade)
 SABORES = {
@@ -95,30 +87,36 @@ def pesos(t):
     return {ijk: valor * fator for ijk, valor in bruto.items()}
 
 
-def vigas(t):
-    """Barras entre nos, separadas por tipo.
+def barras(t):
+    """Barras entre nos, por tipo: (titulo, rigidez relativa, pares de nos).
 
     So com vizinhos, um bloco dobrado para dentro respeita todas as distancias e fica
-    preso assim depois de uma batida; as barras "longa" (pulam um no) impedem isso.
+    preso assim depois de uma queda. As barras compridas nao deixam.
     """
     n = t["nos"]
-    grupos = {"eixo": [], "face": [], "volume": [], "longa": []}
-    direcoes = [
-        (dx, dy, dz)
-        for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1)
-        if (dz, dy, dx) > (0, 0, 0)
+    tipos = [
+        ("vizinhos em linha", (1, 0, 0), 0.4),
+        ("diagonais das faces", (1, 1, 0), 0.2),
+        ("pulam um no", (2, 0, 0), 0.3),
+        ("diagonais compridas por dentro", (2, 2, 2), 0.25),
+        ("de uma face a outra", (n - 1, 0, 0), 0.3),
     ]
-    for ijk in grade(t)[0]:
-        for d in direcoes:
-            outro = tuple(a + b for a, b in zip(ijk, d))
-            if all(0 <= c < n for c in outro):
-                tipo = ("eixo", "face", "volume")[sum(map(abs, d)) - 1]
-                grupos[tipo].append((ijk, outro))
-        for eixo in range(3):
-            outro = tuple(c + (2 if q == eixo else 0) for q, c in enumerate(ijk))
-            if outro[eixo] < n:
-                grupos["longa"].append((ijk, outro))
-    return grupos
+    saida = []
+    for titulo, salto, peso in tipos:
+        direcoes = sorted({
+            tuple(s * c for s, c in zip(sinais, ordem))
+            for ordem in itertools.permutations(salto)
+            for sinais in itertools.product((-1, 1), repeat=3)
+        })
+        pares = []
+        for ijk in grade(t)[0]:
+            for d in direcoes:
+                outro = tuple(a + b for a, b in zip(ijk, d))
+                # cada barra aparece nos dois sentidos; fica so um
+                if d[::-1] > (0, 0, 0) and all(0 <= c < n for c in outro):
+                    pares.append((ijk, outro))
+        saida.append((titulo, peso, pares))
+    return saida
 
 
 def triangulos(t):
@@ -145,22 +143,21 @@ def triangulos(t):
 
 
 def rigidez(t):
-    """Mola e amortecimento das barras de eixo a partir do balanco desejado.
+    """Mola e amortecimento de uma barra de rigidez relativa 1, a partir do balanco desejado.
 
     Um bloco apoiado no chao balanca de lado com f = raiz(G/densidade) / (4 * lado),
-    entao o modulo G sai da frequencia. Na grade, G vem das diagonais.
+    entao o modulo G sai da frequencia. Cada barra soma k * (dx * dz / comprimento)^2 a G,
+    dividido pelo volume que cabe a um no.
     """
-    onda = 4 * t["lado"] * t["frequencia"]
-    g = DENSIDADE * onda ** 2
+    g = DENSIDADE * (4 * t["lado"] * t["frequencia"]) ** 2
     h = t["lado"] / (t["nos"] - 1)
-    # G = (k_face + 4/3 k_volume) / h, com k_face = 0.45 k e k_volume = 0.2 k
-    k = g * h / (PROPORCAO["face"] + 4 / 3 * PROPORCAO["volume"])
-    amortecimento = 2 * AMORTECIMENTO / (2 * math.pi * t["frequencia"])
-    return k, k * amortecimento
-
-
-PROPORCAO = {"eixo": 0.7, "face": 0.45, "volume": 0.2, "longa": 0.35}
-AMORTECIMENTO = 0.09  # fracao do critico no balanco lateral: balanca umas 3 ou 4 vezes e para
+    soma = 0
+    for _, peso, pares in barras(t):
+        for a, b in pares:
+            d = [q - p for p, q in zip(a, b)]
+            soma += peso * (d[0] * d[2]) ** 2 / sum(c * c for c in d)
+    k = g * h * t["nos"] ** 3 / soma
+    return k, k * AMORTECIMENTO / (math.pi * t["frequencia"])
 
 
 def linhas(itens, por_linha, recuo="        "):
@@ -173,7 +170,6 @@ def linhas(itens, por_linha, recuo="        "):
 def jbeam_tamanho(chave, t):
     n, lado = t["nos"], t["lado"]
     c, u = (n - 1) // 2, n - 1
-    pos, h = grade(t)
     massa = pesos(t)
     k, d = rigidez(t)
     grupo = f"gelatina_{chave}"
@@ -181,31 +177,19 @@ def jbeam_tamanho(chave, t):
     def no(*ijk):
         return '"' + nome_no(t, ijk) + '"'
 
-    base_txt, nos_txt = [], []
-    for ijk, p in pos.items():
-        (nos_txt if ijk[2] else base_txt).append(f'["{nome_no(t, ijk)}", {num(p[0])}, {num(p[1])}, {num(p[2])}, {{"nodeWeight":{num(massa[ijk])}}}]')
+    nos_txt = linhas(
+        (f'["{nome_no(t, ijk)}", {num(p[0])}, {num(p[1])}, {num(p[2])}, {{"nodeWeight":{num(massa[ijk])}}}]' for ijk, p in grade(t)[0].items()), 3
+    )
 
-    blocos_vigas = []
-    titulos = {
-        "eixo": "vizinhos em linha",
-        "face": "diagonais das faces: seguram o balanco",
-        "volume": "diagonais por dentro",
-        "longa": "pulam um no: o bloco nao fica dobrado para dentro",
-    }
-    for tipo, pares in vigas(t).items():
-        fator = PROPORCAO[tipo]
-        blocos_vigas.append(
-            f"        // {titulos[tipo]}\n"
-            f'        {{"beamSpring":"$=$gel_firmeza*{num(k * fator)}", "beamDamp":"$=$gel_firmeza*{num(d * fator)}"}},\n'
-            f'        {{"beamLimitSpring":"$=$gel_firmeza*{num(k * fator * LIMITE["mola"])}", "beamLimitDamp":"$=$gel_firmeza*{num(d * fator * LIMITE["amortecedor"])}"}},\n'
+    blocos_barras = []
+    for titulo, peso, pares in barras(t):
+        blocos_barras.append(
+            f"        // {titulo}\n"
+            f'        {{"beamSpring":"$=$gel_firmeza*{num(k * peso)}", "beamDamp":"$=$gel_firmeza*{num(d * peso)}"}},\n'
             + linhas((f'["{nome_no(t, a)}","{nome_no(t, b)}"]' for a, b in pares), 8)
         )
 
     tris = linhas((f'["{nome_no(t, a)}","{nome_no(t, b)}","{nome_no(t, e)}"]' for a, b, e in triangulos(t)), 6)
-
-    # camera "capo": fica logo acima do topo, perto da frente
-    peso_cam = num(DENSIDADE * lado ** 3 * 0.004)
-    mola_cam, amort_cam = num(k * 1.2), num(d * 1.2)
 
     return f"""{{
 // Bloco de Gelatina {t["nome"].lower()}: {t["medida"]}, {num(DENSIDADE * lado ** 3)} kg
@@ -217,47 +201,34 @@ def jbeam_tamanho(chave, t):
         "value":{t["valor"]},
     }},
     "slotType" : "{VEICULO}_tamanho",
+    // o centro do bloco: a camera gira em volta dele, caia como cair
     "refNodes":[
         ["ref:", "back:", "left:", "up:", "leftCorner:", "rightCorner:"],
-        [{no(c, c, 0)}, {no(c, u, 0)}, {no(u, c, 0)}, {no(c, c, c)}, {no(u, 0, 0)}, {no(0, 0, 0)}],
+        [{no(c, c, c)}, {no(c, u, c)}, {no(u, c, c)}, {no(c, c, u)}, {no(u, 0, 0)}, {no(0, 0, 0)}],
     ],
+    // sem motor, rodas nem direcao; "gelatina" so cuida da forma do bloco
     "controller": [
         ["fileName"],
+        ["dummy"],
         ["gelatina"],
     ],
-    // valores lidos por lua/controller/gelatina.lua
-    "gelatina": {{
-        "velMax":{t["velMax"]},           // m/s
-        "velRe":{t["velRe"]},             // m/s
-        "acel":{t["acel"]},               // m/s^2
-        "potencia":"$=$gel_potencia*{t["potencia"]}",  // W por kg
-        "freio":{t["freio"]},             // m/s^2
-        "aderencia":"$=$gel_aderencia*{t["aderencia"]}",  // fracao da gravidade
-        "raioMin":{t["raioMin"]},         // m
-    }},
-    "input": {{"steeringWheelLock":{t["voltaDeVolante"]}}},
+    // sem rodas, o jogo so mostra o bloco no minimapa e para o transito se isto estiver ligado
+    "general": {{"enableTracking":true}},
     // sem barulho de plastico raspando; o resto do som de batida continua
     "sounds": {{"scrapePlastic":false, "scrapeMetal":false}},
     "cameraExternal":{{
         "distance":{t["camera"]},
         "distanceMin":{num(lado * 1.2)},
-        "offset":{{"x":0, "y":0, "z":{num(lado * 0.55)}}},
+        "offset":{{"x":0, "y":0, "z":0}},
         "fov":65,
     }},
     "cameraChase":{{
         "distance":{t["camera"]},
         "distanceMin":{num(lado * 1.2)},
         "defaultRotation":{{"x":0,"y":-14,"z":0}},
-        "offset":{{"x":0, "y":0, "z":{num(lado * 0.8)}}},
+        "offset":{{"x":0, "y":0, "z":0}},
         "fov":65,
     }},
-    "camerasInternal":[
-        ["type", "x", "y", "z", "fov", "id1:", "id2:", "id3:", "id4:", "id5:", "id6:"],
-        {{"nodeWeight":{peso_cam}}},
-        {{"collision":false, "selfCollision":false}},
-        {{"beamSpring":{mola_cam}, "beamDamp":{amort_cam}, "beamDeform":"FLT_MAX", "beamStrength":"FLT_MAX"}},
-        ["hood", 0, {num(-lado * 0.28)}, {num(lado * 1.16)}, 75, {no(0, 0, u)}, {no(u, 0, u)}, {no(0, c, u)}, {no(u, c, u)}, {no(c, 0, u - 1)}, {no(c, c, u - 1)}],
-    ],
     "flexbodies": [
         ["mesh", "[group]:", "nonFlexMaterials"],
         ["{VEICULO}_{chave}", ["{grupo}"]],
@@ -267,23 +238,16 @@ def jbeam_tamanho(chave, t):
         ["id", "posX", "posY", "posZ"],
         {{"collision":true, "selfCollision":false}},
         {{"nodeMaterial":"|NM_PLASTIC"}},
+        {{"frictionCoef":{ATRITO}, "slidingFrictionCoef":{ATRITO}}},
         {{"group":"{grupo}", "tag":"gelatina"}},
-        // base: o atrito destes nos e trocado pelo controlador
-        {{"frictionCoef":1, "slidingFrictionCoef":1}},
-{linhas(base_txt, 3)}
-        // resto do bloco: escorrega, para nao tropecar quando a base afunda num pouso forte
-        {{"frictionCoef":{ATRITO_CORPO}, "slidingFrictionCoef":{ATRITO_CORPO}}},
-{linhas(nos_txt, 3)}
+{nos_txt}
         {{"group":"", "tag":""}},
     ],
     "beams": [
         ["id1:", "id2:"],
-        // nunca quebra nem amassa: sempre volta a ser um cubo
+        // nunca quebra nem fica amassada: sempre volta a ser um cubo
         {{"beamStrength":"FLT_MAX", "beamDeform":"FLT_MAX"}},
-        // muito espremida ou esticada, a gelatina endurece para nao virar do avesso
-        {{"beamType":"|BOUNDED", "beamLongBound":{LIMITE["esticar"]}, "beamShortBound":{LIMITE["espremer"]}, "boundZone":{num(h * LIMITE["zona"])}}},
-{chr(10).join(blocos_vigas)}
-        {{"beamType":"|NORMAL"}},
+{chr(10).join(blocos_barras)}
     ],
     "triangles": [
         ["id1:","id2:","id3:"],
@@ -295,10 +259,6 @@ def jbeam_tamanho(chave, t):
 }},
 }}
 """
-
-
-ATRITO_CORPO = 0.3
-LIMITE = dict(mola=12, amortecedor=2, esticar=0.6, espremer=0.4, zona=0.25)
 
 
 def jbeam_principal():
@@ -332,8 +292,6 @@ def jbeam_principal():
     "variables": [
         ["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
         ["$gel_firmeza", "range", "%", "Gelatina", 1, 0.6, 2, "Firmeza", "Menos = mais mole e balancando mais", {{"minDis":60, "maxDis":200}}],
-        ["$gel_potencia", "range", "%", "Gelatina", 1, 0.5, 3, "Pot\u00eancia", "For\u00e7a do motor", {{"minDis":50, "maxDis":300}}],
-        ["$gel_aderencia", "range", "%", "Gelatina", 1, 0.4, 1.3, "Ader\u00eancia", "Quanto o bloco segura nas curvas", {{"minDis":40, "maxDis":130}}],
     ],
 }},
 {chr(10).join(skins)}
@@ -558,7 +516,7 @@ def fichas():
             "Type": "Car",
             "Body Style": "Bloco",
             "Country": "Brazil",
-            "Description": "Um bloco de gelatina que se dirige como um carro.",
+            "Description": "Um bloco de gelatina: balan\u00e7a, amassa e volta. N\u00e3o anda, porque gelatina n\u00e3o tem rodas.",
             "Years": {"min": ANO, "max": ANO},
             "default_pc": "medio",
         }
@@ -568,13 +526,10 @@ def fichas():
             "Configuration": f"{t['nome']} ({t['medida']})",
             "Description": f"Gelatina de {t['medida']}, {num(DENSIDADE * t['lado'] ** 3)} kg.",
             "Config Type": "Custom",
-            "Population": 0,  # nao aparece no transito: a IA do jogo nao dirige veiculo sem rodas
+            "Population": 0,  # nunca sorteado para o transito: bloco nao anda
             "Value": t["valor"],
             "Weight": round(DENSIDADE * t["lado"] ** 3),
-            "Top Speed": t["velMax"],
         }
-        if t["zero_cem"]:
-            ficha["0-100 km/h"] = t["zero_cem"]
         saida[f"info_{chave}.json"] = ficha
         saida[f"{chave}.pc"] = {
             "format": 2,
