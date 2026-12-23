@@ -103,20 +103,25 @@ def escrever_png(caminho, w, h, rgb):
 def main():
     W, H = 1000, 720
     verts, nrms, tris = ler_obj(OBJ)
-    centro = (4.0, 0.0, -5.0)
+    centro = (0.0, 0.0, 100.0)
     olhar_de = norm(OLHAR)
     direita = norm(prod((0.0, 0.0, 1.0), olhar_de))
     cima = norm(prod(olhar_de, direita))
     luz = norm((0.7, -0.8, 1.1))
-    escala = 2.05
 
-    def projetar(p):
+    def bruto(p):
         r = soma(p, centro, -1.0)
-        return (W / 2 + sum(r[i] * direita[i] for i in range(3)) * escala,
-                H / 2 - sum(r[i] * cima[i] for i in range(3)) * escala,
+        return (sum(r[i] * direita[i] for i in range(3)),
+                -sum(r[i] * cima[i] for i in range(3)),
                 sum(r[i] * olhar_de[i] for i in range(3)))
 
-    pv = [projetar(v) for v in verts]
+    br = [bruto(v) for v in verts]
+    minx, maxx = min(q[0] for q in br), max(q[0] for q in br)
+    miny, maxy = min(q[1] for q in br), max(q[1] for q in br)
+    escala = min(0.84 * W / (maxx - minx), 0.80 * H / (maxy - miny))
+    offx = W / 2 - escala * (minx + maxx) / 2
+    offy = H / 2 - escala * (miny + maxy) / 2
+    pv = [(offx + escala * q[0], offy + escala * q[1], q[2]) for q in br]
     fundo = (246, 244, 239)
     buf = bytearray(bytes(fundo) * (W * H))
     zbuf = [-1e9] * (W * H)
