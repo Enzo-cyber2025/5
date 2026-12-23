@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""Macro para o FreeCAD: importa o aviao .obj, aplica cores e organiza grupos.
+
+Uso no FreeCAD: Macro -> Macros... -> selecione este arquivo -> Execute.
+"""
+
+import os
+import FreeCAD as App
+import FreeCADGui as Gui
+import Mesh
+
+PASTA = (os.path.dirname(os.path.abspath(__file__))
+         if "__file__" in globals() else App.getUserAppDataDir())
+ARQUIVO_OBJ = os.path.join(PASTA, "aviao_madeira_plastico.obj")
+
+CORES = {
+    "Madeira_Clara": ((0.76, 0.54, 0.31), 0),
+    "Madeira_Escura": ((0.45, 0.27, 0.13), 0),
+    "Plastico_Azul": ((0.10, 0.40, 0.78), 0),
+    "Plastico_Preto": ((0.08, 0.08, 0.10), 0),
+    "Plastico_Cinza": ((0.52, 0.54, 0.58), 0),
+    "Plastico_Vermelho": ((0.80, 0.16, 0.12), 0),
+    "Plastico_Transparente": ((0.70, 0.88, 0.96), 60),
+}
+
+
+def material_da_peca(nome):
+    if "Cabine" in nome or "Tanque_Combustivel" in nome:
+        return "Plastico_Transparente"
+    if ("Pneu" in nome or "Helice" in nome or "Eixo" in nome
+            or "Mostradores" in nome or "Pedais" in nome
+            or "Virabrequim" in nome or "Bateria" in nome
+            or "Patim_Cauda" in nome or "Dobradicas" in nome):
+        return "Plastico_Preto"
+    if ("Parede_Fogo" in nome or "Manche" in nome or "Servo" in nome
+            or "Pinos_Retencao" in nome or "Fixacao_Asa" in nome):
+        return "Plastico_Vermelho"
+    if ("Banco" in nome or "Painel" in nome or "Bloco_Motor" in nome
+            or "Pushrod" in nome or "Haste_Aileron" in nome):
+        return "Plastico_Cinza"
+    if ("Estabilizador" in nome or "Aileron" in nome or "Profundor" in nome
+            or "Leme" in nome or "Piso" in nome or "Longarina" in nome
+            or "Nervura" in nome or "Tirante" in nome or "Costela" in nome):
+        return "Madeira_Escura"
+    if "Madeira" in nome:
+        return "Madeira_Clara"
+    return "Plastico_Azul"
+
+
+if not os.path.isfile(ARQUIVO_OBJ):
+    raise IOError("Arquivo OBJ nao encontrado: " + ARQUIVO_OBJ)
+
+nomes = Mesh.insert(ARQUIVO_OBJ)
+doc = App.ActiveDocument
+doc.Label = "Aviao madeira e plastico"
+
+grupo_madeira = doc.addObject("App::DocumentObjectGroup", "Pecas_Madeira")
+grupo_madeira.Label = "Madeira"
+grupo_plastico = doc.addObject("App::DocumentObjectGroup", "Pecas_Plastico")
+grupo_plastico.Label = "Plastico"
+
+for nome in nomes:
+    obj = doc.getObject(nome)
+    if obj is None or obj.ViewObject is None:
+        continue
+    mat = material_da_peca(obj.Label)
+    cor, transp = CORES[mat]
+    obj.ViewObject.ShapeColor = cor
+    obj.ViewObject.Transparency = transp
+    obj.ViewObject.LineColor = (0.15, 0.15, 0.15)
+    (grupo_madeira if mat.startswith("Madeira") else grupo_plastico).addObject(obj)
+
+doc.recompute()
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.SendMsgToActiveView("ViewFit")
+App.Console.PrintMessage("Aviao importado: %d pecas (madeira + plastico)\n" % len(nomes))
