@@ -24,16 +24,17 @@ ZIP = AQUI / f"{VEICULO}.zip"
 AUTOR = "Enzo-cyber2025"
 ANO = 2026
 
-DENSIDADE = 1000  # kg/m3: gelatina e quase toda agua
+DENSIDADE = 2000  # kg/m3: o dobro da agua, gelatina pesada
 
-# lado em metros; nos = nos por aresta; frequencia = balanco lateral em Hz; camera = distancia em metros
+# lado em metros; nos = nos por aresta; frequencia = balanco lateral em Hz; camera = distancia em metros;
+# amortecimento = fracao do critico (0.03 balanca muito tempo, 0.10 para em poucos segundos)
 TAMANHOS = {
-    "pequeno": dict(nome="Pequeno", medida="20 x 20 x 20 cm", lado=0.2, nos=5, prefixo="p", frequencia=2.7, camera=1.3, valor=50),
-    "medio": dict(nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=1.15, camera=4.2, valor=1500),
-    "grande": dict(nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.68, camera=10.5, valor=27000),
+    "pequeno": dict(nome="Pequeno", medida="20 x 20 x 20 cm", lado=0.2, nos=5, prefixo="p", frequencia=1.8, amortecimento=0.03, camera=1.3, valor=50),
+    "medio": dict(nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=0.78, amortecimento=0.05, camera=4.2, valor=1500),
+    "grande": dict(nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.45, amortecimento=0.08, camera=10.5, valor=27000),
 }
 
-AMORTECIMENTO = 0.04  # fracao do critico no balanco lateral: balanca umas 8 vezes e para
+# amortecimento nao entra aqui: fica em TAMANHOS, porque o bloco grande precisa de mais
 ATRITO = 0.7
 
 # uma cor so, fixa: verde-limao. Cor em linear, opacidade 0 a 1.
@@ -149,7 +150,8 @@ def rigidez(t):
             d = [q - p for p, q in zip(a, b)]
             soma += peso * (d[0] * d[2]) ** 2 / sum(c * c for c in d)
     k = g * h * t["nos"] ** 3 / soma
-    return k, k * AMORTECIMENTO / (math.pi * t["frequencia"])
+    # a fracao do critico e por tamanho: o grande balanca muito tempo se for a mesma do pequeno
+    return k, k * t["amortecimento"] / (math.pi * t["frequencia"])
 
 
 def linhas(itens, por_linha, recuo="        "):
