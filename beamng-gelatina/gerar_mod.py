@@ -28,12 +28,12 @@ DENSIDADE = 1000  # kg/m3: gelatina e quase toda agua
 
 # lado em metros; nos = nos por aresta; frequencia = balanco lateral em Hz; camera = distancia em metros
 TAMANHOS = {
-    "pequeno": dict(nome="Pequeno", medida="20 x 20 x 20 cm", lado=0.2, nos=5, prefixo="p", frequencia=3.8, camera=1.3, valor=50),
-    "medio": dict(nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=1.6, camera=4.2, valor=1500),
-    "grande": dict(nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.95, camera=10.5, valor=27000),
+    "pequeno": dict(nome="Pequeno", medida="20 x 20 x 20 cm", lado=0.2, nos=5, prefixo="p", frequencia=2.7, camera=1.3, valor=50),
+    "medio": dict(nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=1.15, camera=4.2, valor=1500),
+    "grande": dict(nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.68, camera=10.5, valor=27000),
 }
 
-AMORTECIMENTO = 0.09  # fracao do critico no balanco lateral: balanca umas 5 vezes e para
+AMORTECIMENTO = 0.04  # fracao do critico no balanco lateral: balanca umas 8 vezes e para
 ATRITO = 0.7
 
 # uma cor so, fixa: verde-limao. Cor em linear, opacidade 0 a 1.
