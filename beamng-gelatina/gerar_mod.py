@@ -18,7 +18,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 PASTA_MOD = AQUI / "mod"
-VEICULO = "bloco_gelatina"
+VEICULO = "bloco_gelatina_verde"
 PASTA = PASTA_MOD / "vehicles" / VEICULO
 ZIP = AQUI / f"{VEICULO}.zip"
 AUTOR = "Enzo-cyber2025"
@@ -359,12 +359,13 @@ def bolhas(lado, quantidade=34, semente=7):
     return verts, normais, uvs, faces
 
 
-def malhas():
-    saida = []
-    for chave, t in TAMANHOS.items():
-        saida.append((f"{VEICULO}_{chave}", VEICULO, cubo_arredondado(t["lado"], t["lado"] * 0.075)))
-        saida.append((f"{VEICULO}_{chave}_bolhas", f"{VEICULO}_bolhas", bolhas(t["lado"])))
-    return saida
+def malhas(chave):
+    """As duas malhas de um tamanho: o bloco e as bolhinhas de dentro."""
+    t = TAMANHOS[chave]
+    return [
+        (f"{VEICULO}_{chave}", VEICULO, cubo_arredondado(t["lado"], t["lado"] * 0.075)),
+        (f"{VEICULO}_{chave}_bolhas", f"{VEICULO}_bolhas", bolhas(t["lado"])),
+    ]
 
 
 def dae(lista):
@@ -512,7 +513,7 @@ def fichas():
         saida[f"{chave}.pc"] = {
             "format": 2,
             "mainPartName": VEICULO,
-            "model": VEICULO,
+            "model": f"{VEICULO}_{chave}",
             "parts": {f"{VEICULO}_tamanho": f"{VEICULO}_{chave}"},
             "vars": {},
         }
@@ -529,7 +530,8 @@ def gerar():
     escrever(f"{VEICULO}.jbeam", jbeam_principal())
     for chave, t in TAMANHOS.items():
         escrever(f"{VEICULO}_{chave}.jbeam", jbeam_tamanho(chave, t))
-    escrever(f"{VEICULO}.dae", dae(malhas()))
+    for chave in TAMANHOS:
+        escrever(f"{VEICULO}_{chave}.dae", dae(malhas(chave)))
     escrever("main.materials.json", json.dumps(materiais(), indent=2, ensure_ascii=False) + "\n")
     for nome, dados in fichas().items():
         escrever(nome, json.dumps(dados, indent=2, ensure_ascii=False) + "\n")
