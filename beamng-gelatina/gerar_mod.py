@@ -36,16 +36,8 @@ TAMANHOS = {
 AMORTECIMENTO = 0.09  # fracao do critico no balanco lateral: balanca umas 5 vezes e para
 ATRITO = 0.7
 
-# sabor -> (nome, cor base linear, opacidade)
-SABORES = {
-    "morango": ("Morango", (0.70, 0.012, 0.030), 0.66),
-    "limao": ("Lim\u00e3o", (0.10, 0.52, 0.020), 0.62),
-    "uva": ("Uva", (0.20, 0.012, 0.42), 0.70),
-    "laranja": ("Laranja", (0.86, 0.20, 0.006), 0.62),
-    "abacaxi": ("Abacaxi", (0.86, 0.56, 0.020), 0.56),
-    "framboesa_azul": ("Framboesa azul", (0.010, 0.17, 0.66), 0.64),
-}
-SABOR_PADRAO = "morango"
+# uma cor so, fixa: verde-limao. Cor em linear, opacidade 0 a 1.
+COR = ("Verde", (0.146, 0.677, 0.021), 0.62)
 
 
 def num(valor):
@@ -262,20 +254,8 @@ def jbeam_tamanho(chave, t):
 
 
 def jbeam_principal():
-    skins = []
-    for chave, (nome, _, _) in SABORES.items():
-        if chave == SABOR_PADRAO:
-            continue
-        skins.append(f""""{VEICULO}_sabor_{chave}": {{
-    "information":{{
-        "authors":"{AUTOR}",
-        "name":"{nome}",
-        "value":0,
-    }},
-    "slotType" : "paint_design",
-    "skinName" : "{chave}",
-}},""")
-    return f"""{{
+    return f"""
+{{
 // Arquivo gerado por gerar_mod.py
 "{VEICULO}": {{
     "information":{{
@@ -287,14 +267,12 @@ def jbeam_principal():
     "slots2": [
         ["name", "allowTypes", "denyTypes", "default", "description"],
         ["{VEICULO}_tamanho", ["{VEICULO}_tamanho"], [], "{VEICULO}_medio", "Tamanho", {{"coreSlot":true}}],
-        ["paint_design", ["paint_design"], [], "", "Sabor"],
     ],
     "variables": [
         ["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
         ["$gel_firmeza", "range", "%", "Gelatina", 1, 0.6, 2, "Firmeza", "Menos = mais mole e balancando mais", {{"minDis":60, "maxDis":200}}],
     ],
 }},
-{chr(10).join(skins)}
 }}
 """
 
@@ -484,10 +462,8 @@ def material(nome, cor, opacidade):
 
 
 def materiais():
-    saida = {}
-    for chave, (_, cor, opacidade) in SABORES.items():
-        nome = VEICULO if chave == SABOR_PADRAO else f"{VEICULO}.skin.{chave}"
-        saida[nome] = material(nome, cor, opacidade)
+    """Um material so: o verde da gelatina, mais o das bolhinhas."""
+    saida = {VEICULO: material(VEICULO, COR[1], COR[2])}
     nome = f"{VEICULO}_bolhas"
     saida[nome] = {
         "name": nome,
@@ -516,7 +492,7 @@ def fichas():
             "Type": "Car",
             "Body Style": "Bloco",
             "Country": "Brazil",
-            "Description": "Um bloco de gelatina: balan\u00e7a, amassa e volta. N\u00e3o anda, porque gelatina n\u00e3o tem rodas.",
+            "Description": "Um bloco de gelatina verde: balan\u00e7a, amassa e volta. N\u00e3o anda, porque gelatina n\u00e3o tem rodas.",
             "Years": {"min": ANO, "max": ANO},
             "default_pc": "medio",
         }
@@ -524,7 +500,7 @@ def fichas():
     for chave, t in TAMANHOS.items():
         ficha = {
             "Configuration": f"{t['nome']} ({t['medida']})",
-            "Description": f"Gelatina de {t['medida']}, {num(DENSIDADE * t['lado'] ** 3)} kg.",
+            "Description": f"Gelatina verde de {t['medida']}, {num(DENSIDADE * t['lado'] ** 3)} kg.",
             "Config Type": "Custom",
             "Population": 0,  # nunca sorteado para o transito: bloco nao anda
             "Value": t["valor"],
@@ -535,7 +511,7 @@ def fichas():
             "format": 2,
             "mainPartName": VEICULO,
             "model": VEICULO,
-            "parts": {f"{VEICULO}_tamanho": f"{VEICULO}_{chave}", "paint_design": ""},
+            "parts": {f"{VEICULO}_tamanho": f"{VEICULO}_{chave}"},
             "vars": {},
         }
     return saida
