@@ -29,7 +29,7 @@ DENSIDADE = 2000  # kg/m3: o dobro da agua, gelatina pesada
 # lado em metros; nos = nos por aresta; frequencia = balanco lateral em Hz; camera = distancia em metros;
 # amortecimento = fracao do critico (0.03 balanca muito tempo, 0.10 para em poucos segundos)
 TAMANHOS = {
-    "pequeno": dict(nome="Pequeno", medida="60 x 60 x 60 cm", lado=0.6, nos=5, prefixo="p", frequencia=1.15, amortecimento=0.04, camera=3.0, valor=250),
+    "pequeno": dict(nome="Pequeno", medida="60 x 60 x 60 cm", lado=0.6, nos=5, prefixo="p", frequencia=2.0, amortecimento=0.09, camera=3.0, valor=250),
     "medio": dict(nome="M\u00e9dio", medida="1 x 1 x 1 m", lado=1.0, nos=5, prefixo="m", frequencia=0.78, amortecimento=0.05, camera=4.2, valor=1500),
     "grande": dict(nome="Grande", medida="3 x 3 x 3 m", lado=3.0, nos=7, prefixo="g", frequencia=0.45, amortecimento=0.08, camera=10.5, valor=27000),
 }
