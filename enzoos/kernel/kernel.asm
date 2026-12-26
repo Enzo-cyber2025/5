@@ -60,6 +60,11 @@ k_main:
         cld
         mov rsp, 0x8F000
         xor ebp, ebp
+        ; zera o .kbss (buffers grandes fora do arquivo — imagem menor)
+        mov rdi, __kdata_bss_start
+        mov rcx, (__kdata_bss_end - __kdata_bss_start + 7) / 8
+        xor eax, eax
+        rep stosq
         call k_serial_init
         mov rdi, s_banner
         call k_log
@@ -134,16 +139,19 @@ k_main:
         imul eax, eax, 91
         add eax, [uptime_ms]
         mov [rand_seed], eax
-        ; aplicativos iniciais
-        mov rdi, s_app1
-        call app_launch
-        mov rdi, s_app2
-        call app_launch
-        mov rdi, s_app3
-        call app_launch
+        ; boot limpo: sem aplicativos iniciais (o usuário abre pelo menu
+        ; Iniciar, pelos ícones ou pela LOJA) — as janelas demo poluíam o
+        ; desktop e cobriam apps recém-abertos.
+        ; O menu Iniciar lista os apps do CEFS: sem apps iniciais ninguém
+        ; disparava wm_menu_refresh (ela só rodava no fim de cada app_launch)
+        ; e todo item ativava app_launch("") — falha silenciosa. Refresh
+        ; explícito no boot:
+        call wm_menu_refresh
         ; laço principal
 .mainloop:
         call evt_poll
+        call freeq_drain             ; frees adiados ANTES do composite
+        call pt_watchdog             ; integridade das PTs a cada volta
         call compose_if_dirty
         hlt
         jmp .mainloop
@@ -215,6 +223,7 @@ evt_poll:
 .menu_esc:
         mov dword [menu_open], 0
         call menu_redraw
+        call damage_all              ; mata o fantasma do painel
         jmp .kq
 .not_menu:
         ; atalhos globais Ctrl+Alt+X
@@ -317,8 +326,9 @@ evt_poll:
 .tkloop:
         cmp ebx, MAX_APPS
         jae .tkdone
-        lea rax, [app_slots]
         imul rax, rbx, A_SIZEOF
+        lea rcx, [app_slots]
+        add rax, rcx
         cmp dword [rax + A_USED], 0
         je .tknext
         mov edi, ebx
@@ -747,7 +757,7 @@ taskbar_btn_at:
 .ok:
         ret
 
-; taskbar_wnd_by_idx: edi=índice -> rax=janela
+; taskbar_wnd_by_idx: edi=índice -> rax=janela (ordem = taskbar: fundo -> topo via W_PREV)
 taskbar_wnd_by_idx:
         mov rbx, [wnd_bottom]
         xor esi, esi
@@ -757,7 +767,7 @@ taskbar_wnd_by_idx:
         cmp esi, edi
         je .found
         inc esi
-        mov rbx, [rbx + W_NEXT]
+        mov rbx, [rbx + W_PREV]
         jmp .loop
 .found:
         mov rax, rbx
@@ -881,6 +891,14 @@ menu_redraw:
         mov edx, 300
         add ecx, TASKBAR_H
         add ecx, 24
+        ; clamp: dano nunca maior que a tela (menu maior que 480 px gerava
+        ; retângulo inválido que o compose descartava — fantasma ao fechar)
+        mov eax, [screen_h]
+        sub eax, esi
+        cmp ecx, eax
+        jbe .dam_ok
+        mov ecx, eax
+.dam_ok:
         jmp damage_add
 
 ; wnd_title_damage: rbx = janela
@@ -998,9 +1016,9 @@ wm_update_hovers:
 app_close:
         push rbx
         mov [tmp_slot], edi
+        imul rbx, rdi, A_SIZEOF
         lea rax, [app_slots]
-        imul rax, rdi, A_SIZEOF
-        mov rbx, rax
+        add rbx, rax
         mov edi, [tmp_slot]
         mov esi, EV_QUIT
         xor edx, edx
@@ -1019,14 +1037,9 @@ app_close:
         mov dword [rbx + A_USED], 0
         mov qword [rbx + A_WND], 0
         mov qword [rbx + A_ENTRY], 0
-        mov rdi, [rbx + A_IMG]
-        mov rsi, [rbx + A_SIZE]
         mov qword [rbx + A_IMG], 0
-        test rdi, rdi
-        jz .nofree
-        add rsi, 4095
-        and rsi, -4096
-        call k_free_bytes
+        mov edi, [tmp_slot]
+        call app_free_image            ; registro imutável do launch
 .nofree:
         pop rbx
         ret
@@ -1039,6 +1052,8 @@ menu_item_activate:
         mov ebx, edi
         mov dword [menu_open], 0
         call menu_redraw
+        call damage_all              ; repintura completa: o painel do menu
+                                     ; nunca deixava rastro ao fechar
         cmp ebx, 0
         jl .done
         call menu_count
@@ -1053,6 +1068,13 @@ menu_item_activate:
         call app_launch
         jmp .done
 .sys_item:
+        cmp ebx, [menu_app_count]
+        jne .maybe_reboot
+        ; LOJA de apps: abre o diretório APPS do ENZFS (via k_exec)
+        mov rdi, s_menu_loja
+        call k_exec
+        jmp .done
+.maybe_reboot:
         cmp ebx, [menu_app_count]
         jne .maybe_shutdown
         call sys_reboot
@@ -1088,6 +1110,7 @@ sys_shutdown:
 ; =============================================================================
 section .kdata
 ; =============================================================================
+s_menu_loja: db "LOJA.ENZ", 0
 s_banner:  db "EnzoOS 1.0 — kernel em Assembly x86-64", 0
 s_b_cpu:   db "[boot] cpu ok", 0
 s_b_cpu2:  db "[boot] cpu ok 2", 0
@@ -1120,3 +1143,36 @@ m_release: dd 0
 
 s_shutdown_title: db "Desligar", 0
 s_shutdown_msg: db "Nao foi possivel desligar por software. Desligue o computador no botao.", 0
+
+; =============================================================================
+; "bss" do kernel: buffers grandes SEMPRE-ZERO no FIM do .kdata.
+; O build.sh TRUNCA os zeros finais do kernel.bin (a imagem de boot não pode
+; passar de ~576 KB: janela 64..640 KB do stage1) e o k_main zera esta área
+; no boot. Este bloco TEM que ser a última coisa do arquivo.
+; =============================================================================
+; =============================================================================
+section .kbss align=16
+; =============================================================================
+; "bss" do kernel: seção PRÓPRIA (a última do arquivo) com os buffers
+; grandes sempre-zero. O build.sh trunca os zeros finais do kernel.bin
+; (a janela de carga do stage1, 64..640 KB, limita a imagem em ~576 KB)
+; e o k_main zera esta área no boot.
+; =============================================================================
+__kdata_bss_start:
+enz_bm:     times 4096          db 0; bitmap de blocos (32k blocos)
+enz_inodes: times 2048*64       db 0; cache de inodes (128 KB)
+enz_dirbuf: times 4096          db 0; bloco de trabalho
+alignb 16
+ce_files:  times MAX_FILES*40 db 0
+alignb 16
+idt_table: times 256*16 db 0
+alignb 16
+co_buf:    times 8192 db 0
+alignb 16
+tcp_rbuf:  times 32768 db 0
+alignb 16
+sw_state:  times 16384 db 0
+sw_owner:  times 16384 db 0
+sw_slot:   times 16384*2 db 0
+sw_lru:    times 16384 dd 0
+__kdata_bss_end:
