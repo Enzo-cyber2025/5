@@ -1,15 +1,16 @@
+[sweep] air 20.0 km/h -> cfdof_out/air_20kmh
+[sweep] case failed: CfdOF produced no results.json for 20.0 km/h; see cfdof_out/air_20kmh/freecadcmd.log
+[sweep] --- cfdof_out/air_20kmh/freecadcmd.log tail ---
 FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-[sweep] air 20.0 km/h -> cfdof_out/air_20kmh
 Traceback (most recent call last):
-  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 147, in <module>
+  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 164, in <module>
     main()
-  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 120, in main
+  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 127, in main
     res = run_case(args.stl, case_dir, speed, fluid_key, case_cfg)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 82, in run_case
-    with open(results_path, "r") as fh:
-         ^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'cfdof_out/air_20kmh/results.json'
+  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 86, in run_case
+    raise RuntimeError("CfdOF produced no results.json for {} km/h; "
+RuntimeError: CfdOF produced no results.json for 20.0 km/h; see cfdof_out/air_20kmh/freecadcmd.log
