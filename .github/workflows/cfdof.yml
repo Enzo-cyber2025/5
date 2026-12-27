@@ -76,34 +76,55 @@ jobs:
           while IFS= read -r line; do echo "::notice title=diagnostics::$line"; done < diag.txt
 
       # ------------------------------------------------------------------
-      # OpenFOAM: install the Foundation packages from dl.openfoam.org
+      # OpenFOAM: install the Foundation packages from dl.openfoam.org.
+      # Everything is captured into a log that is printed at the end, so the
+      # failure reason is visible even when the Actions log host is down.
       # ------------------------------------------------------------------
       - name: Ensure OpenFOAM
         run: |
-          set -e
-          sudo apt-get update -qq
-          . /etc/os-release
-          echo "Ubuntu codename: $VERSION_CODENAME"
-          curl -sSL https://dl.openfoam.org/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/openfoam.gpg
-          echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
-            | sudo tee /etc/apt/sources.list.d/openfoam.list > /dev/null
-          sudo apt-get update -qq
-          INSTALLED=""
-          for ver in openfoam11 openfoam12 openfoam10; do
-            if sudo apt-get install -y -qq "$ver" >/dev/null 2>&1; then
-              INSTALLED="$ver"
-              break
-            fi
-          done
-          if [ -z "$INSTALLED" ]; then
-            echo "::error::could not install any OpenFOAM version"
-            sudo apt-cache search openfoam | head -20
-            exit 1
-          fi
-          echo "installed $INSTALLED"
-          . tools/ci/foam_env.sh
-          command -v simpleFoam || { echo "::error::simpleFoam missing after install"; exit 1; }
-          command -v snappyHexMesh || { echo "::error::snappyHexMesh missing after install"; exit 1; }
+          set +e
+          LOG="$RUNNER_TEMP/foam-install.log"
+          {
+            echo "## OpenFOAM install"
+            echo ""
+            echo '```'
+            echo "whoami: $(whoami)  uid: $(id -u)"
+            . /etc/os-release
+            echo "ubuntu: $PRETTY_NAME ($VERSION_CODENAME)"
+            command -v sudo && echo "sudo: yes" || echo "sudo: NO"
+            command -v gpg && echo "gpg: yes" || echo "gpg: NO"
+            echo ""
+            echo "--- apt-get update ---"
+            sudo -n apt-get update 2>&1 | tail -20
+            echo ""
+            echo "--- add dl.openfoam.org repo ---"
+            curl -sS -o /tmp/openfoam.gpg https://dl.openfoam.org/gpg.key && echo "gpg key downloaded"
+            file /tmp/openfoam.gpg 2>/dev/null | head -1
+            sudo -n gpg --dearmor -o /usr/share/keyrings/openfoam.gpg /tmp/openfoam.gpg 2>&1 | tail -3
+            echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
+              | sudo -n tee /etc/apt/sources.list.d/openfoam.list
+            echo ""
+            echo "--- apt-get update after adding repo ---"
+            sudo -n apt-get update 2>&1 | tail -20
+            echo ""
+            echo "--- available openfoam packages ---"
+            apt-cache search openfoam 2>&1 | head -20
+            echo ""
+            echo "--- install attempt ---"
+            for ver in openfoam11 openfoam12 openfoam10; do
+              sudo -n apt-get install -y -qq "$ver" 2>&1 | tail -20
+              if command -v simpleFoam >/dev/null 2>&1; then
+                echo "installed $ver"
+                break
+              fi
+            done
+            echo '```'
+          } > "$LOG" 2>&1
+          cat "$LOG" >> "$GITHUB_STEP_SUMMARY"
+          cat "$LOG"
+          . tools/ci/foam_env.sh 2>/dev/null
+          command -v simpleFoam || { echo "::error::OpenFOAM still not available (see the OpenFOAM install section in the job summary)"; exit 1; }
+          command -v snappyHexMesh || { echo "::error::snappyHexMesh still not available"; exit 1; }
 
       - name: Install FreeCAD 1.0 (headless)
         run: |
