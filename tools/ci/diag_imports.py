@@ -1,55 +1,14 @@
 #!/usr/bin/env python3
 """Diagnose which CfdOF module needs FreeCADGui under FreeCADCmd."""
+import os
 import sys
 import traceback
 
 
-def _noop(*args, **kwargs):
-    return None
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gui_stub import install as _install_gui_stub
 
-
-class _SelectionStub(object):
-    @staticmethod
-    def getSelection():
-        return []
-
-    @staticmethod
-    def clearSelection(*args, **kwargs):
-        return None
-
-    @staticmethod
-    def addSelection(*args, **kwargs):
-        return None
-
-    @staticmethod
-    def __getattr__(item):
-        return _noop
-
-
-class _WorkbenchStub(object):
-    name = "None"
-
-
-import types as _types
-
-_gui = _types.ModuleType("FreeCADGui")
-_gui.Selection = _SelectionStub()
-_gui.addCommand = _noop
-_gui.addIconPath = _noop
-_gui.doCommand = _noop
-_gui.SendMsgToActiveView = _noop
-_gui.SelectionCount = lambda: 0
-_gui.activateWorkbench = _noop
-_gui.addWorkbench = _noop
-_gui.getMainWindow = lambda: None
-_gui.activeDocument = lambda: None
-_gui.activeView = lambda: None
-_gui.getDocument = lambda *a, **k: None
-_gui.activeWorkbench = lambda: _WorkbenchStub()
-_gui.showMessageBox = _noop
-_gui.updateGui = _noop
-_gui.__getattr__ = lambda item: _noop
-sys.modules["FreeCADGui"] = _gui
+_install_gui_stub()
 
 mods = [
     "CfdOF",

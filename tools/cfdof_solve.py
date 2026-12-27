@@ -37,62 +37,13 @@ import sys
 # FreeCAD / CfdOF imports.  FreeCADCmd provides the FreeCAD modules; CfdOF
 # must be installed into FreeCAD's Mod directory (see the CI workflow).
 # --------------------------------------------------------------------------
-# CfdOF references FreeCADGui at import time (addCommand, doCommand, workbench
-# lookups) even when running under FreeCADCmd.  Register a permissive stub
-# module so those bare-name lookups resolve without a real GUI.
-try:
-    import sys as _sys
-    import types as _types
+# CfdOF references the bare name FreeCADGui at import time (CfdAnalysis.py
+# ends with FreeCADGui.addCommand(...)) without importing it, so a small import
+# hook injects a stub before any CfdOF module body runs.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+from gui_stub import install as _install_gui_stub  # noqa: E402
 
-
-    def _noop(*args, **kwargs):
-        return None
-
-
-    class _SelectionStub(object):
-        @staticmethod
-        def getSelection():
-            return []
-
-        @staticmethod
-        def clearSelection(*args, **kwargs):
-            return None
-
-        @staticmethod
-        def addSelection(*args, **kwargs):
-            return None
-
-        @staticmethod
-        def __getattr__(item):
-            return _noop
-
-
-    class _WorkbenchStub(object):
-        name = "None"
-
-
-    _gui = _types.ModuleType("FreeCADGui")
-    _gui.Selection = _SelectionStub()
-    _gui.addCommand = _noop
-    _gui.addIconPath = _noop
-    _gui.doCommand = _noop
-    _gui.SendMsgToActiveView = _noop
-    _gui.SelectionCount = lambda: 0
-    _gui.activateWorkbench = _noop
-    _gui.addWorkbench = _noop
-    _gui.addPropertyToEditor = _noop
-    _gui.getMainWindow = lambda: None
-    _gui.activeDocument = lambda: None
-    _gui.activeView = lambda: None
-    _gui.getDocument = lambda *a, **k: None
-    _gui.getActiveGuiDocument = lambda *a, **k: None
-    _gui.activeWorkbench = lambda: _WorkbenchStub()
-    _gui.showMessageBox = _noop
-    _gui.updateGui = _noop
-    _gui.__getattr__ = lambda item: _noop
-    _sys.modules.setdefault("FreeCADGui", _gui)
-except Exception:  # pragma: no cover - only meaningful inside FreeCAD
-    pass
+_install_gui_stub()
 
 try:
     import FreeCAD
