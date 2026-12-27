@@ -97,49 +97,30 @@ jobs:
       # ------------------------------------------------------------------
       - name: Ensure OpenFOAM
         run: |
-          set +e
-          LOG="$RUNNER_TEMP/foam-install.log"
-          {
-            echo "## OpenFOAM install"
-            echo ""
-            echo '```'
-            echo "whoami: $(whoami)  uid: $(id -u)"
-            . /etc/os-release
-            echo "ubuntu: $PRETTY_NAME ($VERSION_CODENAME)"
-            command -v sudo && echo "sudo: yes" || echo "sudo: NO"
-            command -v gpg && echo "gpg: yes" || echo "gpg: NO"
-            echo ""
-            echo "--- apt-get update ---"
-            sudo -n apt-get update 2>&1 | tail -20
-            echo ""
-            echo "--- add dl.openfoam.org repo ---"
-            curl -sS -o /tmp/openfoam.gpg https://dl.openfoam.org/gpg.key && echo "gpg key downloaded"
-            file /tmp/openfoam.gpg 2>/dev/null | head -1
-            sudo -n gpg --dearmor -o /usr/share/keyrings/openfoam.gpg /tmp/openfoam.gpg 2>&1 | tail -3
-            echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
-              | sudo -n tee /etc/apt/sources.list.d/openfoam.list
-            echo ""
-            echo "--- apt-get update after adding repo ---"
-            sudo -n apt-get update 2>&1 | tail -20
-            echo ""
-            echo "--- available openfoam packages ---"
-            apt-cache search openfoam 2>&1 | head -20
-            echo ""
-            echo "--- install attempt ---"
-            for ver in openfoam11 openfoam12 openfoam10; do
-              sudo -n apt-get install -y -qq "$ver" 2>&1 | tail -20
-              if command -v simpleFoam >/dev/null 2>&1; then
-                echo "installed $ver"
-                break
-              fi
-            done
-            echo '```'
-          } > "$LOG" 2>&1
-          cat "$LOG" >> "$GITHUB_STEP_SUMMARY"
-          cat "$LOG"
-          . tools/ci/foam_env.sh 2>/dev/null
-          command -v simpleFoam || { echo "::error::OpenFOAM still not available (see the OpenFOAM install section in the job summary)"; exit 1; }
-          command -v snappyHexMesh || { echo "::error::snappyHexMesh still not available"; exit 1; }
+          set -e
+          # The Foundation apt mirror redirects to a plain-http SourceForge URL,
+          # which apt refuses.  Download the .deb directly with curl instead.
+          VER="${OPENFOAM_DEB:-openfoam12_20250206}"
+          mkdir -p "$RUNNER_TEMP/foam"
+          for base in \
+            "https://downloads.sourceforge.net/project/foam/foam/ubuntu/dists/noble/main/binary-amd64" \
+            "https://dl.openfoam.org/ubuntu/dists/noble/main/binary-amd64"; do
+            url="$base/${VER}_amd64.deb"
+            if curl -fL --retry 3 --max-time 900 -o "$RUNNER_TEMP/foam/foam.deb" "$url"; then
+              echo "downloaded $url"
+              break
+            fi
+          done
+          ls -l "$RUNNER_TEMP/foam/foam.deb"
+          sudo apt-get update -qq
+          sudo dpkg -i "$RUNNER_TEMP/foam/foam.deb" || true
+          sudo apt-get install -f -y -qq
+          sudo dpkg -i "$RUNNER_TEMP/foam/foam.deb"
+          . tools/ci/foam_env.sh
+          command -v simpleFoam || { echo "::error::simpleFoam missing after install"; ls /usr/lib/openfoam; exit 1; }
+          command -v snappyHexMesh || { echo "::error::snappyHexMesh missing after install"; exit 1; }
+          simpleFoam -help >/dev/null 2>&1 || true
+          echo "OpenFOAM ready: $(command -v simpleFoam)"
 
       - name: Install FreeCAD 1.0 (headless)
         run: |
