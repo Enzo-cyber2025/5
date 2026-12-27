@@ -1,0 +1,20 @@
+This script must be run with FreeCADCmd and CfdOF installed.
+Error: name 'FreeCADGui' is not defined
+This script must be run with FreeCADCmd and CfdOF installed.
+Error: name 'FreeCADGui' is not defined
+Exception while processing file: /home/runner/work/5/5/tools/cfdof_solve.py [name 'FreeCADGui' is not defined]
+FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
+(C) 2001-2024 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+[sweep] air 20.0 km/h -> cfdof_out/air_20kmh
+Traceback (most recent call last):
+  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 147, in <module>
+    main()
+  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 120, in main
+    res = run_case(args.stl, case_dir, speed, fluid_key, case_cfg)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 82, in run_case
+    with open(results_path, "r") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'cfdof_out/air_20kmh/results.json'
