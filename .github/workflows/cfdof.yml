@@ -41,11 +41,10 @@ on:
     paths:
       - "settings/fluiddyn/meshes/**"
       - "tools/cfdof_*.py"
+      - "tools/make_test_vehicle_stl.py"
       - ".github/workflows/cfdof.yml"
 
 env:
-  # OpenFOAM container: guarantees a working OpenFOAM toolchain
-  FOAM_IMAGE: opencfd/openfoam-run:2406
   FREECAD_APPIMAGE: FreeCAD_1.0.0-conda-Linux-x86_64-py311.AppImage
   FREECAD_URL: https://github.com/FreeCAD/FreeCAD/releases/download/1.0.0/FreeCAD_1.0.0-conda-Linux-x86_64-py311.AppImage
 
@@ -59,48 +58,100 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare OpenFOAM environment
+      # ------------------------------------------------------------------
+      # Diagnostics first: the log host is not always reachable, so the
+      # interesting facts are also emitted as annotations.
+      # ------------------------------------------------------------------
+      - name: Diagnose environment
         run: |
-          if ! command -v simpleFoam >/dev/null 2>&1; then
-            for rc in /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc; do
-              [ -f "$rc" ] && . "$rc" && break
-            done
-          fi
-          command -v simpleFoam || { echo "OpenFOAM not found"; exit 1; }
-          command -v snappyHexMesh || { echo "snappyHexMesh not found"; exit 1; }
-          echo "OpenFOAM: $(simpleFoam -help 2>/dev/null | head -1 || echo ok)"
-          # make sure later steps see the same environment
-          for rc in /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc; do
-            [ -f "$rc" ] && echo "$rc" > "$RUNNER_TEMP/foam_rc" && break
-          done
+          {
+            echo "os-release: $(. /etc/os-release && echo "$PRETTY_NAME")"
+            echo "simpleFoam: $(command -v simpleFoam || echo MISSING)"
+            echo "snappyHexMesh: $(command -v snappyHexMesh || echo MISSING)"
+            echo "blockMesh: $(command -v blockMesh || echo MISSING)"
+            echo "foam-bashrc: $(ls /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc 2>/dev/null | tr '\n' ' ' || echo NONE)"
+            echo "usr-lib-openfoam: $(ls /usr/lib/openfoam 2>/dev/null | tr '\n' ' ' || echo NONE)"
+            echo "opt: $(ls /opt 2>/dev/null | tr '\n' ' ' || echo NONE)"
+            echo "python3: $(command -v python3 || echo MISSING)"
+            echo "git: $(command -v git || echo MISSING)"
+          } | tee diag.txt
+          while IFS= read -r line; do echo "::notice title=diagnostics::$line"; done < diag.txt
 
+      # ------------------------------------------------------------------
+      # OpenFOAM: use what the image provides, otherwise install the
+      # Foundation packages from dl.openfoam.org.
+      # ------------------------------------------------------------------
+      - name: Ensure OpenFOAM
+        run: |
+          set -e
+          apt-get update -qq || true
+          apt-get install -y -qq curl ca-certificates gnupg git python3 >/dev/null 2>&1 || true
+
+          if command -v simpleFoam >/dev/null 2>&1; then
+            echo "OpenFOAM already on PATH"
+            RC=""
+          else
+            RC=""
+            for rc in /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc; do
+              if [ -f "$rc" ]; then RC="$rc"; break; fi
+            done
+            if [ -z "$RC" ]; then
+              echo "Installing OpenFOAM Foundation 11 ..."
+              . /etc/os-release
+              curl -sSL https://dl.openfoam.org/gpg.key | gpg --dearmor -o /usr/share/keyrings/openfoam.gpg
+              echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
+                > /etc/apt/sources.list.d/openfoam.list
+              apt-get update -qq
+              apt-get install -y -qq openfoam11
+              RC=/usr/lib/openfoam/openfoam11/etc/bashrc
+            fi
+            . "$RC"
+          fi
+
+          command -v simpleFoam
+          command -v snappyHexMesh
+          if [ -n "$RC" ]; then
+            echo "BASH_ENV=$RC" >> "$GITHUB_ENV"
+            echo "using $RC for later steps"
+          fi
+
+      # ------------------------------------------------------------------
+      # FreeCAD 1.0 AppImage (headless: FreeCADCmd)
+      # ------------------------------------------------------------------
       - name: Install FreeCAD 1.0 (headless)
         run: |
-          apt-get update -qq
-          apt-get install -y -qq curl ca-certificates
+          set -e
           mkdir -p "$RUNNER_TEMP/freecad"
-          curl -L --fail --retry 3 -o "$RUNNER_TEMP/$FREECAD_APPIMAGE" "$FREECAD_URL"
+          if [ ! -f "$RUNNER_TEMP/$FREECAD_APPIMAGE" ]; then
+            curl -L --fail --retry 3 -o "$RUNNER_TEMP/$FREECAD_APPIMAGE" "$FREECAD_URL"
+          fi
           chmod +x "$RUNNER_TEMP/$FREECAD_APPIMAGE"
           cd "$RUNNER_TEMP/freecad"
           "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null
-          ls squashfs-root/usr/bin/ | head
+          test -x squashfs-root/usr/bin/FreeCADCmd
           echo "FREECAD_CMD=$RUNNER_TEMP/freecad/squashfs-root/usr/bin/FreeCADCmd" >> "$GITHUB_ENV"
 
       - name: Install CfdOF
         run: |
+          set -e
           mkdir -p "$HOME/.local/share/FreeCAD/Mod"
-          git clone --depth 1 https://github.com/jaheyns/CfdOF \
-            "$HOME/.local/share/FreeCAD/Mod/CfdOF"
-          ls "$HOME/.local/share/FreeCAD/Mod/CfdOF" | head
+          if [ ! -d "$HOME/.local/share/FreeCAD/Mod/CfdOF/.git" ]; then
+            git clone --depth 1 https://github.com/jaheyns/CfdOF \
+              "$HOME/.local/share/FreeCAD/Mod/CfdOF"
+          fi
+          ls "$HOME/.local/share/FreeCAD/Mod/CfdOF" | head -5
 
       - name: Check inputs
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
         run: |
           echo "STL: $STL"
-          ls -l "$STL" || { echo "STL not found: $STL"; exit 1; }
-          grep -c "facet normal" "$STL" || true
+          ls -l "$STL" || { echo "::error::STL not found: $STL"; exit 1; }
+          echo "facets: $(grep -c 'facet normal' "$STL")"
 
+      # ------------------------------------------------------------------
+      # The sweep
+      # ------------------------------------------------------------------
       - name: Run CfdOF sweep
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
@@ -110,12 +161,11 @@ jobs:
           FLUIDS: ${{ github.event.inputs.fluids || 'air' }}
           FRONTAL_AREA: ${{ github.event.inputs.frontal_area }}
         run: |
-          [ -f "$RUNNER_TEMP/foam_rc" ] && . "$RUNNER_TEMP/foam_rc" || true
           mkdir -p cfdof_out
           ARGS="--stl $STL --hash $HASH --vehicle $VEHICLE --out cfdof_out \
                 --speeds $SPEEDS --fluids $FLUIDS"
           if [ -n "$FRONTAL_AREA" ]; then ARGS="$ARGS --frontal-area $FRONTAL_AREA"; fi
-          python3 tools/cfdof_sweep.py $ARGS
+          python3 tools/cfdof_sweep.py $ARGS 2>&1 | tee cfdof_out/sweep.log
 
       - name: Upload results
         if: always()
@@ -123,20 +173,23 @@ jobs:
         with:
           name: cfdof-${{ github.event.inputs.hash || 'manual' }}
           path: |
-            cfdof_out/**/results.json
-            cfdof_out/coefficients.json
-            cfdof_out/**/log.*
-            cfdof_out/**/postProcessing/**
+            cfdof_out/**
+            diag.txt
           if-no-files-found: warn
 
       - name: Summary
         if: always()
         run: |
-          if [ -f cfdof_out/coefficients.json ]; then
-            echo "### CfdOF coefficients" >> "$GITHUB_STEP_SUMMARY"
-            echo '```json' >> "$GITHUB_STEP_SUMMARY"
-            head -c 4000 cfdof_out/coefficients.json >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No coefficients.json was produced - check the logs." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          {
+            echo "### CfdOF coefficients"
+            if [ -f cfdof_out/coefficients.json ]; then
+              echo '```json'
+              head -c 4000 cfdof_out/coefficients.json
+              echo '```'
+            else
+              echo "No coefficients.json was produced - check the sweep log artifact."
+              echo '```'
+              tail -n 60 cfdof_out/sweep.log 2>/dev/null || echo "(no sweep log)"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
