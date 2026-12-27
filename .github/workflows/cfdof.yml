@@ -50,7 +50,9 @@ env:
 
 jobs:
   cfd:
-    runs-on: ubuntu-latest
+    # dl.openfoam.org does not ship packages for the newest Ubuntu release
+    # yet, so pin a release the Foundation repo covers.
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
 
     steps:
