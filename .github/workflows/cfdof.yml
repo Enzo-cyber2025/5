@@ -188,6 +188,11 @@ jobs:
           test -f "$HOME/.local/share/FreeCAD/Mod/CfdOF/CfdOF/CfdTools.py"
           ls "$HOME/.local/share/FreeCAD/Mod/CfdOF" | head -5
 
+      - name: Diagnose CfdOF imports
+        run: |
+          "$FREECAD_CMD" tools/ci/diag_imports.py 2>&1 | tee /tmp/diag_imports.txt | tail -n 80
+          echo "::notice title=cfdof-imports::$(tr '\n' '\036' < /tmp/diag_imports.txt | sed 's/%/%25/g' | cut -c1-20000)"
+
       - name: Check inputs
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
