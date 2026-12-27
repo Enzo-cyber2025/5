@@ -51,8 +51,6 @@ env:
 jobs:
   cfd:
     runs-on: ubuntu-latest
-    container:
-      image: opencfd/openfoam-run:2406
     timeout-minutes: 350
 
     steps:
@@ -78,28 +76,34 @@ jobs:
           while IFS= read -r line; do echo "::notice title=diagnostics::$line"; done < diag.txt
 
       # ------------------------------------------------------------------
-      # OpenFOAM: use what the image provides, otherwise install the
-      # Foundation packages from dl.openfoam.org.
+      # OpenFOAM: install the Foundation packages from dl.openfoam.org
       # ------------------------------------------------------------------
       - name: Ensure OpenFOAM
         run: |
-          apt-get update -qq >/dev/null 2>&1 || echo "::warning::apt-get update failed"
-          apt-get install -y -qq curl ca-certificates gnupg python3 python3-pip >/dev/null 2>&1 \
-            || echo "::warning::apt-get install of python3/curl failed"
-          . tools/ci/foam_env.sh
-          if ! command -v simpleFoam >/dev/null 2>&1; then
-            echo "Installing OpenFOAM Foundation 11 ..."
-            . /etc/os-release
-            curl -sSL https://dl.openfoam.org/gpg.key | gpg --dearmor -o /usr/share/keyrings/openfoam.gpg
-            echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
-              > /etc/apt/sources.list.d/openfoam.list
-            apt-get update -qq
-            apt-get install -y -qq openfoam11
-            . tools/ci/foam_env.sh
+          set -e
+          sudo apt-get update -qq
+          . /etc/os-release
+          echo "Ubuntu codename: $VERSION_CODENAME"
+          curl -sSL https://dl.openfoam.org/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/openfoam.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
+            | sudo tee /etc/apt/sources.list.d/openfoam.list > /dev/null
+          sudo apt-get update -qq
+          INSTALLED=""
+          for ver in openfoam11 openfoam12 openfoam10; do
+            if sudo apt-get install -y -qq "$ver" >/dev/null 2>&1; then
+              INSTALLED="$ver"
+              break
+            fi
+          done
+          if [ -z "$INSTALLED" ]; then
+            echo "::error::could not install any OpenFOAM version"
+            sudo apt-cache search openfoam | head -20
+            exit 1
           fi
-          command -v simpleFoam || { echo "::error::OpenFOAM still not available"; exit 1; }
-          command -v snappyHexMesh || { echo "::error::snappyHexMesh still not available"; exit 1; }
-          command -v python3 || { echo "::error::python3 still not available"; exit 1; }
+          echo "installed $INSTALLED"
+          . tools/ci/foam_env.sh
+          command -v simpleFoam || { echo "::error::simpleFoam missing after install"; exit 1; }
+          command -v snappyHexMesh || { echo "::error::snappyHexMesh missing after install"; exit 1; }
 
       - name: Install FreeCAD 1.0 (headless)
         run: |
