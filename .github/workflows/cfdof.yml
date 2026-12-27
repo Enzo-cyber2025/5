@@ -150,19 +150,23 @@ jobs:
           find "$RUNNER_TEMP/freecad" -maxdepth 4 >> "$LOG" 2>&1
           tail -n 60 "$LOG"
 
-          echo "--- any FreeCADCmd ---"
-          find "$RUNNER_TEMP/freecad" -name 'FreeCADCmd*' 2>/dev/null | head -10
-          echo "--- usr/bin listing ---"
-          ls -l "$RUNNER_TEMP/freecad/squashfs-root/usr/bin" 2>/dev/null | head -20
-          echo "--- AppRun ---"
-          head -30 "$RUNNER_TEMP/freecad/squashfs-root/AppRun" 2>/dev/null
-          echo "--- desktop file ---"
-          cat "$RUNNER_TEMP/freecad/squashfs-root/org.freecad.FreeCAD.desktop" 2>/dev/null
-          CMD="$(find "$RUNNER_TEMP/freecad" -name FreeCADCmd -type f 2>/dev/null | head -n1)"
-          [ -n "$CMD" ] || CMD="$(find "$RUNNER_TEMP/freecad" -name 'FreeCADCmd*' -type f 2>/dev/null | head -n1)"
+          {
+            echo "=== FreeCAD* files ==="
+            find "$RUNNER_TEMP/freecad" -iname '*freecad*' 2>/dev/null | head -20
+            echo "=== AppRun ==="
+            head -25 "$RUNNER_TEMP/freecad/squashfs-root/AppRun" 2>/dev/null
+            echo "=== desktop ==="
+            cat "$RUNNER_TEMP/freecad/squashfs-root/org.freecad.FreeCAD.desktop" 2>/dev/null
+            echo "=== bin ==="
+            ls "$RUNNER_TEMP/freecad/squashfs-root/usr/bin" 2>/dev/null | head -30
+            echo "=== squashfs-root ==="
+            ls -a "$RUNNER_TEMP/freecad/squashfs-root" 2>/dev/null
+          } > "$RUNNER_TEMP/fc-layout.txt" 2>&1
+          cat "$RUNNER_TEMP/fc-layout.txt"
+          CMD="$(find "$RUNNER_TEMP/freecad" -iname '*freecadcmd*' -type f 2>/dev/null | head -n1)"
           if [ -z "$CMD" ]; then
             echo "::error::FreeCADCmd not found after extraction"
-            echo "::warning title=freecad-extract::$(tail -n 40 "$LOG" | tr '\n' '\036' | sed 's/%/%25/g')"
+            echo "::warning title=freecad-layout::$(tr '\n' '\036' < "$RUNNER_TEMP/fc-layout.txt" | sed 's/%/%25/g' | cut -c1-20000)"
             exit 1
           fi
           chmod +x "$CMD"
