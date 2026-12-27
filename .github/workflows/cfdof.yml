@@ -175,6 +175,15 @@ jobs:
           if [ -n "$FRONTAL_AREA" ]; then ARGS="$ARGS --frontal-area $FRONTAL_AREA"; fi
           python3 tools/cfdof_sweep.py $ARGS 2>&1 | tee cfdof_out/sweep.log
 
+      - name: Dump OpenFOAM install log (always)
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/foam-install.log" ]; then
+            cat "$RUNNER_TEMP/foam-install.log"
+          else
+            echo "no OpenFOAM install log was produced"
+          fi
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
