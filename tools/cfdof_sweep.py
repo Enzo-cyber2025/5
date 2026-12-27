@@ -73,12 +73,18 @@ def run_case(stl, out_dir, speed_kmh, fluid_key, case_cfg):
     script = os.path.join(HERE, "cfdof_solve.py")
 
     print("[sweep] {} {} km/h -> {}".format(fluid_key, speed_kmh, out_dir))
-    proc = subprocess.run([freecad_cmd, script], env=env)
+    log_path = os.path.join(out_dir, "freecadcmd.log")
+    with open(log_path, "w") as log_fh:
+        proc = subprocess.run([freecad_cmd, script], env=env,
+                              stdout=log_fh, stderr=subprocess.STDOUT)
     if proc.returncode != 0:
-        raise RuntimeError("CfdOF run failed for {} km/h (exit {})".format(
-            speed_kmh, proc.returncode))
+        raise RuntimeError("CfdOF run failed for {} km/h (exit {}); "
+                           "see {}".format(speed_kmh, proc.returncode, log_path))
 
     results_path = os.path.join(out_dir, "results.json")
+    if not os.path.exists(results_path):
+        raise RuntimeError("CfdOF produced no results.json for {} km/h; "
+                           "see {}".format(speed_kmh, log_path))
     with open(results_path, "r") as fh:
         return json.load(fh)
 
@@ -117,7 +123,18 @@ def main():
     for fluid_key in fluids:
         for speed in speeds:
             case_dir = os.path.join(args.out, "{}_{}kmh".format(fluid_key, int(speed)))
-            res = run_case(args.stl, case_dir, speed, fluid_key, case_cfg)
+            try:
+                res = run_case(args.stl, case_dir, speed, fluid_key, case_cfg)
+            except Exception as exc:
+                print("[sweep] case failed: {}".format(exc))
+                log_path = os.path.join(case_dir, "freecadcmd.log")
+                if os.path.exists(log_path):
+                    print("[sweep] --- {} tail ---".format(log_path))
+                    with open(log_path, "r") as fh:
+                        lines = fh.readlines()
+                    for line in lines[-80:]:
+                        print(line.rstrip())
+                raise
             bucket = measured[fluid_key]
             bucket["xs"].append(speed / 3.6)
             for c in COEFFS:

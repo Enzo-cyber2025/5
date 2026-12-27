@@ -254,6 +254,10 @@ jobs:
           if [ -f cfdof_out/sweep.log ]; then
             cp cfdof_out/sweep.log "$DEST/${HASH:-manual}.log"
           fi
+          CASE_LOG="$(ls cfdof_out/*/freecadcmd.log 2>/dev/null | head -n1)"
+          if [ -n "$CASE_LOG" ]; then
+            cp "$CASE_LOG" "$DEST/${HASH:-manual}-freecad.log"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DEST" diag.txt
@@ -298,4 +302,9 @@ jobs:
           else
             echo "::warning title=cfdof-results::no coefficients.json; sweep tail follows"
             echo "::warning title=cfdof-sweep-tail::$(tail -n 40 cfdof_out/sweep.log 2>/dev/null | tr '\n' '\036' | sed 's/%/%25/g' | cut -c1-20000)"
+          fi
+          # the FreeCADCmd output of each case, so a failing case is diagnosable
+          CASE_LOG="$(ls cfdof_out/*/freecadcmd.log 2>/dev/null | head -n1)"
+          if [ -n "$CASE_LOG" ]; then
+            echo "::warning title=cfdof-case-log::$(tail -n 120 "$CASE_LOG" | tr '\n' '\036' | sed 's/%/%25/g' | cut -c1-20000)"
           fi
