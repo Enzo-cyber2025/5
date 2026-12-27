@@ -4,45 +4,52 @@ import sys
 import traceback
 
 
-class _Sel(object):
+def _noop(*args, **kwargs):
+    return None
+
+
+class _SelectionStub(object):
     @staticmethod
     def getSelection():
         return []
 
-
-class _Gui(object):
-    Selection = _Sel()
-
     @staticmethod
-    def doCommand(cmd):
+    def clearSelection(*args, **kwargs):
         return None
 
     @staticmethod
-    def SendMsgToActiveView(*a, **k):
+    def addSelection(*args, **kwargs):
         return None
 
     @staticmethod
-    def SelectionCount():
-        return 0
+    def __getattr__(item):
+        return _noop
 
 
-print("GuiUp: %r" % (getattr(__import__("FreeCAD"), "GuiUp", "MISSING"),))
-print("FreeCAD version: %r" % (__import__("FreeCAD").Version(),))
-sys.modules["FreeCADGui"] = _Gui()
+class _WorkbenchStub(object):
+    name = "None"
+
+
 import types as _types
 
-_stub = _types.ModuleType("FreeCADGui")
-_stub.Selection = _Gui.Selection
-_stub.addCommand = lambda name, command=None: None
-_stub.addIconPath = lambda path=None: None
-_stub.doCommand = lambda cmd="": None
-_stub.SendMsgToActiveView = lambda *a, **k: None
-_stub.SelectionCount = lambda: 0
-_stub.activateWorkbench = lambda *a, **k: None
-_stub.activeWorkbench = lambda: _Gui.activeWorkbench()
-_stub.addWorkbench = lambda *a, **k: None
-_stub.__getattr__ = lambda item: (lambda *a, **k: None)
-sys.modules["FreeCADGui"] = _stub
+_gui = _types.ModuleType("FreeCADGui")
+_gui.Selection = _SelectionStub()
+_gui.addCommand = _noop
+_gui.addIconPath = _noop
+_gui.doCommand = _noop
+_gui.SendMsgToActiveView = _noop
+_gui.SelectionCount = lambda: 0
+_gui.activateWorkbench = _noop
+_gui.addWorkbench = _noop
+_gui.getMainWindow = lambda: None
+_gui.activeDocument = lambda: None
+_gui.activeView = lambda: None
+_gui.getDocument = lambda *a, **k: None
+_gui.activeWorkbench = lambda: _WorkbenchStub()
+_gui.showMessageBox = _noop
+_gui.updateGui = _noop
+_gui.__getattr__ = lambda item: _noop
+sys.modules["FreeCADGui"] = _gui
 
 mods = [
     "CfdOF",
