@@ -210,8 +210,13 @@ jobs:
           STL="${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}"
           mkdir -p probe_out
           python3 tools/ci/probe_case.py "$STL" probe_out 20
-          echo "--- FreeCADCmd direct ---"
-          "$FREECAD_CMD" -c "print('FREECAD_OK')" 2>&1 | tail -3
+          echo "--- FreeCADCmd hello ---"
+          "$FREECAD_CMD" tools/ci/hellofcad.py 2>&1 | tail -10
+          echo "hello exit: $?"
+          echo "--- FreeCADCmd help ---"
+          "$FREECAD_CMD" --help 2>&1 | head -30
+          echo "--- FreeCADCmd version ---"
+          "$FREECAD_CMD" --version 2>&1 | head -5
           CFDOF_CONFIG="$PWD/probe_out/cfdof_case.json" \
             timeout 1200 "$FREECAD_CMD" tools/cfdof_solve.py > probe_out/probe.log 2>&1
           echo "exit: $?"
