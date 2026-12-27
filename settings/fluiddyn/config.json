@@ -1,8 +1,29 @@
 {
   "enabled": true,
   "solver": "pressure",
-  "speedsKmh": [20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 300, 400, 500, 600, 700, 900, 1200],
-  "fluids": ["air", "water"],
+  "speedsKmh": [
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    900,
+    1200
+  ],
+  "fluids": [
+    "air",
+    "water"
+  ],
   "grid": {
     "nx": 10,
     "ny": 8,
@@ -49,5 +70,11 @@
   },
   "cache": {
     "dir": "/settings/fluiddyn/cache"
+  },
+  "cfdof": {
+    "enabled": true,
+    "dir": "/settings/fluiddyn/cfdof",
+    "prefer": true,
+    "exportStl": true
   }
 }

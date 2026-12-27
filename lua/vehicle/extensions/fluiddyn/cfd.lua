@@ -550,6 +550,35 @@ function M.runLBM(grid, opts)
 end
 
 -- ---------------------------------------------------------------------------
+-- STL export (for offline validation with CfdOF / OpenFOAM)
+-- Writes an ASCII STL in metres, Z-up, in the vehicle's local frame
+-- (x = forward, y = right, z = up), centred on the centre of gravity.
+-- ---------------------------------------------------------------------------
+function M.exportSTL(mesh, path, opts)
+  opts = opts or {}
+  local scale = opts.scale or 1.0
+  local solidName = opts.name or "fluiddyn"
+  local parts = {}
+  parts[#parts + 1] = "solid " .. solidName .. "\n"
+  for _, t in ipairs(mesh.triangles) do
+    parts[#parts + 1] = string.format("facet normal %.6f %.6f %.6f\n", t.nx, t.ny, t.nz)
+    parts[#parts + 1] = "outer loop\n"
+    parts[#parts + 1] = string.format("vertex %.6f %.6f %.6f\n", t.x1 * scale, t.y1 * scale, t.z1 * scale)
+    parts[#parts + 1] = string.format("vertex %.6f %.6f %.6f\n", t.x2 * scale, t.y2 * scale, t.z2 * scale)
+    parts[#parts + 1] = string.format("vertex %.6f %.6f %.6f\n", t.x3 * scale, t.y3 * scale, t.z3 * scale)
+    parts[#parts + 1] = "endloop\nendfacet\n"
+  end
+  parts[#parts + 1] = "endsolid " .. solidName .. "\n"
+  local data = table.concat(parts)
+  if type(writeFile) == "function" then
+    local ok = pcall(writeFile, path, data)
+    if not ok then return nil, "writeFile failed" end
+    return #data, nil
+  end
+  return nil, "writeFile is not available in this Lua VM"
+end
+
+-- ---------------------------------------------------------------------------
 -- Surface-pressure solver (default)
 -- Integrates a Newtonian / local-inclination pressure distribution over the
 -- vehicle's real triangles: fast, deterministic and stable for any shape.

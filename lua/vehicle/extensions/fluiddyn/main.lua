@@ -21,6 +21,7 @@ local cfg = {
   solver = "pressure",   -- "pressure" (fast surface integration) or "lbm" (field solve)
   pressure = {groundHeight = 0.5, Cp = 1.0, Cpb = 0.2, Cf = 0.0045},
   cache = {dir = "/settings/fluiddyn/cache"},
+  cfdof = {enabled = true, dir = "/settings/fluiddyn/cfdof", prefer = true, exportStl = true},
   progress = {show = true, hudTtl = 2.5, hudInterval = 1.5, toastOnComplete = true, toastOnLoad = false},
 }
 
@@ -91,6 +92,53 @@ local function getSignature()
   local dir = (v.config and v.config.vehicleDirectory) or ""
   local sig = name .. "|" .. dir .. "|" .. table.concat(parts, ",")
   return sig, cfd.hash(sig)
+end
+
+-- Loads results produced offline by CfdOF/OpenFOAM (see tools/cfdof_sweep.py).
+-- Returns a cache-shaped table or nil.
+local function loadCfdofResults(hash)
+  if not cfg.cfdof.enabled then return nil end
+  local path = cfg.cfdof.dir .. "/" .. hash .. ".json"
+  if not FS:fileExists(path) then return nil end
+  local data = jsonReadFile(path)
+  if type(data) ~= "table" or data.source ~= "cfdof" then return nil end
+  local measured = data.measured
+  if type(measured) ~= "table" then return nil end
+
+  local polys = {}
+  local r2 = {}
+  local xsCache = {}
+  for _, fluidName in ipairs(cfg.fluids) do
+    local bucket = measured[fluidName]
+    if type(bucket) == "table" and type(bucket.xs) == "table" and #bucket.xs >= 2 then
+      polys[fluidName] = {}
+      r2[fluidName] = {}
+      xsCache[fluidName] = bucket.xs
+      for name, ys in pairs(bucket) do
+        if name ~= "xs" and type(ys) == "table" and #ys == #bucket.xs then
+          local degree = math.min(3, #bucket.xs - 1)
+          local coeffs, fitR2 = cfd.fitPolynomial(bucket.xs, ys, degree)
+          if coeffs then
+            polys[fluidName][name] = coeffs
+            r2[fluidName][name] = fitR2
+          end
+        end
+      end
+    end
+  end
+
+  if next(polys) == nil then return nil end
+  return {
+    version = CACHE_VERSION,
+    hash = hash,
+    vehicle = data.vehicle,
+    source = "cfdof",
+    testedAt = data.testedAt or os.time(),
+    solver = data.solver or "CfdOF / OpenFOAM",
+    polys = polys,
+    r2 = r2,
+    measured = measured,
+  }
 end
 
 local function cachePath(hash)
@@ -607,6 +655,25 @@ local function onInit()
   state.vehicleName = (v.data.information and v.data.information.name) or "unknown"
   state.modelKey = getModelKey()
   progress.rescan()
+
+  -- export the mesh so it can be validated offline with CfdOF/OpenFOAM
+  if cfg.cfdof.exportStl and type(writeFile) == "function" then
+    local stlDir = "/settings/fluiddyn/meshes"
+    if not FS:directoryExists(stlDir) then FS:directoryCreate(stlDir) end
+    local bytes, err = cfd.exportSTL(mesh, stlDir .. "/" .. hash .. ".stl", {name = state.vehicleName})
+    if bytes then
+      log("I", MOD_TAG, "Exported mesh for offline CFD: " .. stlDir .. "/" .. hash .. ".stl (" .. bytes .. " bytes)")
+    else
+      log("W", MOD_TAG, "STL export failed: " .. tostring(err))
+    end
+  end
+
+  local cfdof = loadCfdofResults(hash)
+  if cfdof and cfg.cfdof.prefer then
+    cache = cfdof
+    log("I", MOD_TAG, "Using CfdOF/OpenFOAM results for " .. state.vehicleName)
+  end
+
   if cache then
     state.cache = cache
     state.active = true
@@ -615,7 +682,7 @@ local function onInit()
     log("I", MOD_TAG, "Loaded cached CFD for " .. state.vehicleName .. " (" .. hash .. ")")
     local stats = progress.markTested(state.modelKey, state.vehicleName, hash)
     if cfg.progress.show then
-      progress.show(string.format("%s (cache) - %d/%d veiculos testados (%s)",
+      progress.showText(string.format("FluidDyn CFD | %s (cache) | %d/%d veiculos testados (%s)",
         state.vehicleName, stats.tested, stats.total, string.format("%.1f%%", stats.pct)), cfg.progress.hudTtl)
     end
   else
@@ -646,6 +713,7 @@ function M.dump()
     model = state.modelKey,
     progress = state.progress,
     overall = progress.stats(),
+    source = (state.cache and state.cache.source) or (cfg.solver or "unknown"),
     cache = state.cache,
   }
 end

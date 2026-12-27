@@ -67,6 +67,7 @@ function guihooks.message(msg, ttl, cat, icon) table.insert(env.messages, msg) e
 function ui_toast(msg, title, typ) table.insert(env.toasts, {msg = msg, title = title}) end
 
 jsonReadFile = function(path) return env.files[path] end
+writeFile = function(path, data) env.files[path] = data; return true end
 jsonWriteFile = function(path, data, pretty, prec, atomic) env.files[path] = data; return true end
 
 FS = {}
@@ -242,7 +243,61 @@ def run(full=False):
     print("progress after: %d/%d (%.1f%%)" % (stats["tested"], stats["total"], stats["pct"]))
     assert stats["tested"] == 1 and abs(stats["pct"] - 25.0) < 0.01
 
-    # ---- 7. full main.lua lifecycle (short config)
+    # ---- 7. STL export for offline CfdOF/OpenFOAM validation
+    stl_ret = lua.eval("function(m, p) return require('extensions.fluiddyn.cfd').exportSTL(m, p, {name = 'TestBox'}) end")(mesh, "/tmp/fluiddyn_test.stl")
+    stl_bytes = stl_ret[0] if isinstance(stl_ret, tuple) else stl_ret
+    stl_data = env.files["/tmp/fluiddyn_test.stl"]
+    assert stl_bytes and stl_bytes > 0, "STL export returned no size"
+    assert stl_data.startswith("solid TestBox"), "bad STL header"
+    assert stl_data.count("facet normal") == 12, "expected 12 facets in the STL"
+    assert stl_data.rstrip().endswith("endsolid TestBox"), "bad STL footer"
+    print("STL export: %d bytes, %d facets" % (stl_bytes, stl_data.count("facet normal")))
+
+    # ---- 8. CfdOF/OpenFOAM results are preferred when present
+    cfdof_cfg = {
+        "enabled": True, "solver": "pressure", "speedsKmh": [100, 200],
+        "fluids": ["air"], "grid": {"nx": 8, "ny": 6, "nz": 6, "maxDim": 24, "padding": 2.0},
+        "lbm": {"iterations": 20, "tau": 0.8, "uLattice": 0.05},
+        "pressure": {"groundHeight": 0.5},
+        "runtime": {"applyNodes": 4, "maxForcePerNode": 200000, "updateRate": 100},
+        "cache": {"dir": "/settings/fluiddyn/cache"},
+        "progress": {"show": True, "hudTtl": 2.5, "hudInterval": 0.5,
+                     "toastOnComplete": True, "toastOnLoad": False},
+        "cfdof": {"enabled": True, "dir": "/settings/fluiddyn/cfdof",
+                  "prefer": True, "exportStl": True},
+    }
+    env.files["/settings/fluiddyn/config.json"] = L(lua, cfdof_cfg)
+    cfdof_data = {
+        "version": 1,
+        "hash": lua.eval("function() return require('extensions.fluiddyn.cfd').hash('TestBox|vehicles/testbox/|body=testbox_body') end")(),
+        "vehicle": "TestBox",
+        "source": "cfdof",
+        "testedAt": 0,
+        "measured": {
+            "air": {
+                "xs": [5.5, 55.5, 194.4, 333.3],
+                "Cd": [1.20, 1.21, 1.32, 1.55],
+                "Cs": [0.0, 0.0, 0.0, 0.0],
+                "Cl": [0.0, 0.0, 0.0, 0.0],
+                "CmRoll": [0.0, 0.0, 0.0, 0.0],
+                "CmPitch": [0.0, 0.0, 0.0, 0.0],
+                "CmYaw": [0.0, 0.0, 0.0, 0.0],
+            }
+        },
+    }
+    env.files["/settings/fluiddyn/cfdof/%s.json" % cfdof_data["hash"]] = L(lua, cfdof_data)
+    main2 = lua.eval("require('extensions.fluiddyn.main')")
+    if isinstance(main2, tuple):
+        main2 = main2[0]
+    main2.onInit()
+    dump2 = main2.dump()
+    assert dump2["source"] == "cfdof", "CfdOF results were not preferred (source=%s)" % dump2["source"]
+    cd100 = lua.eval("function(p) return require('extensions.fluiddyn.cfd').evalPoly(p, 'Cd', 100/3.6) end")(
+        dump2["cache"]["polys"]["air"])
+    print("CfdOF import: source=%s, Cd(100 km/h)=%.4f (measured 1.21)" % (dump2["source"], cd100))
+    assert 1.15 < cd100 < 1.30, "fitted Cd is outside the measured range"
+
+    # ---- 9. full main.lua lifecycle (short config)
     cfg_override = {
         "enabled": True,
         "solver": "pressure",
@@ -257,6 +312,10 @@ def run(full=False):
                      "toastOnComplete": True, "toastOnLoad": False},
     }
     env.files["/settings/fluiddyn/config.json"] = L(lua, cfg_override)
+    # start the lifecycle test from a clean cache
+    for key in list(env.files.keys()):
+        if key.startswith("/settings/fluiddyn/cache/") or key.startswith("/settings/fluiddyn/cfdof/"):
+            del env.files[key]
     main.onInit()
     steps = 0
     while main.dump()["phase"] not in ("done", "error"):

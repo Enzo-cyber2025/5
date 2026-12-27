@@ -132,6 +132,35 @@ seconds to a few minutes per vehicle configuration.
 
 ---
 
+## Offline validation with CfdOF / OpenFOAM
+
+The built-in solvers run inside BeamNG's Lua VM and are approximations. For
+validated numbers there is a second path that uses a real CFD code:
+
+```
+mod exports settings/fluiddyn/meshes/<hash>.stl
+        ->  GitHub Actions (.github/workflows/cfdof.yml)
+              FreeCAD 1.0 + CfdOF workbench + OpenFOAM 11
+              snappyHexMesh + simpleFoam (steady, incompressible, k-omega SST)
+        ->  cfdof_out/coefficients.json
+        ->  copy to settings/fluiddyn/cfdof/<hash>.json
+        ->  the mod fits polynomials through the measured points and uses them
+```
+
+Run it from the **Actions** tab (workflow *CfdOF validation*) or locally:
+
+```bash
+python3 tools/jbeam_to_stl.py vehicle.jbeam -o vehicle.stl
+python3 tools/cfdof_sweep.py --stl vehicle.stl --hash <hash> --vehicle "My Car" \
+    --speeds 20,100,300,700,1200 --fluids air --out cfdof_out
+```
+
+Full details, the case setup and the cost per speed point are in
+[`docs/CFD_OF_PIPELINE.md`](docs/CFD_OF_PIPELINE.md).
+
+`tools/jbeam_to_stl.py` converts a jbeam file to STL without launching the game;
+the mod also exports the same mesh automatically while solving.
+
 ## Runtime behaviour
 
 * Aero forces are applied at up to `applyNodes` well-spread nodes with
