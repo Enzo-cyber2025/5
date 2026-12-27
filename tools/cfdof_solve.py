@@ -37,25 +37,41 @@ import sys
 # FreeCAD / CfdOF imports.  FreeCADCmd provides the FreeCAD modules; CfdOF
 # must be installed into FreeCAD's Mod directory (see the CI workflow).
 # --------------------------------------------------------------------------
-# CfdOF's CfdTools module reaches for FreeCADGui whenever FreeCAD.GuiUp is
-# truthy, which can happen even under FreeCADCmd.  Provide a minimal stand-in
-# so headless runs never touch a real GUI module.
+# CfdOF touches FreeCADGui at import time (addCommand, doCommand, workbench
+# lookups) even under FreeCADCmd.  Provide a complete-enough stand-in so the
+# headless runs never need a real GUI module.
 try:
-    import FreeCAD as _FreeCAD
+    import sys as _sys
+
 
     class _GuiStub(object):
-        """Just enough of FreeCADGui for headless CfdOF calls."""
+        """Minimal FreeCADGui replacement for headless CfdOF use."""
 
         class _Selection(object):
             @staticmethod
             def getSelection():
                 return []
 
+            @staticmethod
+            def clearSelection(*args, **kwargs):
+                return None
+
+            @staticmethod
+            def addSelection(*args, **kwargs):
+                return None
+
         Selection = _Selection()
 
         @staticmethod
+        def addCommand(name, command):
+            return None
+
+        @staticmethod
+        def addIconPath(path):
+            return None
+
+        @staticmethod
         def doCommand(cmd):
-            # CfdTools uses doCommand only to mirror edits into the GUI
             return None
 
         @staticmethod
@@ -70,7 +86,48 @@ try:
         def getDocument(*args, **kwargs):
             return None
 
-    import sys as _sys
+        @staticmethod
+        def activeDocument():
+            return None
+
+        @staticmethod
+        def activeView():
+            return None
+
+        @staticmethod
+        def showMessageBox(*args, **kwargs):
+            return None
+
+        @staticmethod
+        def activateWorkbench(*args, **kwargs):
+            return None
+
+        @staticmethod
+        def addWorkbench(*args, **kwargs):
+            return None
+
+        @staticmethod
+        def getMainWindow():
+            return None
+
+        @staticmethod
+        def activeWorkbench():
+            class _WB(object):
+                name = "None"
+
+            return _WB()
+
+        @staticmethod
+        def getActiveGuiDocument(*args, **kwargs):
+            return None
+
+        @staticmethod
+        def updateGui(*args, **kwargs):
+            return None
+
+        def __getattr__(self, item):
+            # anything else CfdOF asks for: return a no-op callable
+            return lambda *args, **kwargs: None
 
     _sys.modules.setdefault("FreeCADGui", _GuiStub())
 except Exception:  # pragma: no cover - only meaningful inside FreeCAD

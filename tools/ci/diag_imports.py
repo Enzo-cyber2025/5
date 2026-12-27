@@ -29,6 +29,20 @@ class _Gui(object):
 print("GuiUp: %r" % (getattr(__import__("FreeCAD"), "GuiUp", "MISSING"),))
 print("FreeCAD version: %r" % (__import__("FreeCAD").Version(),))
 sys.modules["FreeCADGui"] = _Gui()
+import types as _types
+
+_stub = _types.ModuleType("FreeCADGui")
+_stub.Selection = _Gui.Selection
+_stub.addCommand = lambda name, command=None: None
+_stub.addIconPath = lambda path=None: None
+_stub.doCommand = lambda cmd="": None
+_stub.SendMsgToActiveView = lambda *a, **k: None
+_stub.SelectionCount = lambda: 0
+_stub.activateWorkbench = lambda *a, **k: None
+_stub.activeWorkbench = lambda: _Gui.activeWorkbench()
+_stub.addWorkbench = lambda *a, **k: None
+_stub.__getattr__ = lambda item: (lambda *a, **k: None)
+sys.modules["FreeCADGui"] = _stub
 
 mods = [
     "CfdOF",
