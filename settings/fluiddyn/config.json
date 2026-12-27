@@ -1,17 +1,26 @@
 {
   "enabled": true,
+  "solver": "pressure",
   "speedsKmh": [20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 300, 400, 500, 600, 700, 900, 1200],
   "fluids": ["air", "water"],
   "grid": {
-    "nx": 18,
-    "ny": 10,
-    "nz": 10,
-    "maxDim": 24
+    "nx": 10,
+    "ny": 8,
+    "nz": 6,
+    "maxDim": 32,
+    "padding": 2.5
   },
   "lbm": {
-    "iterations": 60,
-    "tau": 0.8,
-    "uLattice": 0.05
+    "iterations": 250,
+    "tau": 0.505,
+    "uLattice": 0.1,
+    "lesConstant": 0.14
+  },
+  "pressure": {
+    "groundHeight": 0.5,
+    "Cp": 1.0,
+    "Cpb": 0.2,
+    "Cf": 0.0045
   },
   "buoyancy": {
     "enabled": true,
@@ -22,6 +31,21 @@
     "applyNodes": 8,
     "updateRate": 100,
     "maxForcePerNode": 200000
+  },
+  "calibration": {
+    "Cd": 1.0,
+    "Cs": 1.0,
+    "Cl": 1.0,
+    "CmRoll": 1.0,
+    "CmPitch": 1.0,
+    "CmYaw": 1.0
+  },
+  "progress": {
+    "show": true,
+    "hudTtl": 2.5,
+    "hudInterval": 1.5,
+    "toastOnComplete": true,
+    "toastOnLoad": false
   },
   "cache": {
     "dir": "/settings/fluiddyn/cache"

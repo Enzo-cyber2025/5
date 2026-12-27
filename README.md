@@ -1,111 +1,187 @@
 # FluidDyn — CFD Aerodynamics & Buoyancy Mod for BeamNG.drive
 
-**Status: experimental / untested in BeamNG.**  
-This mod computes a lightweight 3D lattice-Boltzmann CFD simulation for each vehicle and uses the results to drive aerodynamic forces and per-node buoyancy at runtime. It is designed to be self-contained, cache-friendly, and safe to leave enabled.
+**Status: experimental.** The pipeline is validated headlessly (see
+`scripts/fluiddyn/headless_test.py`), but it has not been exercised inside
+BeamNG.drive yet. Please report crashes or implausible physics.
+
+FluidDyn ignores a vehicle's stock aero configuration and instead derives drag,
+lift, side force and moments from the vehicle's own 3D jbeam geometry, then
+applies them at runtime as physical forces on the vehicle's nodes.
 
 ---
 
 ## What it does
 
-1. **Auto-detects every spawned vehicle** via an auto-load extension.
-2. **Ignores** the vehicle's existing aero configuration (`dragCoef`, `liftCoef`, pressure volumes, etc.).
-3. **Builds a 3D mesh** from the vehicle's jbeam nodes and triangles, transformed into the vehicle's local frame (forward / right / up).
-4. **Runs a D3Q15 Lattice-Boltzmann solver** in the background for two fluids:
-   - air (ρ = 1.225 kg/m³, ν = 1.5e-5 m²/s)
-   - water (ρ = 1000 kg/m³, ν = 1.0e-6 m²/s)
-5. **Tests 17 speed points** from 20 to 1200 km/h:
-   - 20–200 in 20 km/h steps
-   - 300–700 in 100 km/h steps
-   - 700, 900, 1200 km/h (the 700–1200 range uses 200 km/h steps, with 900–1200 at 300 km/h steps)
-6. **Fits cubic polynomials** to the resulting drag, side-force, lift and moment coefficients versus speed.
-7. **Computes node densities** from each node's Voronoi-like local volume and uses that to decide whether each node floats or sinks in air/water.
-8. **Blocks the vehicle** from driving until all CFD simulations complete, then applies the cached results.
-9. **Processes preinstalled mods** automatically — every vehicle/mod is tested once and cached by a stable hash of its part configuration.
+1. **Auto-detects every spawned vehicle** (stock or mod) through an auto-load
+   extension. Vehicles without a `triangles` section are skipped.
+2. **Builds a 3D mesh** from the jbeam nodes/triangles, transformed into the
+   vehicle's local frame (forward / right / up).
+3. **Runs a fluid solve for two fluids** — air (ρ = 1.225 kg/m³) and water
+   (ρ = 1000 kg/m³) — across 17 speed points:
+   - 20–200 km/h in 20 km/h steps
+   - 300–700 km/h in 100 km/h steps
+   - 700, 900, 1200 km/h (200 km/h steps, 900–1200 at 300 km/h steps)
+4. **Fits cubic polynomials** to Cd, Cs, Cl and the three moment coefficients
+   versus speed, so runtime values are evaluated by linear algebra.
+5. **Computes per-node densities** from each node's local volume and uses them
+   to decide whether a node floats or sinks in air/water.
+6. **Blocks the vehicle** until the whole sweep for that configuration is done,
+   then releases it and applies the cached results.
+7. **Caches per configuration** (hash of the parts tree) in
+   `settings/fluiddyn/cache/<hash>.json`; each configuration is solved once.
+8. **Tracks overall completion** and shows the percentage on screen.
+
+---
+
+## Progress display
+
+FluidDyn keeps a shared manifest at `settings/fluiddyn/manifest.json` with the
+total number of vehicle models found under `/vehicles` (stock + mods) and how
+many of them have been solved.
+
+* While a vehicle is being solved, an on-screen HUD line refreshes every
+  `progress.hudInterval` seconds:
+
+  ```
+  FluidDyn CFD | TestBox 42% | 14/34 (41.2%) | 3/240 veiculos testados (1.3%)
+  ```
+
+* When a vehicle finishes, a toast reports the new overall percentage.
+* From the console you can query it at any time:
+
+  ```lua
+  be:getObjectByID(0).lua.showProgress()   -- logs the overall percentage
+  ```
+
+The percentage grows as you spawn vehicles: each new vehicle model/config is
+solved once and then cached, so the number only ever goes up.
+
+---
+
+## Solvers
+
+Two solvers are available; both return the same coefficient table.
+
+### `solver = "pressure"` (default)
+
+Surface-pressure integration over the vehicle's real triangles:
+
+* `Cp = Kp · s²` on windward faces (`s = −n·v̂`), `Cp = −Kb · s²` on leeward
+  faces — a Newtonian / local-inclination model.
+* Skin friction along the local tangential flow direction.
+* Ground effect on downward-facing faces (constricted underbody flow).
+* Compressibility correction `1 + 0.30·M²` (capped at M = 1).
+
+Fast (milliseconds), deterministic, and gives physically sensible numbers:
+a flat plate normal to the flow comes out at Cd ≈ 1.2, a cube at ≈ 1.2, and a
+streamlined car shape much lower — because the model integrates the actual
+slopes of the body.
+
+### `solver = "lbm"` (experimental)
+
+A D3Q15 lattice-Boltzmann field solver with:
+
+* isotropic Cartesian voxelization of the padded domain,
+* half-way bounce-back walls, velocity inlet, fixed-pressure outlet,
+* BGK collision with a Smagorinsky sub-grid model (`lesConstant`),
+* surface pressure integration for force and moment extraction.
+
+It is a real CFD solve, but at the grid resolutions that are affordable inside
+the Lua VM the effective Reynolds number is low, so the absolute coefficients
+are higher than a full-scale simulation would give. Use the `calibration`
+factors to correct them, or prefer the `pressure` solver. Expect tens of
+seconds to a few minutes per vehicle configuration.
 
 ---
 
 ## Installation
 
-1. Download `FluidDyn.zip` (or clone this repository).
-2. Copy the contents into your BeamNG `mods` folder (or zip it and place it in `mods`).
-3. Start BeamNG.
-4. Spawn any vehicle. The mod will:
-   - Detect it as a vehicle (requires a `triangles` section).
-   - Freeze it for ~10–60 seconds while it runs the CFD.
-   - Save the results to `settings/fluiddyn/cache/<hash>.json`.
-5. Subsequent spawns of the same configuration load the cache instantly.
+1. Unzip `FluidDyn.zip` into your BeamNG `mods` folder (or zip the contents and
+   drop it in `mods`).
+2. Start the game and spawn any vehicle.
+3. The first spawn of each configuration is solved and cached; later spawns of
+   the same configuration load instantly.
 
 ---
 
 ## Configuration
 
-Edit `settings/fluiddyn/config.json` to tune:
+`settings/fluiddyn/config.json`:
 
 ```json
 {
   "enabled": true,
+  "solver": "pressure",
   "speedsKmh": [20,40,60,80,100,120,140,160,180,200,300,400,500,600,700,900,1200],
-  "fluids": ["air","water"],
-  "grid": {"nx": 18, "ny": 10, "nz": 10, "maxDim": 24},
-  "lbm": {"iterations": 60, "tau": 0.8, "uLattice": 0.05},
-  "buoyancy": {"enabled": true, "air": true, "water": true},
-  "runtime": {"applyNodes": 8, "updateRate": 100, "maxForcePerNode": 200000},
+  "fluids": ["air", "water"],
+  "grid":      {"nx": 10, "ny": 8, "nz": 6, "maxDim": 32, "padding": 2.5},
+  "lbm":       {"iterations": 250, "tau": 0.505, "uLattice": 0.1, "lesConstant": 0.14},
+  "pressure":  {"groundHeight": 0.5, "Cp": 1.0, "Cpb": 0.2, "Cf": 0.0045},
+  "buoyancy":  {"enabled": true, "air": true, "water": true},
+  "runtime":   {"applyNodes": 8, "updateRate": 100, "maxForcePerNode": 200000},
   "calibration": {"Cd": 1.0, "Cs": 1.0, "Cl": 1.0, "CmRoll": 1.0, "CmPitch": 1.0, "CmYaw": 1.0},
-  "cache": {"dir": "/settings/fluiddyn/cache"}
+  "progress":  {"show": true, "hudTtl": 2.5, "hudInterval": 1.5, "toastOnComplete": true},
+  "cache":     {"dir": "/settings/fluiddyn/cache"}
 }
 ```
 
-- Lower `nx`/`ny`/`nz` or `iterations` for faster simulation (less accurate).
-- Raise `applyNodes` to distribute forces over more nodes (smoother, slightly slower).
-- Set `enabled: false` to disable the mod entirely.
+* `runtime.applyNodes` — how many nodes receive the distributed aero force.
+* `runtime.maxForcePerNode` — safety clamp per node.
+* `calibration.*` — multiply each coefficient (use to tune against measured data).
+* `progress.show` — set `false` to disable the HUD line and toasts.
 
 ---
 
-## How the CFD works
+## Runtime behaviour
 
-The solver is a simplified D3Q15 Lattice-Boltzmann method:
-
-- The vehicle is voxelized into a regular grid (default 18×10×10).
-- Inlet boundary: fixed velocity (uLattice).
-- Outlet: zero-gradient.
-- Walls: bounce-back (no-slip).
-- Each speed point runs 60 iterations.
-- Surface force is measured on solid-fluid boundary cells using the momentum exchange method.
-- Forces and moments are integrated to produce Cd, Cs, Cl, CmRoll, CmPitch, CmYaw.
-
-**Important:** This is a coarse, real-time-oriented solver. It is not a replacement for professional CFD. It is designed to be fast enough to run inside BeamNG's Lua VM on spawn.
-
----
-
-## Runtime behavior
-
-- Aero forces are applied at 8 well-distributed nodes using `applyForceVector` in the physics step.
-- The force distribution is computed from the total force and torque using a least-squares solve (6×6 linear system) so that both net force and net moment are preserved.
-- Buoyancy is applied per-node:
-  - In water: `F = (ρ_water − ρ_node) · V_node · g`
-  - In air (if enabled): `F = (ρ_air − ρ_node) · V_node · g`
-- The mod subtracts the native BeamNG aero forces so the two systems do not double-count.
+* Aero forces are applied at up to `applyNodes` well-spread nodes with
+  `applyForceVector` in the physics step.
+* The per-node force split is solved from the total force and torque with a
+  6×6 least-squares system, so both net force and net moment are preserved.
+* The native BeamNG aero force is subtracted first, so the two systems do not
+  double-count.
+* Buoyancy per node: `F = (ρ_fluid − ρ_node) · V_node · g`, using the node's
+  estimated volume; `ρ_node` comes from the node mass divided by that volume.
 
 ---
 
 ## Caching
 
-Each vehicle configuration gets a stable hash based on:
-- Vehicle name / directory
-- Part configuration (parts tree)
+* `settings/fluiddyn/cache/<hash>.json` — one file per vehicle configuration,
+  holding the fitted polynomials, the fit quality (R²), the mesh summary and the
+  per-node buoyancy data.
+* `settings/fluiddyn/manifest.json` — the shared progress manifest
+  (`total`, `models`, `tested`).
 
-Cache files are stored in `settings/fluiddyn/cache/<hash>.json`.  
-The mod also maintains `settings/fluiddyn/cache/manifest.json` with a list of all tested configurations.
+Delete the cache directory to force a re-solve (for example after changing the
+solver or the grid).
+
+---
+
+## Validation
+
+`scripts/fluiddyn/headless_test.py` runs the Lua modules inside a Lua
+interpreter with mocked BeamNG globals and checks the whole pipeline:
+
+```bash
+python3 -m venv .cache/venv && .cache/venv/bin/pip install lupa
+.cache/venv/bin/python scripts/fluiddyn/headless_test.py
+```
+
+It verifies mesh extraction, voxelization, the pressure solve, polynomial
+fitting, the progress manifest and the full `main.lua` lifecycle (solve →
+cache → runtime force application → HUD/toast output).
 
 ---
 
 ## Known limitations
 
-- The LBM solver is coarse and may not capture fine aerodynamic details.
-- Force application is limited to 8 nodes by default; increase `applyNodes` for smoother behavior.
-- Buoyancy uses a simplified node volume estimate (distance to 6 nearest neighbors).
-- The mod has not been tested inside BeamNG yet. Please report crashes or bad physics.
-- Very high speeds (1200 km/h) may produce numerical noise in the LBM solver.
+* The aerodynamic coefficients are computed for straight-ahead flow; sideslip
+  and yaw effects at runtime are approximated by re-using the straight-flow
+  coefficients.
+* Buoyancy uses a simplified node volume (distance to the six nearest nodes).
+* The `lbm` solver runs at low effective Reynolds number on affordable grids.
+* The mod has not been tested in-game yet.
 
 ---
 

@@ -34,8 +34,8 @@ function M.buildMesh(vdata, obj)
   local maxx, maxy, maxz = -huge, -huge, -huge
   for k, n in pairs(nodeList) do
     if type(n) == "table" then
-      local ok, cid = pcall(function() return obj:getNodeIDByIndex(k) end)
-      if ok and cid then
+      local cid = tonumber(k)
+      if cid then
         local posOk, pos = pcall(function() return obj:getNodePosition(cid) end)
         if posOk and pos then
           local mass = n.nodeWeight and tonumber(n.nodeWeight) or 1
@@ -205,17 +205,20 @@ function M.buildMesh(vdata, obj)
 end
 
 function M.voxelize(mesh, opts)
-  local nx = opts.nx or 18
-  local ny = opts.ny or 10
-  local nz = opts.nz or 10
-  local maxDim = opts.maxDim or 24
+  local pad = opts.padding or 2.0
+  local resX = opts.nx or 18
+  local resY = opts.ny or 10
+  local resZ = opts.nz or 10
+  local maxDim = opts.maxDim or 32
   local sx, sy, sz = mesh.sizeX, mesh.sizeY, mesh.sizeZ
   local base = math.max(sx, sy, sz)
   if base < 1e-6 then return nil, "degenerate mesh" end
-  nx = math.max(4, math.min(maxDim, floor(nx)))
-  ny = math.max(4, math.min(maxDim, floor(nx * sy / sx)))
-  nz = math.max(4, math.min(maxDim, floor(nx * sz / sx)))
-  local dx = math.max(sx / (nx - 1), sy / (ny - 1), sz / (nz - 1))
+  -- isotropic cell size from the requested resolution across the longest side
+  local dx = base / (resX - 1)
+  -- the simulation domain is padded so the vehicle only blocks part of it
+  local nx = math.max(4, math.min(maxDim, floor(sx * pad / dx) + 1))
+  local ny = math.max(4, math.min(maxDim, floor(sy * pad / dx) + 1))
+  local nz = math.max(4, math.min(maxDim, floor(sz * pad / dx) + 1))
   local origin = {
     x = mesh.cg.x - (nx - 1) * dx / 2,
     y = mesh.cg.y - (ny - 1) * dx / 2,
@@ -326,12 +329,38 @@ function M.runLBM(grid, opts)
   local dx = grid.dx
   local tau = opts.tau or 0.8
   local u = opts.uLattice or 0.05
-  local iterations = opts.iterations or 60
+  local iterations = opts.iterations or 200
+  local warmup = opts.warmupFraction or 0.5
   local rho0 = 1.0
   local n = ncells * 15
+  local omega = 1 / tau
+  local lesConstant = opts.lesConstant or 0.12
+  local cs2 = 1 / 3
+  local feqArr = {}
+  local useLES = lesConstant > 0
+
+  -- precomputed neighbour indices (0 = outside the domain)
+  local nbr = {}
+  for ci = 1, ncells do
+    local x = (ci - 1) % nx + 1
+    local y = floor((ci - 1) / nx) % ny + 1
+    local z = floor((ci - 1) / (nx * ny)) + 1
+    local base = (ci - 1) * 15
+    for i = 1, 15 do
+      local nx2, ny2, nz2 = x + cx[i], y + cy[i], z + cz[i]
+      if nx2 < 1 or nx2 > nx or ny2 < 1 or ny2 > ny or nz2 < 1 or nz2 > nz then
+        nbr[base + i] = 0
+      else
+        nbr[base + i] = (nx2 - 1) + nx * ((ny2 - 1) + ny * (nz2 - 1)) + 1
+      end
+    end
+  end
+
   local f = {}
   local f2 = {}
+  local rhoArr = {}
   for i = 1, n do f[i] = 0; f2[i] = 0 end
+  for ci = 1, ncells do rhoArr[ci] = rho0 end
 
   local function setEq(ci, rho, ux, uy, uz)
     local base = (ci - 1) * 15
@@ -346,27 +375,24 @@ function M.runLBM(grid, opts)
     if not solid[ci] then setEq(ci, rho0, u, 0, 0) end
   end
 
-  local function cidx(x, y, z)
-    if x < 1 or x > nx or y < 1 or y > ny or z < 1 or z > nz then return nil end
-    return (x - 1) + nx * ((y - 1) + ny * (z - 1)) + 1
-  end
-
-  local sumF = {x = 0, y = 0, z = 0}
-  local sumM = {x = 0, y = 0, z = 0}
-  local forceSamples = 0
   local cg = grid.cgLocal
   local ogx = cg.x - grid.origin.x
   local ogy = cg.y - grid.origin.y
   local ogz = cg.z - grid.origin.z
+  local sumF = {x = 0, y = 0, z = 0}
+  local sumM = {x = 0, y = 0, z = 0}
+  local sumAxis = {0, 0, 0, 0, 0, 0}   -- +x -x +y -y +z -z pressure forces
+  local rhoMin, rhoMax = huge, -huge
+  local linkCount = 0
+  local forceSamples = 0
+  local sampleStart = floor(iterations * warmup)
 
   for iter = 1, iterations do
+    -- collision (BGK)
     for ci = 1, ncells do
       if not solid[ci] then
         local base = (ci - 1) * 15
-        local rho = 0
-        local ux = 0
-        local uy = 0
-        local uz = 0
+        local rho, ux, uy, uz = 0, 0, 0, 0
         for i = 1, 15 do
           local fi = f[base + i]
           rho = rho + fi
@@ -375,18 +401,41 @@ function M.runLBM(grid, opts)
           uz = uz + fi * cz[i]
         end
         if rho > 1e-9 then
-          ux = ux / rho
-          uy = uy / rho
-          uz = uz / rho
+          ux = ux / rho; uy = uy / rho; uz = uz / rho
         else
-          rho = 1
-          ux, uy, uz = 0, 0, 0
+          rho = 1; ux, uy, uz = 0, 0, 0
         end
+        rhoArr[ci] = rho
+        if rho < rhoMin then rhoMin = rho end
+        if rho > rhoMax then rhoMax = rho end
         local usqr = ux * ux + uy * uy + uz * uz
         for i = 1, 15 do
           local cu = cx[i] * ux + cy[i] * uy + cz[i] * uz
-          local feq = w[i] * rho * (1 + 3 * cu + 4.5 * cu * cu - 1.5 * usqr)
-          f2[base + i] = f[base + i] - (f[base + i] - feq) / tau
+          feqArr[i] = w[i] * rho * (1 + 3 * cu + 4.5 * cu * cu - 1.5 * usqr)
+        end
+        local om = omega
+        if useLES then
+          -- Smagorinsky sub-grid model: eddy viscosity from the non-equilibrium stress
+          local qxx, qxy, qxz, qyy, qyz, qzz = 0, 0, 0, 0, 0, 0
+          for i = 1, 15 do
+            local fn = f[base + i] - feqArr[i]
+            local dxc, dyc, dzc = cx[i], cy[i], cz[i]
+            qxx = qxx + fn * dxc * dxc
+            qxy = qxy + fn * dxc * dyc
+            qxz = qxz + fn * dxc * dzc
+            qyy = qyy + fn * dyc * dyc
+            qyz = qyz + fn * dyc * dzc
+            qzz = qzz + fn * dzc * dzc
+          end
+          local qmag = sqrt(2 * (qxx * qxx + qyy * qyy + qzz * qzz)
+                          + 4 * (qxy * qxy + qxz * qxz + qyz * qyz))
+          local tauTotal = 0.5 * (tau + sqrt(tau * tau + 18 * lesConstant * lesConstant * qmag / rho))
+          if tauTotal > tau then
+            om = 1 / tauTotal
+          end
+        end
+        for i = 1, 15 do
+          f2[base + i] = f[base + i] - om * (f[base + i] - feqArr[i])
         end
       else
         local base = (ci - 1) * 15
@@ -394,91 +443,75 @@ function M.runLBM(grid, opts)
       end
     end
 
-    if iter > iterations * 0.5 then
-      for ci = 1, ncells do
-        if not solid[ci] then
-          local x = (ci - 1) % nx + 1
-          local y = floor((ci - 1) / nx) % ny + 1
-          local z = floor((ci - 1) / (nx * ny)) + 1
-          local base = (ci - 1) * 15
-          for i = 2, 15 do
-            local nx2 = x + cx[i]
-            local ny2 = y + cy[i]
-            local nz2 = z + cz[i]
-            local ni = cidx(nx2, ny2, nz2)
-            if ni and solid[ni] then
-              local fi = f2[base + i]
-              local fx = 2 * fi * cx[i]
-              local fy = 2 * fi * cy[i]
-              local fz = 2 * fi * cz[i]
-              sumF.x = sumF.x + fx
-              sumF.y = sumF.y + fy
-              sumF.z = sumF.z + fz
-              local rx = (x - 1) * dx - ogx
-              local ry = (y - 1) * dx - ogy
-              local rz = (z - 1) * dx - ogz
-              sumM.x = sumM.x + ry * fz - rz * fy
-              sumM.y = sumM.y + rz * fx - rx * fz
-              sumM.z = sumM.z + rx * fy - ry * fx
-            end
-          end
-        end
-      end
-      forceSamples = forceSamples + 1
-    end
-
-    for i = 1, n do f[i] = 0 end
+    -- streaming with half-way bounce-back on solid and domain walls
     for ci = 1, ncells do
       if not solid[ci] then
-        local x = (ci - 1) % nx + 1
-        local y = floor((ci - 1) / nx) % ny + 1
-        local z = floor((ci - 1) / (nx * ny)) + 1
         local base = (ci - 1) * 15
         for i = 1, 15 do
-          local fi = f2[base + i]
-          local nx2 = x + cx[i]
-          local ny2 = y + cy[i]
-          local nz2 = z + cz[i]
-          if nx2 >= 1 and nx2 <= nx and ny2 >= 1 and ny2 <= ny and nz2 >= 1 and nz2 <= nz then
-            local ni = (nx2 - 1) + nx * ((ny2 - 1) + ny * (nz2 - 1)) + 1
-            if not solid[ni] then
-              f[(ni - 1) * 15 + i] = fi
-            else
-              f[base + opp[i]] = fi
-            end
+          local ni = nbr[base + i]
+          if ni == 0 or solid[ni] then
+            f[base + opp[i]] = f2[base + i]
           else
-            if nx2 < 1 then
-              f[base + opp[i]] = fi
-            elseif nx2 > nx then
-              f[base + i] = fi
-            else
-              f[base + opp[i]] = fi
-            end
+            f[(ni - 1) * 15 + i] = f2[base + i]
           end
         end
       end
     end
 
-    for x = 1, nx do
-      for y = 1, ny do
-        for z = 1, nz do
-          if x == 1 or x == nx or y == 1 or y == ny or z == 1 or z == nz then
-            local ci = cidx(x, y, z)
-            if ci and not solid[ci] then
-              if x == nx then
-                local cn = cidx(nx - 1, y, z)
-                if cn then
-                  local baseo = (ci - 1) * 15
-                  local basen = (cn - 1) * 15
-                  for i = 1, 15 do f[baseo + i] = f[basen + i] end
-                end
-              else
-                setEq(ci, rho0, u, 0, 0)
+    -- inlet (x = 1): fixed velocity; outlet (x = nx): zero gradient
+    for y = 1, ny do
+      for z = 1, nz do
+        local ci = (z - 1) * nx * ny + (y - 1) * nx + 1
+        if not solid[ci] then setEq(ci, rho0, u, 0, 0) end
+        local co = (z - 1) * nx * ny + (y - 1) * nx + nx
+        if not solid[co] then
+          -- zero-gradient velocity with fixed static pressure (rho = rho0)
+          local base, basen = (co - 1) * 15, (co - 2) * 15
+          local rhoN = 0
+          for i = 1, 15 do rhoN = rhoN + f[basen + i] end
+          if rhoN > 1e-9 then
+            local scale = rho0 / rhoN
+            for i = 1, 15 do f[base + i] = f[basen + i] * scale end
+          end
+        end
+      end
+    end
+
+    -- surface pressure integration over the solid boundary (axis links only)
+    if iter > sampleStart then
+      local area = dx * dx
+      local cs2 = 1 / 3
+      for ci = 1, ncells do
+        if not solid[ci] then
+          local base = (ci - 1) * 15
+          local p = (rhoArr[ci] - rho0) * cs2
+          if p ~= 0 then
+            local x = (ci - 1) % nx + 1
+            local y = floor((ci - 1) / nx) % ny + 1
+            local z = floor((ci - 1) / (nx * ny)) + 1
+            local rx = (x - 1) * dx - ogx
+            local ry = (y - 1) * dx - ogy
+            local rz = (z - 1) * dx - ogz
+            for i = 2, 7 do
+              local ni = nbr[base + i]
+              if ni ~= 0 and solid[ni] then
+                local fx = p * cx[i] * area
+                local fy = p * cy[i] * area
+                local fz = p * cz[i] * area
+                sumF.x = sumF.x + fx
+                sumF.y = sumF.y + fy
+                sumF.z = sumF.z + fz
+                sumM.x = sumM.x + ry * fz - rz * fy
+                sumM.y = sumM.y + rz * fx - rx * fz
+                sumM.z = sumM.z + rx * fy - ry * fx
+                sumAxis[i - 1] = sumAxis[i - 1] + (fx + fy + fz)
+                linkCount = linkCount + 1
               end
             end
           end
         end
       end
+      forceSamples = forceSamples + 1
     end
   end
 
@@ -509,6 +542,118 @@ function M.runLBM(grid, opts)
     Fx = totalF.x, Fy = totalF.y, Fz = totalF.z,
     Mx = totalM.x, My = totalM.y, Mz = totalM.z,
     frontalArea = A, refLength = L, q = q,
+    forceSamples = forceSamples,
+    linkCount = linkCount,
+    axisForces = sumAxis,
+    rhoMin = rhoMin, rhoMax = rhoMax,
+  }
+end
+
+-- ---------------------------------------------------------------------------
+-- Surface-pressure solver (default)
+-- Integrates a Newtonian / local-inclination pressure distribution over the
+-- vehicle's real triangles: fast, deterministic and stable for any shape.
+--   Cp = Kp * s^2      on windward faces (s = -n.v_hat > 0)
+--   Cp = -Kb * s^2     on leeward faces
+-- plus a skin-friction term along the local flow direction.
+-- Returns the same coefficient table as runLBM so both solvers are drop-in.
+-- ---------------------------------------------------------------------------
+function M.solveSurfacePressure(mesh, opts)
+  local speed = opts.speed or 1              -- m/s (relative airspeed)
+  local rho = opts.rho or 1.225
+  local nu = opts.nu or 1.5e-5
+  local cal = opts.calibration or {}
+  local Kp = cal.Cp or 1.0                   -- windward pressure coefficient
+  local Kb = cal.Cpb or 0.2                  -- base (leeward) suction coefficient
+  local Cf = cal.Cf or 0.0045                -- skin friction coefficient
+  local ground = opts.groundHeight or 0.5    -- ride height for ground effect
+  local wind = opts.wind or {x = -1, y = 0, z = 0}  -- local-frame air velocity dir
+
+  local wl = sqrt(wind.x * wind.x + wind.y * wind.y + wind.z * wind.z)
+  if wl < 1e-9 then return {Cd = 0, Cs = 0, Cl = 0, CmRoll = 0, CmPitch = 0, CmYaw = 0,
+    Fx = 0, Fy = 0, Fz = 0, Mx = 0, My = 0, Mz = 0, frontalArea = mesh.frontalArea, q = 0} end
+  local vx, vy, vz = wind.x / wl, wind.y / wl, wind.z / wl
+
+  local q = 0.5 * rho * speed * speed
+  local A = math.max(1e-6, mesh.frontalArea)
+  local L = math.max(1e-6, mesh.sizeX)
+  local cg = mesh.cg
+
+  local Fx, Fy, Fz = 0, 0, 0
+  local Mx, My, Mz = 0, 0, 0
+  local wetted = 0
+
+  for _, t in ipairs(mesh.triangles) do
+    local a = t.area or 0
+    if a > 1e-9 then
+      wetted = wetted + a
+      local nxv, nyv, nzv = t.nx, t.ny, t.nz
+      -- outward normal, flipped so that it points away from the body centre
+      local mx = t.cx - cg.x
+      local my = t.cy - cg.y
+      local mz = t.cz - cg.z
+      if nxv * mx + nyv * my + nzv * mz < 0 then
+        nxv, nyv, nzv = -nxv, -nyv, -nzv
+      end
+      local s = -(nxv * vx + nyv * vy + nzv * vz)   -- >0 when windward
+      local cp
+      if s > 0 then
+        cp = Kp * s * s
+      else
+        cp = -Kb * s * s
+      end
+      -- ground effect: constricted underbody flow increases suction (downforce)
+      if nzv < -0.3 and t.cz < -0.05 and ground > 0.05 then
+        local h = math.max(0.05, -t.cz)
+        local ge = 1 + 0.45 / (1 + h / ground)
+        cp = cp * ge
+      end
+      local fx = -cp * q * a * nxv
+      local fy = -cp * q * a * nyv
+      local fz = -cp * q * a * nzv
+      -- skin friction along the tangential flow direction
+      local vn = nxv * vx + nyv * vy + nzv * vz
+      local tx, ty, tz = vx - vn * nxv, vy - vn * nyv, vz - vn * nzv
+      local tl = sqrt(tx * tx + ty * ty + tz * tz)
+      if tl > 1e-9 then
+        tx, ty, tz = tx / tl, ty / tl, tz / tl
+        local ff = Cf * q * a
+        fx = fx + ff * tx
+        fy = fy + ff * ty
+        fz = fz + ff * tz
+      end
+      Fx = Fx + fx; Fy = Fy + fy; Fz = Fz + fz
+      local rx = t.cx - cg.x
+      local ry = t.cy - cg.y
+      local rz = t.cz - cg.z
+      Mx = Mx + ry * fz - rz * fy
+      My = My + rz * fx - rx * fz
+      Mz = Mz + rx * fy - ry * fx
+    end
+  end
+
+  -- compressibility correction (Prandtl-Glauert-like, capped for transonic)
+  local mach = math.min(1.0, speed / 340)
+  local reFactor = 1 + 0.30 * mach * mach
+  Fx = Fx * reFactor; Fy = Fy * reFactor; Fz = Fz * reFactor
+  Mx = Mx * reFactor; My = My * reFactor; Mz = Mz * reFactor
+
+  -- coefficients in the wind frame: v_hat points along the relative airflow
+  -- (i.e. opposite to the vehicle's motion through the air)
+  local fxw = Fx * vx + Fy * vy + Fz * vz          -- along the wind (drag)
+  local mxw = Mx * vx + My * vy + Mz * vz          -- about the wind axis (roll)
+  local mxr = Mx * (opts.rightX or 0) + My * (opts.rightY or 1) + Mz * (opts.rightZ or 0)
+  local mxu = Mx * (opts.upX or 0) + My * (opts.upY or 0) + Mz * (opts.upZ or 1)
+  return {
+    Cd = (fxw / (q * A)) * (cal.Cd or 1),
+    Cs = (Fy / (q * A)) * (cal.Cs or 1),
+    Cl = (Fz / (q * A)) * (cal.Cl or 1),
+    CmRoll = (mxw / (q * A * L)) * (cal.CmRoll or 1),
+    CmPitch = (mxr / (q * A * L)) * (cal.CmPitch or 1),
+    CmYaw = (mxu / (q * A * L)) * (cal.CmYaw or 1),
+    Fx = Fx, Fy = Fy, Fz = Fz,
+    Mx = Mx, My = My, Mz = Mz,
+    frontalArea = A, refLength = L, q = q, wettedArea = wetted,
   }
 end
 

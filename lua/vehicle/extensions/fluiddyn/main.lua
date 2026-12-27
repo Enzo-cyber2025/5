@@ -4,6 +4,7 @@
 local M = {}
 
 local cfd = require("extensions.fluiddyn.cfd")
+local progress = require("extensions.fluiddyn.progress")
 
 local MOD_TAG = "FluidDyn"
 local CACHE_VERSION = 1
@@ -13,11 +14,14 @@ local cfg = {
   speedsKmh = {20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 300, 400, 500, 600, 700, 900, 1200},
   fluids = {"air", "water"},
   grid = {nx = 18, ny = 10, nz = 10, maxDim = 24},
-  lbm = {iterations = 60, tau = 0.8, uLattice = 0.05},
+  lbm = {iterations = 300, tau = 0.8, uLattice = 0.08, lesConstant = 0.12},
   buoyancy = {enabled = true, air = true, water = true},
   runtime = {applyNodes = 8, updateRate = 100, maxForcePerNode = 200000},
   calibration = {Cd = 1.0, Cs = 1.0, Cl = 1.0, CmRoll = 1.0, CmPitch = 1.0, CmYaw = 1.0},
+  solver = "pressure",   -- "pressure" (fast surface integration) or "lbm" (field solve)
+  pressure = {groundHeight = 0.5, Cp = 1.0, Cpb = 0.2, Cf = 0.0045},
   cache = {dir = "/settings/fluiddyn/cache"},
+  progress = {show = true, hudTtl = 2.5, hudInterval = 1.5, toastOnComplete = true, toastOnLoad = false},
 }
 
 local state = {
@@ -26,6 +30,7 @@ local state = {
   phase = "idle",
   hash = nil,
   vehicleName = "",
+  modelKey = "",
   mesh = nil,
   cache = nil,
   sim = nil,
@@ -54,6 +59,24 @@ local function loadConfig()
       end
     end
   end
+end
+
+-- Best-effort model folder name ("pickup", "etk800", ...), used to track how many
+-- distinct vehicles of the game have been simulated.
+local function getModelKey()
+  local candidates = {
+    v.config and v.config.vehicleDirectory,
+    v.data.information and v.data.information.vehicleDirectory,
+    v.data.information and v.data.information.name,
+  }
+  for _, c in ipairs(candidates) do
+    if type(c) == "string" and c ~= "" then
+      local cleaned = c:gsub("\\", "/"):gsub("/+$", "")
+      local last = cleaned:match("([^/]+)$")
+      if last and last ~= "" then return last end
+    end
+  end
+  return "unknown"
 end
 
 local function getSignature()
@@ -286,12 +309,22 @@ local function prepareRuntime()
   state.selected = selectForceNodes(state.mesh, cfg.runtime.applyNodes)
 end
 
+local function showVehicleProgress()
+  if not cfg.progress.show then return end
+  local sim = state.sim
+  if not sim then return end
+  local totalSteps = #cfg.fluids * #cfg.speedsKmh
+  local done = (sim.fluidIndex - 1) * #cfg.speedsKmh + (sim.speedIndex - 1)
+  progress.showText(progress.vehicleText(state.vehicleName, done, totalSteps), cfg.progress.hudTtl)
+end
+
 local function startSimulation(mesh, hash, sig)
   state.locked = true
   state.active = false
   state.phase = "voxelize"
   state.hash = hash
   state.vehicleName = (v.data.information and v.data.information.name) or "unknown"
+  state.modelKey = getModelKey()
   state.mesh = mesh
   state.sim = {
     hash = hash,
@@ -303,33 +336,57 @@ local function startSimulation(mesh, hash, sig)
     arrays = {air = {}, water = {}},
     results = {},
     startTime = os.clock(),
+    hudTimer = 0,
   }
   freezeVehicle(true)
   log("I", MOD_TAG, "Starting CFD simulation for " .. state.vehicleName .. " (" .. hash .. ")")
+  if cfg.progress.show then
+    progress.showText(progress.vehicleText(state.vehicleName, 0, #cfg.fluids * #cfg.speedsKmh), cfg.progress.hudTtl)
+  end
 end
 
 local function updateSimulation(dt)
   local sim = state.sim
   if not sim then return end
-  if state.phase == "voxelize" then
-    local grid, err = cfd.voxelize(sim.mesh, cfg.grid)
-    if not grid then
-      log("E", MOD_TAG, "voxelize failed: " .. tostring(err))
-      state.phase = "error"
-      state.lastError = err
-      freezeVehicle(false)
-      return
+  if cfg.progress.show then
+    sim.hudTimer = (sim.hudTimer or 0) + (dt or 0)
+    if sim.hudTimer >= cfg.progress.hudInterval then
+      sim.hudTimer = 0
+      showVehicleProgress()
     end
-    sim.grid = grid
+  end
+  if state.phase == "voxelize" then
+    if cfg.solver == "lbm" then
+      local grid, err = cfd.voxelize(sim.mesh, cfg.grid)
+      if not grid then
+        log("E", MOD_TAG, "voxelize failed: " .. tostring(err))
+        state.phase = "error"
+        state.lastError = err
+        freezeVehicle(false)
+        return
+      end
+      sim.grid = grid
+      log("I", MOD_TAG, "Grid: " .. grid.nx .. "x" .. grid.ny .. "x" .. grid.nz .. " dx=" .. string.format("%.4f", grid.dx))
+    end
     state.phase = "simulate"
-    log("I", MOD_TAG, "Grid: " .. grid.nx .. "x" .. grid.ny .. "x" .. grid.nz .. " dx=" .. string.format("%.4f", grid.dx))
   elseif state.phase == "simulate" then
     local fluidName = cfg.fluids[sim.fluidIndex]
     local fluid = fluidName == "air" and {rho = 1.225, nu = 1.5e-5} or {rho = 1000, nu = 1.0e-6}
     local speed = cfg.speedsKmh[sim.speedIndex]
     local U = speed / 3.6
-    local uL = math.min(0.1, math.max(0.005, U / 100 * cfg.lbm.uLattice))
-    local res = cfd.runLBM(sim.grid, {tau = cfg.lbm.tau, uLattice = uL, iterations = cfg.lbm.iterations, calibration = cfg.calibration})
+    local res
+    if cfg.solver == "lbm" then
+      local uL = math.min(0.1, math.max(0.005, U / 100 * cfg.lbm.uLattice))
+      res = cfd.runLBM(sim.grid, {tau = cfg.lbm.tau, uLattice = uL, iterations = cfg.lbm.iterations,
+        calibration = cfg.calibration, lesConstant = cfg.lbm.lesConstant})
+    else
+      res = cfd.solveSurfacePressure(sim.mesh, {
+        speed = U, rho = fluid.rho, nu = fluid.nu,
+        groundHeight = cfg.pressure.groundHeight,
+        wind = {x = -1, y = 0, z = 0},
+        calibration = cfg.calibration,
+      })
+    end
     local arr = sim.arrays[fluidName]
     arr.Cd = arr.Cd or {}
     arr.Cd[#arr.Cd + 1] = res.Cd
@@ -386,7 +443,7 @@ local function updateSimulation(dt)
         sizeX = sim.mesh.sizeX,
         sizeY = sim.mesh.sizeY,
         sizeZ = sim.mesh.sizeZ,
-        frontalArea = sim.grid.frontalArea,
+        frontalArea = (sim.grid and sim.grid.frontalArea) or sim.mesh.frontalArea,
       },
       polys = sim.results.polys,
       r2 = sim.results.r2,
@@ -400,7 +457,12 @@ local function updateSimulation(dt)
     state.phase = "done"
     freezeVehicle(false)
     prepareRuntime()
+    local stats = progress.markTested(state.modelKey or "unknown", state.vehicleName, sim.hash)
     log("I", MOD_TAG, "CFD simulation complete for " .. state.vehicleName .. " (" .. sim.hash .. ")")
+    if cfg.progress.toastOnComplete then
+      progress.toast(string.format("%s concluido - %d/%d veiculos testados (%s)",
+        state.vehicleName, stats.tested, stats.total, string.format("%.1f%%", stats.pct)), "FluidDyn CFD")
+    end
   end
 end
 
@@ -543,12 +605,19 @@ local function onInit()
   state.mesh = mesh
   state.hash = hash
   state.vehicleName = (v.data.information and v.data.information.name) or "unknown"
+  state.modelKey = getModelKey()
+  progress.rescan()
   if cache then
     state.cache = cache
     state.active = true
     state.locked = false
     state.phase = "done"
     log("I", MOD_TAG, "Loaded cached CFD for " .. state.vehicleName .. " (" .. hash .. ")")
+    local stats = progress.markTested(state.modelKey, state.vehicleName, hash)
+    if cfg.progress.show then
+      progress.show(string.format("%s (cache) - %d/%d veiculos testados (%s)",
+        state.vehicleName, stats.tested, stats.total, string.format("%.1f%%", stats.pct)), cfg.progress.hudTtl)
+    end
   else
     startSimulation(mesh, hash, sig)
   end
@@ -574,9 +643,21 @@ function M.dump()
     phase = state.phase,
     hash = state.hash,
     vehicle = state.vehicleName,
+    model = state.modelKey,
     progress = state.progress,
+    overall = progress.stats(),
     cache = state.cache,
   }
+end
+
+-- Console helper: shows the overall completion percentage of all vehicles.
+function M.showProgress()
+  local stats = progress.stats()
+  local text = string.format("FluidDyn CFD: %d/%d veiculos testados (%.1f%%) - %d pendentes",
+    stats.tested, stats.total, stats.pct, stats.pending)
+  if cfg.progress.show then progress.show(nil, 5) end
+  log("I", MOD_TAG, text)
+  return stats
 end
 
 M.onInit = onInit
@@ -585,5 +666,7 @@ M.updateGFX = updateGFX
 M.onPhysicsStep = onPhysicsStep
 M.onReset = onReset
 M.dump = M.dump
+M.showProgress = M.showProgress
+M.progressStats = function() return progress.stats() end
 
 return M
