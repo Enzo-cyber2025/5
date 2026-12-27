@@ -37,6 +37,45 @@ import sys
 # FreeCAD / CfdOF imports.  FreeCADCmd provides the FreeCAD modules; CfdOF
 # must be installed into FreeCAD's Mod directory (see the CI workflow).
 # --------------------------------------------------------------------------
+# CfdOF's CfdTools module reaches for FreeCADGui whenever FreeCAD.GuiUp is
+# truthy, which can happen even under FreeCADCmd.  Provide a minimal stand-in
+# so headless runs never touch a real GUI module.
+try:
+    import FreeCAD as _FreeCAD
+
+    class _GuiStub(object):
+        """Just enough of FreeCADGui for headless CfdOF calls."""
+
+        class _Selection(object):
+            @staticmethod
+            def getSelection():
+                return []
+
+        Selection = _Selection()
+
+        @staticmethod
+        def doCommand(cmd):
+            # CfdTools uses doCommand only to mirror edits into the GUI
+            return None
+
+        @staticmethod
+        def SendMsgToActiveView(*args, **kwargs):
+            return None
+
+        @staticmethod
+        def SelectionCount():
+            return 0
+
+        @staticmethod
+        def getDocument(*args, **kwargs):
+            return None
+
+    import sys as _sys
+
+    _sys.modules.setdefault("FreeCADGui", _GuiStub())
+except Exception:  # pragma: no cover - only meaningful inside FreeCAD
+    pass
+
 try:
     import FreeCAD
     import Part
