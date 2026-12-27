@@ -586,13 +586,47 @@ err_a20:
         jmp b2_err
 err_vbe:
         mov si, msgEVBE
+        call b2_print
+        mov si, sE2
+        call serial_print
+        ; 3 bipes curtos = "VBE falhou" (controlador de video nao suporta
+        ; modo 32bpp+LFB — use VBoxVGA no VirtualBox ou -vga std no QEMU).
+        mov cx, 3
+.eb_l:  push cx
+        call beep16
+        pop cx
+        loop .eb_l
+        jmp b2_halt
 b2_err:
         call b2_print
         mov si, sE2
         call serial_print
-.halt:
+b2_halt:
         hlt
-        jmp .halt
+        jmp b2_halt
+
+; beep16: tom curto via PIT canal 2 + PC speaker (sem dependencia de HDA).
+beep16:
+        push ax
+        mov al, 0xB6
+        out 0x43, al
+        mov ax, 0x533        ; ~2237 Hz (1193182/0x533)
+        out 0x42, al
+        mov al, ah
+        out 0x42, al
+        in al, 0x61
+        or al, 3
+        out 0x61, al
+        ; delay ~120ms (loop grosso, sem timer preciso em 16-bit)
+        mov cx, 0x8000
+.bd:    loop .bd
+        in al, 0x61
+        and al, 0xFC
+        out 0x61, al
+        mov cx, 0x4000
+.bd2:   loop .bd2
+        pop ax
+        ret
 
 ; ---------------------------------------------------------------------------
 ; dados 16-bit da parte B
@@ -606,7 +640,7 @@ sW:      db "[a20]", 0
 sV:      db "[vbe]", 0
 sE2:     db "[ERR]", 0
 
-pref_tbl:    dw 1024, 768, 800, 600, 640, 480, 0
+pref_tbl:    dw 1280, 1024, 1366, 768, 1024, 768, 800, 600, 640, 480, 0
 want_w:      dw 0
 want_h:      dw 0
 found_mode:  dw 0

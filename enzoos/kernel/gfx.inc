@@ -55,6 +55,12 @@ k_gfx_init:
         mov [desktop_end], rcx
         call render_desktop
         call damage_all
+        ; 1 bipe curto agudo = "modo grafico OK, desktop pintado" (diagnostico:
+        ; se a tela fica preta SEM bipe -> travou antes do VBE/desktop; com bipe
+        ; -> VBE OK e o problema é o LFB/display do controlador).
+        mov edi, 1800
+        mov esi, 90
+        call k_beep
         ret
 .fail:
         mov rdi, msg_nofb
