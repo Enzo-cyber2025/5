@@ -204,6 +204,22 @@ jobs:
       # ------------------------------------------------------------------
       # The sweep
       # ------------------------------------------------------------------
+      - name: Probe a single CfdOF case
+        run: |
+          . tools/ci/foam_env.sh
+          STL="${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}"
+          mkdir -p probe_out
+          python3 tools/ci/probe_case.py "$STL" probe_out 20
+          echo "--- FreeCADCmd direct ---"
+          "$FREECAD_CMD" -c "print('FREECAD_OK')" 2>&1 | tail -3
+          CFDOF_CONFIG="$PWD/probe_out/cfdof_case.json" \
+            timeout 1200 "$FREECAD_CMD" tools/cfdof_solve.py > probe_out/probe.log 2>&1
+          echo "exit: $?"
+          tail -n 120 probe_out/probe.log
+          echo "::warning title=cfdof-probe::$(tail -n 120 probe_out/probe.log | tr '\n' '\036' | sed 's/%/%25/g' | cut -c1-20000)"
+          echo "--- probe tree ---"
+          find probe_out -maxdepth 3 | head -40
+
       - name: Run CfdOF sweep
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
