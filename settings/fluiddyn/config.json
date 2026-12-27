@@ -1,0 +1,29 @@
+{
+  "enabled": true,
+  "speedsKmh": [20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 300, 400, 500, 600, 700, 900, 1200],
+  "fluids": ["air", "water"],
+  "grid": {
+    "nx": 18,
+    "ny": 10,
+    "nz": 10,
+    "maxDim": 24
+  },
+  "lbm": {
+    "iterations": 60,
+    "tau": 0.8,
+    "uLattice": 0.05
+  },
+  "buoyancy": {
+    "enabled": true,
+    "air": true,
+    "water": true
+  },
+  "runtime": {
+    "applyNodes": 8,
+    "updateRate": 100,
+    "maxForcePerNode": 200000
+  },
+  "cache": {
+    "dir": "/settings/fluiddyn/cache"
+  }
+}
