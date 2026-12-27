@@ -83,41 +83,24 @@ jobs:
       # ------------------------------------------------------------------
       - name: Ensure OpenFOAM
         run: |
-          set -e
-          apt-get update -qq || true
-          apt-get install -y -qq curl ca-certificates gnupg git python3 >/dev/null 2>&1 || true
-
-          if command -v simpleFoam >/dev/null 2>&1; then
-            echo "OpenFOAM already on PATH"
-            RC=""
-          else
-            RC=""
-            for rc in /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc; do
-              if [ -f "$rc" ]; then RC="$rc"; break; fi
-            done
-            if [ -z "$RC" ]; then
-              echo "Installing OpenFOAM Foundation 11 ..."
-              . /etc/os-release
-              curl -sSL https://dl.openfoam.org/gpg.key | gpg --dearmor -o /usr/share/keyrings/openfoam.gpg
-              echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
-                > /etc/apt/sources.list.d/openfoam.list
-              apt-get update -qq
-              apt-get install -y -qq openfoam11
-              RC=/usr/lib/openfoam/openfoam11/etc/bashrc
-            fi
-            . "$RC"
+          apt-get update -qq >/dev/null 2>&1 || echo "::warning::apt-get update failed"
+          apt-get install -y -qq curl ca-certificates gnupg python3 python3-pip >/dev/null 2>&1 \
+            || echo "::warning::apt-get install of python3/curl failed"
+          . tools/ci/foam_env.sh
+          if ! command -v simpleFoam >/dev/null 2>&1; then
+            echo "Installing OpenFOAM Foundation 11 ..."
+            . /etc/os-release
+            curl -sSL https://dl.openfoam.org/gpg.key | gpg --dearmor -o /usr/share/keyrings/openfoam.gpg
+            echo "deb [signed-by=/usr/share/keyrings/openfoam.gpg] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
+              > /etc/apt/sources.list.d/openfoam.list
+            apt-get update -qq
+            apt-get install -y -qq openfoam11
+            . tools/ci/foam_env.sh
           fi
+          command -v simpleFoam || { echo "::error::OpenFOAM still not available"; exit 1; }
+          command -v snappyHexMesh || { echo "::error::snappyHexMesh still not available"; exit 1; }
+          command -v python3 || { echo "::error::python3 still not available"; exit 1; }
 
-          command -v simpleFoam
-          command -v snappyHexMesh
-          if [ -n "$RC" ]; then
-            echo "BASH_ENV=$RC" >> "$GITHUB_ENV"
-            echo "using $RC for later steps"
-          fi
-
-      # ------------------------------------------------------------------
-      # FreeCAD 1.0 AppImage (headless: FreeCADCmd)
-      # ------------------------------------------------------------------
       - name: Install FreeCAD 1.0 (headless)
         run: |
           set -e
@@ -134,11 +117,10 @@ jobs:
       - name: Install CfdOF
         run: |
           set -e
-          mkdir -p "$HOME/.local/share/FreeCAD/Mod"
-          if [ ! -d "$HOME/.local/share/FreeCAD/Mod/CfdOF/.git" ]; then
-            git clone --depth 1 https://github.com/jaheyns/CfdOF \
-              "$HOME/.local/share/FreeCAD/Mod/CfdOF"
-          fi
+          mkdir -p "$HOME/.local/share/FreeCAD/Mod/CfdOF"
+          curl -sSL https://codeload.github.com/jaheyns/CfdOF/tar.gz/refs/heads/master \
+            | tar xz -C "$HOME/.local/share/FreeCAD/Mod/CfdOF" --strip-components=1
+          test -f "$HOME/.local/share/FreeCAD/Mod/CfdOF/CfdOF/CfdTools.py"
           ls "$HOME/.local/share/FreeCAD/Mod/CfdOF" | head -5
 
       - name: Check inputs
@@ -161,6 +143,7 @@ jobs:
           FLUIDS: ${{ github.event.inputs.fluids || 'air' }}
           FRONTAL_AREA: ${{ github.event.inputs.frontal_area }}
         run: |
+          . tools/ci/foam_env.sh
           mkdir -p cfdof_out
           ARGS="--stl $STL --hash $HASH --vehicle $VEHICLE --out cfdof_out \
                 --speeds $SPEEDS --fluids $FLUIDS"
