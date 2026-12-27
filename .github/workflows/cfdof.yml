@@ -77,6 +77,19 @@ jobs:
           } | tee diag.txt
           while IFS= read -r line; do echo "::notice title=diagnostics::$line"; done < diag.txt
 
+      - name: Probe package hosts
+        run: |
+          set +e
+          probe() {
+            url="$1"
+            code=$(curl -sSL -o /dev/null -w '%{http_code} %{size_download}' --max-time 25 "$url" 2>&1)
+            echo "::notice title=probe::$url -> $code"
+            echo "$url -> $code"
+          }
+          probe "https://downloads.sourceforge.net/project/foam/foam/ubuntu/dists/noble/main/binary-amd64/openfoam12_20250206_amd64.deb"
+          probe "https://dl.openfoam.org/ubuntu/dists/noble/main/binary-amd64/openfoam12_20250206_amd64.deb"
+          probe "https://github.com/FreeCAD/FreeCAD/releases/download/1.0.0/FreeCAD_1.0.0-conda-Linux-x86_64-py311.AppImage"
+
       # ------------------------------------------------------------------
       # OpenFOAM: install the Foundation packages from dl.openfoam.org.
       # Everything is captured into a log that is printed at the end, so the
