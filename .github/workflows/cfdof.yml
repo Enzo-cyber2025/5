@@ -131,24 +131,36 @@ jobs:
             curl -L --fail --retry 3 -o "$RUNNER_TEMP/$FREECAD_APPIMAGE" "$FREECAD_URL"
           fi
           chmod +x "$RUNNER_TEMP/$FREECAD_APPIMAGE"
-          # AppImage needs FUSE; the runner usually lacks it, so fall back to
-          # the built-in --appimage-extract and then to unsquashfs.
-          if ! "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null 2>&1; then
-            echo "::warning title=freecad::--appimage-extract failed, trying unsquashfs"
+          LOG="$RUNNER_TEMP/freecad-extract.log"
+          : > "$LOG"
+
+          # 1) the AppImage runtime itself (needs FUSE, usually absent)
+          "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract >> "$LOG" 2>&1 || true
+
+          if [ ! -d squashfs-root ]; then
+            echo "runtime extraction failed; falling back to unsquashfs" >> "$LOG"
             command -v unsquashfs >/dev/null 2>&1 || sudo apt-get install -y -qq squashfs-tools
-            "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null 2>&1 || true
+            OFFSET=$(python3 tools/ci/squashfs_offset.py "$RUNNER_TEMP/$FREECAD_APPIMAGE")
+            echo "squashfs offset: $OFFSET" >> "$LOG"
+            tail -c +$((OFFSET + 1)) "$RUNNER_TEMP/$FREECAD_APPIMAGE" > /tmp/payload.squashfs
+            unsquashfs -d squashfs-root /tmp/payload.squashfs >> "$LOG" 2>&1 || true
           fi
-          echo "extracted layout:"
-          find "$RUNNER_TEMP/freecad" -maxdepth 3 -name "FreeCADCmd*" 2>/dev/null | tee /tmp/fc_paths
-          CMD="$(find "$RUNNER_TEMP/freecad" -maxdepth 4 -name "FreeCADCmd" -type f 2>/dev/null | head -n1)"
+
+          echo "--- extracted tree ---" >> "$LOG"
+          find "$RUNNER_TEMP/freecad" -maxdepth 4 >> "$LOG" 2>&1
+          tail -n 60 "$LOG"
+
+          CMD="$(find "$RUNNER_TEMP/freecad" -maxdepth 5 -name FreeCADCmd -type f | head -n1)"
+          [ -n "$CMD" ] || CMD="$(find "$RUNNER_TEMP/freecad" -maxdepth 5 -name 'FreeCADCmd*' | head -n1)"
           if [ -z "$CMD" ]; then
-            CMD="$(find "$RUNNER_TEMP/freecad" -maxdepth 4 -name "FreeCADCmd*" 2>/dev/null | head -n1)"
+            echo "::error::FreeCADCmd not found after extraction"
+            echo "::warning title=freecad-extract::$(tail -n 40 "$LOG" | tr '\n' '\036' | sed 's/%/%25/g')"
+            exit 1
           fi
-          test -n "$CMD" || { echo "::error::FreeCADCmd not found after extraction"; find "$RUNNER_TEMP/freecad" -maxdepth 3 | head -40; exit 1; }
           chmod +x "$CMD"
           echo "FREECAD_CMD=$CMD" >> "$GITHUB_ENV"
           echo "FreeCADCmd: $CMD"
-          "$CMD" --version || true
+          "$CMD" --version || echo "::warning title=freecad-version::$("$CMD" --version 2>&1 | head -5)"
 
       - name: Install CfdOF
         run: |
