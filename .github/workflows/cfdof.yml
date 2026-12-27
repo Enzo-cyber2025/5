@@ -3,9 +3,12 @@ name: CfdOF validation
 # Runs a real CFD solve (FreeCAD + CfdOF + OpenFOAM) on a vehicle mesh exported
 # by the mod, and publishes the measured coefficients as an artifact.
 #
-# Trigger it manually from the Actions tab, or push an STL to
-# settings/fluiddyn/meshes/ and re-run.  Each speed point is a full
-# snappyHexMesh + simpleFoam solve, so keep the sweep small.
+# Two ways to start it:
+#   * push a file to settings/fluiddyn/meshes/ (uses the defaults below)
+#   * Actions tab -> "CfdOF validation" -> Run workflow (full control)
+#
+# Each speed point is a complete snappyHexMesh + simpleFoam solve, so the
+# default sweep is deliberately small.  Use workflow_dispatch for more points.
 
 on:
   workflow_dispatch:
@@ -21,7 +24,7 @@ on:
       vehicle:
         description: "Vehicle display name"
         required: false
-        default: "unknown"
+        default: "TestVehicle"
       speeds:
         description: "Comma separated km/h values"
         required: false
@@ -31,7 +34,7 @@ on:
         required: false
         default: "air"
       frontal_area:
-        description: "Frontal area in m^2 (leave empty to estimate from the bbox)"
+        description: "Frontal area in m^2 (empty = estimate from the bbox)"
         required: false
         default: ""
   push:
@@ -40,74 +43,80 @@ on:
       - "tools/cfdof_*.py"
       - ".github/workflows/cfdof.yml"
 
+env:
+  # OpenFOAM container: guarantees a working OpenFOAM toolchain
+  FOAM_IMAGE: opencfd/openfoam-run:2406
+  FREECAD_APPIMAGE: FreeCAD_1.0.0-conda-Linux-x86_64-py311.AppImage
+  FREECAD_URL: https://github.com/FreeCAD/FreeCAD/releases/download/1.0.0/FreeCAD_1.0.0-conda-Linux-x86_64-py311.AppImage
+
 jobs:
   cfd:
     runs-on: ubuntu-latest
+    container:
+      image: opencfd/openfoam-run:2406
     timeout-minutes: 350
 
     steps:
       - uses: actions/checkout@v4
 
-      # ------------------------------------------------------------------
-      # OpenFOAM (Foundation) - provides blockMesh, snappyHexMesh, simpleFoam
-      # ------------------------------------------------------------------
-      - name: Install OpenFOAM
+      - name: Prepare OpenFOAM environment
         run: |
-          sudo sh -c 'echo "deb https://dl.openfoam.org/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) main" > /etc/apt/sources.list.d/openfoam.list'
-          curl -s https://dl.openfoam.org/gpg.key | sudo tee /etc/apt/trusted.gpg.d/openfoam.asc > /dev/null
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq openfoam11
+          if ! command -v simpleFoam >/dev/null 2>&1; then
+            for rc in /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc; do
+              [ -f "$rc" ] && . "$rc" && break
+            done
+          fi
+          command -v simpleFoam || { echo "OpenFOAM not found"; exit 1; }
+          command -v snappyHexMesh || { echo "snappyHexMesh not found"; exit 1; }
+          echo "OpenFOAM: $(simpleFoam -help 2>/dev/null | head -1 || echo ok)"
+          # make sure later steps see the same environment
+          for rc in /usr/lib/openfoam/openfoam*/etc/bashrc /opt/openfoam*/etc/bashrc; do
+            [ -f "$rc" ] && echo "$rc" > "$RUNNER_TEMP/foam_rc" && break
+          done
 
-      # ------------------------------------------------------------------
-      # FreeCAD 1.0 AppImage (headless: FreeCADCmd)
-      # ------------------------------------------------------------------
-      - name: Install FreeCAD
+      - name: Install FreeCAD 1.0 (headless)
         run: |
+          apt-get update -qq
+          apt-get install -y -qq curl ca-certificates
           mkdir -p "$RUNNER_TEMP/freecad"
-          curl -L --fail -o "$RUNNER_TEMP/freecad.AppImage" \
-            https://github.com/FreeCAD/FreeCAD/releases/download/1.0.0/FreeCAD_1.0.0-conda-Linux-x86_64.AppImage
-          chmod +x "$RUNNER_TEMP/freecad.AppImage"
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/$FREECAD_APPIMAGE" "$FREECAD_URL"
+          chmod +x "$RUNNER_TEMP/$FREECAD_APPIMAGE"
           cd "$RUNNER_TEMP/freecad"
-          "$RUNNER_TEMP/freecad.AppImage" --appimage-extract > /dev/null
+          "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null
+          ls squashfs-root/usr/bin/ | head
           echo "FREECAD_CMD=$RUNNER_TEMP/freecad/squashfs-root/usr/bin/FreeCADCmd" >> "$GITHUB_ENV"
 
-      # ------------------------------------------------------------------
-      # CfdOF workbench into FreeCAD's Mod directory
-      # ------------------------------------------------------------------
       - name: Install CfdOF
         run: |
           mkdir -p "$HOME/.local/share/FreeCAD/Mod"
           git clone --depth 1 https://github.com/jaheyns/CfdOF \
             "$HOME/.local/share/FreeCAD/Mod/CfdOF"
+          ls "$HOME/.local/share/FreeCAD/Mod/CfdOF" | head
 
-      - name: Show environment
+      - name: Check inputs
+        env:
+          STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
         run: |
-          source /usr/lib/openfoam/openfoam11/etc/bashrc
-          which simpleFoam snappyHexMesh blockMesh
-          "$FREECAD_CMD" --version || true
+          echo "STL: $STL"
+          ls -l "$STL" || { echo "STL not found: $STL"; exit 1; }
+          grep -c "facet normal" "$STL" || true
 
-      # ------------------------------------------------------------------
-      # The sweep
-      # ------------------------------------------------------------------
       - name: Run CfdOF sweep
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
           HASH: ${{ github.event.inputs.hash || 'manual' }}
-          VEHICLE: ${{ github.event.inputs.vehicle || 'unknown' }}
-          SPEEDS: ${{ github.event.inputs.speeds || '20,100,300,700,1200' }}
+          VEHICLE: ${{ github.event.inputs.vehicle || 'TestVehicle' }}
+          SPEEDS: ${{ github.event.inputs.speeds || '100,700' }}
           FLUIDS: ${{ github.event.inputs.fluids || 'air' }}
           FRONTAL_AREA: ${{ github.event.inputs.frontal_area }}
         run: |
-          source /usr/lib/openfoam/openfoam11/etc/bashrc
+          [ -f "$RUNNER_TEMP/foam_rc" ] && . "$RUNNER_TEMP/foam_rc" || true
           mkdir -p cfdof_out
           ARGS="--stl $STL --hash $HASH --vehicle $VEHICLE --out cfdof_out \
                 --speeds $SPEEDS --fluids $FLUIDS"
           if [ -n "$FRONTAL_AREA" ]; then ARGS="$ARGS --frontal-area $FRONTAL_AREA"; fi
           python3 tools/cfdof_sweep.py $ARGS
 
-      # ------------------------------------------------------------------
-      # Publish
-      # ------------------------------------------------------------------
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
@@ -117,6 +126,7 @@ jobs:
             cfdof_out/**/results.json
             cfdof_out/coefficients.json
             cfdof_out/**/log.*
+            cfdof_out/**/postProcessing/**
           if-no-files-found: warn
 
       - name: Summary
@@ -127,4 +137,6 @@ jobs:
             echo '```json' >> "$GITHUB_STEP_SUMMARY"
             head -c 4000 cfdof_out/coefficients.json >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No coefficients.json was produced - check the logs." >> "$GITHUB_STEP_SUMMARY"
           fi
