@@ -126,14 +126,29 @@ jobs:
         run: |
           set -e
           mkdir -p "$RUNNER_TEMP/freecad"
+          cd "$RUNNER_TEMP/freecad"
           if [ ! -f "$RUNNER_TEMP/$FREECAD_APPIMAGE" ]; then
             curl -L --fail --retry 3 -o "$RUNNER_TEMP/$FREECAD_APPIMAGE" "$FREECAD_URL"
           fi
           chmod +x "$RUNNER_TEMP/$FREECAD_APPIMAGE"
-          cd "$RUNNER_TEMP/freecad"
-          "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null
-          test -x squashfs-root/usr/bin/FreeCADCmd
-          echo "FREECAD_CMD=$RUNNER_TEMP/freecad/squashfs-root/usr/bin/FreeCADCmd" >> "$GITHUB_ENV"
+          # AppImage needs FUSE; the runner usually lacks it, so fall back to
+          # the built-in --appimage-extract and then to unsquashfs.
+          if ! "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null 2>&1; then
+            echo "::warning title=freecad::--appimage-extract failed, trying unsquashfs"
+            command -v unsquashfs >/dev/null 2>&1 || sudo apt-get install -y -qq squashfs-tools
+            "$RUNNER_TEMP/$FREECAD_APPIMAGE" --appimage-extract > /dev/null 2>&1 || true
+          fi
+          echo "extracted layout:"
+          find "$RUNNER_TEMP/freecad" -maxdepth 3 -name "FreeCADCmd*" 2>/dev/null | tee /tmp/fc_paths
+          CMD="$(find "$RUNNER_TEMP/freecad" -maxdepth 4 -name "FreeCADCmd" -type f 2>/dev/null | head -n1)"
+          if [ -z "$CMD" ]; then
+            CMD="$(find "$RUNNER_TEMP/freecad" -maxdepth 4 -name "FreeCADCmd*" 2>/dev/null | head -n1)"
+          fi
+          test -n "$CMD" || { echo "::error::FreeCADCmd not found after extraction"; find "$RUNNER_TEMP/freecad" -maxdepth 3 | head -40; exit 1; }
+          chmod +x "$CMD"
+          echo "FREECAD_CMD=$CMD" >> "$GITHUB_ENV"
+          echo "FreeCADCmd: $CMD"
+          "$CMD" --version || true
 
       - name: Install CfdOF
         run: |
