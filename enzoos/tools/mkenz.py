@@ -28,6 +28,7 @@ ALL_IMPORTS = [
     "blend", "fs_open", "fs_list", "fs_read", "fs_write", "fs_creat",
     "fs_mkdir", "fs_unlink", "net_get", "swap_info", "swap_force", "hpet_ns",
     "tone",
+    "fstype",
 ]
 
 
