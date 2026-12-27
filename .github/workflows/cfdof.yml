@@ -180,11 +180,20 @@ jobs:
       - name: Dump OpenFOAM install log (always)
         if: always()
         run: |
-          if [ -f "$RUNNER_TEMP/foam-install.log" ]; then
-            cat "$RUNNER_TEMP/foam-install.log"
-          else
-            echo "no OpenFOAM install log was produced"
+          LOG="$RUNNER_TEMP/foam-install.log"
+          if [ ! -f "$LOG" ]; then
+            echo "::warning title=foam-install::no OpenFOAM install log was produced"
+            exit 0
           fi
+          cat "$LOG"
+          # the log host is frequently unreachable, so surface the tail as an
+          # annotation: it shows up in the run summary even without logs
+          TAIL="$(tail -n 60 "$LOG" | sed 's/%/%25/g; s/\n/%0A/g; s/\r/%0D/g' | tr '\n' '\036')"
+          echo "::warning title=foam-install-tail::$TAIL"
+          echo "::warning title=foam-install-apt::$(
+            grep -E 'E:|N:|Unable|not found|no installation candidate|404|Could not' "$LOG" \
+              | head -n 15 | tr '\n' '\036' | sed 's/%/%25/g')"
+
 
       - name: Upload results
         if: always()
