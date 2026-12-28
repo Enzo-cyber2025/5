@@ -1,92 +1,77 @@
 [sweep] air 20.0 km/h -> cfdof_out/air_20kmh
-[sweep] case failed: CfdOF produced no results.json for 20.0 km/h; see cfdof_out/air_20kmh/freecadcmd.log
-[sweep] --- cfdof_out/air_20kmh/freecadcmd.log tail ---
-						(10 %)
-						(20 %)
-						(30 %)
-						(40 %)
-						(50 %)
-						(60 %)
-						(70 %)
-						(80 %)
-						(90 %)
-						(100 %)
-
-Recompute......
-						(9 %)
-						(18 %)
-						(27 %)
-						(36 %)
-						(45 %)
-						(54 %)
-						(63 %)
-						(72 %)
-						(81 %)
-						(90 %)
-						(100 %)
-
-Recompute......
-						(8 %)
-						(16 %)
-						(25 %)
-						(33 %)
-						(41 %)
-						(50 %)
-						(58 %)
-						(66 %)
-						(75 %)
-						(83 %)
-						(91 %)
-						(100 %)
-
-Recompute......
-						(8 %)
-						(16 %)
-						(25 %)
-						(33 %)
-						(41 %)
-						(50 %)
-						(58 %)
-						(66 %)
-						(75 %)
-						(83 %)
-						(91 %)
-						(100 %)
-
-Recompute......
-						(7 %)
-						(15 %)
-						(23 %)
-						(30 %)
-						(38 %)
-						(46 %)
-						(53 %)
-						(61 %)
-						(69 %)
-						(76 %)
-						(84 %)
-						(92 %)
-						(100 %)
-
-Exporting mesh refinement data ...
-Matching boundary patches
-Matching mesh refinement regions
-Exporting the part surfaces ...
-Triangulating part MeshCompound, patch patch_1_0
-Triangulating part MeshCompound, patch patch_2_0
-Populating mesh dictionaries in folder /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
-Successfully wrote meshCase to folder /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
-Wrote mesh case to /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
-Writing case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
-Reporting functions present
-Matching boundary conditions ...
-Successfully wrote case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
-Traceback (most recent call last):
-  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 164, in <module>
-    main()
-  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 127, in main
-    res = run_case(args.stl, case_dir, speed, fluid_key, case_cfg)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 86, in run_case
-    raise RuntimeError("CfdOF produced no results.json for {} km/h; "
-RuntimeError: CfdOF produced no results.json for 20.0 km/h; see cfdof_out/air_20kmh/freecadcmd.log
+[sweep] air 100.0 km/h -> cfdof_out/air_100kmh
+[sweep] air 300.0 km/h -> cfdof_out/air_300kmh
+[sweep] air 700.0 km/h -> cfdof_out/air_700kmh
+[sweep] air 1200.0 km/h -> cfdof_out/air_1200kmh
+[sweep] wrote cfdof_out/coefficients.json
+{
+  "version": 1,
+  "hash": "manual",
+  "vehicle": "TestVehicle",
+  "source": "cfdof",
+  "solver": "CfdOF / OpenFOAM",
+  "testedAt": 1798475282,
+  "measured": {
+    "air": {
+      "xs": [
+        5.555555555555555,
+        27.77777777777778,
+        83.33333333333333,
+        194.44444444444443,
+        333.3333333333333
+      ],
+      "Cd": [
+        4.803038211681,
+        4.665556382650536,
+        4.956065529675297,
+        4.576752244070623,
+        4.644373371828435
+      ],
+      "Cs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Cl": [
+        3.277562874560978,
+        3.183949488323849,
+        3.381824795282891,
+        3.123590423237181,
+        3.169492683611702
+      ],
+      "CmRoll": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "CmPitch": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "CmYaw": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "speedsKmh": [
+    20.0,
+    100.0,
+    300.0,
+    700.0,
+    1200.0
+  ],
+  "fluids": [
+    "air"
+  ]
+}

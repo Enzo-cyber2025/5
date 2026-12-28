@@ -8,9 +8,9 @@
 Build  : 12-86e126a7bc4d
 Exec   : snappyHexMesh -overwrite
 Date   : Dec 28 2026
-Time   : 16:12:40
-Host   : "runnervmdxvd2"
-PID    : 24745
+Time   : 16:26:57
+Host   : "ip-10-0-141-139"
+PID    : 13669
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -23,7 +23,7 @@ Create time
 
 Create mesh for time = 0
 
-Read mesh in = 0.00356 s
+Read mesh in = 0.003825 s
 Reading "snappyHexMeshDict"
 
 
@@ -32,10 +32,10 @@ Relative tolerance         : 1e-06
 Absolute matching distance : 0.00387021036130518
 
 Reading refinement surfaces...
-Read refinement surfaces in = 0.000405 s
+Read refinement surfaces in = 0.000413 s
 
 Reading refinement regions...
-Read refinement regions in = 1e-05 s
+Read refinement regions in = 9e-06 s
 
 Reading features...
 Read edgeMesh MeshCompound_Geometry.eMesh
@@ -45,7 +45,7 @@ Read edgeMesh MeshCompound_Geometry.eMesh
 
 Refinement level according to distance to "MeshCompound_Geometry.eMesh" (32 points, 42 edges).
     level 0 for all cells within 0 metre.
-Read features in = 0.000224 s
+Read features in = 0.000231 s
 
 
 Determining initial surface intersections
@@ -55,7 +55,7 @@ Edge intersection testing:
     Number of edges             : 4356
     Number of edges to retest   : 4356
     Number of intersected edges : 6
-Calculated surface intersections in = 0.002362 s
+Calculated surface intersections in = 0.002874 s
 
 Initial mesh : cells:1331  faces:4356  points:1728
 Cells per refinement level:
@@ -71,7 +71,7 @@ MeshCompound_Geometry:
 6     wall                patch_1_0                     
 7     wall                patch_2_0                     
 
-Added patches in = 0.000184 s
+Added patches in = 0.000245 s
 
 Selecting distributor none
 Cell selection insidePoints: 1((-1010.55 -998.712 -995.334))
@@ -85,7 +85,7 @@ Feature refinement iteration 0
 ------------------------------
 
 Marked for refinement due to explicit features             : 0 cells.
-Determined cells to refine in = 0.003449 s
+Determined cells to refine in = 0.004057 s
 Selected for feature refinement : 0 cells (out of 1331)
 Stopping refining since too few cells selected.
 
@@ -94,7 +94,7 @@ Surface refinement iteration 0
 ------------------------------
 
 Marked for refinement due to surface intersection          : 0 cells.
-Determined cells to refine in = 3.3e-05 s
+Determined cells to refine in = 4.1e-05 s
 Selected for refinement : 0 cells (out of 1331)
 Stopping refining since too few cells selected.
 
@@ -114,7 +114,7 @@ Shell refinement iteration 0
 
 Marked for refinement due to distance to explicit features : 0 cells.
 Marked for refinement due to refinement shells             : 0 cells.
-Determined cells to refine in = 0.001971 s
+Determined cells to refine in = 0.00238 s
 Selected for internal refinement : 0 cells (out of 1331)
 Stopping refining since too few cells selected.
 
@@ -122,7 +122,7 @@ Stopping refining since too few cells selected.
 Dangling coarse cells refinement iteration 0
 --------------------------------------------
 
-Determined cells to refine in = 0.000107 s
+Determined cells to refine in = 9.8e-05 s
 Selected for refinement : 0 cells (out of 1331)
 Stopping refining since too few cells selected.
 
@@ -130,7 +130,7 @@ Stopping refining since too few cells selected.
 Dangling coarse cells refinement iteration 0
 --------------------------------------------
 
-Determined cells to refine in = 6.6e-05 s
+Determined cells to refine in = 5.4e-05 s
 Selected for refinement : 0 cells (out of 1331)
 Stopping refining since too few cells selected.
 
@@ -144,7 +144,7 @@ Edge intersection testing:
     Number of edges             : 4362
     Number of edges to retest   : 42
     Number of intersected edges : 12
-Created baffles in = 0.001479 s
+Created baffles in = 0.001772 s
 
 
 After introducing baffles : cells:1331  faces:4362  points:1728
@@ -155,7 +155,7 @@ Introducing baffles to block off problem cells
 ----------------------------------------------
 
 markFacesOnProblemCells : marked 0 additional internal faces to be converted into baffles.
-Analyzed problem cells in = 0.000729 s
+Analyzed problem cells in = 0.000897 s
 
 
 Introducing baffles to delete problem cells.
@@ -164,7 +164,7 @@ Edge intersection testing:
     Number of edges             : 4362
     Number of edges to retest   : 0
     Number of intersected edges : 12
-Created baffles in = 0.001213 s
+Created baffles in = 0.001472 s
 
 
 After introducing baffles : cells:1331  faces:4362  points:1728
@@ -180,7 +180,7 @@ Edge intersection testing:
     Number of edges             : 4356
     Number of edges to retest   : 0
     Number of intersected edges : 6
-Split mesh in = 0.00473 s
+Split mesh in = 0.005696 s
 
 
 After subsetting : cells:1330  faces:4356  points:1728
@@ -196,7 +196,7 @@ Edge intersection testing:
     Number of edges             : 4356
     Number of edges to retest   : 36
     Number of intersected edges : 6
-Created baffles in = 0.001232 s
+Created baffles in = 0.001508 s
 
 
 After introducing baffles : cells:1330  faces:4356  points:1728
@@ -207,7 +207,7 @@ Introducing baffles to block off problem cells
 ----------------------------------------------
 
 markFacesOnProblemCells : marked 0 additional internal faces to be converted into baffles.
-Analyzed problem cells in = 0.000688 s
+Analyzed problem cells in = 0.000865 s
 
 
 Introducing baffles to delete problem cells.
@@ -216,7 +216,7 @@ Edge intersection testing:
     Number of edges             : 4356
     Number of edges to retest   : 0
     Number of intersected edges : 6
-Created baffles in = 0.001194 s
+Created baffles in = 0.00147 s
 
 
 After introducing baffles : cells:1330  faces:4356  points:1728
@@ -226,7 +226,7 @@ Cells per refinement level:
 Remove unreachable sections of mesh
 -----------------------------------
 
-Split mesh in = 0.003609 s
+Split mesh in = 0.004267 s
 
 
 After subsetting : cells:1330  faces:4356  points:1728
@@ -239,7 +239,7 @@ Merge free-standing baffles
 freeStandingBaffles : detected 0 free-standing baffles out of 0
 
 Detected free-standing baffles : 0
-Merged free-standing baffles in = 0.000396 s
+Merged free-standing baffles in = 0.000506 s
 
 
 dupNonManifoldPoints : Found : 0 non-manifold points (out of 1728)
@@ -265,8 +265,8 @@ Refined mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.005145 s.
-Mesh refined in = 0.026003 s.
+Wrote mesh in = 0.006207 s.
+Mesh refined in = 0.031231 s.
 
 Morphing phase
 --------------
@@ -309,7 +309,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
-Checked initial mesh in = 0.001987 s
+Checked initial mesh in = 0.002186 s
 
 
 Smoothing patch points ...
@@ -364,7 +364,7 @@ Checking faces in error :
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
 
-Patch points smoothed in = 0.006713 s
+Patch points smoothed in = 0.007677 s
 
 
 
@@ -372,7 +372,7 @@ Morph iteration 0
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:44.2607811152687 min:44.2607807887512 max:44.2607814417861
-Calculated surface displacement in = 3.7e-05 s
+Calculated surface displacement in = 3.8e-05 s
 
 
 Detecting near surfaces ...
@@ -407,7 +407,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003446 s
+Displacement smoothed in = 0.003889 s
 
 
 Moving mesh ...
@@ -425,7 +425,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.00198 s
+Moved mesh in = 0.002228 s
 
 
 
@@ -433,7 +433,7 @@ Morph iteration 1
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:39.5001693393647 min:39.444956362097 max:39.6658076958851
-Calculated surface displacement in = 2.4e-05 s
+Calculated surface displacement in = 2.7e-05 s
 
 
 Detecting near surfaces ...
@@ -468,7 +468,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003317 s
+Displacement smoothed in = 0.003769 s
 
 
 Moving mesh ...
@@ -486,7 +486,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001944 s
+Moved mesh in = 0.002185 s
 
 
 
@@ -494,7 +494,7 @@ Morph iteration 2
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:31.4401049944255 min:31.1932427153448 max:32.1644339063299
-Calculated surface displacement in = 2.1e-05 s
+Calculated surface displacement in = 2.6e-05 s
 
 
 Detecting near surfaces ...
@@ -529,7 +529,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003299 s
+Displacement smoothed in = 0.003675 s
 
 
 Moving mesh ...
@@ -547,7 +547,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001949 s
+Moved mesh in = 0.002256 s
 
 
 
@@ -555,7 +555,7 @@ Morph iteration 3
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:21.9760707093133 min:21.4227790908925 max:23.5580077216711
-Calculated surface displacement in = 2e-05 s
+Calculated surface displacement in = 2.7e-05 s
 
 
 Detecting near surfaces ...
@@ -590,7 +590,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003265 s
+Displacement smoothed in = 0.003709 s
 
 
 Moving mesh ...
@@ -608,7 +608,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.00195 s
+Moved mesh in = 0.002192 s
 
 
 
@@ -616,7 +616,7 @@ Morph iteration 4
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:13.8442234485552 min:12.4334186483883 max:16.7275326511885
-Calculated surface displacement in = 2e-05 s
+Calculated surface displacement in = 2.4e-05 s
 
 
 Detecting near surfaces ...
@@ -651,7 +651,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003256 s
+Displacement smoothed in = 0.003729 s
 
 
 Moving mesh ...
@@ -669,7 +669,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001941 s
+Moved mesh in = 0.002196 s
 
 
 
@@ -677,7 +677,7 @@ Morph iteration 5
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:6.529835475625 min:5.91024472328951 max:7.7621630393349
-Calculated surface displacement in = 1.9e-05 s
+Calculated surface displacement in = 2.3e-05 s
 
 
 Detecting near surfaces ...
@@ -712,7 +712,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003249 s
+Displacement smoothed in = 0.003654 s
 
 
 Moving mesh ...
@@ -730,7 +730,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001934 s
+Moved mesh in = 0.002178 s
 
 
 
@@ -738,7 +738,7 @@ Morph iteration 6
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:2.40263399691718 min:2.17921665844894 max:2.82889639100424
-Calculated surface displacement in = 1.9e-05 s
+Calculated surface displacement in = 2.4e-05 s
 
 
 Detecting near surfaces ...
@@ -773,7 +773,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.00327 s
+Displacement smoothed in = 0.003699 s
 
 
 Moving mesh ...
@@ -791,7 +791,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001954 s
+Moved mesh in = 0.002208 s
 
 
 
@@ -799,7 +799,7 @@ Morph iteration 7
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.670891106414743 min:0.594944688416813 max:0.835901398572502
-Calculated surface displacement in = 1.9e-05 s
+Calculated surface displacement in = 2.4e-05 s
 
 
 Detecting near surfaces ...
@@ -834,7 +834,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003321 s
+Displacement smoothed in = 0.003693 s
 
 
 Moving mesh ...
@@ -852,7 +852,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001984 s
+Moved mesh in = 0.002202 s
 
 
 
@@ -860,7 +860,7 @@ Morph iteration 8
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:1.67642079964797 min:0.0902601250530797 max:3.78723088206195
-Calculated surface displacement in = 2.6e-05 s
+Calculated surface displacement in = 3e-05 s
 
 
 Detecting near surfaces ...
@@ -896,7 +896,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003348 s
+Displacement smoothed in = 0.003692 s
 
 
 Moving mesh ...
@@ -927,7 +927,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.004851 s
+Moved mesh in = 0.005352 s
 
 
 
@@ -935,7 +935,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 3e-05 s
+Calculated surface displacement in = 3.1e-05 s
 
 
 Detecting near surfaces ...
@@ -971,7 +971,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003402 s
+Displacement smoothed in = 0.003697 s
 
 
 Moving mesh ...
@@ -989,11 +989,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001987 s
+Moved mesh in = 0.002203 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 5e-05 s
+Repatched 1 faces in = 6.5e-05 s
 
 
 Edge intersection testing:
@@ -1013,8 +1013,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.0048 s.
-Mesh snapped in = 0.069431 s.
+Wrote mesh in = 0.005542 s.
+Mesh snapped in = 0.078148 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -1027,6 +1027,6 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.104035 s.
+Finished meshing in = 0.118999 s.
 End
 
