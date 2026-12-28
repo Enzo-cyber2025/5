@@ -372,13 +372,17 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     doc.recompute()
 
     # --- force coefficients --------------------------------------------
+    # bbox_of returns millimetres (CfdOF's internal unit).  The frontal area
+    # the coefficient is normalised by has to be in square metres, so mm^2 ->
+    # m^2 is a factor of 1e-6; dividing by 1e6 here used to give an area a
+    # million times too small and coefficients a million times too large.
     frontal_area = cfg.get("frontalArea")
     if not frontal_area:
         _, wy, hz = bbox_of(body_shape)
-        frontal_area = (wy * hz) / 1.0e6  # mm^2 -> m^2
+        frontal_area = (wy * hz) * 1.0e-6
     length_ref = cfg.get("lengthRef")
     if not length_ref:
-        length_ref = bbox_of(body_shape)[0] / 1000.0
+        length_ref = bbox_of(body_shape)[0] * 1.0e-3
 
     report = CfdReportingFunction.makeCfdReportingFunction("ForceCoeffs")
     analysis.addObject(report)
@@ -390,6 +394,8 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     report.Drag = FreeCAD.Vector(-1, 0, 0)
     set_prop(report, "LengthRef", mm(length_ref))
     set_prop(report, "AreaRef", mm2(frontal_area))
+    log("reference: area={:.6g} m^2, length={:.6g} m, rho={:.6g} kg/m^3, U={:.6g} m/s".format(
+        frontal_area, length_ref, rho, speed_ms))
     set_prop(report, "ReferenceDensity", "{} kg/mm^3".format(rho * 1.0e-9))
     set_prop(report, "MagnitudeUInf", mm_s(speed_ms))
     doc.recompute()
@@ -400,7 +406,7 @@ def make_analysis(doc, body_shape, box_shape, cfg):
 # --------------------------------------------------------------------------
 # 3. write + run
 # --------------------------------------------------------------------------
-def patch_field_files(out_dir):
+def patch_field_files(out_dir, speed_ms=10.0, length_m=4.0, turbulence_intensity=0.02):
     """Give the leftover blockMesh box patches a boundary condition.
 
     snappyHexMesh keeps the blockMesh box patches (xMin, xMax, ...).  CfdOF's
@@ -440,22 +446,38 @@ def patch_field_files(out_dir):
 
     changed = False
 
+    # Free-stream turbulence seed values.  Zero omega makes kOmegaSST divide by
+    # zero in its first corrector and crash with a floating point exception, so
+    # the box patches need physically reasonable inlet values.
+    import math
+
+    intensity = max(turbulence_intensity, 1e-3)
+    k0 = 1.5 * (intensity * speed_ms) ** 2
+    length_scale = max(0.07 * length_m, 1e-3)
+    c_mu = 0.09
+    omega0 = k0 ** 0.5 / (c_mu ** 0.25 * length_scale)
+    epsilon0 = k0 ** 1.5 / (c_mu ** 0.75 * length_scale)
+    nut0 = c_mu * k0 / omega0 if omega0 else 1e-6
+
     # default condition per field; anything not listed gets a zeroGradient
     defaults = {
-        "U": "type inletOutlet;\n        inletValue uniform (0 0 0);\n        value $internalField;",
+        "U": "type inletOutlet;\n        inletValue uniform ({:.6g} 0 0);\n        value $internalField;".format(speed_ms),
         "p": "type totalPressure;\n        p0 uniform 0;\n        value $internalField;",
         "p_rgh": "type totalPressure;\n        p0 uniform 0;\n        value $internalField;",
         # the box patches are not walls, so a wall function is invalid here
-        "nut": "type calculated;\n        value uniform 0;",
-        "k": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
-        "omega": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
-        "epsilon": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
-        "nuTilda": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
+        "nut": "type calculated;\n        value uniform {:.6g};".format(nut0),
+        "k": "type inletOutlet;\n        inletValue uniform {:.6g};\n        value $internalField;".format(k0),
+        "omega": "type inletOutlet;\n        inletValue uniform {:.6g};\n        value $internalField;".format(omega0),
+        "epsilon": "type inletOutlet;\n        inletValue uniform {:.6g};\n        value $internalField;".format(epsilon0),
+        "nuTilda": "type inletOutlet;\n        inletValue uniform {:.6g};\n        value $internalField;".format(
+            (3.0 / 2.0) ** 0.5 * speed_ms * intensity * length_scale),
         "alphat": "type zeroGradient;\n        value $internalField;",
         "alphal": "type zeroGradient;\n        value $internalField;",
         "T": "type zeroGradient;\n        value $internalField;",
         "alpha.water": "type zeroGradient;\n        value $internalField;",
     }
+    log("turbulence seed: k={:.4g} omega={:.4g} epsilon={:.4g}".format(
+        k0, omega0, epsilon0))
 
     zero_dir = os.path.join(out_dir, "case", "0")
     if not os.path.isdir(zero_dir):
@@ -583,7 +605,8 @@ def openfoam_env():
     return env
 
 
-def write_and_run(analysis, mesh, out_dir):
+def write_and_run(analysis, mesh, out_dir, speed_ms=10.0, length_m=4.0,
+                  turbulence_intensity=0.02):
     env = openfoam_env()
     log("Writing mesh case ...")
     CfdMeshTools.CfdMeshTools(mesh).writeMesh()
@@ -649,7 +672,12 @@ def write_and_run(analysis, mesh, out_dir):
     # CfdOF's createPatch can leave the blockMesh box patches (xMin, ...) in
     # the solver case with no entry in 0/U or 0/p.  Allrun writes the real
     # patch list, so patch the fields now and re-run the solver.
-    field_patched = patch_field_files(out_dir)
+    field_patched = patch_field_files(
+        out_dir,
+        speed_ms=speed_ms,
+        length_m=length_m,
+        turbulence_intensity=turbulence_intensity,
+    )
     if field_patched and proc.returncode != 0:
         log("re-running the solver after patching the field files")
         proc = subprocess.run([allrun], cwd=case_dir, env=env,
@@ -720,7 +748,8 @@ def main():
         doc, body_shape, box_shape, cfg
     )
 
-    write_and_run(analysis, mesh, out_dir)
+    write_and_run(analysis, mesh, out_dir, speed_ms=speed_ms,
+                  length_m=length_ref, turbulence_intensity=0.02)
 
     coeffs, src = parse_force_coeffs(out_dir)
 
