@@ -30,7 +30,6 @@ import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -412,22 +411,22 @@ def patch_field_files(out_dir):
     """
     box_patches = ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]
 
-    # Which patches the solver will actually see: the mesh CfdOF copied into
-    # the solver case.  The createPatch result is written to time 0, so prefer
-    # that file when it already exists.
+    # The mesh the solver reads is the one Allrun copied from the mesh case, so
+    # the mesh case's boundary file is the authority on which box patches
+    # survive.  Fall back to the solver case's copy, then to the full list.
     present = set()
-    for candidate in ("case/0/polyMesh/boundary",
+    for candidate in ("meshCase/constant/polyMesh/boundary",
                       "case/constant/polyMesh/boundary",
-                      "meshCase/constant/polyMesh/boundary"):
+                      "case/0/polyMesh/boundary"):
         path = os.path.join(out_dir, candidate)
-        if os.path.exists(path):
-            with open(path) as fh:
-                text = fh.read()
-            present = set(re.findall(r"^\s{4}(\w+)\s*\{", text, re.M))
-            if present:
-                log("boundary file: {} -> {}".format(
-                    candidate, sorted(present)))
-                break
+        if not os.path.exists(path):
+            continue
+        with open(path) as fh:
+            text = fh.read()
+        found = set(re.findall(r"^\s{4}(\w+)\s*\{", text, re.M))
+        if found:
+            present |= found
+            log("boundary file: {} -> {}".format(candidate, sorted(found)))
 
     if not present:
         # snappyHexMesh always keeps the six blockMesh box patches
@@ -437,8 +436,9 @@ def patch_field_files(out_dir):
     missing = [p for p in box_patches if p in present]
     if not missing:
         log("field patch skipped: no box patches present")
-        return
+        return False
 
+    changed = False
     patches = {
         "U": """    {name}
     {{
@@ -470,6 +470,8 @@ def patch_field_files(out_dir):
         with open(path, "w") as fh:
             fh.write(new_text)
         log("0/{}: added entries for {}".format(field, ", ".join(missing)))
+        changed = True
+    return changed
 
 
 def patch_location_in_mesh(out_dir):
@@ -617,22 +619,24 @@ def write_and_run(analysis, mesh, out_dir):
             raise RuntimeError("Allmesh failed with exit code {}".format(
                 mproc.returncode))
 
-    # run createPatch ourselves so the repatched patch list is on disk before
-    # the field files are patched; Allrun re-runs it, which is idempotent
     case_dir = os.path.dirname(allrun)
-    createpatch = os.path.join(case_dir, "system", "createPatchDict")
-    if os.path.exists(createpatch) and shutil.which("createPatch", path=env.get("PATH")):
-        cproc = subprocess.run(["createPatch", "-overwrite"], cwd=case_dir, env=env,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        sys.stdout.write(cproc.stdout.decode("utf-8", "replace")[-3000:])
-        log("createPatch exit {}".format(cproc.returncode))
-
-    patch_field_files(out_dir)
 
     log("Running {} ...".format(allrun))
     os.chmod(allrun, 0o755)
-    proc = subprocess.run([allrun], cwd=os.path.dirname(allrun), env=env,
+    proc = subprocess.run([allrun], cwd=case_dir, env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log("Allrun exit {}".format(proc.returncode))
+
+    # CfdOF's createPatch can leave the blockMesh box patches (xMin, ...) in
+    # the solver case with no entry in 0/U or 0/p.  Allrun writes the real
+    # patch list, so patch the fields now and re-run the solver.
+    field_patched = patch_field_files(out_dir)
+    if field_patched and proc.returncode != 0:
+        log("re-running the solver after patching the field files")
+        proc = subprocess.run([allrun], cwd=case_dir, env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        log("Allrun exit {}".format(proc.returncode))
+
     sys.stdout.write(proc.stdout.decode("utf-8", "replace")[-8000:])
     if proc.returncode != 0:
         raise RuntimeError("Allrun failed with exit code {}".format(proc.returncode))
