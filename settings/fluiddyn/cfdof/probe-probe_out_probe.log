@@ -1,5 +1,7 @@
 [cfdof] STL imported: 44 triangles in 1 object(s)
 QObject::startTimer: Timers can only be used with threads started with QThread
+[cfdof] mesh utility: cfMesh | element dimension: 3D
+[cfdof] clmax (m): 0.05
 [cfdof] domain box (mm): x -24069.7..46330.3  y -9680.3..9679.7  z -5994.2..7205.8
 [cfdof] OpenFOAM environment inherited: /opt/openfoam12
 [cfdof] Writing mesh case ...
@@ -7,21 +9,23 @@ QObject::startTimer: Timers can only be used with threads started with QThread
 Populating createPatchDict to update BC names
 [cfdof] locationInMesh patch skipped: missing blockMeshDict/snappyHexMeshDict
 [cfdof]   .                                                            cfdof_case.json, probe.log
+[cfdof]   ./case                                                       Allrun, Allrun.bat, Allrun.ps1, pv.foam, pvScript.py
+[cfdof]   ./case/system                                                controlDict, createPatchDict, decomposeParDict, fvSchemes, fvSolution
+[cfdof]   ./case/0                                                     U, p
+[cfdof]   ./case/constant                                              momentumTransport, transportProperties, turbulenceProperties
+[cfdof]   ./case/constant/polyMesh                                     boundary
 [cfdof]   ./meshCase                                                   Allmesh, Allmesh.bat, Allmesh.ps1, pv.foam, pvScriptMesh.py
+[cfdof]   ./meshCase/gmsh                                              
 [cfdof]   ./meshCase/system                                            controlDict, createPatchDict, fvSchemes, fvSolution, meshDict, meshQualityDict
 [cfdof]   ./meshCase/constant                                          
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
-[cfdof]   ./meshCase/gmsh                                              
-[cfdof]   ./case                                                       Allrun, Allrun.bat, Allrun.ps1, pv.foam, pvScript.py
-[cfdof]   ./case/system                                                controlDict, createPatchDict, decomposeParDict, fvSchemes, fvSolution
-[cfdof]   ./case/constant                                              momentumTransport, transportProperties, turbulenceProperties
-[cfdof]   ./case/constant/polyMesh                                     boundary
-[cfdof]   ./case/0                                                     U, p
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
 /home/runner/work/5/5/probe_out/meshCase/Allmesh: line 8: surfaceFeatureEdges: command not found
 [cfdof] STL imported: 44 triangles in 1 object(s)
 QObject::startTimer: Timers can only be used with threads started with QThread
+[cfdof] mesh utility: cfMesh | element dimension: 3D
+[cfdof] clmax (m): 0.05
 [cfdof] domain box (mm): x -24069.7..46330.3  y -9680.3..9679.7  z -5994.2..7205.8
 [cfdof] OpenFOAM environment inherited: /opt/openfoam12
 [cfdof] Writing mesh case ...
@@ -29,16 +33,16 @@ QObject::startTimer: Timers can only be used with threads started with QThread
 Populating createPatchDict to update BC names
 [cfdof] locationInMesh patch skipped: missing blockMeshDict/snappyHexMeshDict
 [cfdof]   .                                                            cfdof_case.json, probe.log
+[cfdof]   ./case                                                       Allrun, Allrun.bat, Allrun.ps1, pv.foam, pvScript.py
+[cfdof]   ./case/system                                                controlDict, createPatchDict, decomposeParDict, fvSchemes, fvSolution
+[cfdof]   ./case/0                                                     U, p
+[cfdof]   ./case/constant                                              momentumTransport, transportProperties, turbulenceProperties
+[cfdof]   ./case/constant/polyMesh                                     boundary
 [cfdof]   ./meshCase                                                   Allmesh, Allmesh.bat, Allmesh.ps1, pv.foam, pvScriptMesh.py
+[cfdof]   ./meshCase/gmsh                                              
 [cfdof]   ./meshCase/system                                            controlDict, createPatchDict, fvSchemes, fvSolution, meshDict, meshQualityDict
 [cfdof]   ./meshCase/constant                                          
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
-[cfdof]   ./meshCase/gmsh                                              
-[cfdof]   ./case                                                       Allrun, Allrun.bat, Allrun.ps1, pv.foam, pvScript.py
-[cfdof]   ./case/system                                                controlDict, createPatchDict, decomposeParDict, fvSchemes, fvSolution
-[cfdof]   ./case/constant                                              momentumTransport, transportProperties, turbulenceProperties
-[cfdof]   ./case/constant/polyMesh                                     boundary
-[cfdof]   ./case/0                                                     U, p
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
 Exception while processing file: tools/cfdof_solve.py [Allmesh failed with exit code 127]
@@ -47,7 +51,7 @@ FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmp2exie5wj/testvehicle.stl
+Imported /tmp/tmpfpiomlgd/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -68,7 +72,7 @@ Writing case to folder /home/runner/work/5/5/probe_out
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/probe_out
-Imported /tmp/tmpaya7bdng/testvehicle.stl
+Imported /tmp/tmpyix5p0o5/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
