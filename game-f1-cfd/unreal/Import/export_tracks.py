@@ -90,7 +90,7 @@ def sample_track(points, step=5.0):
     for i, p in enumerate(samples):
         q = samples[(i+1) % len(samples)]; r = samples[i-1]
         tan = norm(sub(q, r))
-        left = [tan[2], 0.0, -tan[0]]
+        left = [tan[1], -tan[0], 0.0]  # coords (x,z,elev): esquerda=(tz,-tx,0)
         if i: arc += dist(p, samples[i-1])
         out.append(dict(p=p, tan=tan, left=left, arc=arc))
     return out
@@ -99,33 +99,50 @@ def obj_vertex(p):
     # jogo (x,z,elev) -> OBJ (x, elev, z), em cm
     return f"v {p[0]*100:.1f} {p[2]*100:.1f} {p[1]*100:.1f}"
 
-def write_obj(path, vertex_lines, face_groups, mtl_name):
+def write_obj(path, vertex_lines, face_groups, mtl_name, uv_lines=None):
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(f"mtllib {mtl_name}\n")
         fh.write("\n".join(vertex_lines) + "\n")
+        if uv_lines:
+            fh.write("\n".join(uv_lines) + "\n")
         for mat, faces in face_groups:
             fh.write(f"usemtl {mat}\n")
-            for f in faces: fh.write(f + "\n")
+            for f in faces:
+                if uv_lines:
+                    toks = f.split()
+                    f = "f " + " ".join(f"{tok}/{tok}" for tok in toks[1:])
+                fh.write(f + "\n")
 
-def ribbon_vertices(samples, offset, width):
+def ribbon_vertices(samples, offset, width, cols=(-1, -0.5, 0, 0.5, 1), crown=0.07, base=0.03):
+    """Fita com 5 colunas e abaulamento central (coroa do asfalto, +7 cm no meio)."""
     verts = []
     for s in samples:
         c = add(s["p"], mul(s["left"], offset))
-        for side in (-width/2, width/2):
-            p = add(c, mul(s["left"], side))
-            verts.append(obj_vertex([p[0], p[1], p[2] + 0.03]))
+        for frac in cols:
+            p = add(c, mul(s["left"], frac * width / 2))
+            y = p[2] + base + crown * (1 - frac * frac)
+            verts.append(obj_vertex([p[0], p[1], y]))
     return verts
 
-def ribbon_faces(samples, closed=True):
+def ribbon_uvs(samples, cols=(-1, -0.5, 0, 0.5, 1), v_scale=8.0):
+    uvs = []
+    for s in samples:
+        for frac in cols:
+            uvs.append(f"vt {(frac + 1) / 2:.3f} {s['arc'] / v_scale:.3f}")
+    return uvs
+
+def ribbon_faces(samples, cols=5, closed=True):
     faces = []
     n = len(samples)
     for i in range(n - 1):
-        a = i*2 + 1
-        faces.append(f"f {a} {a+2} {a+1}")
-        faces.append(f"f {a+1} {a+2} {a+3}")
-    a = (n-1)*2 + 1  # fecha a volta
-    faces.append(f"f {a} 1 {a+1}")
-    faces.append(f"f {a+1} 1 2")
+        for c in range(cols - 1):
+            a = i * cols + c + 1
+            faces.append(f"f {a} {a+cols} {a+1}")
+            faces.append(f"f {a+1} {a+cols} {a+cols+1}")
+    for c in range(cols - 1):  # fecha a volta
+        a = (n - 1) * cols + c + 1
+        faces.append(f"f {a} {c+1} {a+1}")
+        faces.append(f"f {a+1} {c+1} {c+2}")
     return faces
 
 def main():
@@ -133,23 +150,25 @@ def main():
     tracks = parse_tracks()
     summary = []
     for tr in tracks:
-        samples = sample_track(tr["points"])
+        samples = sample_track(tr["points"], step=4.0)
         length = samples[-1]["arc"] + dist(samples[-1]["p"], samples[0]["p"])
         half = tr["width"] / 2
         # --- asfalto ---
         v = ribbon_vertices(samples, 0, tr["width"])
         write_obj(os.path.join(OUT_DIR, f"{tr['id']}_asphalt.obj"), v,
-                  [("asphalt", ribbon_faces(samples))], f"{tr['id']}_asphalt.mtl")
+                  [("asphalt", ribbon_faces(samples))], f"{tr['id']}_asphalt.mtl",
+                  uv_lines=ribbon_uvs(samples))
         open(os.path.join(OUT_DIR, f"{tr['id']}_asphalt.mtl"), "w").write(
             "newmtl asphalt\nKd 0.20 0.21 0.23\nd 1.0\nillum 1\n")
         # --- zebras (segmentos vermelho/branco por arco) ---
-        kv, red, white = [], [], []
+        kv, kuv, red, white = [], [], [], []
         for side_sign in (-1, 1):
             base = len(kv)
             for s in samples:
-                for off in (side_sign*half, side_sign*(half+1.05)):
+                for ui, off in enumerate((side_sign*half, side_sign*(half+1.05))):
                     p = add(s["p"], mul(s["left"], off))
                     kv.append(obj_vertex([p[0], p[1], p[2] + 0.045]))
+                    kuv.append(f"vt {ui} {s['arc'] / 8.0:.3f}")
             n = len(samples)
             for i in range(n):
                 j = (i+1) % n
@@ -158,12 +177,12 @@ def main():
                 seg.append(f"f {a} {c} {b}"); seg.append(f"f {b} {c} {d}")
                 seg.append(f"f {a} {b} {c}"); seg.append(f"f {b} {d} {c}")  # verso visível
         write_obj(os.path.join(OUT_DIR, f"{tr['id']}_kerbs.obj"), kv,
-                  [("kerb_red", red), ("kerb_white", white)], f"{tr['id']}_kerbs.mtl")
+                  [("kerb_red", red), ("kerb_white", white)], f"{tr['id']}_kerbs.mtl", uv_lines=kuv)
         open(os.path.join(OUT_DIR, f"{tr['id']}_kerbs.mtl"), "w").write(
             "newmtl kerb_red\nKd 0.78 0.02 0.05\nd 1.0\nillum 1\n"
             "newmtl kerb_white\nKd 0.94 0.94 0.94\nd 1.0\nillum 1\n")
         # --- muros ---
-        wv, wr, ww = [], [], []
+        wv, wuv, wr, ww = [], [], [], []
         H = 0.95
         for side_sign in (-1, 1):
             base = len(wv)
@@ -171,6 +190,8 @@ def main():
                 p = add(s["p"], mul(s["left"], side_sign*(half+2.4)))
                 wv.append(obj_vertex([p[0], p[1], p[2]]))
                 wv.append(obj_vertex([p[0], p[1], p[2] + H]))
+                wuv.append(f"vt {s['arc'] / 14.0:.3f} 0")
+                wuv.append(f"vt {s['arc'] / 14.0:.3f} 1")
             n = len(samples)
             for i in range(n):
                 j = (i+1) % n
@@ -179,7 +200,7 @@ def main():
                 seg.append(f"f {a} {c} {b}"); seg.append(f"f {b} {c} {d}")
                 seg.append(f"f {a} {b} {c}"); seg.append(f"f {b} {d} {c}")
         write_obj(os.path.join(OUT_DIR, f"{tr['id']}_walls.obj"), wv,
-                  [("wall_red", wr), ("wall_white", ww)], f"{tr['id']}_walls.mtl")
+                  [("wall_red", wr), ("wall_white", ww)], f"{tr['id']}_walls.mtl", uv_lines=wuv)
         open(os.path.join(OUT_DIR, f"{tr['id']}_walls.mtl"), "w").write(
             "newmtl wall_red\nKd 0.72 0.06 0.10\nd 1.0\nillum 1\n"
             "newmtl wall_white\nKd 0.88 0.88 0.88\nd 1.0\nillum 1\n")

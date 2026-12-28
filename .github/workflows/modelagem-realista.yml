@@ -1,0 +1,129 @@
+# =====================================================================
+# F1 3GHz — Modelagem À MÃO com malha realista, executada no GitHub Actions
+# ---------------------------------------------------------------------
+# Disparo manual (Actions → "Modelagem realista" → Run workflow):
+#   category: all | F1 | INDY | GT | RUA     quality: ultra | preview
+# O que roda no runner:
+#   1) Blender headless executa game-f1-cfd/blender/modelar_a_mao.py, que lê os
+#      perfis escritos À MÃO em js/data.js, interpola as seções (Catmull-Rom),
+#      fecha o anel da carroceria (16 pontos), aplica smooth shading +
+#      subdivisão + bevel e detalha cada carro (asas segmentadas, difusor,
+#      halo/aeroscreen, cabine de vidro, faróis, rodas com aro/raios/freio).
+#   2) export_tracks.py regenera as malhas OBJ das 8 pistas reais (fita com
+#      coroa de 7 cm, 5 colunas e UVs).
+#   3) validar_malhas.py confere cada .glb/.obj (vértices, triângulos, NaN).
+# Saída: artefatos "malhas-realistas-<categoria>-<qualidade>" e "malhas-pistas-obj"
+# (baixar em Actions → run → Artifacts). Nada é commitado automaticamente.
+# =====================================================================
+name: Modelagem realista (Blender + malhas)
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Categoria modelada (all = as quatro, em paralelo)"
+        required: true
+        type: choice
+        default: all
+        options: [all, F1, INDY, GT, RUA]
+      quality:
+        description: "Qualidade da malha"
+        required: true
+        type: choice
+        default: ultra
+        options: [ultra, preview]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modelagem-realista-${{ inputs.category }}-${{ inputs.quality }}
+  cancel-in-progress: false
+
+jobs:
+  carros:
+    name: Carros ${{ matrix.category }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        category: ${{ inputs.category == 'all' && fromJSON('["F1","INDY","GT","RUA"]') || fromJSON(format('["{0}"]', inputs.category)) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Blender (headless)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y blender
+          blender --version | head -3
+
+      - name: Modelar carros à mão (malha realista, Blender)
+        run: |
+          mkdir -p "malhas/${{ matrix.category }}"
+          blender --background --factory-startup \
+            --python game-f1-cfd/blender/modelar_a_mao.py -- \
+            --categories "${{ matrix.category }}" \
+            --quality "${{ inputs.quality }}" \
+            --output-dir "$PWD/malhas/${{ matrix.category }}"
+          ls -lh "malhas/${{ matrix.category }}"
+
+      - name: Regenerar malhas das pistas (OBJ com coroa + UVs)
+        run: python3 game-f1-cfd/unreal/Import/export_tracks.py
+
+      - name: Validar malhas (GLB + OBJ, vértices/triângulos/NaN)
+        run: |
+          python3 game-f1-cfd/blender/validar_malhas.py \
+            "malhas/${{ matrix.category }}" \
+            game-f1-cfd/unreal/Import/tracks_obj \
+            --report "malhas/${{ matrix.category }}/relatorio-malhas.json"
+
+      - name: Resumo da categoria
+        run: |
+          {
+            echo "## Malhas realistas — ${{ matrix.category }} (${{ inputs.quality }})"
+            echo ""
+            echo '```'
+            ls -lh "malhas/${{ matrix.category }}" | tail -n +2
+            echo '```'
+            python3 -c "import json;d=json.load(open('malhas/${{ matrix.category }}/relatorio-malhas.json'));print('Totais:',d['totais'])"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar artefato (.glb + relatório)
+        uses: actions/upload-artifact@v4
+        with:
+          name: malhas-realistas-${{ matrix.category }}-${{ inputs.quality }}
+          path: malhas/${{ matrix.category }}/**
+          if-no-files-found: error
+          retention-days: 90
+
+  pistas:
+    name: Malhas das pistas (OBJ)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Exportar malhas das 8 pistas reais
+        run: |
+          python3 game-f1-cfd/unreal/Import/export_tracks.py
+          mkdir -p malhas/pistas
+          cp -r game-f1-cfd/unreal/Import/tracks_obj malhas/pistas/
+          cp game-f1-cfd/unreal/Import/tracks.json malhas/pistas/
+          ls -lh malhas/pistas/tracks_obj | head -30
+
+      - name: Validar OBJs
+        run: |
+          python3 game-f1-cfd/blender/validar_malhas.py \
+            malhas/pistas malhas/pistas/tracks_obj --obj-only \
+            --report malhas/pistas/relatorio-pistas.json
+
+      - name: Publicar artefato (pistas)
+        uses: actions/upload-artifact@v4
+        with:
+          name: malhas-pistas-obj
+          path: malhas/pistas/**
+          if-no-files-found: error
+          retention-days: 90
