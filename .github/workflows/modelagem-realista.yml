@@ -17,6 +17,9 @@
 # =====================================================================
 name: Modelagem realista (Blender + malhas)
 
+permissions:
+  contents: write
+
 on:
   # Push na branch de desenvolvimento: GitHub só lista workflows da branch padrão
   # para disparo manual, então o gatilho automático é por push nesta branch.
@@ -144,3 +147,38 @@ jobs:
           path: malhas/pistas/**
           if-no-files-found: error
           retention-days: 90
+
+  # ---------------------------------------------------------------------------
+  # Publica os .glb gerados no próprio repositório (push com GITHUB_TOKEN não
+  # redispara o workflow). Assim as malhas viram arquivos do projeto.
+  # ---------------------------------------------------------------------------
+  publicar-modelos:
+    name: Publicar malhas no repositório
+    needs: [carros, pistas]
+    if: ${{ !cancelled() && needs.carros.result == 'success' && needs.pistas.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Baixar malhas geradas
+        uses: actions/download-artifact@v4
+        with:
+          path: game-f1-cfd/malhas-geradas
+
+      - name: Commitar .glb no repositório
+        run: |
+          cd game-f1-cfd/malhas-geradas
+          rm -rf -- */tracks_obj 2>/dev/null || true
+          cd ../..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game-f1-cfd/malhas-geradas
+          if git diff --cached --quiet; then
+            echo "Nada novo para publicar."
+            exit 0
+          fi
+          git commit -q -m "Modelagem à mão realista (Actions/Blender): .glb ultra publicados"
+          git push origin HEAD:${{ github.ref_name }}
+          echo "Malhas publicadas em game-f1-cfd/malhas-geradas/"
