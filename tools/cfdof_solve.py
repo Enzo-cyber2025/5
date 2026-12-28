@@ -181,11 +181,14 @@ def import_body(stl_path, doc):
 
     scaled = []
     for m in meshes:
-        # Mesh.MeshObject has no scale(); transform the vertex list instead
-        points = [FreeCAD.Vector(p.x * 1000.0, p.y * 1000.0, p.z * 1000.0)
-                  for p in m.Topology[0]]
-        facets = m.Topology[1]
-        copy = _Mesh.Mesh(points, facets)
+        # Mesh.MeshObject has no scale(); build a new mesh from a scaled
+        # point list (the Mesh constructor takes a list of facets, each facet
+        # being a list of three vertices)
+        facets = m.Facets
+        points = [FreeCAD.Vector(v.x * 1000.0, v.y * 1000.0, v.z * 1000.0)
+                  for facet in facets for v in facet.Points]
+        copy = _Mesh.Mesh([list(range(i * 3, i * 3 + 3)) for i in range(len(facets))],
+                          points)
         piece = Part.Shape()
         piece.makeShapeFromMesh(copy.Topology, 0.01)
         scaled.append(piece)
