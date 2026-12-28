@@ -155,16 +155,8 @@ def import_body(stl_path, doc):
     log("STL imported: {} triangles in {} object(s)".format(
         sum(m.CountFacets for m in meshes), len(meshes)))
 
-    # mesh -> B-rep shape (tolerance is a chordal tolerance in mm)
-    shape = Part.Shape()
-    if len(meshes) == 1:
-        shape.makeShapeFromMesh(meshes[0].Topology, 0.01)
-    else:
-        shape = None
-        for m in meshes:
-            piece = Part.Shape()
-            piece.makeShapeFromMesh(m.Topology, 0.01)
-            shape = shape.fuse(piece) if shape is not None else piece
+    log("body bbox (m): {:.3f} x {:.3f} x {:.3f}".format(*bbox_of(meshes[0].BoundBox)[:3]))
+
     for obj in mesh_objs:
         try:
             obj.Document.removeObject(obj.Name)
@@ -179,13 +171,20 @@ def import_body(stl_path, doc):
     if FreeCAD.ActiveDocument is None or FreeCAD.ActiveDocument is not doc:
         FreeCAD.ActiveDocument = doc
 
-    # metres -> millimetres (CfdOF works in mm)
-    try:
-        shape.scale(1000.0)
-    except Exception:
-        shape.Placement = FreeCAD.Placement(
-            FreeCAD.Vector(0, 0, 0), FreeCAD.Rotation(), FreeCAD.Vector(1000, 1000, 1000)
-        )
+    # CfdOF works in millimetres, and the STL the mod exports is in metres, so
+    # the mesh has to be scaled before it becomes a shape (Part.Shape has no
+    # scale() method - it used to silently leave the body at metre size, which
+    # put it far outside the far-field box and collapsed the mesh).
+    scaled = []
+    for m in meshes:
+        copy = m.copy()
+        copy.scale(1000.0)
+        piece = Part.Shape()
+        piece.makeShapeFromMesh(copy.Topology, 0.01)
+        scaled.append(piece)
+    shape = scaled[0]
+    for piece in scaled[1:]:
+        shape = shape.fuse(piece)
     return shape
 
 
