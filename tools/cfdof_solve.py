@@ -155,7 +155,9 @@ def import_body(stl_path, doc):
     log("STL imported: {} triangles in {} object(s)".format(
         sum(m.CountFacets for m in meshes), len(meshes)))
 
-    log("body bbox (m): {:.3f} x {:.3f} x {:.3f}".format(*bbox_of(meshes[0].BoundBox)[:3]))
+    bb = meshes[0].BoundBox
+    log("body bbox (m): {:.3f} x {:.3f} x {:.3f}".format(
+        bb.XLength, bb.YLength, bb.ZLength))
 
     for obj in mesh_objs:
         try:
