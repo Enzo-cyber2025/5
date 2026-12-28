@@ -280,6 +280,11 @@ def make_analysis(doc, body_shape, box_shape, cfg):
 
     initial = CfdInitialiseFlowField.makeCfdInitialFlowField()
     analysis.addObject(initial)
+    # the case writer copies the initial velocity/pressure from these
+    # boundaries, so they must point at the far-field open boundary
+    set_prop(initial, "PotentialFlow", False)
+    set_prop(initial, "UseInletUValues", False)
+    set_prop(initial, "UseOutletPValue", True)
 
     solver = CfdSolverFoam.makeCfdSolverFoam()
     analysis.addObject(solver)
@@ -321,6 +326,12 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     far.TurbulenceIntensityPercentage = "2"
     far.TurbulenceLengthScale = mm(0.07 * max(bbox_of(body_shape)))
     far.ShapeRefs = [(box_obj, ("",))]
+    doc.recompute()
+
+    # the initialise object needs the open boundary to seed p and U
+    set_prop(initial, "BoundaryU", far)
+    set_prop(initial, "BoundaryP", far)
+    set_prop(initial, "Ux", mm_s(-speed_ms))
     doc.recompute()
 
     # --- force coefficients --------------------------------------------
