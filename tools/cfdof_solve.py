@@ -302,16 +302,17 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     # locationInMesh must be in the fluid, NOT inside the body: a point inside
     # the body makes snappyHexMesh keep only the solid region and the mesh
     # collapses to a single cell.  Put it just inside a far-field corner.
+    # box_shape is already in millimetres (CfdOF's internal unit), so the
+    # point is expressed directly in mm - dividing by 1000 here used to put it
+    # ten times outside the domain.
     box_bb = box_shape.BoundBox
-    loc = FreeCAD.Vector(
-        box_bb.XMin + 0.05 * box_bb.XLength,
-        box_bb.YMin + 0.05 * box_bb.YLength,
-        box_bb.ZMin + 0.05 * box_bb.ZLength,
-    )
-    set_prop(mesh, "PointInMesh", {"x": mm(loc.x / 1000.0),
-                                   "y": mm(loc.y / 1000.0),
-                                   "z": mm(loc.z / 1000.0)})
-    log("locationInMesh: ({:.1f}, {:.1f}, {:.1f}) mm".format(loc.x, loc.y, loc.z))
+    loc_x = box_bb.XMin + 0.05 * box_bb.XLength
+    loc_y = box_bb.YMin + 0.05 * box_bb.YLength
+    loc_z = box_bb.ZMin + 0.05 * box_bb.ZLength
+    set_prop(mesh, "PointInMesh", {"x": "{} mm".format(loc_x),
+                                   "y": "{} mm".format(loc_y),
+                                   "z": "{} mm".format(loc_z)})
+    log("locationInMesh: ({:.1f}, {:.1f}, {:.1f}) mm".format(loc_x, loc_y, loc_z))
     doc.recompute()
 
     # --- boundaries -----------------------------------------------------
@@ -384,19 +385,36 @@ def openfoam_env():
     shell's OpenFOAM environment, so source the bashrc ourselves if needed.
     """
     env = dict(os.environ)
-    if "WM_PROJECT_DIR" in env:
+
+    def apply_bashrc(bashrc):
+        sourced = subprocess.run(
+            ["bash", "-c", ". '{}' >/dev/null 2>&1; env".format(bashrc)],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        for line in sourced.stdout.decode("utf-8", "replace").splitlines():
+            if "=" in line and not line.startswith("BASH_FUNC"):
+                key, _, value = line.partition("=")
+                env[key] = value
+        # the sourced PATH should already contain the OpenFOAM binaries; make
+        # sure it does, otherwise Allmesh dies with "command not found"
+        if env.get("WM_PROJECT_DIR"):
+            import glob as _glob
+
+            for pattern in ("/usr/lib/openfoam/openfoam*/platforms/*/bin",
+                            "/opt/openfoam*/platforms/*/bin"):
+                for path_dir in sorted(_glob.glob(pattern)):
+                    if path_dir not in env.get("PATH", "").split(":"):
+                        env["PATH"] = path_dir + ":" + env.get("PATH", "")
         return env
+
+    if "WM_PROJECT_DIR" in env:
+        log("OpenFOAM environment inherited: {}".format(env["WM_PROJECT_DIR"]))
+        return env
+
     import glob
 
     for cand in ("/usr/lib/openfoam/openfoam*/etc/bashrc", "/opt/openfoam*/etc/bashrc"):
         for bashrc in sorted(glob.glob(cand)):
-            sourced = subprocess.run(
-                ["bash", "-c", ". '{}' >/dev/null 2>&1; env".format(bashrc)],
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-            for line in sourced.stdout.decode("utf-8", "replace").splitlines():
-                if "=" in line and not line.startswith("BASH_FUNC"):
-                    key, _, value = line.partition("=")
-                    env[key] = value
+            env = apply_bashrc(bashrc)
             if "WM_PROJECT_DIR" in env:
                 log("sourced OpenFOAM environment from {}".format(bashrc))
                 return env
