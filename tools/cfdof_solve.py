@@ -445,7 +445,8 @@ def patch_field_files(out_dir):
         "U": "type inletOutlet;\n        inletValue uniform (0 0 0);\n        value $internalField;",
         "p": "type totalPressure;\n        p0 uniform 0;\n        value $internalField;",
         "p_rgh": "type totalPressure;\n        p0 uniform 0;\n        value $internalField;",
-        "nut": "type nutkWallFunction;\n        value uniform 0;",
+        # the box patches are not walls, so a wall function is invalid here
+        "nut": "type calculated;\n        value uniform 0;",
         "k": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
         "omega": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
         "epsilon": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
