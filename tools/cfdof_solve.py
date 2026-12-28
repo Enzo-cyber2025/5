@@ -30,6 +30,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -411,11 +412,12 @@ def patch_field_files(out_dir):
     """
     box_patches = ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]
 
-    # the mesh (with the box patches) is copied from the mesh case into the
-    # solver case, so look there; if it is not there yet, fall back to the
-    # blockMesh patch list in blockMeshDict
+    # Which patches the solver will actually see: the mesh CfdOF copied into
+    # the solver case.  The createPatch result is written to time 0, so prefer
+    # that file when it already exists.
     present = set()
-    for candidate in ("case/constant/polyMesh/boundary",
+    for candidate in ("case/0/polyMesh/boundary",
+                      "case/constant/polyMesh/boundary",
                       "meshCase/constant/polyMesh/boundary"):
         path = os.path.join(out_dir, candidate)
         if os.path.exists(path):
@@ -423,11 +425,14 @@ def patch_field_files(out_dir):
                 text = fh.read()
             present = set(re.findall(r"^\s{4}(\w+)\s*\{", text, re.M))
             if present:
+                log("boundary file: {} -> {}".format(
+                    candidate, sorted(present)))
                 break
 
     if not present:
         # snappyHexMesh always keeps the six blockMesh box patches
         present = set(box_patches)
+        log("boundary file not found yet; assuming the blockMesh box patches")
 
     missing = [p for p in box_patches if p in present]
     if not missing:
@@ -611,6 +616,16 @@ def write_and_run(analysis, mesh, out_dir):
         if mproc.returncode != 0:
             raise RuntimeError("Allmesh failed with exit code {}".format(
                 mproc.returncode))
+
+    # run createPatch ourselves so the repatched patch list is on disk before
+    # the field files are patched; Allrun re-runs it, which is idempotent
+    case_dir = os.path.dirname(allrun)
+    createpatch = os.path.join(case_dir, "system", "createPatchDict")
+    if os.path.exists(createpatch) and shutil.which("createPatch", path=env.get("PATH")):
+        cproc = subprocess.run(["createPatch", "-overwrite"], cwd=case_dir, env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        sys.stdout.write(cproc.stdout.decode("utf-8", "replace")[-3000:])
+        log("createPatch exit {}".format(cproc.returncode))
 
     patch_field_files(out_dir)
 
