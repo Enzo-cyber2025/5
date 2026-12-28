@@ -316,7 +316,10 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     analysis.addObject(far)
     far.Label = "farField"
     far.BoundaryType = "open"
-    far.BoundarySubType = "farField"
+    # "farField" is only valid for the HiSA compressible solver - CfdOF writes
+    # characteristicFarfieldPressure, which simpleFoam does not know.  The
+    # total-pressure opening works for both.
+    far.BoundarySubType = "totalPressureOpening"
     far.VelocityIsCartesian = True
     far.Ux = mm_s(-speed_ms)   # air flows towards -x, i.e. the car drives +x
     far.Uy = "0 mm/s"
