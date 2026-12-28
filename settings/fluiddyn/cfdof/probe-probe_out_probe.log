@@ -29,7 +29,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
-h skewness > 4   (internal) or 20  (boundary) : 0
+ with skewness > 4   (internal) or 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 0
@@ -48,7 +48,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.005025 s
+Moved mesh in = 0.004734 s
 
 
 
@@ -56,7 +56,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 4.3e-05 s
+Calculated surface displacement in = 2e-05 s
 
 
 Detecting near surfaces ...
@@ -92,7 +92,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003764 s
+Displacement smoothed in = 0.003305 s
 
 
 Moving mesh ...
@@ -110,11 +110,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.002027 s
+Moved mesh in = 0.001915 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 6.2e-05 s
+Repatched 1 faces in = 4e-05 s
 
 
 Edge intersection testing:
@@ -134,8 +134,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.005113 s.
-Mesh snapped in = 0.072985 s.
+Wrote mesh in = 0.004762 s.
+Mesh snapped in = 0.069714 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -148,7 +148,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.111593 s.
+Finished meshing in = 0.103864 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -161,9 +161,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 15:56:17
+Time   : 16:12:31
 Host   : "runnervmdxvd2"
-PID    : 13635
+PID    : 13692
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -208,7 +208,7 @@ GAMG:  Solving for p, Initial residual = 5.65073954364891e-07, Final residual = 
 time step continuity errors : sum local = 2.78966137599255e-11, global = 2.80748682980303e-12, cumulative = -3.84141923606611e-10
 smoothSolver:  Solving for omega, Initial residual = 0.211742347920785, Final residual = 0.00388253052860435, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.151529954552402, Final residual = 0.00239339623109026, No Iterations 1
-ExecutionTime = 0.250169 s  ClockTime = 0 s
+ExecutionTime = 0.207803 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.90147948543774
@@ -231,7 +231,7 @@ GAMG:  Solving for p, Initial residual = 4.95362504078909e-07, Final residual = 
 time step continuity errors : sum local = 4.43178182650348e-11, global = -9.14605958628611e-14, cumulative = -3.84233384202474e-10
 smoothSolver:  Solving for omega, Initial residual = 0.220315261990966, Final residual = 0.00451694746783344, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.149675625287593, Final residual = 0.00257561813845099, No Iterations 1
-ExecutionTime = 0.254184 s  ClockTime = 0 s
+ExecutionTime = 0.211191 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.8514775390385
@@ -254,7 +254,7 @@ GAMG:  Solving for p, Initial residual = 2.19637366266925e-07, Final residual = 
 time step continuity errors : sum local = 9.9244343588392e-11, global = 2.03988684392025e-12, cumulative = -3.82193497358554e-10
 smoothSolver:  Solving for omega, Initial residual = 0.223834271262535, Final residual = 0.00653126256750195, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.156928092389309, Final residual = 0.00336543692332407, No Iterations 1
-ExecutionTime = 0.258248 s  ClockTime = 0 s
+ExecutionTime = 0.214543 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.85242896132157
@@ -277,7 +277,7 @@ GAMG:  Solving for p, Initial residual = 4.14012560176628e-07, Final residual = 
 time step continuity errors : sum local = 3.02478411496524e-11, global = 1.27971370708589e-11, cumulative = -3.69396360287695e-10
 smoothSolver:  Solving for omega, Initial residual = 0.264647221703866, Final residual = 0.0115831506606083, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.180545334680948, Final residual = 0.00583246506733084, No Iterations 1
-ExecutionTime = 0.262383 s  ClockTime = 0 s
+ExecutionTime = 0.218014 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.93184496892148
@@ -300,7 +300,7 @@ GAMG:  Solving for p, Initial residual = 3.14884622749807e-07, Final residual = 
 time step continuity errors : sum local = 1.13978707889174e-10, global = 4.84946205242106e-11, cumulative = -3.20901739763484e-10
 smoothSolver:  Solving for omega, Initial residual = 0.288884233176548, Final residual = 0.0111567487875669, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.19804527907329, Final residual = 0.00558843985904544, No Iterations 1
-ExecutionTime = 0.266568 s  ClockTime = 0 s
+ExecutionTime = 0.221385 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -4.07120514213585
@@ -311,6 +311,7 @@ forceCoeffs ForceCoeffs write:
 
 End
 
+[cfdof] postProcessing files: ['case/postProcessing/ForceCoeffs/0/forceCoeffs.dat']
 [cfdof] STL imported: 44 triangles in 1 object(s)
 [cfdof] set PhysicsModel.Time='Steady'
 [cfdof] set PhysicsModel.Phase='Single'
@@ -342,7 +343,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
-h skewness > 4   (internal) or 20  (boundary) : 0
+es with skewness > 4   (internal) or 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 0
@@ -361,7 +362,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.004954 s
+Moved mesh in = 0.004851 s
 
 
 
@@ -369,7 +370,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 3.5e-05 s
+Calculated surface displacement in = 3e-05 s
 
 
 Detecting near surfaces ...
@@ -405,7 +406,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.003595 s
+Displacement smoothed in = 0.003402 s
 
 
 Moving mesh ...
@@ -423,11 +424,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.002059 s
+Moved mesh in = 0.001987 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 6.3e-05 s
+Repatched 1 faces in = 5e-05 s
 
 
 Edge intersection testing:
@@ -447,8 +448,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.005048 s.
-Mesh snapped in = 0.073809 s.
+Wrote mesh in = 0.0048 s.
+Mesh snapped in = 0.069431 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -461,7 +462,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.112059 s.
+Finished meshing in = 0.104035 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -474,9 +475,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 15:56:24
+Time   : 16:12:40
 Host   : "runnervmdxvd2"
-PID    : 24691
+PID    : 24749
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -512,7 +513,6 @@ End
 [cfdof] 0/p: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] re-running the solver after patching the field files
 [cfdof] Allrun exit 0
-Exception while processing file: tools/cfdof_solve.py [no forceCoeffs coefficient.dat found under /home/runner/work/5/5/probe_out]
 706306577, Final residual = 0.00341715927436185, No Iterations 1
 GAMG:  Solving for p, Initial residual = 0.00279150896824179, Final residual = 2.08279870821942e-05, No Iterations 2
 GAMG:  Solving for p, Initial residual = 9.94119290356431e-05, Final residual = 6.64055255264357e-07, No Iterations 2
@@ -522,7 +522,7 @@ GAMG:  Solving for p, Initial residual = 5.65073954364891e-07, Final residual = 
 time step continuity errors : sum local = 2.78966137599255e-11, global = 2.80748682980303e-12, cumulative = -3.84141923606611e-10
 smoothSolver:  Solving for omega, Initial residual = 0.211742347920785, Final residual = 0.00388253052860435, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.151529954552402, Final residual = 0.00239339623109026, No Iterations 1
-ExecutionTime = 0.248205 s  ClockTime = 0 s
+ExecutionTime = 0.213234 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.90147948543774
@@ -545,7 +545,7 @@ GAMG:  Solving for p, Initial residual = 4.95362504078909e-07, Final residual = 
 time step continuity errors : sum local = 4.43178182650348e-11, global = -9.14605958628611e-14, cumulative = -3.84233384202474e-10
 smoothSolver:  Solving for omega, Initial residual = 0.220315261990966, Final residual = 0.00451694746783344, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.149675625287593, Final residual = 0.00257561813845099, No Iterations 1
-ExecutionTime = 0.252233 s  ClockTime = 0 s
+ExecutionTime = 0.216748 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.8514775390385
@@ -568,7 +568,7 @@ GAMG:  Solving for p, Initial residual = 2.19637366266925e-07, Final residual = 
 time step continuity errors : sum local = 9.9244343588392e-11, global = 2.03988684392025e-12, cumulative = -3.82193497358554e-10
 smoothSolver:  Solving for omega, Initial residual = 0.223834271262535, Final residual = 0.00653126256750195, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.156928092389309, Final residual = 0.00336543692332407, No Iterations 1
-ExecutionTime = 0.256288 s  ClockTime = 0 s
+ExecutionTime = 0.220264 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.85242896132157
@@ -591,7 +591,7 @@ GAMG:  Solving for p, Initial residual = 4.14012560176628e-07, Final residual = 
 time step continuity errors : sum local = 3.02478411496524e-11, global = 1.27971370708589e-11, cumulative = -3.69396360287695e-10
 smoothSolver:  Solving for omega, Initial residual = 0.264647221703866, Final residual = 0.0115831506606083, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.180545334680948, Final residual = 0.00583246506733084, No Iterations 1
-ExecutionTime = 0.260465 s  ClockTime = 0 s
+ExecutionTime = 0.223877 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -3.93184496892148
@@ -614,7 +614,7 @@ GAMG:  Solving for p, Initial residual = 3.14884622749807e-07, Final residual = 
 time step continuity errors : sum local = 1.13978707889174e-10, global = 4.84946205242106e-11, cumulative = -3.20901739763484e-10
 smoothSolver:  Solving for omega, Initial residual = 0.288884233176548, Final residual = 0.0111567487875669, No Iterations 1
 smoothSolver:  Solving for k, Initial residual = 0.19804527907329, Final residual = 0.00558843985904544, No Iterations 1
-ExecutionTime = 0.264571 s  ClockTime = 0 s
+ExecutionTime = 0.227437 s  ClockTime = 0 s
 
 forceCoeffs ForceCoeffs write:
     Cm    = -4.07120514213585
@@ -625,11 +625,13 @@ forceCoeffs ForceCoeffs write:
 
 End
 
+[cfdof] postProcessing files: ['case/postProcessing/ForceCoeffs/0/forceCoeffs.dat']
+Exception while processing file: tools/cfdof_solve.py [no forceCoeffs coefficient.dat under /home/runner/work/5/5/probe_out - the solver may have stopped before writing postProcessing output]
 FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmpmjipo752/testvehicle.stl
+Imported /tmp/tmpkna74bky/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -650,7 +652,7 @@ Writing case to folder /home/runner/work/5/5/probe_out
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/probe_out
-Imported /tmp/tmpl7f9q6zj/testvehicle.stl
+Imported /tmp/tmp2nx5uv24/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
