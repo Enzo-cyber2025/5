@@ -175,6 +175,9 @@ def import_body(stl_path, doc):
             FreeCAD.closeDocument(imported_doc.Name)
         except Exception:
             pass
+    # closing the import document leaves FreeCAD.ActiveDocument unset
+    if FreeCAD.ActiveDocument is None or FreeCAD.ActiveDocument is not doc:
+        FreeCAD.ActiveDocument = doc
 
     # metres -> millimetres (CfdOF works in mm)
     try:
