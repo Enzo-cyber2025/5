@@ -17,9 +17,6 @@
 # =====================================================================
 name: Modelagem realista (Blender + malhas)
 
-permissions:
-  contents: write
-
 on:
   # Push na branch de desenvolvimento: GitHub só lista workflows da branch padrão
   # para disparo manual, então o gatilho automático é por push nesta branch.
@@ -46,7 +43,7 @@ on:
         options: [ultra, preview]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: modelagem-realista-v2-${{ github.event.inputs.category || 'all' }}-${{ github.event.inputs.quality || 'ultra' }}  # v2: não espera o run travado no apt
