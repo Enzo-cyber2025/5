@@ -409,6 +409,16 @@ def write_and_run(analysis, mesh, out_dir):
             continue
         log("  {:<60} {}".format(root.replace(out_dir, "."), ", ".join(sorted(files)[:6])))
 
+    # boundary patch list, so an empty/missing body patch is obvious
+    for candidate in ("case/constant/polyMesh/boundary",
+                      "meshCase/constant/polyMesh/boundary"):
+        path = os.path.join(out_dir, candidate)
+        if os.path.exists(path):
+            with open(path) as fh:
+                body = fh.read()
+            patches = re.findall(r"^\s{4}(\w+)\s*\n?\s*\{", body, re.M)
+            log("patches in {}: {}".format(candidate, patches))
+
     allrun = os.path.join(out_dir, "Allrun")
     if not os.path.exists(allrun):
         # the case writer may place it inside the case folder
