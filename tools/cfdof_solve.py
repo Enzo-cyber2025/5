@@ -697,39 +697,52 @@ COEFF_COLUMNS = ("Cd", "Cs", "Cl", "CmRoll", "CmPitch", "CmYaw")
 
 def parse_force_coeffs(out_dir):
     """Return the last converged row of the OpenFOAM forceCoeffs output."""
+    # OpenFOAM names the file differently between versions:
+    #   forceCoeffs1/coefficient.dat   (older)
+    #   postProcessing/<fn>/0/coefficient.dat
+    #   postProcessing/forces/0/force.dat / moment.dat
     matches = []
     for root, _dirs, files in os.walk(out_dir):
         for name in files:
             if name.startswith("coefficient") and name.endswith(".dat"):
                 matches.append(os.path.join(root, name))
-    if not matches:
-        raise RuntimeError("no forceCoeffs coefficient.dat found under {}".format(out_dir))
+    if matches:
+        path = sorted(matches)[-1]
+        log("Parsing {}".format(path))
+        header = None
+        last = None
+        with open(path, "r") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith("#"):
+                    header = line.lstrip("#").split()
+                    continue
+                try:
+                    last = [float(v) for v in line.split()]
+                except ValueError:
+                    continue
+        if header is not None and last is not None:
+            values = {}
+            for i, name in enumerate(header):
+                if name in COEFF_COLUMNS and i < len(last):
+                    values[name] = last[i]
+            for name in COEFF_COLUMNS:
+                values.setdefault(name, 0.0)
+            return values, path
 
-    path = sorted(matches)[-1]
-    log("Parsing {}".format(path))
+    listing = []
+    for root, dirs, files in os.walk(out_dir):
+        for name in files:
+            rel = os.path.relpath(os.path.join(root, name), out_dir)
+            if "postProcessing" in rel or "force" in rel.lower():
+                listing.append(rel)
+    log("postProcessing files: {}".format(listing[:20]))
+    raise RuntimeError(
+        "no forceCoeffs coefficient.dat under {} - the solver may have "
+        "stopped before writing postProcessing output".format(out_dir))
 
-    header = None
-    last = None
-    with open(path, "r") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith("#"):
-                header = line.lstrip("#").split()
-                continue
-            last = [float(v) for v in line.split()]
-
-    if header is None or last is None:
-        raise RuntimeError("coefficient.dat has no usable data")
-
-    values = {}
-    for i, name in enumerate(header):
-        if name in COEFF_COLUMNS and i < len(last):
-            values[name] = last[i]
-    for name in COEFF_COLUMNS:
-        values.setdefault(name, 0.0)
-    return values, path
 
 
 # --------------------------------------------------------------------------
