@@ -46,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modelagem-realista-${{ github.event.inputs.category || 'all' }}-${{ github.event.inputs.quality || 'ultra' }}
+  group: modelagem-realista-v2-${{ github.event.inputs.category || 'all' }}-${{ github.event.inputs.quality || 'ultra' }}  # v2: não espera o run travado no apt
   cancel-in-progress: false
 
 jobs:
@@ -64,14 +64,22 @@ jobs:
 
       - name: Instalar Blender (headless)
         run: |
-          sudo apt-get update -y
-          sudo apt-get install -y blender
+          export DEBIAN_FRONTEND=noninteractive
+          for i in 1 2 3; do
+            sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update -y && break || sleep 5
+          done
+          for i in 1 2 3; do
+            sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 install -y blender python3-numpy && break || sleep 5
+          done
           blender --version | head -3
+          # o exportador glTF do Blender 4.0 (apt) precisa de numpy: garante no PYTHONPATH
+          echo "PYTHONPATH=/usr/lib/python3/dist-packages" >> "$GITHUB_ENV"
+          blender --background --factory-startup --python-expr "import numpy; print('numpy OK', numpy.__version__)" 
 
       - name: Modelar carros à mão (malha realista, Blender)
         run: |
           mkdir -p "malhas/${{ matrix.category }}"
-          blender --background --factory-startup \
+          blender --background --factory-startup --python-exit-code 1 \
             --python game-f1-cfd/blender/modelar_a_mao.py -- \
             --categories "${{ matrix.category }}" \
             --quality "${{ github.event.inputs.quality || 'ultra' }}" \
