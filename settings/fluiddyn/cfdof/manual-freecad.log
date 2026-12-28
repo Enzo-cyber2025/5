@@ -75,7 +75,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001155 s
+Moved mesh in = 0.001185 s
 
 
 Repatching faces according to nearest surface ...
@@ -109,8 +109,8 @@ Snapped mesh : cells:1  faces:6  points:8
 Cells per refinement level:
     0	1
 Writing mesh to time constant
-Wrote mesh in = 0.000562 s.
-Mesh snapped in = 0.008115 s.
+Wrote mesh in = 0.00052 s.
+Mesh snapped in = 0.007901 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -123,7 +123,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.028329 s.
+Finished meshing in = 0.02778 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -136,9 +136,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 03:00:22
-Host   : "ip-10-0-130-3"
-PID    : 32562
+Time   : 03:12:33
+Host   : "ip-10-0-133-165"
+PID    : 32647
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
 nProcs : 1
@@ -173,9 +173,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : createPatch -overwrite
 Date   : Dec 28 2026
-Time   : 03:00:22
-Host   : "ip-10-0-130-3"
-PID    : 33375
+Time   : 03:12:33
+Host   : "ip-10-0-133-165"
+PID    : 33460
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
 nProcs : 1
@@ -236,9 +236,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 03:00:22
-Host   : "ip-10-0-130-3"
-PID    : 33379
+Time   : 03:12:33
+Host   : "ip-10-0-133-165"
+PID    : 33464
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
 nProcs : 1
@@ -283,9 +283,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamRun -solver incompressibleFluid
 Date   : Dec 28 2026
-Time   : 03:00:22
-Host   : "ip-10-0-130-3"
-PID    : 33384
+Time   : 03:12:33
+Host   : "ip-10-0-133-165"
+PID    : 33469
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
 nProcs : 1
@@ -343,7 +343,7 @@ diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iteration
 diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
 diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
 time step continuity errors : sum local = 4.67032754261512e-17, global = 4.67032754261512e-17, cumulative = 4.67032754261512e-17
-ExecutionTime = 0.049241 s  ClockTime = 0 s
+ExecutionTime = 0.047401 s  ClockTime = 0 s
 
 
 SIMPLE solution converged in 1 iterations
@@ -375,7 +375,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./case/0                                                     U, p
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase/Allmesh ...
-or 20  (boundary) : 0
+r 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 2
@@ -434,11 +434,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.001116 s
+Moved mesh in = 0.001174 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 2.9e-05 s
+Repatched 1 faces in = 3.4e-05 s
 
 
 Edge intersection testing:
@@ -468,8 +468,8 @@ Snapped mesh : cells:1  faces:6  points:8
 Cells per refinement level:
     0	1
 Writing mesh to time constant
-Wrote mesh in = 0.000536 s.
-Mesh snapped in = 0.00762 s.
+Wrote mesh in = 0.000533 s.
+Mesh snapped in = 0.00804 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -482,7 +482,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.027716 s.
+Finished meshing in = 0.02792 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -495,9 +495,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 03:00:29
-Host   : "ip-10-0-130-3"
-PID    : 42190
+Time   : 03:12:40
+Host   : "ip-10-0-133-165"
+PID    : 42275
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
 nProcs : 1
@@ -533,9 +533,9 @@ Exception while processing file: /home/runner/work/5/5/tools/cfdof_solve.py [no 
 Build  : 12-86e126a7bc4d
 Exec   : createPatch -overwrite
 Date   : Dec 28 2026
-Time   : 03:00:29
-Host   : "ip-10-0-130-3"
-PID    : 43003
+Time   : 03:12:40
+Host   : "ip-10-0-133-165"
+PID    : 43088
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
 nProcs : 1
@@ -596,9 +596,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 03:00:29
-Host   : "ip-10-0-130-3"
-PID    : 43007
+Time   : 03:12:40
+Host   : "ip-10-0-133-165"
+PID    : 43092
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
 nProcs : 1
@@ -643,9 +643,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamRun -solver incompressibleFluid
 Date   : Dec 28 2026
-Time   : 03:00:29
-Host   : "ip-10-0-130-3"
-PID    : 43012
+Time   : 03:12:40
+Host   : "ip-10-0-133-165"
+PID    : 43097
 I/O    : uncollated
 Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
 nProcs : 1
@@ -703,7 +703,7 @@ diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iteration
 diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
 diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
 time step continuity errors : sum local = 4.67032754261512e-17, global = 4.67032754261512e-17, cumulative = 4.67032754261512e-17
-ExecutionTime = 0.050034 s  ClockTime = 0 s
+ExecutionTime = 0.047885 s  ClockTime = 0 s
 
 
 SIMPLE solution converged in 1 iterations
@@ -721,7 +721,7 @@ FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmpesp94y__/testvehicle.stl
+Imported /tmp/tmp5pabfgmr/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -742,7 +742,7 @@ Writing case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
-Imported /tmp/tmpni10bn5t/testvehicle.stl
+Imported /tmp/tmpt8zdnswc/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
