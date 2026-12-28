@@ -1,14 +1,9 @@
 [sweep] air 20.0 km/h -> cfdof_out/air_20kmh
 [sweep] case failed: CfdOF produced no results.json for 20.0 km/h; see cfdof_out/air_20kmh/freecadcmd.log
 [sweep] --- cfdof_out/air_20kmh/freecadcmd.log tail ---
-[cfdof] STL imported: 44 triangles in 1 object(s)
-[cfdof] STL imported: 44 triangles in 1 object(s)
-Exception while processing file: /home/runner/work/5/5/tools/cfdof_solve.py ['Incompressible' is not part of the enumeration in fluiddyn_cfdof1#PhysicsModel.Flow]
-FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
-(C) 2001-2024 FreeCAD contributors
-FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
-
-Imported /tmp/tmpdv6qakrx/testvehicle.stl
+Wrote mesh case to /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
+Writing case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
+Imported /tmp/tmp3ho38j5k/testvehicle.stl
 Recompute......
 						(25 %)
 						(50 %)
@@ -22,20 +17,70 @@ Recompute......
 						(80 %)
 						(100 %)
 
-Imported /tmp/tmphhdvbdjk/testvehicle.stl
 Recompute......
-						(25 %)
-						(50 %)
-						(75 %)
-						(100 %)
-
-Recompute......
+						(10 %)
 						(20 %)
+						(30 %)
 						(40 %)
+						(50 %)
 						(60 %)
+						(70 %)
 						(80 %)
+						(90 %)
 						(100 %)
 
+Recompute......
+						(9 %)
+						(18 %)
+						(27 %)
+						(36 %)
+						(45 %)
+						(54 %)
+						(63 %)
+						(72 %)
+						(81 %)
+						(90 %)
+						(100 %)
+
+Recompute......
+						(8 %)
+						(16 %)
+						(25 %)
+						(33 %)
+						(41 %)
+						(50 %)
+						(58 %)
+						(66 %)
+						(75 %)
+						(83 %)
+						(91 %)
+						(100 %)
+
+Recompute......
+						(7 %)
+						(15 %)
+						(23 %)
+						(30 %)
+						(38 %)
+						(46 %)
+						(53 %)
+						(61 %)
+						(69 %)
+						(76 %)
+						(84 %)
+						(92 %)
+						(100 %)
+
+Exporting mesh refinement data ...
+Matching boundary patches
+Matching mesh refinement regions
+Exporting the part surfaces ...
+Triangulating part MeshCompound, patch patch_1_0
+Triangulating part MeshCompound, patch patch_2_0
+Populating mesh dictionaries in folder /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
+Successfully wrote meshCase to folder /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
+Wrote mesh case to /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
+Writing case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
 Traceback (most recent call last):
   File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 164, in <module>
     main()
