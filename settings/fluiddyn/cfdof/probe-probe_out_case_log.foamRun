@@ -1,0 +1,84 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 01:59:59
+Host   : "runnervmdxvd2"
+PID    : 23455
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+Selecting viscosity model Newtonian
+Selecting turbulence model type laminar
+Selecting laminar stress model Stokes
+No MRF models present
+
+
+SIMPLE: Convergence criteria found
+        "(p|p_rgh)": tolerance 0.001
+        U: tolerance 0.001
+        "(k|epsilon|omega|f|v2|nuTilda|gammaInt|ReThetat)": tolerance 0.001
+
+
+SIMPLE: Operating solver in steady-state mode with 1 outer corrector
+SIMPLE: Operating solver in SIMPLE mode
+
+
+
+Starting time loop
+
+forcesBase ForceCoeffs:
+    Not including porosity effects
+forces ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs write:
+    Cm    = 0
+    Cd    = 0
+    Cl    = 0
+    Cl(f) = 0
+    Cl(r) = 0
+
+Time = 1s
+
+diagonal:  Solving for Ux, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for Uy, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for Uz, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors : sum local = 4.67032754261512e-17, global = 4.67032754261512e-17, cumulative = 4.67032754261512e-17
+ExecutionTime = 0.058849 s  ClockTime = 0 s
+
+
+SIMPLE solution converged in 1 iterations
+
+forceCoeffs ForceCoeffs write:
+    Cm    = 0
+    Cd    = 0
+    Cl    = 0
+    Cl(f) = 0
+    Cl(r) = 0
+
+End
+

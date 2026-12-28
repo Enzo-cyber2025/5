@@ -1,0 +1,73 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceFeatures
+Date   : Dec 28 2026
+Time   : 01:59:58
+Host   : "runnervmdxvd2"
+PID    : 22629
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/meshCase
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Reading "surfaceFeaturesDict"
+
+Surface            : "MeshCompound_Geometry.stl"
+
+
+Feature line extraction is only valid on closed manifold surfaces.
+Statistics:
+Triangles    : 56
+Vertices     : 32
+Bounding Box : (-24.069694519043 -9.6803035736084 -5.9941668510437) (46.3302993774414 9.67969703674316 7.20583248138428)
+
+
+Constructing feature set from included angle 2.61799387799149
+Selecting edges purely based on geometric tests: no
+
+Initial feature set:
+    feature points : 20
+    feature edges  : 42
+    of which
+        region edges   : 0
+        external edges : 12
+        internal edges : 30
+
+
+Final feature set:
+points      : 32
+edges       : 42
+boundingBox : (-24.069694519043 -9.6803035736084 -5.9941668510437) (46.3302993774414 9.67969703674316 7.20583248138428)
+point classification :
+    convex feature points          :        8
+    concave feature points         :       12
+    mixed feature points           :        0
+    other (non-feature) points     :       12
+edge classification :
+    external (convex angle) edges  :       12
+    internal (concave angle) edges :       30
+    flat region edges              :        0
+    open edges                     :        0
+    multiply connected edges       :        0
+
+Writing extendedFeatureEdgeMesh to "constant/extendedFeatureEdgeMesh/MeshCompound_Geometry.extendedFeatureEdgeMesh"
+
+Writing extendedEdgeMesh components to "/home/runner/work/5/5/probe_out/meshCase/constant/extendedFeatureEdgeMesh/MeshCompound_Geometry"
+
+Writing featureEdgeMesh to "constant/triSurface/MeshCompound_Geometry.eMesh"
+
+ExecutionTime = 0.003807 s  ClockTime = 0 s
+
+End
+

@@ -1,0 +1,765 @@
+[cfdof] STL imported: 44 triangles in 1 object(s)
+QObject::startTimer: Timers can only be used with threads started with QThread
+[cfdof] Writing mesh case ...
+[cfdof] Writing solver case ...
+Populating createPatchDict to update BC names
+[cfdof]   .                                                            cfdof_case.json, probe.log
+[cfdof]   ./case                                                       Allrun, Allrun.bat, Allrun.ps1, pv.foam, pvScript.py
+[cfdof]   ./case/system                                                controlDict, createPatchDict, decomposeParDict, fvSchemes, fvSolution
+[cfdof]   ./case/0                                                     U, p
+[cfdof]   ./case/constant                                              momentumTransport, transportProperties, turbulenceProperties
+[cfdof]   ./case/constant/polyMesh                                     boundary
+[cfdof]   ./meshCase                                                   Allmesh, Allmesh.bat, Allmesh.ps1, pv.foam, pvScriptMesh.py
+[cfdof]   ./meshCase/gmsh                                              
+[cfdof]   ./meshCase/system                                            blockMeshDict, controlDict, createPatchDict, fvSchemes, fvSolution, meshQualityDict
+[cfdof]   ./meshCase/constant                                          
+[cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
+[cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
+[cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
+nternal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:0.421875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.31640625  max:0.31640625
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.2373046875  max:0.2373046875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 3
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:0
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 0.002943 s
+
+
+Repatching faces according to nearest surface ...
+Repatched 1 faces in = 6.2e-05 s
+
+
+Edge intersection testing:
+    Number of edges             : 6
+    Number of edges to retest   : 6
+    Number of intersected edges : 1
+Merging 0 sets of faces.
+
+No faces merged ...
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.866025403784439.
+
+No straight edges simplified and no points removed ...
+
+Removing zero-sized patches:
+    xMin type patch at position 0
+    xMax type patch at position 1
+    yMin type patch at position 2
+    yMax type patch at position 3
+    zMin type patch at position 4
+    zMax type patch at position 5
+    patch_1_0 type wall at position 6
+
+Snapped mesh : cells:1  faces:6  points:8
+Cells per refinement level:
+    0	1
+Writing mesh to time constant
+Wrote mesh in = 0.001153 s.
+Mesh snapped in = 0.015021 s.
+Checking final mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Finished meshing without any errors
+Finished meshing in = 0.041359 s.
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
+Date   : Dec 28 2026
+Time   : 01:59:48
+Host   : "runnervmdxvd2"
+PID    : 13017
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/meshCase
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+--> FOAM Warning : 
+    From function static Foam::instantList Foam::timeSelector::select0(Foam::Time&, const Foam::argList&)
+    in file db/Time/timeSelector.C at line 269
+    No time specified or available, selecting 'constant'
+Create polyMesh for time = constant
+
+
+Time [0] = constant
+writing "surfaceMesh.vtk" triangulated with scaling 1000
+
+
+End
+
+[cfdof] Running /home/runner/work/5/5/probe_out/case/Allrun ...
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : createPatch -overwrite
+Date   : Dec 28 2026
+Time   : 01:59:48
+Host   : "runnervmdxvd2"
+PID    : 13826
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create polyMesh for time = 0
+
+Reading "createPatchDict"
+
+Adding new patch bodyWall as patch 1 from 
+{
+    type            wall;
+}
+
+Adding new patch farField as patch 2 from 
+{
+    type            patch;
+}
+
+Adding new patch defaultFaces as patch 3 from 
+{
+    type            patch;
+}
+
+
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching "patch_1_.*"
+Moving faces from patch patch_2_0 to patch 2
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching patch_0_0
+
+Doing topology modification to order faces.
+
+Removing patches with no faces in them.
+
+Removing zero-sized patch patch_2_0 type wall at position 0
+Removing patches.
+Writing repatched mesh to 0
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : renumberMesh -overwrite
+Date   : Dec 28 2026
+Time   : 01:59:48
+Host   : "runnervmdxvd2"
+PID    : 13830
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Mesh size: 1
+Before renumbering :
+    band           : 0
+    profile        : 0
+
+Using default renumberMethod.
+
+Selecting renumberMethod CuthillMcKee
+
+Reading geometric fields
+
+Reading volScalarField p
+Reading volVectorField U
+
+After renumbering :
+    band           : 0
+    profile        : 0
+
+Writing mesh to "constant"
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 01:59:49
+Host   : "runnervmdxvd2"
+PID    : 13835
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+Selecting viscosity model Newtonian
+Selecting turbulence model type laminar
+Selecting laminar stress model Stokes
+No MRF models present
+
+
+SIMPLE: Convergence criteria found
+        "(p|p_rgh)": tolerance 0.001
+        U: tolerance 0.001
+        "(k|epsilon|omega|f|v2|nuTilda|gammaInt|ReThetat)": tolerance 0.001
+
+
+SIMPLE: Operating solver in steady-state mode with 1 outer corrector
+SIMPLE: Operating solver in SIMPLE mode
+
+
+
+Starting time loop
+
+forcesBase ForceCoeffs:
+    Not including porosity effects
+forces ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs write:
+    Cm    = 0
+    Cd    = 0
+    Cl    = 0
+    Cl(f) = 0
+    Cl(r) = 0
+
+Time = 1s
+
+diagonal:  Solving for Ux, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for Uy, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for Uz, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors : sum local = 4.67032754261512e-17, global = 4.67032754261512e-17, cumulative = 4.67032754261512e-17
+ExecutionTime = 0.058606 s  ClockTime = 0 s
+
+
+SIMPLE solution converged in 1 iterations
+
+forceCoeffs ForceCoeffs write:
+    Cm    = 0
+    Cd    = 0
+    Cl    = 0
+    Cl(f) = 0
+    Cl(r) = 0
+
+End
+
+[cfdof] STL imported: 44 triangles in 1 object(s)
+QObject::startTimer: Timers can only be used with threads started with QThread
+[cfdof] Writing mesh case ...
+[cfdof] Writing solver case ...
+Populating createPatchDict to update BC names
+[cfdof]   .                                                            cfdof_case.json, probe.log
+[cfdof]   ./case                                                       Allrun, Allrun.bat, Allrun.ps1, pv.foam, pvScript.py
+[cfdof]   ./case/system                                                controlDict, createPatchDict, decomposeParDict, fvSchemes, fvSolution
+[cfdof]   ./case/0                                                     U, p
+[cfdof]   ./case/constant                                              momentumTransport, transportProperties, turbulenceProperties
+[cfdof]   ./case/constant/polyMesh                                     boundary
+[cfdof]   ./meshCase                                                   Allmesh, Allmesh.bat, Allmesh.ps1, pv.foam, pvScriptMesh.py
+[cfdof]   ./meshCase/gmsh                                              
+[cfdof]   ./meshCase/system                                            blockMeshDict, controlDict, createPatchDict, fvSchemes, fvSolution, meshQualityDict
+[cfdof]   ./meshCase/constant                                          
+[cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
+[cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
+[cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
+internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:0.421875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.31640625  max:0.31640625
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.2373046875  max:0.2373046875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 3
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:0
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 0.002455 s
+
+
+Repatching faces according to nearest surface ...
+Repatched 1 faces in = 4.5e-05 s
+
+
+Edge intersection testing:
+    Number of edges             : 6
+    Number of edges to retest   : 6
+    Number of intersected edges : 1
+Merging 0 sets of faces.
+
+No faces merged ...
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.866025403784439.
+
+No straight edges simplified and no points removed ...
+
+Removing zero-sized patches:
+    xMin type patch at position 0
+    xMax type patch at position 1
+    yMin type patch at position 2
+    yMax type patch at position 3
+    zMin type patch at position 4
+    zMax type patch at position 5
+    patch_1_0 type wall at position 6
+
+Snapped mesh : cells:1  faces:6  points:8
+Cells per refinement level:
+    0	1
+Writing mesh to time constant
+Wrote mesh in = 0.00095 s.
+Mesh snapped in = 0.013741 s.
+Checking final mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Finished meshing without any errors
+Finished meshing in = 0.039221 s.
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
+Date   : Dec 28 2026
+Time   : 01:59:58
+Host   : "runnervmdxvd2"
+PID    : 22637
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/meshCase
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+--> FOAM Warning : 
+    From function static Foam::instantList Foam::timeSelector::select0(Foam::Time&, const Foam::argList&)
+    in file db/Time/timeSelector.C at line 269
+    No time specified or available, selecting 'constant'
+Create polyMesh for time = constant
+
+
+Time [0] = constant
+writing "surfaceMesh.vtk" triangulated with scaling 1000
+
+
+End
+
+[cfdof] Running /home/runner/work/5/5/probe_out/case/Allrun ...
+Exception while processing file: tools/cfdof_solve.py [no forceCoeffs coefficient.dat found under /home/runner/work/5/5/probe_out]
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : createPatch -overwrite
+Date   : Dec 28 2026
+Time   : 01:59:58
+Host   : "runnervmdxvd2"
+PID    : 23446
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create polyMesh for time = 0
+
+Reading "createPatchDict"
+
+Adding new patch bodyWall as patch 1 from 
+{
+    type            wall;
+}
+
+Adding new patch farField as patch 2 from 
+{
+    type            patch;
+}
+
+Adding new patch defaultFaces as patch 3 from 
+{
+    type            patch;
+}
+
+
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching "patch_1_.*"
+Moving faces from patch patch_2_0 to patch 2
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching patch_0_0
+
+Doing topology modification to order faces.
+
+Removing patches with no faces in them.
+
+Removing zero-sized patch patch_2_0 type wall at position 0
+Removing patches.
+Writing repatched mesh to 0
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : renumberMesh -overwrite
+Date   : Dec 28 2026
+Time   : 01:59:58
+Host   : "runnervmdxvd2"
+PID    : 23450
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Mesh size: 1
+Before renumbering :
+    band           : 0
+    profile        : 0
+
+Using default renumberMethod.
+
+Selecting renumberMethod CuthillMcKee
+
+Reading geometric fields
+
+Reading volScalarField p
+Reading volVectorField U
+
+After renumbering :
+    band           : 0
+    profile        : 0
+
+Writing mesh to "constant"
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 01:59:59
+Host   : "runnervmdxvd2"
+PID    : 23455
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+Selecting viscosity model Newtonian
+Selecting turbulence model type laminar
+Selecting laminar stress model Stokes
+No MRF models present
+
+
+SIMPLE: Convergence criteria found
+        "(p|p_rgh)": tolerance 0.001
+        U: tolerance 0.001
+        "(k|epsilon|omega|f|v2|nuTilda|gammaInt|ReThetat)": tolerance 0.001
+
+
+SIMPLE: Operating solver in steady-state mode with 1 outer corrector
+SIMPLE: Operating solver in SIMPLE mode
+
+
+
+Starting time loop
+
+forcesBase ForceCoeffs:
+    Not including porosity effects
+forces ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs write:
+    Cm    = 0
+    Cd    = 0
+    Cl    = 0
+    Cl(f) = 0
+    Cl(r) = 0
+
+Time = 1s
+
+diagonal:  Solving for Ux, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for Uy, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for Uz, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
+time step continuity errors : sum local = 4.67032754261512e-17, global = 4.67032754261512e-17, cumulative = 4.67032754261512e-17
+ExecutionTime = 0.058849 s  ClockTime = 0 s
+
+
+SIMPLE solution converged in 1 iterations
+
+forceCoeffs ForceCoeffs write:
+    Cm    = 0
+    Cd    = 0
+    Cl    = 0
+    Cl(f) = 0
+    Cl(r) = 0
+
+End
+
+FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
+(C) 2001-2024 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+Imported /tmp/tmpsa_4dykn/testvehicle.stl
+Recompute......
+						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
+						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
+						(10 %)							(20 %)							(30 %)							(40 %)							(50 %)							(60 %)							(70 %)							(80 %)							(90 %)							(100 %)									Recompute......
+						(9 %)							(18 %)							(27 %)							(36 %)							(45 %)							(54 %)							(63 %)							(72 %)							(81 %)							(90 %)							(100 %)									Recompute......
+						(8 %)							(16 %)							(25 %)							(33 %)							(41 %)							(50 %)							(58 %)							(66 %)							(75 %)							(83 %)							(91 %)							(100 %)									Recompute......
+						(8 %)							(16 %)							(25 %)							(33 %)							(41 %)							(50 %)							(58 %)							(66 %)							(75 %)							(83 %)							(91 %)							(100 %)									Recompute......
+						(7 %)							(15 %)							(23 %)							(30 %)							(38 %)							(46 %)							(53 %)							(61 %)							(69 %)							(76 %)							(84 %)							(92 %)							(100 %)									Exporting mesh refinement data ...
+Matching boundary patches
+Matching mesh refinement regions
+Exporting the part surfaces ...
+Triangulating part MeshCompound, patch patch_1_0
+Triangulating part MeshCompound, patch patch_2_0
+Populating mesh dictionaries in folder /home/runner/work/5/5/probe_out/meshCase
+Successfully wrote meshCase to folder /home/runner/work/5/5/probe_out/meshCase
+Wrote mesh case to /home/runner/work/5/5/probe_out/meshCase
+Writing case to folder /home/runner/work/5/5/probe_out
+Reporting functions present
+Matching boundary conditions ...
+Successfully wrote case to folder /home/runner/work/5/5/probe_out
+Imported /tmp/tmp7a96p4q8/testvehicle.stl
+Recompute......
+						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
+						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
+						(10 %)							(20 %)							(30 %)							(40 %)							(50 %)							(60 %)							(70 %)							(80 %)							(90 %)							(100 %)									Recompute......
+						(9 %)							(18 %)							(27 %)							(36 %)							(45 %)							(54 %)							(63 %)							(72 %)							(81 %)							(90 %)							(100 %)									Recompute......
+						(8 %)							(16 %)							(25 %)							(33 %)							(41 %)							(50 %)							(58 %)							(66 %)							(75 %)							(83 %)							(91 %)							(100 %)									Recompute......
+						(8 %)							(16 %)							(25 %)							(33 %)							(41 %)							(50 %)							(58 %)							(66 %)							(75 %)							(83 %)							(91 %)							(100 %)									Recompute......
+						(7 %)							(15 %)							(23 %)							(30 %)							(38 %)							(46 %)							(53 %)							(61 %)							(69 %)							(76 %)							(84 %)							(92 %)							(100 %)									Exporting mesh refinement data ...
+Matching boundary patches
+Matching mesh refinement regions
+Exporting the part surfaces ...
+Triangulating part MeshCompound, patch patch_1_0
+Triangulating part MeshCompound, patch patch_2_0
+Populating mesh dictionaries in folder /home/runner/work/5/5/probe_out/meshCase
+Successfully wrote meshCase to folder /home/runner/work/5/5/probe_out/meshCase
+Wrote mesh case to /home/runner/work/5/5/probe_out/meshCase
+Writing case to folder /home/runner/work/5/5/probe_out
+Reporting functions present
+Matching boundary conditions ...
+Successfully wrote case to folder /home/runner/work/5/5/probe_out
