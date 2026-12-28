@@ -181,14 +181,27 @@ def import_body(stl_path, doc):
 
     scaled = []
     for m in meshes:
-        # Mesh.MeshObject has no scale(); build a new mesh from a scaled
-        # point list (the Mesh constructor takes a list of facets, each facet
-        # being a list of three vertices)
+        # Mesh.MeshObject has no scale() in this FreeCAD build, so build a new
+        # mesh from a scaled point list.  The Mesh() constructor signature
+        # differs between builds, so try the known forms.
         facets = m.Facets
         points = [FreeCAD.Vector(v.x * 1000.0, v.y * 1000.0, v.z * 1000.0)
                   for facet in facets for v in facet.Points]
-        copy = _Mesh.Mesh([list(range(i * 3, i * 3 + 3)) for i in range(len(facets))],
-                          points)
+        triples = [list(range(i * 3, i * 3 + 3)) for i in range(len(facets))]
+        copy = None
+        for attempt in (lambda: _Mesh.Mesh(points, triples),
+                        lambda: _Mesh.Mesh(triples, points),
+                        lambda: _Mesh.Mesh(points),
+                        lambda: _Mesh.Mesh(triples)):
+            try:
+                candidate = attempt()
+                if candidate.CountPoints > 0:
+                    copy = candidate
+                    break
+            except Exception:
+                continue
+        if copy is None:
+            raise RuntimeError("could not build a scaled mesh for {}".format(stl_path))
         piece = Part.Shape()
         piece.makeShapeFromMesh(copy.Topology, 0.01)
         scaled.append(piece)
