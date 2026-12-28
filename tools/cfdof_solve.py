@@ -389,6 +389,22 @@ def write_and_run(analysis, mesh, out_dir):
             raise RuntimeError("Allrun script was not generated in {}".format(out_dir))
         allrun = candidates[0]
 
+    # the mesh case has to be meshed (Allmesh) before the solver case's
+    # Allrun can pick the mesh up from ../meshCase
+    mesh_dir = os.path.join(os.path.dirname(allrun), "..", "meshCase")
+    mesh_dir = os.path.normpath(mesh_dir)
+    allmesh = os.path.join(mesh_dir, "Allmesh")
+    if os.path.exists(allmesh) and not os.path.exists(
+            os.path.join(mesh_dir, "constant", "polyMesh", "faces")):
+        log("Meshing: {} ...".format(allmesh))
+        os.chmod(allmesh, 0o755)
+        mproc = subprocess.run([allmesh], cwd=mesh_dir, env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        sys.stdout.write(mproc.stdout.decode("utf-8", "replace")[-6000:])
+        if mproc.returncode != 0:
+            raise RuntimeError("Allmesh failed with exit code {}".format(
+                mproc.returncode))
+
     log("Running {} ...".format(allrun))
     os.chmod(allrun, 0o755)
     # Allrun invokes OpenFOAM utilities, so the OpenFOAM environment must be
