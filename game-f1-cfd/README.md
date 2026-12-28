@@ -28,7 +28,7 @@ nomeadas anunciadas no HUD.
 ## O que tem dentro (o pedido, item a item)
 | Pedido | Implementação |
 |---|---|
-| Path tracing via Unreal Engine | Visual físico UE5-style na web (GI/reflexos por ambiente, clearcoat, sombras suaves, ACES) + **projeto Unreal 5.4** em `unreal/` com Lumen + Path Tracing configurados e README de montagem |
+| Path tracing via Unreal Engine 6 | **Projeto UE6 completo** em `unreal/` (C++: física, BeamNG, CFD, IA; Lumen + Path Tracing p/ 24 fps em PC potente) + visual físico equivalente na web. Passo a passo em `unreal/README-UNREAL.md` |
 | Modelar via Blender | `blender/modelar_a_mao.py` — roda no Blender, constrói cada carro pelas seções à mão e exporta `.glb` (com os nós BeamNG) |
 | Equipes/carros reais | 30 carros reais com potência, peso, entre-eixos, pneus e mapa aero próprios (`js/data.js`) |
 | Física de condução Assetto Corsa | Bicycle model + **Pacejka** (círculo de tração), transferência de carga longitudinal, TC/ABS, equilíbrio de freio, freio-motor, câmbio com marchas/rpm, temperaturas e desgaste de pneus |
@@ -42,7 +42,7 @@ nomeadas anunciadas no HUD.
 
 ### Limites honestos (“faça mesmo que inviável” — o que é aproximação)
 - Path Tracing da UE5 **não roda em tempo real** num jogo; o web usa GI/reflexos
-  físicos equivalentes e o projeto UE (com Path Tracing para stills/cinematics) está em `unreal/`.
+  físicos equivalentes e o projeto UE6 (com Path Tracing) está em `unreal/`.
 - OpenFOAM **não roda a 60 fps**; o caso CFD completo está pronto p/ FreeCAD+CFDOF
   (e workflow de Actions), e o jogo usa o mapa de coeficientes dele em tempo real.
   Neste ambiente o caso foi montado/conferido, mas não executado (sem FreeCAD/OpenFOAM).
@@ -60,7 +60,7 @@ js/beamng.js                    rede de nós/vigas soft-body
 js/cfd.js                       aerodinâmica + partículas CFD em tempo real
 blender/modelar_a_mao.py        gera os carros no Blender e exporta .glb
 cfd-opencfd/                    FreeCAD + OpenFOAM (CFDOF) + Actions
-unreal/                         projeto UE5.4 (Lumen/Path Tracing)
+unreal/                         projeto UE6 (C++ completo + Lumen/Path Tracing)
 tools/launcher.c + build_exe.py geram o F1-3GHz-CFD.exe (jogo embutido)
 vendor/                         three.js (local, sem CDN)
 ```

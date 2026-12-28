@@ -1,8 +1,8 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.4.0",
+	"EngineAssociation": "6.0.0",
 	"Category": "F1 3GHz CFD",
-	"Description": "F1 3GHz — projeto Unreal Engine 5 (Path Tracing/Lumen). Importar os .glb de blender/exportados e as pistas de data.js. O executável jogável entregue é o WebGL de ../index.html empacotado em F1-3GHz-CFD.exe (ver ../README.md).",
+	"Description": "F1 3GHz — Unreal Engine 6. Física estilo Assetto Corsa (C++), colisão BeamNG soft-body, CFD em tempo real (mapa OpenFOAM/FreeCAD), pistas e carros reais modelados à mão (Blender). Path Tracing/Lumen configurados para alvo de 24 fps em PC potente. Rode Content/Python/build_ue6_project.py no editor para importar carros/pistas e montar o mapa.",
 	"Modules": [
 		{
 			"Name": "F1_3GHz",
@@ -13,6 +13,8 @@
 	"Plugins": [
 		{ "Name": "EnhancedInput", "Enabled": true },
 		{ "Name": "ChaosVehiclesPlugin", "Enabled": true },
-		{ "Name": "GeometryScripting", "Enabled": true }
+		{ "Name": "GeometryScripting", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true }
 	]
 }
