@@ -411,5 +411,8 @@ def main():
     return results
 
 
-if __name__ == "__main__":
+# FreeCADCmd executes a script with __name__ set to the script's module name
+# (e.g. "cfdof_solve"), not "__main__", so the usual guard would never fire.
+# Detect both that case and the plain interpreter case.
+if __name__ in ("__main__", "cfdof_solve") or __name__.endswith("cfdof_solve"):
     main()
