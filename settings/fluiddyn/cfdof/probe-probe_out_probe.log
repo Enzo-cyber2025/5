@@ -28,7 +28,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
- with skewness > 4   (internal) or 20  (boundary) : 0
+ith skewness > 4   (internal) or 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 0
@@ -47,7 +47,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.006979 s
+Moved mesh in = 0.006942 s
 
 
 
@@ -55,7 +55,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 3e-05 s
+Calculated surface displacement in = 5e-05 s
 
 
 Detecting near surfaces ...
@@ -91,7 +91,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.004358 s
+Displacement smoothed in = 0.004484 s
 
 
 Moving mesh ...
@@ -109,11 +109,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.002776 s
+Moved mesh in = 0.002894 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 6.4e-05 s
+Repatched 1 faces in = 8.8e-05 s
 
 
 Edge intersection testing:
@@ -133,8 +133,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.006289 s.
-Mesh snapped in = 0.09448 s.
+Wrote mesh in = 0.006407 s.
+Mesh snapped in = 0.096715 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -147,7 +147,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.14022 s.
+Finished meshing in = 0.144275 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -160,9 +160,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 15:06:55
+Time   : 15:23:25
 Host   : "runnervmdxvd2"
-PID    : 13734
+PID    : 13641
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -190,10 +190,13 @@ End
 [cfdof] Allrun exit 1
 [cfdof] boundary file: meshCase/constant/polyMesh/boundary -> ['patch_1_0', 'patch_2_0', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
 [cfdof] boundary file: case/constant/polyMesh/boundary -> ['bodyWall', 'defaultFaces', 'farField', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
-[cfdof] 0/U: added entries for xMin, xMax, yMin, yMax, zMin, zMax
-[cfdof] 0/p: added entries for xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/U: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/k: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/nut: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/omega: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/p: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] re-running the solver after patching the field files
-[cfdof] Allrun exit 1
+[cfdof] Allrun exit 134
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -204,9 +207,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : createPatch -overwrite
 Date   : Dec 28 2026
-Time   : 15:06:56
+Time   : 15:23:26
 Host   : "runnervmdxvd2"
-PID    : 15347
+PID    : 15254
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -265,9 +268,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 15:06:56
+Time   : 15:23:26
 Host   : "runnervmdxvd2"
-PID    : 15352
+PID    : 15259
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -295,16 +298,34 @@ Reading volScalarField p
 Reading volScalarField nut
 
 
---> FOAM FATAL IO ERROR: 
-Cannot find patchField entry for xMin
+--> FOAM FATAL ERROR: 
+Invalid wall function specification
+    Patch type for patch xMin must be wall
+    Current patch type is patch
 
-file: /home/runner/work/5/5/probe_out/case/0/nut/boundaryField from line 25 to line 37.
 
-    From function void Foam::GeometricBoundaryField<Type, PatchField, GeoMesh>::readField(const Foam::DimensionedField<TypeR, GeoMesh>&, const Foam::dictionary&) [with Type = double; PatchField = Foam::fvPatchField; GeoMesh = Foam::volMesh]
-    in file /home/ubuntu/OpenFOAM/OpenFOAM-12/src/OpenFOAM/lnInclude/GeometricBoundaryField.C at line 158.
 
-FOAM exiting
+    From function virtual void Foam::nutWallFunctionFvPatchScalarField::checkType()
+    in file derivedFvPatchFields/wallFunctions/nutWallFunctions/nutWallFunction/nutWallFunctionFvPatchScalarField.C at line 45.
 
+FOAM aborting
+
+#0  Foam::error::printStack(Foam::Ostream&) at ??:?
+#1  Foam::error::abort() at ??:?
+#2  Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
+#3  Foam::nutkWallFunctionFvPatchScalarField::nutkWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
+#4  Foam::fvPatchField<double>::adddictionaryConstructorToTable<Foam::nutkWallFunctionFvPatchScalarField>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
+#5  Foam::fvPatchField<double>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#6  Foam::GeometricBoundaryField<double, Foam::fvPatchField, Foam::volMesh>::readField(Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#7  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields(Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#8  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields() in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#9  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::GeometricField(Foam::IOobject const&, Foam::fvMesh const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#10  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#11  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#12  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#13  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
+#14  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+/home/runner/work/5/5/probe_out/case/Allrun: line 19: 15259 Aborted                 (core dumped) "$@" > >(tee -a log."$sol") 2> >(tee -a log."$sol" 1>&2)
 [cfdof] STL imported: 44 triangles in 1 object(s)
 [cfdof] set PhysicsModel.Time='Steady'
 [cfdof] set PhysicsModel.Phase='Single'
@@ -335,7 +356,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
-th skewness > 4   (internal) or 20  (boundary) : 0
+h skewness > 4   (internal) or 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 0
@@ -354,7 +375,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.006956 s
+Moved mesh in = 0.007163 s
 
 
 
@@ -362,7 +383,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 3.8e-05 s
+Calculated surface displacement in = 6.9e-05 s
 
 
 Detecting near surfaces ...
@@ -398,7 +419,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.00449 s
+Displacement smoothed in = 0.004659 s
 
 
 Moving mesh ...
@@ -416,11 +437,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.002884 s
+Moved mesh in = 0.003019 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 7.6e-05 s
+Repatched 1 faces in = 0.000106 s
 
 
 Edge intersection testing:
@@ -440,8 +461,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.006402 s.
-Mesh snapped in = 0.095344 s.
+Wrote mesh in = 0.00646 s.
+Mesh snapped in = 0.100357 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -454,7 +475,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.140964 s.
+Finished meshing in = 0.148353 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -467,9 +488,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 15:07:05
+Time   : 15:23:36
 Host   : "runnervmdxvd2"
-PID    : 24787
+PID    : 24807
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -497,11 +518,14 @@ End
 [cfdof] Allrun exit 1
 [cfdof] boundary file: meshCase/constant/polyMesh/boundary -> ['patch_1_0', 'patch_2_0', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
 [cfdof] boundary file: case/constant/polyMesh/boundary -> ['bodyWall', 'defaultFaces', 'farField', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
-[cfdof] 0/U: added entries for xMin, xMax, yMin, yMax, zMin, zMax
-[cfdof] 0/p: added entries for xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/U: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/k: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/nut: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/omega: added xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/p: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] re-running the solver after patching the field files
-[cfdof] Allrun exit 1
-Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit code 1]
+[cfdof] Allrun exit 134
+Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit code 134]
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -512,9 +536,9 @@ Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit c
 Build  : 12-86e126a7bc4d
 Exec   : createPatch -overwrite
 Date   : Dec 28 2026
-Time   : 15:07:06
+Time   : 15:23:37
 Host   : "runnervmdxvd2"
-PID    : 26400
+PID    : 26420
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -573,9 +597,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 15:07:06
+Time   : 15:23:37
 Host   : "runnervmdxvd2"
-PID    : 26405
+PID    : 26425
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -603,21 +627,39 @@ Reading volScalarField p
 Reading volScalarField nut
 
 
---> FOAM FATAL IO ERROR: 
-Cannot find patchField entry for xMin
+--> FOAM FATAL ERROR: 
+Invalid wall function specification
+    Patch type for patch xMin must be wall
+    Current patch type is patch
 
-file: /home/runner/work/5/5/probe_out/case/0/nut/boundaryField from line 25 to line 37.
 
-    From function void Foam::GeometricBoundaryField<Type, PatchField, GeoMesh>::readField(const Foam::DimensionedField<TypeR, GeoMesh>&, const Foam::dictionary&) [with Type = double; PatchField = Foam::fvPatchField; GeoMesh = Foam::volMesh]
-    in file /home/ubuntu/OpenFOAM/OpenFOAM-12/src/OpenFOAM/lnInclude/GeometricBoundaryField.C at line 158.
 
-FOAM exiting
+    From function virtual void Foam::nutWallFunctionFvPatchScalarField::checkType()
+    in file derivedFvPatchFields/wallFunctions/nutWallFunctions/nutWallFunction/nutWallFunctionFvPatchScalarField.C at line 45.
 
+FOAM aborting
+
+#0  Foam::error::printStack(Foam::Ostream&) at ??:?
+#1  Foam::error::abort() at ??:?
+#2  Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
+#3  Foam::nutkWallFunctionFvPatchScalarField::nutkWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
+#4  Foam::fvPatchField<double>::adddictionaryConstructorToTable<Foam::nutkWallFunctionFvPatchScalarField>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
+#5  Foam::fvPatchField<double>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#6  Foam::GeometricBoundaryField<double, Foam::fvPatchField, Foam::volMesh>::readField(Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#7  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields(Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#8  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields() in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#9  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::GeometricField(Foam::IOobject const&, Foam::fvMesh const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#10  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#11  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+#12  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#13  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
+#14  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
+/home/runner/work/5/5/probe_out/case/Allrun: line 19: 26425 Aborted                 (core dumped) "$@" > >(tee -a log."$sol") 2> >(tee -a log."$sol" 1>&2)
 FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmp7w_w84sw/testvehicle.stl
+Imported /tmp/tmpjnc_6244/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -638,7 +680,7 @@ Writing case to folder /home/runner/work/5/5/probe_out
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/probe_out
-Imported /tmp/tmpcg5t4bwa/testvehicle.stl
+Imported /tmp/tmp1o09f_cl/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
