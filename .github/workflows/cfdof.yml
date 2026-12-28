@@ -273,7 +273,8 @@ jobs:
             cp "$CASE_LOG" "$DEST/${HASH:-manual}-freecad.log"
           fi
           # probe diagnostics: the mesh/solver logs and the case layout
-          for f in probe_out/probe.log probe_out/meshCase/log.blockMesh \
+          for f in probe_out/case/system/createPatchDict probe_out/case/0/p probe_out/case/0/U \
+                   probe_out/probe.log probe_out/meshCase/log.blockMesh \
                    probe_out/meshCase/log.snappyHexMesh \
                    probe_out/meshCase/log.surfaceFeatures \
                    probe_out/case/log.simpleFoam \
