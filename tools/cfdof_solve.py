@@ -295,12 +295,23 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     mesh = CfdMesh.makeCfdMesh("BodyMesh")
     analysis.addObject(mesh)
     mesh.Part = mesh_compound
-    set_prop(mesh, "MeshUtility", cfg.get("meshUtility", "snappyHexMesh"))
-    set_prop(mesh, "ElementDimension", "3D")
+    set_enum(mesh, "MeshUtility", cfg.get("meshUtility", "snappyHexMesh"))
+    set_enum(mesh, "ElementDimension", "3D")
     set_prop(mesh, "CharacteristicLengthMax", mm(cfg.get("clmax", 0.05) * max(bbox_of(body_shape))))
     set_prop(mesh, "CellsBetweenLevels", cfg.get("cellsBetweenLevels", 3))
-    # a point that is definitely inside the fluid (far from the body)
-    set_prop(mesh, "PointInMesh", {"x": mm(-cfg.get("clmax", 0.05) * 0), "y": "0 mm", "z": "0 mm"})
+    # locationInMesh must be in the fluid, NOT inside the body: a point inside
+    # the body makes snappyHexMesh keep only the solid region and the mesh
+    # collapses to a single cell.  Put it just inside a far-field corner.
+    box_bb = box_shape.BoundBox
+    loc = FreeCAD.Vector(
+        box_bb.XMin + 0.05 * box_bb.XLength,
+        box_bb.YMin + 0.05 * box_bb.YLength,
+        box_bb.ZMin + 0.05 * box_bb.ZLength,
+    )
+    set_prop(mesh, "PointInMesh", {"x": mm(loc.x / 1000.0),
+                                   "y": mm(loc.y / 1000.0),
+                                   "z": mm(loc.z / 1000.0)})
+    log("locationInMesh: ({:.1f}, {:.1f}, {:.1f}) mm".format(loc.x, loc.y, loc.z))
     doc.recompute()
 
     # --- boundaries -----------------------------------------------------
