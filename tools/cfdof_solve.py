@@ -370,6 +370,14 @@ def write_and_run(analysis, mesh, out_dir):
     log("Writing solver case ...")
     CfdCaseWriterFoam.CfdCaseWriterFoam(analysis).writeCase()
 
+    # report what actually landed on disk - Allrun needs ../meshCase
+    for root, dirs, files in os.walk(out_dir):
+        level = root.replace(out_dir, "").count(os.sep)
+        if level > 3:
+            dirs[:] = []
+            continue
+        log("  {:<60} {}".format(root.replace(out_dir, "."), ", ".join(sorted(files)[:6])))
+
     allrun = os.path.join(out_dir, "Allrun")
     if not os.path.exists(allrun):
         # the case writer may place it inside the case folder
@@ -383,7 +391,27 @@ def write_and_run(analysis, mesh, out_dir):
 
     log("Running {} ...".format(allrun))
     os.chmod(allrun, 0o755)
-    proc = subprocess.run([allrun], cwd=os.path.dirname(allrun),
+    # Allrun invokes OpenFOAM utilities, so the OpenFOAM environment must be
+    # inherited; FreeCADCmd may have stripped it.
+    env = dict(os.environ)
+    if "WM_PROJECT_DIR" not in env:
+        for cand in ("/usr/lib/openfoam/openfoam*/etc/bashrc", "/opt/openfoam*/etc/bashrc"):
+            import glob
+
+            for bashrc in sorted(glob.glob(cand)):
+                sourced = subprocess.run(
+                    ["bash", "-c", ". '{}' >/dev/null 2>&1; env".format(bashrc)],
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                for line in sourced.stdout.decode("utf-8", "replace").splitlines():
+                    if "=" in line and not line.startswith("BASH_FUNC"):
+                        key, _, value = line.partition("=")
+                        env[key] = value
+                if "WM_PROJECT_DIR" in env:
+                    log("sourced OpenFOAM environment from {}".format(bashrc))
+                    break
+            if "WM_PROJECT_DIR" in env:
+                break
+    proc = subprocess.run([allrun], cwd=os.path.dirname(allrun), env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     sys.stdout.write(proc.stdout.decode("utf-8", "replace")[-8000:])
     if proc.returncode != 0:
