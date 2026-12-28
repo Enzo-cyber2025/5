@@ -439,38 +439,56 @@ def patch_field_files(out_dir):
         return False
 
     changed = False
-    patches = {
-        "U": """    {name}
-    {{
-        type            inletOutlet;
-        inletValue      uniform (0 0 0);
-        value           $internalField;
-    }}""",
-        "p": """    {name}
-    {{
-        type            totalPressure;
-        p0              uniform 0;
-        value           $internalField;
-    }}""",
+
+    # default condition per field; anything not listed gets a zeroGradient
+    defaults = {
+        "U": "type inletOutlet;\n        inletValue uniform (0 0 0);\n        value $internalField;",
+        "p": "type totalPressure;\n        p0 uniform 0;\n        value $internalField;",
+        "p_rgh": "type totalPressure;\n        p0 uniform 0;\n        value $internalField;",
+        "nut": "type nutkWallFunction;\n        value uniform 0;",
+        "k": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
+        "omega": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
+        "epsilon": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
+        "nuTilda": "type inletOutlet;\n        inletValue uniform 0;\n        value $internalField;",
+        "alphat": "type zeroGradient;\n        value $internalField;",
+        "alphal": "type zeroGradient;\n        value $internalField;",
+        "T": "type zeroGradient;\n        value $internalField;",
+        "alpha.water": "type zeroGradient;\n        value $internalField;",
     }
 
-    for field, template in patches.items():
-        path = os.path.join(out_dir, "case", "0", field)
-        if not os.path.exists(path):
+    zero_dir = os.path.join(out_dir, "case", "0")
+    if not os.path.isdir(zero_dir):
+        log("field patch skipped: no 0/ directory")
+        return False
+
+    for name in sorted(os.listdir(zero_dir)):
+        path = os.path.join(zero_dir, name)
+        if not os.path.isfile(path):
             continue
         with open(path) as fh:
             text = fh.read()
-        if "xMin" in text:
+        # the boundaryField block lists every patch the case knows about
+        block = re.search(r"boundaryField\s*\{(.*?)\n\}", text, re.S)
+        if not block:
             continue
-        entries = "".join(template.format(name=name) + "\n\n" for name in missing)
+        known = set(re.findall(r"^\s{4}(\w+)\s*$", block.group(1), re.M))
+        to_add = [p for p in missing if p not in known]
+        if not to_add:
+            continue
+
+        body = defaults.get(name, "type zeroGradient;\n        value $internalField;")
+        entries = ""
+        for patch in to_add:
+            entries += "    {}\n    {{\n        {}\n    }}\n\n".format(patch, body)
+
         idx = text.rfind("\n}")
         if idx < 0:
             continue
-        new_text = text[:idx] + "\n" + entries + text[idx:]
         with open(path, "w") as fh:
-            fh.write(new_text)
-        log("0/{}: added entries for {}".format(field, ", ".join(missing)))
+            fh.write(text[:idx] + "\n" + entries + text[idx:])
+        log("0/{}: added {}".format(name, ", ".join(to_add)))
         changed = True
+
     return changed
 
 
