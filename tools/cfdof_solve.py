@@ -177,10 +177,15 @@ def import_body(stl_path, doc):
     # the mesh has to be scaled before it becomes a shape (Part.Shape has no
     # scale() method - it used to silently leave the body at metre size, which
     # put it far outside the far-field box and collapsed the mesh).
+    import Mesh as _Mesh
+
     scaled = []
     for m in meshes:
-        copy = m.copy()
-        copy.scale(1000.0)
+        # Mesh.MeshObject has no scale(); transform the vertex list instead
+        points = [FreeCAD.Vector(p.x * 1000.0, p.y * 1000.0, p.z * 1000.0)
+                  for p in m.Topology[0]]
+        facets = m.Topology[1]
+        copy = _Mesh.Mesh(points, facets)
         piece = Part.Shape()
         piece.makeShapeFromMesh(copy.Topology, 0.01)
         scaled.append(piece)
