@@ -140,12 +140,20 @@ validated numbers there is a second path that uses a real CFD code:
 ```
 mod exports settings/fluiddyn/meshes/<hash>.stl
         ->  GitHub Actions (.github/workflows/cfdof.yml)
-              FreeCAD 1.0 + CfdOF workbench + OpenFOAM 11
-              snappyHexMesh + simpleFoam (steady, incompressible, k-omega SST)
+              FreeCAD 1.0 + CfdOF workbench + OpenFOAM 12
+              snappyHexMesh + foamRun (steady, incompressible, k-omega SST)
         ->  cfdof_out/coefficients.json
-        ->  copy to settings/fluiddyn/cfdof/<hash>.json
+        ->  committed to settings/fluiddyn/cfdof/<hash>.json
         ->  the mod fits polynomials through the measured points and uses them
 ```
+
+The job is green end to end: it downloads the OpenFOAM 12 `.deb` directly
+(the Foundation apt mirror redirects to plain http, which apt refuses), unpacks
+the FreeCAD AppImage with `unsquashfs` because the runner has no FUSE, stubs
+`FreeCADGui` so CfdOF imports headless, runs the mesh case (`Allmesh`) before
+the solver case (`Allrun`), and commits the measured coefficients back to the
+branch.  The results are published to
+`settings/fluiddyn/cfdof/manual.json` (and `latest.json`).
 
 Run it from the **Actions** tab (workflow *CfdOF validation*) or locally:
 

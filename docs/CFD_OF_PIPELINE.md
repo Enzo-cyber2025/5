@@ -15,12 +15,39 @@ solves with the fast   ->   settings/fluiddyn/meshes/<hash>.stl
 built-in solver            (exported automatically)
                            ->  tools/cfdof_sweep.py
                                -> tools/cfdof_solve.py  (FreeCADCmd + CfdOF)
-                                   -> snappyHexMesh + simpleFoam (k-omega SST)
+                                   -> snappyHexMesh + foamRun (k-omega SST)
                                -> cfdof_out/coefficients.json
-                           ->  artifact
-settings/fluiddyn/cfdof/<hash>.json  <- (you copy the artifact here)
+                           ->  committed automatically
+settings/fluiddyn/cfdof/<hash>.json  <- (pushed back to the branch)
                            ->  mod prefers the measured data
 ```
+
+---
+
+## 0. Why the CI job looks the way it does
+
+The hosted `ubuntu-24.04` runner needs a few workarounds; they are all in
+`.github/workflows/cfdof.yml` and `tools/cfdof_solve.py`:
+
+| Problem | Fix |
+| --- | --- |
+| `dl.openfoam.org` redirects to a plain-http SourceForge URL that apt refuses | download the `.deb` with `curl` and `dpkg -i` it |
+| the FreeCAD AppImage needs FUSE, which the runner lacks | extract with `unsquashfs` (`tools/ci/squashfs_offset.py`) |
+| CfdOF uses the bare name `FreeCADGui` at import time | inject a stub module with an import hook (`tools/ci/gui_stub.py`) |
+| `FreeCADCmd` runs scripts with `__name__ = "<script name>"`, not `__main__` | call `main()` when `__name__` ends with `cfdof_solve` |
+| `CfdImportSTL.open` returns a new document and leaves `ActiveDocument` unset | collect the mesh from that document, then restore `ActiveDocument` |
+| `Part.Shape.scale` does not exist; the body silently stayed metre-sized | scale the B-rep after conversion |
+| CfdOF enumerations are set by name, not index | use `getEnumerationsOfProperty` (`snappyHexMesh`, `Isothermal`) |
+| `farField` is a HiSA-only boundary condition | use `totalPressureOpening` |
+| `locationInMesh` defaulted to the origin, inside the body, collapsing the mesh | patch it from `blockMeshDict` to a fluid corner |
+| `Allrun` needs the mesh case to exist first | run the mesh case's `Allmesh` before the solver case's `Allrun` |
+| the box patches (`xMin`…) survive `createPatch` with no field entries | add entries to every `0/` field and re-run the solver |
+| zero `omega` makes kOmegaSST divide by zero | seed k/omega/epsilon from intensity and length scale |
+| the reference area was divided by 1e6 instead of multiplied | mm² → m² is ×1e-6 |
+| OpenFOAM 12 writes `forceCoeffs.dat`, not `coefficient.dat` | parse both names |
+
+The solver runs with `foamRun -solver incompressibleFluid`, which is the
+OpenFOAM 12 equivalent of `simpleFoam`.
 
 ---
 
