@@ -248,25 +248,43 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     analysis.addObject(physics)
     # enum values changed between CfdOF releases: the incompressible flow
     # algorithm is "Isothermal" in current versions ("Incompressible" before)
-    def set_enum(obj, prop, value, fallback=None):
+    def _set_enum(obj, prop, value, fallback=None):
+        """Assign an App::PropertyEnumeration from its list of allowed values.
+
+        ``getattr(obj, prop)`` returns the *current* value, not the list of
+        choices, so the enumeration has to be read via getEnumerationsOfProperty.
+        """
         try:
-            current = list(getattr(obj, prop))
+            choices = list(obj.getEnumerationsOfProperty(prop))
         except Exception:
-            current = []
-        if value in current:
+            choices = []
+        if not choices:
+            # last resort: just try the assignment
+            try:
+                setattr(obj, prop, value)
+                log("set {}.{}={!r} (no enumeration list available)".format(
+                    obj.Name, prop, value))
+                return True
+            except Exception as exc:
+                log("could not set {}.{}: {}".format(obj.Name, prop, exc))
+                return False
+        if value in choices:
             setattr(obj, prop, value)
+            log("set {}.{}={!r}".format(obj.Name, prop, value))
             return True
-        if fallback and fallback in current:
+        if fallback and fallback in choices:
             setattr(obj, prop, fallback)
+            log("set {}.{}={!r} (fallback)".format(obj.Name, prop, fallback))
             return True
+        log("WARNING: {} not in {} (choices: {})".format(value, prop, choices))
         return False
 
-    set_enum(physics, "Time", "Steady")
-    set_enum(physics, "Phase", "Single")
-    set_enum(physics, "Flow", "Isothermal", fallback="Incompressible")
-    set_enum(physics, "Turbulence", cfg.get("turbulence", "RANS"))
+    _set_enum(physics, "Time", "Steady")
+    _set_enum(physics, "Phase", "Single")
+    _set_enum(physics, "Flow", "Isothermal", fallback="Incompressible")
+    _set_enum(physics, "Turbulence", cfg.get("turbulence", "RANS"))
     if cfg.get("turbulence", "RANS") == "RANS":
-        set_enum(physics, "TurbulenceModel", cfg.get("turbulenceModel", "kOmegaSST"))
+        _set_enum(physics, "TurbulenceModel", cfg.get("turbulenceModel", "kOmegaSST"))
     physics.gx = "0 m/s^2"
     physics.gy = "0 m/s^2"
     physics.gz = "0 m/s^2"
@@ -295,8 +313,8 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     mesh = CfdMesh.makeCfdMesh("BodyMesh")
     analysis.addObject(mesh)
     mesh.Part = mesh_compound
-    set_enum(mesh, "MeshUtility", cfg.get("meshUtility", "snappyHexMesh"))
-    set_enum(mesh, "ElementDimension", "3D")
+    _set_enum(mesh, "MeshUtility", cfg.get("meshUtility", "snappyHexMesh"))
+    _set_enum(mesh, "ElementDimension", "3D")
     log("mesh utility: {} | element dimension: {}".format(
         getattr(mesh, "MeshUtility", "?"), getattr(mesh, "ElementDimension", "?")))
     log("clmax (m): {}".format(cfg.get("clmax", 0.05)))
