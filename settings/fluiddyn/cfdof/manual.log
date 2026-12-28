@@ -1,10 +1,13 @@
 [sweep] air 20.0 km/h -> cfdof_out/air_20kmh
 [sweep] case failed: CfdOF produced no results.json for 20.0 km/h; see cfdof_out/air_20kmh/freecadcmd.log
 [sweep] --- cfdof_out/air_20kmh/freecadcmd.log tail ---
+Exception while processing file: /home/runner/work/5/5/tools/cfdof_solve.py [CfdImportSTL did not create a mesh object]
 FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
+Imported /tmp/tmpg89oisao/testvehicle.stl
+Imported /tmp/tmpcf7qosfq/testvehicle.stl
 Traceback (most recent call last):
   File "/home/runner/work/5/5/tools/cfdof_sweep.py", line 164, in <module>
     main()
