@@ -698,51 +698,61 @@ COEFF_COLUMNS = ("Cd", "Cs", "Cl", "CmRoll", "CmPitch", "CmYaw")
 def parse_force_coeffs(out_dir):
     """Return the last converged row of the OpenFOAM forceCoeffs output."""
     # OpenFOAM names the file differently between versions:
-    #   forceCoeffs1/coefficient.dat   (older)
-    #   postProcessing/<fn>/0/coefficient.dat
-    #   postProcessing/forces/0/force.dat / moment.dat
+    #   <case>/postProcessing/<fn>/0/coefficient.dat   (older forceCoeffs)
+    #   <case>/postProcessing/ForceCoeffs/0/forceCoeffs.dat   (OpenFOAM v10+)
     matches = []
     for root, _dirs, files in os.walk(out_dir):
         for name in files:
-            if name.startswith("coefficient") and name.endswith(".dat"):
+            if name.endswith(".dat") and (
+                    name.startswith("coefficient") or name.startswith("forceCoeffs")):
                 matches.append(os.path.join(root, name))
-    if matches:
-        path = sorted(matches)[-1]
-        log("Parsing {}".format(path))
-        header = None
-        last = None
-        with open(path, "r") as fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                if line.startswith("#"):
-                    header = line.lstrip("#").split()
-                    continue
-                try:
-                    last = [float(v) for v in line.split()]
-                except ValueError:
-                    continue
-        if header is not None and last is not None:
-            values = {}
-            for i, name in enumerate(header):
-                if name in COEFF_COLUMNS and i < len(last):
-                    values[name] = last[i]
-            for name in COEFF_COLUMNS:
-                values.setdefault(name, 0.0)
-            return values, path
+    if not matches:
+        listing = []
+        for root, _dirs, files in os.walk(out_dir):
+            for name in files:
+                rel = os.path.relpath(os.path.join(root, name), out_dir)
+                if "postProcessing" in rel:
+                    listing.append(rel)
+        log("postProcessing files: {}".format(listing[:20]))
+        raise RuntimeError(
+            "no forceCoeffs output under {} - the solver may have stopped "
+            "before writing postProcessing data".format(out_dir))
 
-    listing = []
-    for root, dirs, files in os.walk(out_dir):
-        for name in files:
-            rel = os.path.relpath(os.path.join(root, name), out_dir)
-            if "postProcessing" in rel or "force" in rel.lower():
-                listing.append(rel)
-    log("postProcessing files: {}".format(listing[:20]))
-    raise RuntimeError(
-        "no forceCoeffs coefficient.dat under {} - the solver may have "
-        "stopped before writing postProcessing output".format(out_dir))
+    path = sorted(matches)[-1]
+    log("Parsing {}".format(path))
 
+    header = None
+    last = None
+    with open(path, "r") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("#"):
+                # both formats use a leading '#' for the header row
+                header = line.lstrip("#").split()
+                continue
+            try:
+                last = [float(v) for v in line.split()]
+            except ValueError:
+                continue
+
+    if header is None or last is None:
+        raise RuntimeError("{} has no usable data".format(path))
+
+    # the header can be prefixed with "(" and ")" around the column names
+    cleaned = [h.strip("()") for h in header]
+    values = {}
+    for i, name in enumerate(cleaned):
+        if name in COEFF_COLUMNS and i < len(last):
+            values[name] = last[i]
+    for name in COEFF_COLUMNS:
+        values.setdefault(name, 0.0)
+
+    if not any(values[name] for name in COEFF_COLUMNS):
+        raise RuntimeError(
+            "{} produced all-zero coefficients".format(path))
+    return values, path
 
 
 # --------------------------------------------------------------------------
