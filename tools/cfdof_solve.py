@@ -363,7 +363,35 @@ def make_analysis(doc, body_shape, box_shape, cfg):
 # --------------------------------------------------------------------------
 # 3. write + run
 # --------------------------------------------------------------------------
+def openfoam_env():
+    """Return an environment with the OpenFOAM variables populated.
+
+    Allrun/Allmesh call OpenFOAM utilities, and FreeCADCmd may not inherit the
+    shell's OpenFOAM environment, so source the bashrc ourselves if needed.
+    """
+    env = dict(os.environ)
+    if "WM_PROJECT_DIR" in env:
+        return env
+    import glob
+
+    for cand in ("/usr/lib/openfoam/openfoam*/etc/bashrc", "/opt/openfoam*/etc/bashrc"):
+        for bashrc in sorted(glob.glob(cand)):
+            sourced = subprocess.run(
+                ["bash", "-c", ". '{}' >/dev/null 2>&1; env".format(bashrc)],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            for line in sourced.stdout.decode("utf-8", "replace").splitlines():
+                if "=" in line and not line.startswith("BASH_FUNC"):
+                    key, _, value = line.partition("=")
+                    env[key] = value
+            if "WM_PROJECT_DIR" in env:
+                log("sourced OpenFOAM environment from {}".format(bashrc))
+                return env
+    log("warning: no OpenFOAM environment found")
+    return env
+
+
 def write_and_run(analysis, mesh, out_dir):
+    env = openfoam_env()
     log("Writing mesh case ...")
     CfdMeshTools.CfdMeshTools(mesh).writeMesh()
 
@@ -407,26 +435,6 @@ def write_and_run(analysis, mesh, out_dir):
 
     log("Running {} ...".format(allrun))
     os.chmod(allrun, 0o755)
-    # Allrun invokes OpenFOAM utilities, so the OpenFOAM environment must be
-    # inherited; FreeCADCmd may have stripped it.
-    env = dict(os.environ)
-    if "WM_PROJECT_DIR" not in env:
-        for cand in ("/usr/lib/openfoam/openfoam*/etc/bashrc", "/opt/openfoam*/etc/bashrc"):
-            import glob
-
-            for bashrc in sorted(glob.glob(cand)):
-                sourced = subprocess.run(
-                    ["bash", "-c", ". '{}' >/dev/null 2>&1; env".format(bashrc)],
-                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-                for line in sourced.stdout.decode("utf-8", "replace").splitlines():
-                    if "=" in line and not line.startswith("BASH_FUNC"):
-                        key, _, value = line.partition("=")
-                        env[key] = value
-                if "WM_PROJECT_DIR" in env:
-                    log("sourced OpenFOAM environment from {}".format(bashrc))
-                    break
-            if "WM_PROJECT_DIR" in env:
-                break
     proc = subprocess.run([allrun], cwd=os.path.dirname(allrun), env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     sys.stdout.write(proc.stdout.decode("utf-8", "replace")[-8000:])
