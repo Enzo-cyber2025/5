@@ -272,6 +272,32 @@ jobs:
           if [ -n "$CASE_LOG" ]; then
             cp "$CASE_LOG" "$DEST/${HASH:-manual}-freecad.log"
           fi
+          # probe diagnostics: the mesh/solver logs and the case layout
+          for f in probe_out/probe.log probe_out/meshCase/log.blockMesh \
+                   probe_out/meshCase/log.snappyHexMesh \
+                   probe_out/meshCase/log.surfaceFeatures \
+                   probe_out/case/log.simpleFoam \
+                   probe_out/case/log.foamRun \
+                   probe_out/case/constant/polyMesh/boundary; do
+            if [ -f "$f" ]; then
+              base="$(echo "$f" | tr '/' '_')"
+              cp "$f" "$DEST/probe-$base"
+            fi
+          done
+          # summary of what the mesh actually contains
+          {
+            echo "=== case tree ==="
+            find probe_out -maxdepth 4 -type f | sort | head -80
+            echo "=== mesh counts ==="
+            for d in probe_out/meshCase/constant/polyMesh probe_out/case/constant/polyMesh; do
+              echo "-- $d"
+              for f in "$d"/faces "$d"/points "$d"/owner "$d"/boundary; do
+                [ -f "$f" ] && echo "$(basename "$f"): $(grep -m1 -E '^[0-9]+\(' "$f" || echo n/a)"
+              done
+            done
+            echo "=== boundary file ==="
+            cat probe_out/case/constant/polyMesh/boundary 2>/dev/null | head -60
+          } > "$DEST/probe-summary.txt" 2>&1
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DEST" diag.txt
