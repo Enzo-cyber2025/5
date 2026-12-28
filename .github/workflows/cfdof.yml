@@ -295,6 +295,12 @@ jobs:
                 [ -f "$f" ] && echo "$(basename "$f"): $(grep -m1 -E '^[0-9]+\(' "$f" || echo n/a)"
               done
             done
+            echo "=== blockMeshDict ==="
+            head -40 probe_out/meshCase/system/blockMeshDict 2>/dev/null
+            echo "=== snappyHexMeshDict refinement ==="
+            grep -nE "level|refine|locationInMesh|resolution" probe_out/meshCase/system/snappyHexMeshDict 2>/dev/null | head -50
+            echo "=== surface STL bounds ==="
+            python3 tools/ci/stl_bounds.py "probe_out/meshCase/constant/triSurface/*.stl" 2>/dev/null
             echo "=== boundary file ==="
             cat probe_out/case/constant/polyMesh/boundary 2>/dev/null | head -60
           } > "$DEST/probe-summary.txt" 2>&1
