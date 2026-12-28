@@ -47,7 +47,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.006962 s
+Moved mesh in = 0.006979 s
 
 
 
@@ -55,7 +55,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 4.2e-05 s
+Calculated surface displacement in = 3e-05 s
 
 
 Detecting near surfaces ...
@@ -91,7 +91,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.004915 s
+Displacement smoothed in = 0.004358 s
 
 
 Moving mesh ...
@@ -109,11 +109,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.002837 s
+Moved mesh in = 0.002776 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 8e-05 s
+Repatched 1 faces in = 6.4e-05 s
 
 
 Edge intersection testing:
@@ -133,8 +133,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.0074 s.
-Mesh snapped in = 0.103415 s.
+Wrote mesh in = 0.006289 s.
+Mesh snapped in = 0.09448 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -147,7 +147,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.157563 s.
+Finished meshing in = 0.14022 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -160,9 +160,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 14:41:37
+Time   : 15:06:55
 Host   : "runnervmdxvd2"
-PID    : 13934
+PID    : 13734
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -186,45 +186,14 @@ writing "surfaceMesh.vtk" triangulated with scaling 1000
 
 End
 
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  12
-     \\/     M anipulation  |
-\*---------------------------------------------------------------------------*/
-Build  : 12-86e126a7bc4d
-Exec   : createPatch -overwrite
-Date   : Dec 28 2026
-Time   : 14:41:37
-Host   : "runnervmdxvd2"
-PID    : 13937
-I/O    : uncollated
-Case   : /home/runner/work/5/5/probe_out/case
-nProcs : 1
-sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
-fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
-allowSystemOperations : Allowing user-supplied system call operations
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-Create time
-
-
-
---> FOAM FATAL IO ERROR: 
-Cannot open include file "/home/runner/work/5/5/probe_out/case/system/turbulenceLib" while reading dictionary "/home/runner/work/5/5/probe_out/case/system/controlDict"
-
-file: /home/runner/work/5/5/probe_out/case/system/controlDict at line 43.
-
-    From function static bool Foam::functionEntries::includeEntry::execute(const Foam::dictionary&, Foam::primitiveEntry&, Foam::Istream&)
-    in file db/dictionary/functionEntries/includeEntry/includeEntry.C at line 209.
-
-FOAM exiting
-
-[cfdof] createPatch exit 1
-[cfdof] boundary file: case/constant/polyMesh/boundary -> ['bodyWall', 'defaultFaces', 'farField']
-[cfdof] field patch skipped: no box patches present
 [cfdof] Running /home/runner/work/5/5/probe_out/case/Allrun ...
+[cfdof] Allrun exit 1
+[cfdof] boundary file: meshCase/constant/polyMesh/boundary -> ['patch_1_0', 'patch_2_0', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
+[cfdof] boundary file: case/constant/polyMesh/boundary -> ['bodyWall', 'defaultFaces', 'farField', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
+[cfdof] 0/U: added entries for xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/p: added entries for xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] re-running the solver after patching the field files
+[cfdof] Allrun exit 1
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -235,9 +204,9 @@ FOAM exiting
 Build  : 12-86e126a7bc4d
 Exec   : createPatch -overwrite
 Date   : Dec 28 2026
-Time   : 14:41:37
+Time   : 15:06:56
 Host   : "runnervmdxvd2"
-PID    : 14739
+PID    : 15347
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -296,9 +265,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 14:41:37
+Time   : 15:06:56
 Host   : "runnervmdxvd2"
-PID    : 14743
+PID    : 15352
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -323,12 +292,13 @@ Selecting renumberMethod CuthillMcKee
 Reading geometric fields
 
 Reading volScalarField p
+Reading volScalarField nut
 
 
 --> FOAM FATAL IO ERROR: 
 Cannot find patchField entry for xMin
 
-file: /home/runner/work/5/5/probe_out/case/0/p/boundaryField from line 25 to line 37.
+file: /home/runner/work/5/5/probe_out/case/0/nut/boundaryField from line 25 to line 37.
 
     From function void Foam::GeometricBoundaryField<Type, PatchField, GeoMesh>::readField(const Foam::DimensionedField<TypeR, GeoMesh>&, const Foam::dictionary&) [with Type = double; PatchField = Foam::fvPatchField; GeoMesh = Foam::volMesh]
     in file /home/ubuntu/OpenFOAM/OpenFOAM-12/src/OpenFOAM/lnInclude/GeometricBoundaryField.C at line 158.
@@ -365,7 +335,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
-ith skewness > 4   (internal) or 20  (boundary) : 0
+th skewness > 4   (internal) or 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 0
@@ -384,7 +354,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.006547 s
+Moved mesh in = 0.006956 s
 
 
 
@@ -392,7 +362,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 3.3e-05 s
+Calculated surface displacement in = 3.8e-05 s
 
 
 Detecting near surfaces ...
@@ -428,7 +398,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.00461 s
+Displacement smoothed in = 0.00449 s
 
 
 Moving mesh ...
@@ -446,11 +416,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.00268 s
+Moved mesh in = 0.002884 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 6.9e-05 s
+Repatched 1 faces in = 7.6e-05 s
 
 
 Edge intersection testing:
@@ -470,8 +440,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.007177 s.
-Mesh snapped in = 0.096373 s.
+Wrote mesh in = 0.006402 s.
+Mesh snapped in = 0.095344 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -484,7 +454,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.148501 s.
+Finished meshing in = 0.140964 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -497,9 +467,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 14:41:46
+Time   : 15:07:05
 Host   : "runnervmdxvd2"
-PID    : 24177
+PID    : 24787
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -523,45 +493,14 @@ writing "surfaceMesh.vtk" triangulated with scaling 1000
 
 End
 
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  12
-     \\/     M anipulation  |
-\*---------------------------------------------------------------------------*/
-Build  : 12-86e126a7bc4d
-Exec   : createPatch -overwrite
-Date   : Dec 28 2026
-Time   : 14:41:46
-Host   : "runnervmdxvd2"
-PID    : 24180
-I/O    : uncollated
-Case   : /home/runner/work/5/5/probe_out/case
-nProcs : 1
-sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
-fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
-allowSystemOperations : Allowing user-supplied system call operations
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-Create time
-
-
-
---> FOAM FATAL IO ERROR: 
-Cannot open include file "/home/runner/work/5/5/probe_out/case/system/turbulenceLib" while reading dictionary "/home/runner/work/5/5/probe_out/case/system/controlDict"
-
-file: /home/runner/work/5/5/probe_out/case/system/controlDict at line 43.
-
-    From function static bool Foam::functionEntries::includeEntry::execute(const Foam::dictionary&, Foam::primitiveEntry&, Foam::Istream&)
-    in file db/dictionary/functionEntries/includeEntry/includeEntry.C at line 209.
-
-FOAM exiting
-
-[cfdof] createPatch exit 1
-[cfdof] boundary file: case/constant/polyMesh/boundary -> ['bodyWall', 'defaultFaces', 'farField']
-[cfdof] field patch skipped: no box patches present
 [cfdof] Running /home/runner/work/5/5/probe_out/case/Allrun ...
+[cfdof] Allrun exit 1
+[cfdof] boundary file: meshCase/constant/polyMesh/boundary -> ['patch_1_0', 'patch_2_0', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
+[cfdof] boundary file: case/constant/polyMesh/boundary -> ['bodyWall', 'defaultFaces', 'farField', 'xMax', 'xMin', 'yMax', 'yMin', 'zMax', 'zMin']
+[cfdof] 0/U: added entries for xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] 0/p: added entries for xMin, xMax, yMin, yMax, zMin, zMax
+[cfdof] re-running the solver after patching the field files
+[cfdof] Allrun exit 1
 Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit code 1]
 /*---------------------------------------------------------------------------*\
   =========                 |
@@ -573,9 +512,9 @@ Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit c
 Build  : 12-86e126a7bc4d
 Exec   : createPatch -overwrite
 Date   : Dec 28 2026
-Time   : 14:41:46
+Time   : 15:07:06
 Host   : "runnervmdxvd2"
-PID    : 24982
+PID    : 26400
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -634,9 +573,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 14:41:46
+Time   : 15:07:06
 Host   : "runnervmdxvd2"
-PID    : 24986
+PID    : 26405
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -661,12 +600,13 @@ Selecting renumberMethod CuthillMcKee
 Reading geometric fields
 
 Reading volScalarField p
+Reading volScalarField nut
 
 
 --> FOAM FATAL IO ERROR: 
 Cannot find patchField entry for xMin
 
-file: /home/runner/work/5/5/probe_out/case/0/p/boundaryField from line 25 to line 37.
+file: /home/runner/work/5/5/probe_out/case/0/nut/boundaryField from line 25 to line 37.
 
     From function void Foam::GeometricBoundaryField<Type, PatchField, GeoMesh>::readField(const Foam::DimensionedField<TypeR, GeoMesh>&, const Foam::dictionary&) [with Type = double; PatchField = Foam::fvPatchField; GeoMesh = Foam::volMesh]
     in file /home/ubuntu/OpenFOAM/OpenFOAM-12/src/OpenFOAM/lnInclude/GeometricBoundaryField.C at line 158.
@@ -677,7 +617,7 @@ FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmp2uslqku4/testvehicle.stl
+Imported /tmp/tmp7w_w84sw/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -698,7 +638,7 @@ Writing case to folder /home/runner/work/5/5/probe_out
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/probe_out
-Imported /tmp/tmplifdxkrh/testvehicle.stl
+Imported /tmp/tmpcg5t4bwa/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......

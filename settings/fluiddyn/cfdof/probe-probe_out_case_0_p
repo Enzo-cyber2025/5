@@ -37,6 +37,49 @@ boundaryField
         type        zeroGradient;
     }
 
+    xMin
+    {
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }
+
+    xMax
+    {
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }
+
+    yMin
+    {
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }
+
+    yMax
+    {
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }
+
+    zMin
+    {
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }
+
+    zMax
+    {
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }
+
+
 }
 
 // ************************************************************************* //
