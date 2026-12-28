@@ -302,17 +302,17 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     # locationInMesh must be in the fluid, NOT inside the body: a point inside
     # the body makes snappyHexMesh keep only the solid region and the mesh
     # collapses to a single cell.  Put it just inside a far-field corner.
-    # box_shape is already in millimetres (CfdOF's internal unit), so the
-    # point is expressed directly in mm - dividing by 1000 here used to put it
-    # ten times outside the domain.
+    # The keep-point has to be in the fluid and inside the far-field box; a
+    # point inside the body makes snappyHexMesh keep only the solid region and
+    # collapse the mesh to a single cell.  The exact value is patched after the
+    # case is written (see patch_location_in_mesh), because the domain box
+    # CfdOF writes to blockMeshDict is the authority on the real bounds.
     box_bb = box_shape.BoundBox
-    loc_x = box_bb.XMin + 0.05 * box_bb.XLength
-    loc_y = box_bb.YMin + 0.05 * box_bb.YLength
-    loc_z = box_bb.ZMin + 0.05 * box_bb.ZLength
-    set_prop(mesh, "PointInMesh", {"x": "{} mm".format(loc_x),
-                                   "y": "{} mm".format(loc_y),
-                                   "z": "{} mm".format(loc_z)})
-    log("locationInMesh: ({:.1f}, {:.1f}, {:.1f}) mm".format(loc_x, loc_y, loc_z))
+    log("domain box (mm): x {:.1f}..{:.1f}  y {:.1f}..{:.1f}  z {:.1f}..{:.1f}".format(
+        box_bb.XMin, box_bb.XMax, box_bb.YMin, box_bb.YMax, box_bb.ZMin, box_bb.ZMax))
+    set_prop(mesh, "PointInMesh", {"x": "{} mm".format(box_bb.XMin),
+                                   "y": "{} mm".format(box_bb.YMin),
+                                   "z": "{} mm".format(box_bb.ZMin)})
     doc.recompute()
 
     # --- boundaries -----------------------------------------------------
@@ -378,6 +378,51 @@ def make_analysis(doc, body_shape, box_shape, cfg):
 # --------------------------------------------------------------------------
 # 3. write + run
 # --------------------------------------------------------------------------
+def patch_location_in_mesh(out_dir):
+    """Rewrite snappyHexMeshDict's locationInMesh from the real domain box.
+
+    CfdOF derives the far-field box from the body, but the point it writes can
+    end up outside the mesh (or inside the body), and snappyHexMesh then keeps
+    only a single cell.  Read the bounds back out of blockMeshDict and put the
+    point just inside a corner that is guaranteed to be fluid.
+    """
+    mesh_case = os.path.join(out_dir, "meshCase")
+    block = os.path.join(mesh_case, "system", "blockMeshDict")
+    snappy = os.path.join(mesh_case, "system", "snappyHexMeshDict")
+    if not (os.path.exists(block) and os.path.exists(snappy)):
+        log("locationInMesh patch skipped: missing blockMeshDict/snappyHexMeshDict")
+        return
+
+    bounds = {}
+    with open(block) as fh:
+        for line in fh:
+            m = re.match(r"^\s*(xMin|xMax|yMin|yMax|zMin|zMax)\s+([-+0-9.eE]+)\s*;", line)
+            if m:
+                bounds[m.group(1)] = float(m.group(2))
+    if len(bounds) != 6:
+        log("locationInMesh patch skipped: could not read the domain bounds")
+        return
+
+    # a corner of the box, nudged 5% inwards - the body sits at the centre, so
+    # this is always in the fluid
+    x = bounds["xMin"] + 0.05 * (bounds["xMax"] - bounds["xMin"])
+    y = bounds["yMin"] + 0.05 * (bounds["yMax"] - bounds["yMin"])
+    z = bounds["zMin"] + 0.05 * (bounds["zMax"] - bounds["zMin"])
+
+    with open(snappy) as fh:
+        text = fh.read()
+    new_text, n = re.subn(
+        r"locationInMesh\s*\([^)]*\)\s*;",
+        "locationInMesh ({:.3f} {:.3f} {:.3f});".format(x, y, z),
+        text, count=1)
+    if n == 0:
+        log("locationInMesh patch skipped: entry not found")
+        return
+    with open(snappy, "w") as fh:
+        fh.write(new_text)
+    log("locationInMesh patched to ({:.1f}, {:.1f}, {:.1f}) mm".format(x, y, z))
+
+
 def openfoam_env():
     """Return an environment with the OpenFOAM variables populated.
 
@@ -407,6 +452,7 @@ def openfoam_env():
         return env
 
     if "WM_PROJECT_DIR" in env:
+        env = apply_bashrc(os.path.join(env["WM_PROJECT_DIR"], "etc", "bashrc"))
         log("OpenFOAM environment inherited: {}".format(env["WM_PROJECT_DIR"]))
         return env
 
@@ -429,6 +475,8 @@ def write_and_run(analysis, mesh, out_dir):
 
     log("Writing solver case ...")
     CfdCaseWriterFoam.CfdCaseWriterFoam(analysis).writeCase()
+
+    patch_location_in_mesh(out_dir)
 
     # report what actually landed on disk - Allrun needs ../meshCase
     for root, dirs, files in os.walk(out_dir):
