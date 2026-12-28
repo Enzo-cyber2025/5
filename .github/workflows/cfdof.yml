@@ -188,11 +188,6 @@ jobs:
           test -f "$HOME/.local/share/FreeCAD/Mod/CfdOF/CfdOF/CfdTools.py"
           ls "$HOME/.local/share/FreeCAD/Mod/CfdOF" | head -5
 
-      - name: Diagnose CfdOF imports
-        run: |
-          "$FREECAD_CMD" tools/ci/diag_imports.py 2>&1 | tee /tmp/diag_imports.txt | tail -n 80
-          echo "::notice title=cfdof-imports::$(tr '\n' '\036' < /tmp/diag_imports.txt | sed 's/%/%25/g' | cut -c1-20000)"
-
       - name: Check inputs
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
@@ -204,20 +199,6 @@ jobs:
       # ------------------------------------------------------------------
       # The sweep
       # ------------------------------------------------------------------
-      - name: Probe a single CfdOF case
-        run: |
-          . tools/ci/foam_env.sh
-          STL="${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}"
-          mkdir -p probe_out
-          python3 tools/ci/probe_case.py "$STL" probe_out 20
-          CFDOF_CONFIG="$PWD/probe_out/cfdof_case.json" \
-            timeout 1500 "$FREECAD_CMD" tools/cfdof_solve.py > probe_out/probe.log 2>&1
-          echo "exit: $?"
-          tail -n 150 probe_out/probe.log
-          echo "::warning title=cfdof-probe::$(tail -n 150 probe_out/probe.log | tr '\n' '\036' | sed 's/%/%25/g' | cut -c1-20000)"
-          echo "--- probe tree ---"
-          find probe_out -maxdepth 3 | head -60
-
       - name: Run CfdOF sweep
         env:
           STL: ${{ github.event.inputs.stl || 'settings/fluiddyn/meshes/vehicle.stl' }}
@@ -258,60 +239,27 @@ jobs:
           set +e
           DEST="settings/fluiddyn/cfdof"
           mkdir -p "$DEST"
-          COPIED=0
+          HASH="${HASH:-manual}"
+
           if [ -f cfdof_out/coefficients.json ]; then
-            cp cfdof_out/coefficients.json "$DEST/${HASH:-manual}.json"
+            cp cfdof_out/coefficients.json "$DEST/$HASH.json"
             cp cfdof_out/coefficients.json "$DEST/latest.json"
-            COPIED=1
+            echo "published $DEST/$HASH.json"
           fi
-          # keep the sweep log too, it explains a partial/failed run
+          # the sweep log explains a partial or failed run
           if [ -f cfdof_out/sweep.log ]; then
-            cp cfdof_out/sweep.log "$DEST/${HASH:-manual}.log"
+            cp cfdof_out/sweep.log "$DEST/$HASH.log"
           fi
           CASE_LOG="$(ls cfdof_out/*/freecadcmd.log 2>/dev/null | head -n1)"
           if [ -n "$CASE_LOG" ]; then
-            cp "$CASE_LOG" "$DEST/${HASH:-manual}-freecad.log"
+            cp "$CASE_LOG" "$DEST/$HASH-freecad.log"
           fi
-          # probe diagnostics: the mesh/solver logs and the case layout
-          for f in probe_out/case/system/createPatchDict probe_out/case/0/p probe_out/case/0/U \
-                   probe_out/case/system/controlDict probe_out/case/constant/transportProperties \
-                   probe_out/probe.log probe_out/meshCase/log.blockMesh \
-                   probe_out/meshCase/log.snappyHexMesh \
-                   probe_out/meshCase/log.surfaceFeatures \
-                   probe_out/case/log.simpleFoam \
-                   probe_out/case/log.foamRun \
-                   probe_out/case/constant/polyMesh/boundary; do
-            if [ -f "$f" ]; then
-              base="$(echo "$f" | tr '/' '_')"
-              cp "$f" "$DEST/probe-$base"
-            fi
-          done
-          # summary of what the mesh actually contains
-          {
-            echo "=== case tree ==="
-            find probe_out -maxdepth 4 -type f | sort | head -80
-            echo "=== mesh counts ==="
-            for d in probe_out/meshCase/constant/polyMesh probe_out/case/constant/polyMesh; do
-              echo "-- $d"
-              for f in "$d"/faces "$d"/points "$d"/owner "$d"/boundary; do
-                [ -f "$f" ] && echo "$(basename "$f"): $(grep -m1 -E '^[0-9]+\(' "$f" || echo n/a)"
-              done
-            done
-            echo "=== blockMeshDict ==="
-            head -40 probe_out/meshCase/system/blockMeshDict 2>/dev/null
-            echo "=== snappyHexMeshDict refinement ==="
-            grep -nE "level|refine|locationInMesh|resolution" probe_out/meshCase/system/snappyHexMeshDict 2>/dev/null | head -50
-            echo "=== surface STL bounds ==="
-            python3 tools/ci/stl_bounds.py "probe_out/meshCase/constant/triSurface/*.stl" 2>/dev/null
-            echo "=== postProcessing tree ==="
-            find probe_out -path "*postProcessing*" -type f 2>/dev/null | head -20
-            for f in $(find probe_out -path "*postProcessing*" -name "*.dat" 2>/dev/null | head -4); do
-              echo "--- $f"
-              tail -n 5 "$f"
-            done
-            echo "=== boundary file ==="
-            cat probe_out/case/constant/polyMesh/boundary 2>/dev/null | head -60
-          } > "$DEST/probe-summary.txt" 2>&1
+
+          # only the results and their logs belong in the repo
+          find "$DEST" -maxdepth 1 -type f \
+            ! -name "$HASH.json" ! -name "$HASH.log" ! -name "$HASH-freecad.log" \
+            ! -name "latest.json" ! -name "README.md" -delete
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DEST" diag.txt

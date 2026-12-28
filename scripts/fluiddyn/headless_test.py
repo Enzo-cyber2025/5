@@ -9,6 +9,7 @@ game: mesh build -> voxelize -> LBM solve -> polynomial fit -> force distributio
 Usage: python scripts/fluiddyn/headless_test.py [--full]
 """
 import argparse
+import json
 import math
 import os
 import sys
@@ -296,6 +297,30 @@ def run(full=False):
         dump2["cache"]["polys"]["air"])
     print("CfdOF import: source=%s, Cd(100 km/h)=%.4f (measured 1.21)" % (dump2["source"], cd100))
     assert 1.15 < cd100 < 1.30, "fitted Cd is outside the measured range"
+
+    # ---- 8b. the real CfdOF results published by GitHub Actions are usable
+    published = os.path.join(ROOT, "settings", "fluiddyn", "cfdof",
+                             os.environ.get("FLUIDDYN_CFDOF_HASH", "manual") + ".json")
+    if os.path.exists(published):
+        with open(published, "r") as fh:
+            real = json.load(fh)
+        assert real.get("source") == "cfdof", "published file is not a CfdOF result"
+        assert "air" in real.get("measured", {}), "published file has no air results"
+        env.files["/settings/fluiddyn/cfdof/%s.json" % cfdof_data["hash"]] = L(lua, real)
+        main3 = lua.eval("require('extensions.fluiddyn.main')")
+        if isinstance(main3, tuple):
+            main3 = main3[0]
+        main3.onInit()
+        dump3 = main3.dump()
+        assert dump3["source"] == "cfdof", "published CfdOF results were not preferred"
+        real_cd = lua.eval(
+            "function(p) return require('extensions.fluiddyn.cfd').evalPoly(p, 'Cd', 100/3.6) end"
+        )(dump3["cache"]["polys"]["air"])
+        speeds = real["measured"]["air"]["xs"]
+        print("published CfdOF: %d speed points, Cd(100 km/h)=%.4f" % (len(speeds), real_cd))
+        assert real_cd > 0, "published Cd evaluated to a non-positive value"
+    else:
+        print("published CfdOF results not present locally (run the workflow)")
 
     # ---- 9. full main.lua lifecycle (short config)
     cfg_override = {
