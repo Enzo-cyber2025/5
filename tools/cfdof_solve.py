@@ -400,6 +400,73 @@ def make_analysis(doc, body_shape, box_shape, cfg):
 # --------------------------------------------------------------------------
 # 3. write + run
 # --------------------------------------------------------------------------
+def patch_field_files(out_dir):
+    """Give the leftover blockMesh box patches a boundary condition.
+
+    snappyHexMesh keeps the blockMesh box patches (xMin, xMax, ...).  CfdOF's
+    createPatchDict moves the snappy surface patches into bodyWall / farField /
+    defaultFaces but leaves the box patches in place, so foamRun aborts with
+    "Cannot find patchField entry for xMin".  Add a far-field style entry for
+    each box patch to 0/U and 0/p.
+    """
+    box_patches = ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]
+
+    # the mesh (with the box patches) is copied from the mesh case into the
+    # solver case, so look there; if it is not there yet, fall back to the
+    # blockMesh patch list in blockMeshDict
+    present = set()
+    for candidate in ("case/constant/polyMesh/boundary",
+                      "meshCase/constant/polyMesh/boundary"):
+        path = os.path.join(out_dir, candidate)
+        if os.path.exists(path):
+            with open(path) as fh:
+                text = fh.read()
+            present = set(re.findall(r"^\s{4}(\w+)\s*\{", text, re.M))
+            if present:
+                break
+
+    if not present:
+        # snappyHexMesh always keeps the six blockMesh box patches
+        present = set(box_patches)
+
+    missing = [p for p in box_patches if p in present]
+    if not missing:
+        log("field patch skipped: no box patches present")
+        return
+
+    patches = {
+        "U": """    {name}
+    {{
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           $internalField;
+    }}""",
+        "p": """    {name}
+    {{
+        type            totalPressure;
+        p0              uniform 0;
+        value           $internalField;
+    }}""",
+    }
+
+    for field, template in patches.items():
+        path = os.path.join(out_dir, "case", "0", field)
+        if not os.path.exists(path):
+            continue
+        with open(path) as fh:
+            text = fh.read()
+        if "xMin" in text:
+            continue
+        entries = "".join(template.format(name=name) + "\n\n" for name in missing)
+        idx = text.rfind("\n}")
+        if idx < 0:
+            continue
+        new_text = text[:idx] + "\n" + entries + text[idx:]
+        with open(path, "w") as fh:
+            fh.write(new_text)
+        log("0/{}: added entries for {}".format(field, ", ".join(missing)))
+
+
 def patch_location_in_mesh(out_dir):
     """Rewrite snappyHexMeshDict's locationInMesh from the real domain box.
 
@@ -544,6 +611,8 @@ def write_and_run(analysis, mesh, out_dir):
         if mproc.returncode != 0:
             raise RuntimeError("Allmesh failed with exit code {}".format(
                 mproc.returncode))
+
+    patch_field_files(out_dir)
 
     log("Running {} ...".format(allrun))
     os.chmod(allrun, 0o755)
