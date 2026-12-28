@@ -8,9 +8,9 @@
 Build  : 12-86e126a7bc4d
 Exec   : foamRun -solver incompressibleFluid
 Date   : Dec 28 2026
-Time   : 03:12:25
-Host   : "ip-10-0-133-165"
-PID    : 23559
+Time   : 15:37:46
+Host   : "runnervmdxvd2"
+PID    : 26833
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -25,10 +25,31 @@ Create mesh for time = 0
 
 Selecting solver incompressibleFluid
 Selecting viscosity model Newtonian
-Selecting turbulence model type laminar
-Selecting laminar stress model Stokes
+Selecting turbulence model type RAS
+Selecting RAS turbulence model kOmegaSST
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+    alphaK1         0.85;
+    alphaK2         1;
+    alphaOmega1     0.5;
+    alphaOmega2     0.856;
+    gamma1          0.555555555555556;
+    gamma2          0.44;
+    beta1           0.075;
+    beta2           0.0828;
+    betaStar        0.09;
+    a1              0.31;
+    b1              1;
+    c1              10;
+    F3              false;
+}
+
 No MRF models present
 
+Selecting patchDistMethod meshWave
 
 SIMPLE: Convergence criteria found
         "(p|p_rgh)": tolerance 0.001
@@ -50,35 +71,55 @@ forces ForceCoeffs:
 forceCoeffs ForceCoeffs:
     Not including porosity effects
 forceCoeffs ForceCoeffs write:
-    Cm    = 0
-    Cd    = 0
-    Cl    = 0
-    Cl(f) = 0
-    Cl(r) = 0
+    Cm    = 49386.6160049618
+    Cd    = -53099.9900372155
+    Cl    = -36230.113959031
+    Cl(f) = 31271.5590254463
+    Cl(r) = -67501.6729844772
 
 Time = 1s
 
-diagonal:  Solving for Ux, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for Uy, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for Uz, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
-diagonal:  Solving for p, Initial residual = 0, Final residual = 0, No Iterations 0
-time step continuity errors : sum local = 4.67032754261512e-17, global = 4.67032754261512e-17, cumulative = 4.67032754261512e-17
-ExecutionTime = 0.047725 s  ClockTime = 1 s
-
-
-SIMPLE solution converged in 1 iterations
+smoothSolver:  Solving for Ux, Initial residual = 0.999999999999892, Final residual = 0.00811813084814249, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 1, Final residual = 0.0588071692799508, No Iterations 1
+smoothSolver:  Solving for Uz, Initial residual = 1, Final residual = 0.0510930932624001, No Iterations 1
+GAMG:  Solving for p, Initial residual = 1, Final residual = 3.28746305736739e-06, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0247377341913201, Final residual = 0.000126964831681621, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00063071319174768, Final residual = 2.23826004606202e-06, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.39848819175634e-05, Final residual = 1.04677313556071e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.08336413391854e-05, Final residual = 6.34794609637641e-08, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.10429983605034e-06, Final residual = 1.82473564780891e-08, No Iterations 2
+time step continuity errors : sum local = 1.72919891143809e-10, global = 5.83560970357168e-11, cumulative = 5.83560970357168e-11
+smoothSolver:  Solving for omega, Initial residual = 0.999532294242025, Final residual = 0.018474295901678, No Iterations 2
+smoothSolver:  Solving for k, Initial residual = 1, Final residual = 0.0667588991902405, No Iterations 2
+bounding k, min: 0 max: 0.00699982571987776 average: 0.00443435011724772
+ExecutionTime = 0.073069 s  ClockTime = 1 s
 
 forceCoeffs ForceCoeffs write:
-    Cm    = 0
-    Cd    = 0
-    Cl    = 0
-    Cl(f) = 0
-    Cl(r) = 0
+    Cm    = 34568.4885552584
+    Cd    = -37167.6882912883
+    Cl    = -25359.5078458103
+    Cl(f) = 21888.7346323532
+    Cl(r) = -47248.2424781635
 
-End
+Time = 2s
 
+smoothSolver:  Solving for Ux, Initial residual = 0.551972762170253, Final residual = 0.000203941397359795, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 0.642136448119634, Final residual = 0.00117116869498062, No Iterations 1
+smoothSolver:  Solving for Uz, Initial residual = 0.642870772240094, Final residual = 0.00117627140037915, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.999937031510567, Final residual = 3.09466193927855e-05, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0259787863604414, Final residual = 0.000231111069710868, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.000692351702643609, Final residual = 3.4337058785487e-06, No Iterations 3
+GAMG:  Solving for p, Initial residual = 8.93642491177905e-05, Final residual = 4.27682554286309e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.12323180345985e-05, Final residual = 5.55332360540463e-08, No Iterations 2
+GAMG:  Solving for p, Initial residual = 6.20191266955579e-06, Final residual = 2.28234333475582e-08, No Iterations 2
+time step continuity errors : sum local = 2.4102380163296e-10, global = 2.57058235437446e-11, cumulative = 8.40619205794614e-11
+#0  Foam::error::printStack(Foam::Ostream&) at ??:?
+#1  Foam::sigFpe::sigHandler(int) at ??:?
+#2  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#3  Foam::divide(Foam::Field<double>&, Foam::UList<double> const&, Foam::UList<double> const&) at ??:?
+#4  Foam::tmp<Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> > Foam::operator/<Foam::fvPatchField, Foam::volMesh>(Foam::tmp<Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> > const&, Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> const&) at ??:?
+#5  Foam::kOmegaSST<Foam::eddyViscosity<Foam::RASModel<Foam::incompressibleMomentumTransportModel> >, Foam::incompressibleMomentumTransportModel>::correct() at ??:?
+#6  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/foamRun"
+#7  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#8  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
+#9  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/foamRun"

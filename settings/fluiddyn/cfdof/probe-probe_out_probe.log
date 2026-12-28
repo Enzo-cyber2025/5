@@ -28,7 +28,7 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] patches in case/constant/polyMesh/boundary: ['bodyWall', 'farField', 'defaultFaces']
 [cfdof] Meshing: /home/runner/work/5/5/probe_out/meshCase/Allmesh ...
-ith skewness > 4   (internal) or 20  (boundary) : 0
+th skewness > 4   (internal) or 20  (boundary) : 0
     faces with interpolation weights (0..1)  < 0.05        : 0
     faces with volume ratio of neighbour cells < 0.01      : 0
     faces with face twist < 0.01                           : 0
@@ -47,7 +47,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.006942 s
+Moved mesh in = 0.008535 s
 
 
 
@@ -55,7 +55,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 5e-05 s
+Calculated surface displacement in = 4.7e-05 s
 
 
 Detecting near surfaces ...
@@ -91,7 +91,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.004484 s
+Displacement smoothed in = 0.005459 s
 
 
 Moving mesh ...
@@ -109,11 +109,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.002894 s
+Moved mesh in = 0.003555 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 8.8e-05 s
+Repatched 1 faces in = 9.5e-05 s
 
 
 Edge intersection testing:
@@ -133,8 +133,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.006407 s.
-Mesh snapped in = 0.096715 s.
+Wrote mesh in = 0.008104 s.
+Mesh snapped in = 0.119836 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -147,7 +147,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.144275 s.
+Finished meshing in = 0.17753 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -160,9 +160,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 15:23:25
+Time   : 15:37:33
 Host   : "runnervmdxvd2"
-PID    : 13641
+PID    : 13872
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -196,56 +196,8 @@ End
 [cfdof] 0/omega: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] 0/p: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] re-running the solver after patching the field files
-[cfdof] Allrun exit 134
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  12
-     \\/     M anipulation  |
-\*---------------------------------------------------------------------------*/
-Build  : 12-86e126a7bc4d
-Exec   : createPatch -overwrite
-Date   : Dec 28 2026
-Time   : 15:23:26
-Host   : "runnervmdxvd2"
-PID    : 15254
-I/O    : uncollated
-Case   : /home/runner/work/5/5/probe_out/case
-nProcs : 1
-sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
-fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
-allowSystemOperations : Allowing user-supplied system call operations
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-Create time
-
-Create polyMesh for time = 0
-
-Reading "createPatchDict"
-
-Adding new patch bodyWall as patch 8 from 
-{
-    type            wall;
-}
-
-Adding new patch farField as patch 9 from 
-{
-    type            patch;
-}
-
-Adding new patch defaultFaces as patch 10 from 
-{
-    type            patch;
-}
-
-
-Moving faces from patch patch_1_0 to patch 8
-Moving faces from patch patch_2_0 to patch 9
---> FOAM Warning : 
-    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
-    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
-    Cannot find any patch or group names matching patch_0_0
+[cfdof] Allrun exit 136
+ Cannot find any patch or group names matching patch_0_0
 
 Doing topology modification to order faces.
 
@@ -268,9 +220,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 15:23:26
+Time   : 15:37:34
 Host   : "runnervmdxvd2"
-PID    : 15259
+PID    : 15490
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -296,36 +248,144 @@ Reading geometric fields
 
 Reading volScalarField p
 Reading volScalarField nut
+Reading volScalarField k
+Reading volScalarField omega
+Reading volVectorField U
+
+After renumbering :
+    band           : 96
+    profile        : 91955
+
+Writing mesh to "constant"
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 15:37:34
+Host   : "runnervmdxvd2"
+PID    : 15495
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+Selecting viscosity model Newtonian
+Selecting turbulence model type RAS
+Selecting RAS turbulence model kOmegaSST
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+    alphaK1         0.85;
+    alphaK2         1;
+    alphaOmega1     0.5;
+    alphaOmega2     0.856;
+    gamma1          0.555555555555556;
+    gamma2          0.44;
+    beta1           0.075;
+    beta2           0.0828;
+    betaStar        0.09;
+    a1              0.31;
+    b1              1;
+    c1              10;
+    F3              false;
+}
+
+No MRF models present
+
+Selecting patchDistMethod meshWave
+
+SIMPLE: Convergence criteria found
+        "(p|p_rgh)": tolerance 0.001
+        U: tolerance 0.001
+        "(k|epsilon|omega|f|v2|nuTilda|gammaInt|ReThetat)": tolerance 0.001
 
 
---> FOAM FATAL ERROR: 
-Invalid wall function specification
-    Patch type for patch xMin must be wall
-    Current patch type is patch
+SIMPLE: Operating solver in steady-state mode with 1 outer corrector
+SIMPLE: Operating solver in SIMPLE mode
 
 
 
-    From function virtual void Foam::nutWallFunctionFvPatchScalarField::checkType()
-    in file derivedFvPatchFields/wallFunctions/nutWallFunctions/nutWallFunction/nutWallFunctionFvPatchScalarField.C at line 45.
+Starting time loop
 
-FOAM aborting
+forcesBase ForceCoeffs:
+    Not including porosity effects
+forces ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs write:
+    Cm    = 49386.6160049618
+    Cd    = -53099.9900372155
+    Cl    = -36230.113959031
+    Cl(f) = 31271.5590254463
+    Cl(r) = -67501.6729844772
 
+Time = 1s
+
+smoothSolver:  Solving for Ux, Initial residual = 0.999999999999892, Final residual = 0.00811813084814249, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 1, Final residual = 0.0588071692799508, No Iterations 1
+smoothSolver:  Solving for Uz, Initial residual = 1, Final residual = 0.0510930932624001, No Iterations 1
+GAMG:  Solving for p, Initial residual = 1, Final residual = 3.28746305736739e-06, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0247377341913201, Final residual = 0.000126964831681621, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00063071319174768, Final residual = 2.23826004606202e-06, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.39848819175634e-05, Final residual = 1.04677313556071e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.08336413391854e-05, Final residual = 6.34794609637641e-08, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.10429983605034e-06, Final residual = 1.82473564780891e-08, No Iterations 2
+time step continuity errors : sum local = 1.72919891143809e-10, global = 5.83560970357168e-11, cumulative = 5.83560970357168e-11
+smoothSolver:  Solving for omega, Initial residual = 0.999532294242025, Final residual = 0.018474295901678, No Iterations 2
+smoothSolver:  Solving for k, Initial residual = 1, Final residual = 0.0667588991902405, No Iterations 2
+bounding k, min: 0 max: 0.00699982571987776 average: 0.00443435011724772
+ExecutionTime = 0.072455 s  ClockTime = 0 s
+
+forceCoeffs ForceCoeffs write:
+    Cm    = 34568.4885552584
+    Cd    = -37167.6882912883
+    Cl    = -25359.5078458103
+    Cl(f) = 21888.7346323532
+    Cl(r) = -47248.2424781635
+
+Time = 2s
+
+smoothSolver:  Solving for Ux, Initial residual = 0.551972762170253, Final residual = 0.000203941397359795, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 0.642136448119634, Final residual = 0.00117116869498062, No Iterations 1
+smoothSolver:  Solving for Uz, Initial residual = 0.642870772240094, Final residual = 0.00117627140037915, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.999937031510567, Final residual = 3.09466193927855e-05, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0259787863604414, Final residual = 0.000231111069710868, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.000692351702643609, Final residual = 3.4337058785487e-06, No Iterations 3
+GAMG:  Solving for p, Initial residual = 8.93642491177905e-05, Final residual = 4.27682554286309e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.12323180345985e-05, Final residual = 5.55332360540463e-08, No Iterations 2
+GAMG:  Solving for p, Initial residual = 6.20191266955579e-06, Final residual = 2.28234333475582e-08, No Iterations 2
+time step continuity errors : sum local = 2.4102380163296e-10, global = 2.57058235437446e-11, cumulative = 8.40619205794614e-11
 #0  Foam::error::printStack(Foam::Ostream&) at ??:?
-#1  Foam::error::abort() at ??:?
-#2  Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
-#3  Foam::nutkWallFunctionFvPatchScalarField::nutkWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
-#4  Foam::fvPatchField<double>::adddictionaryConstructorToTable<Foam::nutkWallFunctionFvPatchScalarField>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
-#5  Foam::fvPatchField<double>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#6  Foam::GeometricBoundaryField<double, Foam::fvPatchField, Foam::volMesh>::readField(Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#7  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields(Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#8  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields() in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#9  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::GeometricField(Foam::IOobject const&, Foam::fvMesh const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#10  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#11  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#12  ? in "/lib/x86_64-linux-gnu/libc.so.6"
-#13  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
-#14  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-/home/runner/work/5/5/probe_out/case/Allrun: line 19: 15259 Aborted                 (core dumped) "$@" > >(tee -a log."$sol") 2> >(tee -a log."$sol" 1>&2)
+#1  Foam::sigFpe::sigHandler(int) at ??:?
+#2  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#3  Foam::divide(Foam::Field<double>&, Foam::UList<double> const&, Foam::UList<double> const&) at ??:?
+#4  Foam::tmp<Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> > Foam::operator/<Foam::fvPatchField, Foam::volMesh>(Foam::tmp<Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> > const&, Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> const&) at ??:?
+#5  Foam::kOmegaSST<Foam::eddyViscosity<Foam::RASModel<Foam::incompressibleMomentumTransportModel> >, Foam::incompressibleMomentumTransportModel>::correct() at ??:?
+#6  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/foamRun"
+#7  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#8  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
+#9  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/foamRun"
+/home/runner/work/5/5/probe_out/case/Allrun: line 19: 15495 Floating point exception(core dumped) "$@" > >(tee -a log."$sol") 2> >(tee -a log."$sol" 1>&2)
 [cfdof] STL imported: 44 triangles in 1 object(s)
 [cfdof] set PhysicsModel.Time='Steady'
 [cfdof] set PhysicsModel.Phase='Single'
@@ -375,7 +435,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.007163 s
+Moved mesh in = 0.009506 s
 
 
 
@@ -383,7 +443,7 @@ Morph iteration 9
 -----------------
 Calculating patchDisplacement as distance to nearest surface point ...
 Wanted displacement : average:0.990668558229817 min:0.0441858927325871 max:1.59430265635899
-Calculated surface displacement in = 6.9e-05 s
+Calculated surface displacement in = 4.3e-05 s
 
 
 Detecting near surfaces ...
@@ -419,7 +479,7 @@ Iteration 60
 Iteration 70
 Iteration 80
 Iteration 90
-Displacement smoothed in = 0.004659 s
+Displacement smoothed in = 0.005496 s
 
 
 Moving mesh ...
@@ -437,11 +497,11 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 0.003019 s
+Moved mesh in = 0.003632 s
 
 
 Repatching faces according to nearest surface ...
-Repatched 1 faces in = 0.000106 s
+Repatched 1 faces in = 8.5e-05 s
 
 
 Edge intersection testing:
@@ -461,8 +521,8 @@ Snapped mesh : cells:1330  faces:4356  points:1728
 Cells per refinement level:
     0	1330
 Writing mesh to time constant
-Wrote mesh in = 0.00646 s.
-Mesh snapped in = 0.100357 s.
+Wrote mesh in = 0.007914 s.
+Mesh snapped in = 0.121423 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -475,7 +535,7 @@ Checking faces in error :
     faces with face twist < 0.01                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 0.148353 s.
+Finished meshing in = 0.185121 s.
 End
 
 /*---------------------------------------------------------------------------*\
@@ -488,9 +548,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
 Date   : Dec 28 2026
-Time   : 15:23:36
+Time   : 15:37:45
 Host   : "runnervmdxvd2"
-PID    : 24807
+PID    : 25135
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/meshCase
 nProcs : 1
@@ -524,57 +584,9 @@ End
 [cfdof] 0/omega: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] 0/p: added xMin, xMax, yMin, yMax, zMin, zMax
 [cfdof] re-running the solver after patching the field files
-[cfdof] Allrun exit 134
-Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit code 134]
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  12
-     \\/     M anipulation  |
-\*---------------------------------------------------------------------------*/
-Build  : 12-86e126a7bc4d
-Exec   : createPatch -overwrite
-Date   : Dec 28 2026
-Time   : 15:23:37
-Host   : "runnervmdxvd2"
-PID    : 26420
-I/O    : uncollated
-Case   : /home/runner/work/5/5/probe_out/case
-nProcs : 1
-sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
-fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
-allowSystemOperations : Allowing user-supplied system call operations
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-Create time
-
-Create polyMesh for time = 0
-
-Reading "createPatchDict"
-
-Adding new patch bodyWall as patch 8 from 
-{
-    type            wall;
-}
-
-Adding new patch farField as patch 9 from 
-{
-    type            patch;
-}
-
-Adding new patch defaultFaces as patch 10 from 
-{
-    type            patch;
-}
-
-
-Moving faces from patch patch_1_0 to patch 8
-Moving faces from patch patch_2_0 to patch 9
---> FOAM Warning : 
-    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
-    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
-    Cannot find any patch or group names matching patch_0_0
+[cfdof] Allrun exit 136
+Exception while processing file: tools/cfdof_solve.py [Allrun failed with exit code 136]
+ Cannot find any patch or group names matching patch_0_0
 
 Doing topology modification to order faces.
 
@@ -597,9 +609,9 @@ End
 Build  : 12-86e126a7bc4d
 Exec   : renumberMesh -overwrite
 Date   : Dec 28 2026
-Time   : 15:23:37
+Time   : 15:37:46
 Host   : "runnervmdxvd2"
-PID    : 26425
+PID    : 26823
 I/O    : uncollated
 Case   : /home/runner/work/5/5/probe_out/case
 nProcs : 1
@@ -625,41 +637,149 @@ Reading geometric fields
 
 Reading volScalarField p
 Reading volScalarField nut
+Reading volScalarField k
+Reading volScalarField omega
+Reading volVectorField U
+
+After renumbering :
+    band           : 96
+    profile        : 91955
+
+Writing mesh to "constant"
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 15:37:46
+Host   : "runnervmdxvd2"
+PID    : 26833
+I/O    : uncollated
+Case   : /home/runner/work/5/5/probe_out/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+Selecting viscosity model Newtonian
+Selecting turbulence model type RAS
+Selecting RAS turbulence model kOmegaSST
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+    alphaK1         0.85;
+    alphaK2         1;
+    alphaOmega1     0.5;
+    alphaOmega2     0.856;
+    gamma1          0.555555555555556;
+    gamma2          0.44;
+    beta1           0.075;
+    beta2           0.0828;
+    betaStar        0.09;
+    a1              0.31;
+    b1              1;
+    c1              10;
+    F3              false;
+}
+
+No MRF models present
+
+Selecting patchDistMethod meshWave
+
+SIMPLE: Convergence criteria found
+        "(p|p_rgh)": tolerance 0.001
+        U: tolerance 0.001
+        "(k|epsilon|omega|f|v2|nuTilda|gammaInt|ReThetat)": tolerance 0.001
 
 
---> FOAM FATAL ERROR: 
-Invalid wall function specification
-    Patch type for patch xMin must be wall
-    Current patch type is patch
+SIMPLE: Operating solver in steady-state mode with 1 outer corrector
+SIMPLE: Operating solver in SIMPLE mode
 
 
 
-    From function virtual void Foam::nutWallFunctionFvPatchScalarField::checkType()
-    in file derivedFvPatchFields/wallFunctions/nutWallFunctions/nutWallFunction/nutWallFunctionFvPatchScalarField.C at line 45.
+Starting time loop
 
-FOAM aborting
+forcesBase ForceCoeffs:
+    Not including porosity effects
+forces ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs:
+    Not including porosity effects
+forceCoeffs ForceCoeffs write:
+    Cm    = 49386.6160049618
+    Cd    = -53099.9900372155
+    Cl    = -36230.113959031
+    Cl(f) = 31271.5590254463
+    Cl(r) = -67501.6729844772
 
+Time = 1s
+
+smoothSolver:  Solving for Ux, Initial residual = 0.999999999999892, Final residual = 0.00811813084814249, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 1, Final residual = 0.0588071692799508, No Iterations 1
+smoothSolver:  Solving for Uz, Initial residual = 1, Final residual = 0.0510930932624001, No Iterations 1
+GAMG:  Solving for p, Initial residual = 1, Final residual = 3.28746305736739e-06, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0247377341913201, Final residual = 0.000126964831681621, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00063071319174768, Final residual = 2.23826004606202e-06, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.39848819175634e-05, Final residual = 1.04677313556071e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.08336413391854e-05, Final residual = 6.34794609637641e-08, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.10429983605034e-06, Final residual = 1.82473564780891e-08, No Iterations 2
+time step continuity errors : sum local = 1.72919891143809e-10, global = 5.83560970357168e-11, cumulative = 5.83560970357168e-11
+smoothSolver:  Solving for omega, Initial residual = 0.999532294242025, Final residual = 0.018474295901678, No Iterations 2
+smoothSolver:  Solving for k, Initial residual = 1, Final residual = 0.0667588991902405, No Iterations 2
+bounding k, min: 0 max: 0.00699982571987776 average: 0.00443435011724772
+ExecutionTime = 0.073069 s  ClockTime = 1 s
+
+forceCoeffs ForceCoeffs write:
+    Cm    = 34568.4885552584
+    Cd    = -37167.6882912883
+    Cl    = -25359.5078458103
+    Cl(f) = 21888.7346323532
+    Cl(r) = -47248.2424781635
+
+Time = 2s
+
+smoothSolver:  Solving for Ux, Initial residual = 0.551972762170253, Final residual = 0.000203941397359795, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 0.642136448119634, Final residual = 0.00117116869498062, No Iterations 1
+smoothSolver:  Solving for Uz, Initial residual = 0.642870772240094, Final residual = 0.00117627140037915, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.999937031510567, Final residual = 3.09466193927855e-05, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0259787863604414, Final residual = 0.000231111069710868, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.000692351702643609, Final residual = 3.4337058785487e-06, No Iterations 3
+GAMG:  Solving for p, Initial residual = 8.93642491177905e-05, Final residual = 4.27682554286309e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.12323180345985e-05, Final residual = 5.55332360540463e-08, No Iterations 2
+GAMG:  Solving for p, Initial residual = 6.20191266955579e-06, Final residual = 2.28234333475582e-08, No Iterations 2
+time step continuity errors : sum local = 2.4102380163296e-10, global = 2.57058235437446e-11, cumulative = 8.40619205794614e-11
 #0  Foam::error::printStack(Foam::Ostream&) at ??:?
-#1  Foam::error::abort() at ??:?
-#2  Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
-#3  Foam::nutkWallFunctionFvPatchScalarField::nutkWallFunctionFvPatchScalarField(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
-#4  Foam::fvPatchField<double>::adddictionaryConstructorToTable<Foam::nutkWallFunctionFvPatchScalarField>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) at ??:?
-#5  Foam::fvPatchField<double>::New(Foam::fvPatch const&, Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#6  Foam::GeometricBoundaryField<double, Foam::fvPatchField, Foam::volMesh>::readField(Foam::DimensionedField<double, Foam::volMesh> const&, Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#7  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields(Foam::dictionary const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#8  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::readFields() in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#9  Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>::GeometricField(Foam::IOobject const&, Foam::fvMesh const&) in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#10  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#11  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-#12  ? in "/lib/x86_64-linux-gnu/libc.so.6"
-#13  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
-#14  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/renumberMesh"
-/home/runner/work/5/5/probe_out/case/Allrun: line 19: 26425 Aborted                 (core dumped) "$@" > >(tee -a log."$sol") 2> >(tee -a log."$sol" 1>&2)
+#1  Foam::sigFpe::sigHandler(int) at ??:?
+#2  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#3  Foam::divide(Foam::Field<double>&, Foam::UList<double> const&, Foam::UList<double> const&) at ??:?
+#4  Foam::tmp<Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> > Foam::operator/<Foam::fvPatchField, Foam::volMesh>(Foam::tmp<Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> > const&, Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> const&) at ??:?
+#5  Foam::kOmegaSST<Foam::eddyViscosity<Foam::RASModel<Foam::incompressibleMomentumTransportModel> >, Foam::incompressibleMomentumTransportModel>::correct() at ??:?
+#6  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/foamRun"
+#7  ? in "/lib/x86_64-linux-gnu/libc.so.6"
+#8  __libc_start_main in "/lib/x86_64-linux-gnu/libc.so.6"
+#9  ? in "/opt/openfoam12/platforms/linux64GccDPInt32Opt/bin/foamRun"
+/home/runner/work/5/5/probe_out/case/Allrun: line 19: 26833 Floating point exception(core dumped) "$@" > >(tee -a log."$sol") 2> >(tee -a log."$sol" 1>&2)
 FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmpjnc_6244/testvehicle.stl
+Imported /tmp/tmprh4w4vmg/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -680,7 +800,7 @@ Writing case to folder /home/runner/work/5/5/probe_out
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/probe_out
-Imported /tmp/tmp1o09f_cl/testvehicle.stl
+Imported /tmp/tmpl6gi54j_/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
