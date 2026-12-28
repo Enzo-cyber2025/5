@@ -297,11 +297,15 @@ def make_analysis(doc, body_shape, box_shape, cfg):
     mesh.Part = mesh_compound
     set_enum(mesh, "MeshUtility", cfg.get("meshUtility", "snappyHexMesh"))
     set_enum(mesh, "ElementDimension", "3D")
+    log("mesh utility: {} | element dimension: {}".format(
+        getattr(mesh, "MeshUtility", "?"), getattr(mesh, "ElementDimension", "?")))
+    log("clmax (m): {}".format(cfg.get("clmax", 0.05)))
     set_prop(mesh, "CharacteristicLengthMax", mm(cfg.get("clmax", 0.05) * max(bbox_of(body_shape))))
     set_prop(mesh, "CellsBetweenLevels", cfg.get("cellsBetweenLevels", 3))
     # locationInMesh must be in the fluid, NOT inside the body: a point inside
     # the body makes snappyHexMesh keep only the solid region and the mesh
-    # collapses to a single cell.  Put it just inside a far-field corner.
+    # collapses to a single cell.  The exact value is patched once the case
+    # files exist (see patch_location_in_mesh).
     # The keep-point has to be in the fluid and inside the far-field box; a
     # point inside the body makes snappyHexMesh keep only the solid region and
     # collapse the mesh to a single cell.  The exact value is patched after the
