@@ -15,6 +15,412 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant                                          
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] Meshing: /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase/Allmesh ...
+r 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:0.421875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.31640625  max:0.31640625
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.2373046875  max:0.2373046875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 3
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:0
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 0.003397 s
+
+
+Repatching faces according to nearest surface ...
+Repatched 1 faces in = 6.5e-05 s
+
+
+Edge intersection testing:
+    Number of edges             : 6
+    Number of edges to retest   : 6
+    Number of intersected edges : 1
+Merging 0 sets of faces.
+
+No faces merged ...
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.866025403784439.
+
+No straight edges simplified and no points removed ...
+
+Removing zero-sized patches:
+    xMin type patch at position 0
+    xMax type patch at position 1
+    yMin type patch at position 2
+    yMax type patch at position 3
+    zMin type patch at position 4
+    zMax type patch at position 5
+    patch_1_0 type wall at position 6
+
+Snapped mesh : cells:1  faces:6  points:8
+Cells per refinement level:
+    0	1
+Writing mesh to time constant
+Wrote mesh in = 0.000986 s.
+Mesh snapped in = 0.018439 s.
+Checking final mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Finished meshing without any errors
+Finished meshing in = 0.048386 s.
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
+Date   : Dec 28 2026
+Time   : 01:32:38
+Host   : "runnervmdxvd2"
+PID    : 33034
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+--> FOAM Warning : 
+    From function static Foam::instantList Foam::timeSelector::select0(Foam::Time&, const Foam::argList&)
+    in file db/Time/timeSelector.C at line 269
+    No time specified or available, selecting 'constant'
+Create polyMesh for time = constant
+
+
+Time [0] = constant
+writing "surfaceMesh.vtk" triangulated with scaling 1000
+
+
+End
+
+[cfdof] Running /home/runner/work/5/5/cfdof_out/air_20kmh/case/Allrun ...
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : createPatch -overwrite
+Date   : Dec 28 2026
+Time   : 01:32:39
+Host   : "runnervmdxvd2"
+PID    : 33843
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create polyMesh for time = 0
+
+Reading "createPatchDict"
+
+Adding new patch bodyWall as patch 1 from 
+{
+    type            wall;
+}
+
+Adding new patch farField as patch 2 from 
+{
+    type            patch;
+}
+
+Adding new patch defaultFaces as patch 3 from 
+{
+    type            patch;
+}
+
+
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching "patch_1_.*"
+Moving faces from patch patch_2_0 to patch 2
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching patch_0_0
+
+Doing topology modification to order faces.
+
+Removing patches with no faces in them.
+
+Removing zero-sized patch patch_2_0 type wall at position 0
+Removing patches.
+Writing repatched mesh to 0
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : renumberMesh -overwrite
+Date   : Dec 28 2026
+Time   : 01:32:39
+Host   : "runnervmdxvd2"
+PID    : 33847
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Mesh size: 1
+Before renumbering :
+    band           : 0
+    profile        : 0
+
+Using default renumberMethod.
+
+Selecting renumberMethod CuthillMcKee
+
+Reading geometric fields
+
+Reading volScalarField p
+Reading volVectorField U
+
+After renumbering :
+    band           : 0
+    profile        : 0
+
+Writing mesh to "constant"
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 01:32:39
+Host   : "runnervmdxvd2"
+PID    : 33852
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+
+
+--> FOAM FATAL IO ERROR: 
+Unknown patchField type characteristicFarfieldPressure for patch farField of type patch for field p
+
+Valid patchField types are :
+
+104
+(
+advective
+calculated
+codedFixedValue
+codedMixed
+compressible::alphatJayatillekeWallFunction
+compressible::alphatWallFunction
+compressible::thermalBaffle1D<eConstSolidThermoPhysics>
+compressible::thermalBaffle1D<ePowerSolidThermoPhysics>
+conformed
+convectiveHeatTransfer
+cyclic
+cyclicSlip
+directionMixed
+empty
+energyJump
+entrainmentPressure
+epsilonWallFunction
+externalCoupled
+externalCoupledTemperature
+extrapolatedCalculated
+fWallFunction
+fanPressure
+fanPressureJump
+fixedEnergy
+fixedFluxExtrapolatedPressure
+fixedFluxPressure
+fixedGradient
+fixedInternalValue
+fixedJump
+fixedMean
+fixedMeanOutletInlet
+fixedPressureCompressibleDensity
+fixedProfile
+fixedUnburntEnthalpy
+fixedValue
+fixedValueInletOutlet
+freestream
+freestreamPressure
+gradientEnergy
+gradientUnburntEnthalpy
+inletOutlet
+inletOutletTotalTemperature
+interfaceCompression
+internal
+kLowReWallFunction
+kqRWallFunction
+mappedInternalValue
+mappedValue
+mixed
+mixedEnergy
+mixedUnburntEnthalpy
+nonConformalCyclic
+nonConformalError
+nonConformalProcessorCyclic
+nutLowReWallFunction
+nutURoughWallFunction
+nutUSpaldingWallFunction
+nutUWallFunction
+nutkRoughWallFunction
+nutkWallFunction
+omegaWallFunction
+outletInlet
+outletMappedUniformInlet
+partialSlip
+phaseHydrostaticPressure
+plenumPressure
+porousBafflePressure
+pressure
+prghCyclicPressure
+prghEntrainmentPressure
+prghPressure
+prghTotalHydrostaticPressure
+prghTotalPressure
+prghUniformDensityHydrostaticPressure
+prghUniformTotalPressure
+processor
+processorCyclic
+rotatingTotalPressure
+slip
+symmetry
+symmetryPlane
+syringePressure
+timeVaryingMappedFixedValue
+totalFlowRateAdvectiveDiffusive
+totalPressure
+totalTemperature
+transonicEntrainmentPressure
+turbulentInlet
+turbulentIntensityKineticEnergyInlet
+turbulentMixingLengthDissipationRateInlet
+turbulentMixingLengthFrequencyInlet
+uniformDensityHydrostaticPressure
+uniformFixedGradient
+uniformFixedValue
+uniformInletOutlet
+uniformJump
+uniformTotalPressure
+v2WallFunction
+variableHeightFlowRate
+waveSurfacePressure
+waveTransmissive
+wedge
+zeroGradient
+zeroInletOutlet
+)
+
+
+file: /home/runner/work/5/5/cfdof_out/air_20kmh/case/0/p/boundaryField/farField from line 29 to line 33.
+
+    From function static Foam::tmp<Foam::fvPatchField<Type> > Foam::fvPatchField<Type>::New(const Foam::fvPatch&, const Foam::DimensionedField<Type, Foam::volMesh>&, const Foam::dictionary&) [with Type = double]
+    in file lnInclude/fvPatchFieldNew.C at line 136.
+
+FOAM exiting
+
 [cfdof] STL imported: 44 triangles in 1 object(s)
 QObject::startTimer: Timers can only be used with threads started with QThread
 [cfdof] Writing mesh case ...
@@ -32,12 +438,418 @@ Populating createPatchDict to update BC names
 [cfdof]   ./meshCase/constant                                          
 [cfdof]   ./meshCase/constant/triSurface                               MeshCompound_Geometry.stl, patch_1_0.stl, patch_2_0.stl
 [cfdof] Meshing: /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase/Allmesh ...
-Exception while processing file: /home/runner/work/5/5/tools/cfdof_solve.py [cannot access local variable 'env' where it is not associated with a value]
+r 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:0.421875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.31640625  max:0.31640625
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 1
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.2373046875  max:0.2373046875
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 3
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:0
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 0.003161 s
+
+
+Repatching faces according to nearest surface ...
+Repatched 1 faces in = 4.5e-05 s
+
+
+Edge intersection testing:
+    Number of edges             : 6
+    Number of edges to retest   : 6
+    Number of intersected edges : 1
+Merging 0 sets of faces.
+
+No faces merged ...
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.866025403784439.
+
+No straight edges simplified and no points removed ...
+
+Removing zero-sized patches:
+    xMin type patch at position 0
+    xMax type patch at position 1
+    yMin type patch at position 2
+    yMax type patch at position 3
+    zMin type patch at position 4
+    zMax type patch at position 5
+    patch_1_0 type wall at position 6
+
+Snapped mesh : cells:1  faces:6  points:8
+Cells per refinement level:
+    0	1
+Writing mesh to time constant
+Wrote mesh in = 0.001013 s.
+Mesh snapped in = 0.016571 s.
+Checking final mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < -1         : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.01                           : 0
+    faces on cells with determinant < 0.001                : 0
+Finished meshing without any errors
+Finished meshing in = 0.046291 s.
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamToSurface -scale 1000 -tri surfaceMesh.vtk
+Date   : Dec 28 2026
+Time   : 01:32:49
+Host   : "runnervmdxvd2"
+PID    : 42654
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/meshCase
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+--> FOAM Warning : 
+    From function static Foam::instantList Foam::timeSelector::select0(Foam::Time&, const Foam::argList&)
+    in file db/Time/timeSelector.C at line 269
+    No time specified or available, selecting 'constant'
+Create polyMesh for time = constant
+
+
+Time [0] = constant
+writing "surfaceMesh.vtk" triangulated with scaling 1000
+
+
+End
+
+[cfdof] Running /home/runner/work/5/5/cfdof_out/air_20kmh/case/Allrun ...
+Exception while processing file: /home/runner/work/5/5/tools/cfdof_solve.py [Allrun failed with exit code 1]
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : createPatch -overwrite
+Date   : Dec 28 2026
+Time   : 01:32:50
+Host   : "runnervmdxvd2"
+PID    : 43463
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create polyMesh for time = 0
+
+Reading "createPatchDict"
+
+Adding new patch bodyWall as patch 1 from 
+{
+    type            wall;
+}
+
+Adding new patch farField as patch 2 from 
+{
+    type            patch;
+}
+
+Adding new patch defaultFaces as patch 3 from 
+{
+    type            patch;
+}
+
+
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching "patch_1_.*"
+Moving faces from patch patch_2_0 to patch 2
+--> FOAM Warning : 
+    From function Foam::labelHashSet Foam::polyBoundaryMesh::patchSet(const Foam::UList<Foam::wordRe>&, bool, bool) const
+    in file meshes/polyMesh/polyBoundaryMesh/polyBoundaryMesh.C at line 814
+    Cannot find any patch or group names matching patch_0_0
+
+Doing topology modification to order faces.
+
+Removing patches with no faces in them.
+
+Removing zero-sized patch patch_2_0 type wall at position 0
+Removing patches.
+Writing repatched mesh to 0
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : renumberMesh -overwrite
+Date   : Dec 28 2026
+Time   : 01:32:50
+Host   : "runnervmdxvd2"
+PID    : 43467
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Mesh size: 1
+Before renumbering :
+    band           : 0
+    profile        : 0
+
+Using default renumberMethod.
+
+Selecting renumberMethod CuthillMcKee
+
+Reading geometric fields
+
+Reading volScalarField p
+Reading volVectorField U
+
+After renumbering :
+    band           : 0
+    profile        : 0
+
+Writing mesh to "constant"
+
+End
+
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : foamRun -solver incompressibleFluid
+Date   : Dec 28 2026
+Time   : 01:32:50
+Host   : "runnervmdxvd2"
+PID    : 43472
+I/O    : uncollated
+Case   : /home/runner/work/5/5/cfdof_out/air_20kmh/case
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Selecting solver incompressibleFluid
+
+
+--> FOAM FATAL IO ERROR: 
+Unknown patchField type characteristicFarfieldPressure for patch farField of type patch for field p
+
+Valid patchField types are :
+
+104
+(
+advective
+calculated
+codedFixedValue
+codedMixed
+compressible::alphatJayatillekeWallFunction
+compressible::alphatWallFunction
+compressible::thermalBaffle1D<eConstSolidThermoPhysics>
+compressible::thermalBaffle1D<ePowerSolidThermoPhysics>
+conformed
+convectiveHeatTransfer
+cyclic
+cyclicSlip
+directionMixed
+empty
+energyJump
+entrainmentPressure
+epsilonWallFunction
+externalCoupled
+externalCoupledTemperature
+extrapolatedCalculated
+fWallFunction
+fanPressure
+fanPressureJump
+fixedEnergy
+fixedFluxExtrapolatedPressure
+fixedFluxPressure
+fixedGradient
+fixedInternalValue
+fixedJump
+fixedMean
+fixedMeanOutletInlet
+fixedPressureCompressibleDensity
+fixedProfile
+fixedUnburntEnthalpy
+fixedValue
+fixedValueInletOutlet
+freestream
+freestreamPressure
+gradientEnergy
+gradientUnburntEnthalpy
+inletOutlet
+inletOutletTotalTemperature
+interfaceCompression
+internal
+kLowReWallFunction
+kqRWallFunction
+mappedInternalValue
+mappedValue
+mixed
+mixedEnergy
+mixedUnburntEnthalpy
+nonConformalCyclic
+nonConformalError
+nonConformalProcessorCyclic
+nutLowReWallFunction
+nutURoughWallFunction
+nutUSpaldingWallFunction
+nutUWallFunction
+nutkRoughWallFunction
+nutkWallFunction
+omegaWallFunction
+outletInlet
+outletMappedUniformInlet
+partialSlip
+phaseHydrostaticPressure
+plenumPressure
+porousBafflePressure
+pressure
+prghCyclicPressure
+prghEntrainmentPressure
+prghPressure
+prghTotalHydrostaticPressure
+prghTotalPressure
+prghUniformDensityHydrostaticPressure
+prghUniformTotalPressure
+processor
+processorCyclic
+rotatingTotalPressure
+slip
+symmetry
+symmetryPlane
+syringePressure
+timeVaryingMappedFixedValue
+totalFlowRateAdvectiveDiffusive
+totalPressure
+totalTemperature
+transonicEntrainmentPressure
+turbulentInlet
+turbulentIntensityKineticEnergyInlet
+turbulentMixingLengthDissipationRateInlet
+turbulentMixingLengthFrequencyInlet
+uniformDensityHydrostaticPressure
+uniformFixedGradient
+uniformFixedValue
+uniformInletOutlet
+uniformJump
+uniformTotalPressure
+v2WallFunction
+variableHeightFlowRate
+waveSurfacePressure
+waveTransmissive
+wedge
+zeroGradient
+zeroInletOutlet
+)
+
+
+file: /home/runner/work/5/5/cfdof_out/air_20kmh/case/0/p/boundaryField/farField from line 29 to line 33.
+
+    From function static Foam::tmp<Foam::fvPatchField<Type> > Foam::fvPatchField<Type>::New(const Foam::fvPatch&, const Foam::DimensionedField<Type, Foam::volMesh>&, const Foam::dictionary&) [with Type = double]
+    in file lnInclude/fvPatchFieldNew.C at line 136.
+
+FOAM exiting
+
 FreeCAD 1.0.0, Libs: 1.0.0R39109 (Git)
 (C) 2001-2024 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
 
-Imported /tmp/tmpje2e9wcs/testvehicle.stl
+Imported /tmp/tmpjplxjrmu/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
@@ -58,7 +870,7 @@ Writing case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
 Reporting functions present
 Matching boundary conditions ...
 Successfully wrote case to folder /home/runner/work/5/5/cfdof_out/air_20kmh
-Imported /tmp/tmpklgpqv76/testvehicle.stl
+Imported /tmp/tmp0i5iokj2/testvehicle.stl
 Recompute......
 						(25 %)							(50 %)							(75 %)							(100 %)									Recompute......
 						(20 %)							(40 %)							(60 %)							(80 %)							(100 %)									Recompute......
