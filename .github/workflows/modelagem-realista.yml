@@ -1,7 +1,7 @@
 # =====================================================================
 # F1 3GHz — Modelagem À MÃO com malha realista, executada no GitHub Actions
 # ---------------------------------------------------------------------
-# Disparo manual (Actions → "Modelagem realista" → Run workflow):
+# Disparo: push nesta branch (paths acima) ou manual em Actions → "Modelagem realista" → Run workflow:
 #   category: all | F1 | INDY | GT | RUA     quality: ultra | preview
 # O que roda no runner:
 #   1) Blender headless executa game-f1-cfd/blender/modelar_a_mao.py, que lê os
@@ -18,6 +18,15 @@
 name: Modelagem realista (Blender + malhas)
 
 on:
+  # Push na branch de desenvolvimento: GitHub só lista workflows da branch padrão
+  # para disparo manual, então o gatilho automático é por push nesta branch.
+  push:
+    branches: ["arena/f2250499-5"]
+    paths:
+      - ".github/workflows/modelagem-realista.yml"
+      - "game-f1-cfd/blender/**"
+      - "game-f1-cfd/js/data.js"
+      - "game-f1-cfd/unreal/Import/export_tracks.py"
   workflow_dispatch:
     inputs:
       category:
@@ -37,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modelagem-realista-${{ inputs.category }}-${{ inputs.quality }}
+  group: modelagem-realista-${{ github.event.inputs.category || 'all' }}-${{ github.event.inputs.quality || 'ultra' }}
   cancel-in-progress: false
 
 jobs:
@@ -48,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        category: ${{ inputs.category == 'all' && fromJSON('["F1","INDY","GT","RUA"]') || fromJSON(format('["{0}"]', inputs.category)) }}
+        category: ${{ (github.event.inputs.category || 'all') == 'all' && fromJSON('["F1","INDY","GT","RUA"]') || fromJSON(format('["{0}"]', github.event.inputs.category || 'all')) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -65,7 +74,7 @@ jobs:
           blender --background --factory-startup \
             --python game-f1-cfd/blender/modelar_a_mao.py -- \
             --categories "${{ matrix.category }}" \
-            --quality "${{ inputs.quality }}" \
+            --quality "${{ github.event.inputs.quality || 'ultra' }}" \
             --output-dir "$PWD/malhas/${{ matrix.category }}"
           ls -lh "malhas/${{ matrix.category }}"
 
@@ -82,7 +91,7 @@ jobs:
       - name: Resumo da categoria
         run: |
           {
-            echo "## Malhas realistas — ${{ matrix.category }} (${{ inputs.quality }})"
+            echo "## Malhas realistas — ${{ matrix.category }} (${{ github.event.inputs.quality || 'ultra' }})"
             echo ""
             echo '```'
             ls -lh "malhas/${{ matrix.category }}" | tail -n +2
@@ -93,7 +102,7 @@ jobs:
       - name: Publicar artefato (.glb + relatório)
         uses: actions/upload-artifact@v4
         with:
-          name: malhas-realistas-${{ matrix.category }}-${{ inputs.quality }}
+          name: malhas-realistas-${{ matrix.category }}-${{ github.event.inputs.quality || 'ultra' }}
           path: malhas/${{ matrix.category }}/**
           if-no-files-found: error
           retention-days: 90
