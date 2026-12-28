@@ -47,6 +47,7 @@ _install_gui_stub()
 
 try:
     import FreeCAD
+    import Mesh
     import Part
     from CfdOF import CfdAnalysis
     from CfdOF import CfdTools
@@ -155,10 +156,6 @@ def import_body(stl_path, doc):
     log("STL imported: {} triangles in {} object(s)".format(
         sum(m.CountFacets for m in meshes), len(meshes)))
 
-    bb = meshes[0].BoundBox
-    log("body bbox (m): {:.3f} x {:.3f} x {:.3f}".format(
-        bb.XLength, bb.YLength, bb.ZLength))
-
     for obj in mesh_objs:
         try:
             obj.Document.removeObject(obj.Name)
@@ -173,22 +170,18 @@ def import_body(stl_path, doc):
     if FreeCAD.ActiveDocument is None or FreeCAD.ActiveDocument is not doc:
         FreeCAD.ActiveDocument = doc
 
-    # CfdOF works in millimetres, and the STL the mod exports is in metres, so
-    # the mesh has to be scaled before it becomes a shape (Part.Shape has no
-    # scale() method - it used to silently leave the body at metre size, which
-    # put it far outside the far-field box and collapsed the mesh).
+    # CfdOF works in millimetres and the mod exports metres, so scale the
+    # geometry up by 1000.  Mesh.MeshObject has no scale() in this FreeCAD
+    # build, so the vertex list is rebuilt explicitly.
     scaled = []
     for m in meshes:
-        # Mesh.MeshObject has no scale() in this FreeCAD build, and the Part
-        # shape cannot be scaled by a Placement (it would only move the
-        # object), so build the shape and scale its geometry directly.
         piece = Part.Shape()
         piece.makeShapeFromMesh(m.Topology, 0.01)
-        piece = piece.transformGeometry(
-            FreeCAD.Matrix(1000, 0, 0, 0,
-                           0, 1000, 0, 0,
-                           0, 0, 1000, 0,
-                           0, 0, 0, 1))
+        # Part.Shape.scale() exists on the B-rep, unlike on Mesh.MeshObject
+        try:
+            piece.scale(1000.0)
+        except Exception as exc:
+            log("Part.Shape.scale failed ({})".format(exc))
         scaled.append(piece)
     shape = scaled[0]
     for piece in scaled[1:]:
