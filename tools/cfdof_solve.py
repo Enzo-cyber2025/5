@@ -246,12 +246,27 @@ def make_analysis(doc, body_shape, box_shape, cfg):
 
     physics = CfdPhysicsSelection.makeCfdPhysicsSelection()
     analysis.addObject(physics)
-    physics.Time = "Steady"
-    physics.Phase = "Single"
-    physics.Flow = "Incompressible"
-    physics.Turbulence = cfg.get("turbulence", "RANS")
-    if physics.Turbulence == "RANS":
-        physics.TurbulenceModel = cfg.get("turbulenceModel", "kOmegaSST")
+    # enum values changed between CfdOF releases: the incompressible flow
+    # algorithm is "Isothermal" in current versions ("Incompressible" before)
+    def set_enum(obj, prop, value, fallback=None):
+        try:
+            current = list(getattr(obj, prop))
+        except Exception:
+            current = []
+        if value in current:
+            setattr(obj, prop, value)
+            return True
+        if fallback and fallback in current:
+            setattr(obj, prop, fallback)
+            return True
+        return False
+
+    set_enum(physics, "Time", "Steady")
+    set_enum(physics, "Phase", "Single")
+    set_enum(physics, "Flow", "Isothermal", fallback="Incompressible")
+    set_enum(physics, "Turbulence", cfg.get("turbulence", "RANS"))
+    if cfg.get("turbulence", "RANS") == "RANS":
+        set_enum(physics, "TurbulenceModel", cfg.get("turbulenceModel", "kOmegaSST"))
     physics.gx = "0 m/s^2"
     physics.gy = "0 m/s^2"
     physics.gz = "0 m/s^2"
