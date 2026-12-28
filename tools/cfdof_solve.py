@@ -114,25 +114,67 @@ def bbox_of(shape):
 # 1. geometry
 # --------------------------------------------------------------------------
 def import_body(stl_path, doc):
-    """Import an STL (metres) and return a millimetre-scaled Part shape."""
-    CfdImportSTL.open(stl_path)
-    stem = os.path.splitext(os.path.basename(stl_path))[0]
-    mesh_obj = None
-    for obj in doc.Objects:
-        if obj.isDerivedFrom("Mesh::Feature") and obj.Name == stem:
-            mesh_obj = obj
-            break
-    if mesh_obj is None:
-        mesh_obj = next((o for o in doc.Objects if o.isDerivedFrom("Mesh::Feature")), None)
-    if mesh_obj is None:
-        raise RuntimeError("CfdImportSTL did not create a mesh object")
+    """Import an STL (metres) and return a millimetre-scaled Part shape.
 
-    log("STL imported: {} triangles".format(mesh_obj.Mesh.CountFacets))
+    ``CfdImportSTL.open`` creates a *new* document of its own and returns it,
+    so the mesh objects have to be collected from there rather than from the
+    analysis document.
+    """
+    stl_path = os.path.abspath(stl_path)
+    mesh_objs = []
+
+    imported_doc = None
+    try:
+        imported_doc = CfdImportSTL.open(stl_path)
+    except Exception as exc:
+        log("CfdImportSTL.open failed ({}), falling back to Mesh.insert".format(exc))
+        imported_doc = None
+
+    if imported_doc is not None:
+        mesh_objs = [o for o in imported_doc.Objects if o.isDerivedFrom("Mesh::Feature")]
+
+    if not mesh_objs:
+        # plain ASCII/binary STL: the standard importer is enough
+        try:
+            import Mesh
+
+            stem = os.path.splitext(os.path.basename(stl_path))[0]
+            Mesh.insert(stl_path, doc.Name)
+            doc.recompute()
+            mesh_objs = [o for o in doc.Objects if o.isDerivedFrom("Mesh::Feature")]
+        except Exception as exc:
+            raise RuntimeError("could not import {} ({})".format(stl_path, exc))
+
+    if not mesh_objs:
+        raise RuntimeError("no Mesh::Feature was created from {}".format(stl_path))
+
+    stem = os.path.splitext(os.path.basename(stl_path))[0]
+    mesh_obj = next((o for o in mesh_objs if o.Name == stem), mesh_objs[0])
+    # if the STL holds several solids, merge them into one shape
+    meshes = [o.Mesh for o in mesh_objs]
+    log("STL imported: {} triangles in {} object(s)".format(
+        sum(m.CountFacets for m in meshes), len(meshes)))
 
     # mesh -> B-rep shape (tolerance is a chordal tolerance in mm)
     shape = Part.Shape()
-    shape.makeShapeFromMesh(mesh_obj.Mesh.Topology, 0.01)
-    doc.removeObject(mesh_obj.Name)
+    if len(meshes) == 1:
+        shape.makeShapeFromMesh(meshes[0].Topology, 0.01)
+    else:
+        shape = None
+        for m in meshes:
+            piece = Part.Shape()
+            piece.makeShapeFromMesh(m.Topology, 0.01)
+            shape = shape.fuse(piece) if shape is not None else piece
+    for obj in mesh_objs:
+        try:
+            obj.Document.removeObject(obj.Name)
+        except Exception:
+            pass
+    if imported_doc is not None and imported_doc is not doc:
+        try:
+            FreeCAD.closeDocument(imported_doc.Name)
+        except Exception:
+            pass
 
     # metres -> millimetres (CfdOF works in mm)
     try:
