@@ -1,0 +1,12 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object k; }
+dimensions [0 2 -2 0 0 0 0];
+internalField uniform 45; // (I=5% de 55 m/s)
+boundaryField
+{
+    inlet { type fixedValue; value uniform 45; }
+    outlet { type inletOutlet; inletValue uniform 45; value uniform 45; }
+    car { type kqRWallFunction; value uniform 45; }
+    bottom { type kqRWallFunction; value uniform 45; }
+    top { type symmetryPlane; }
+    sides { type symmetryPlane; }
+}

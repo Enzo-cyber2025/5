@@ -1,0 +1,49 @@
+# Copie para .github/workflows/cfdof.yml e dispare manualmente (Actions -> cfdof -> Run workflow).
+# Extrai a malha do carro no FreeCAD (macro_cfdof.py), roda OpenFOAM/CFDOF e publica Cd/Cl.
+name: cfdof
+on:
+  workflow_dispatch:
+    inputs:
+      car:
+        description: "Nome exato do carro em js/data.js"
+        required: true
+        default: "Ferrari SF-25"
+jobs:
+  cfd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar FreeCAD e OpenFOAM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y freecad python3-freecad openfoam || sudo apt-get install -y freecad
+          which freecadcmd || true
+          ls /usr/lib/openfoam 2>/dev/null || ls /opt/openfoam* 2>/dev/null || true
+      - name: Gerar STL do carro (FreeCAD, perfil à mão do jogo)
+        env:
+          CAR_NAME: ${{ inputs.car }}
+        run: |
+          cd game-f1-cfd/cfd-opencfd
+          freecadcmd freecad/macro_cfdof.py || freecadcmd -c "exec(open('freecad/macro_cfdof.py').read())"
+          ls -lh case/constant/triSurface/ case/car-info.json
+      - name: Malhar e simular (OpenFOAM)
+        run: |
+          . /usr/lib/openfoam/openfoam*/etc/bashrc 2>/dev/null || . /opt/openfoam*/etc/bashrc 2>/dev/null || true
+          cd game-f1-cfd/cfd-opencfd/case
+          blockMesh
+          surfaceFeatureExtract
+          snappyHexMesh -overwrite
+          checkMesh | tee checkMesh.log
+          simpleFoam | tee solver.log
+          postProcess -func forceCoeffs -time latest | tee forceCoeffs.log
+          cat postProcessing/forceCoeffs/0/coeffs.dat > coeffs-summary.txt || true
+      - name: Publicar coeficientes
+        uses: actions/upload-artifact@v4
+        with:
+          name: cfd-${{ inputs.car }}
+          path: |
+            game-f1-cfd/cfd-opencfd/case/car-info.json
+            game-f1-cfd/cfd-opencfd/case/coeffs-summary.txt
+            game-f1-cfd/cfd-opencfd/case/postProcessing/**
+            game-f1-cfd/cfd-opencfd/case/log*.log

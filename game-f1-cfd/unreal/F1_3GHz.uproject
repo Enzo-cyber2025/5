@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.4.0",
+	"Category": "F1 3GHz CFD",
+	"Description": "F1 3GHz — projeto Unreal Engine 5 (Path Tracing/Lumen). Importar os .glb de blender/exportados e as pistas de data.js. O executável jogável entregue é o WebGL de ../index.html empacotado em F1-3GHz-CFD.exe (ver ../README.md).",
+	"Modules": [
+		{
+			"Name": "F1_3GHz",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "ChaosVehiclesPlugin", "Enabled": true },
+		{ "Name": "GeometryScripting", "Enabled": true }
+	]
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>F1 3GHz — CFD · Path Tracing · BeamNG Nodes</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.min.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<!-- ===================== GARAGE / MENU ===================== -->
+<div id="garage" class="overlay">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">F1<span>3GHz</span></div>
+      <div class="brand-sub">PATH TRACING · CFD OPENFOAM · BEAMNG NODES · FÍSICA ASSETTO</div>
+    </div>
+    <div class="engine-chips">
+      <span class="chip">Motor alvo <b>3,00 GHz</b></span>
+      <span class="chip" id="menuFps">— fps</span>
+      <span class="chip ok">UNREAL-LOOK PT · WEBGL</span>
+    </div>
+  </header>
+
+  <div class="garage-grid">
+    <section class="panel cars-panel">
+      <div class="panel-title">GARAGEM — carros reais <small>modelados à mão</small></div>
+      <div id="catTabs" class="tabs">
+        <button data-cat="F1" class="active">F1</button>
+        <button data-cat="INDY">INDY</button>
+        <button data-cat="GT">GT3</button>
+        <button data-cat="RUA">RUA</button>
+        <button data-cat="MOD">MOD</button>
+      </div>
+      <div id="carList" class="car-list"></div>
+      <div id="carDetails" class="car-details"></div>
+      <div class="mod-box" id="modDrop">
+        <div><b>MODS — só o modelo 3D, joga direto</b><br>
+        <small>Arraste um <code>.glb/.gltf/.obj</code> para cá ou clique. Ajuste automático de escala/chão.</small></div>
+        <label class="btn small" for="modInput">Importar modelo</label>
+        <input id="modInput" type="file" accept=".glb,.gltf,.obj" hidden>
+        <div id="modName" class="mod-name">nenhum mod carregado</div>
+      </div>
+    </section>
+
+    <section class="panel tracks-panel">
+      <div class="panel-title">PISTAS REAIS <small>traçado à mão</small></div>
+      <div id="trackList" class="track-list"></div>
+      <div class="settings">
+        <div class="panel-title small-t">SESSÃO &amp; SETUP</div>
+        <label>Voltas <select id="selLaps"><option>3</option><option selected>5</option><option>10</option><option value="99">Treino livre</option></select></label>
+        <label>Horário <select id="selTime"><option value="day" selected>Dia</option><option value="sunset">Pôr do sol</option><option value="night">Noite</option></select></label>
+        <label>Pneu <select id="selTire"><option value="soft" selected>Macio (S)</option><option value="medium">Médio (M)</option><option value="hard">Duro (H)</option><option value="inter">Intermediário</option></select></label>
+        <label>Assistências
+          <span class="chk"><input type="checkbox" id="optTC" checked> TC</span>
+          <span class="chk"><input type="checkbox" id="optABS" checked> ABS</span>
+          <span class="chk"><input type="checkbox" id="optPT" checked> Linha ideal</span>
+        </label>
+        <label>Equilíbrio de freio <input id="rngBrake" type="range" min="48" max="62" value="55"> <b id="brakeVal">55%</b></label>
+        <label>Ângulo da asa (CFD) <input id="rngWing" type="range" min="-8" max="8" value="0"> <b id="wingVal">+0°</b></label>
+        <div class="panel-title small-t">GRÁFICOS / SIMULAÇÃO</div>
+        <label class="chk wide"><input type="checkbox" id="optPath" checked> Path Tracing (GI + reflexos físicos, visual UE5)</label>
+        <label class="chk wide"><input type="checkbox" id="optCFD" checked> CFD em tempo real (partículas de ar + esteira)</label>
+        <label class="chk wide"><input type="checkbox" id="optBeam"> Mostrar nós/vigas BeamNG</label>
+        <label>Qualidade <select id="selQuality"><option value="high" selected>Ultra</option><option value="mid">Média</option><option value="low">Baixa (3 GHz economiza)</option></select></label>
+        <div class="spec-note">
+          Física de condução estilo Assetto Corsa (Pacejka, transferência de carga,
+          diferencial/TC/ABS) · Colisão soft-body em nós/vigas estilo BeamNG ·
+          Aerodinâmica do mapa CFDOF/OpenFOAM (FreeCAD → caso em <code>cfd-opencfd/</code>) ·
+          Modelos à mão em <code>blender/modelar_a_mao.py</code> e no projeto Unreal em <code>unreal/</code>.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="garage-foot">
+    <div class="controls-help">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> pilotar</span>
+      <span><kbd>Espaço</kbd> freio de mão</span>
+      <span><kbd>E</kbd> DRS / push-to-pass</span>
+      <span><kbd>C</kbd> câmera</span>
+      <span><kbd>R</kbd> voltar à pista</span>
+      <span><kbd>P</kbd> pausar</span>
+    </div>
+    <button id="btnStart" class="btn start">▶ IR PARA A PISTA</button>
+  </footer>
+</div>
+
+<!-- ===================== HUD ===================== -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-box pos-box"><div id="hudPos">P8</div><small>posição</small></div>
+    <div class="hud-box"><div id="hudLap">V 1/5</div><small>volta</small></div>
+    <div class="hud-box"><div id="hudTime">0:00.000</div><small>tempo</small></div>
+    <div class="hud-box wide-box"><div id="hudCorner">—</div><small id="hudLapDelta">setor</small></div>
+  </div>
+
+  <div id="msgCenter"></div>
+
+  <div class="hud-left">
+    <canvas id="minimap" width="220" height="150"></canvas>
+    <div class="inputs">
+      <div class="in-row"><span>THR</span><div class="bar"><i id="inThrottle"></i></div></div>
+      <div class="in-row"><span>BRK</span><div class="bar"><i id="inBrake" class="red"></i></div></div>
+      <div class="in-row"><span>DIR</span><div class="bar center"><i id="inSteer"></i></div></div>
+    </div>
+  </div>
+
+  <div class="hud-right panel-glass">
+    <div class="tele-title">CFD · OPENFOAM TEMPO REAL</div>
+    <div class="tele-row"><span>Downforce</span><b id="cfdDown">0 kg</b></div>
+    <div class="tele-row"><span>Arrasto</span><b id="cfdDrag">0 N</b></div>
+    <div class="tele-row"><span>Ar limpo (esteira)</span><b id="cfdWakeVal">100%</b></div>
+    <div class="bar"><i id="cfdWakeFill"></i></div>
+    <div class="tele-row"><span>Cd efetivo</span><b id="cfdCd">—</b></div>
+    <div class="tele-title">PNEUS °C</div>
+    <div class="tires">
+      <span>FE <b id="tireFL">—</b></span><span>FD <b id="tireFR">—</b></span>
+      <span>TE <b id="tireRL">—</b></span><span>TD <b id="tireRR">—</b></span>
+    </div>
+    <div class="tele-row"><span>Dano (BeamNG)</span><b id="dmgVal">0%</b></div>
+    <div class="bar"><i id="dmgFill" class="red"></i></div>
+    <div class="tele-row tiny"><span>Física <b id="physInfo">— Hz</b></span><span>Quadro <b id="frameInfo">— ms</b></span></div>
+  </div>
+
+  <div class="hud-speed">
+    <div id="drsBadge" class="badge">DRS</div>
+    <div id="ersBadge" class="badge blue">ERS</div>
+    <div class="speed-num"><span id="speedVal">0</span><small>km/h</small></div>
+    <div class="rpmbar"><i id="rpmFill"></i></div>
+    <div class="gear-row"><span id="gearVal">N</span><span id="rpmVal">0 rpm</span></div>
+  </div>
+
+  <button id="btnPauseHud" class="btn small hud-pause">II Pausa</button>
+</div>
+
+<div id="touchControls" class="hidden">
+  <div class="tc-left"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+  <div class="tc-right"><button data-k="drs">DRS</button><button data-k="brake">FREIO</button><button data-k="gas" class="gas">ACEL</button></div>
+</div>
+
+<!-- pausa / fim -->
+<div id="pauseOverlay" class="overlay center-overlay hidden">
+  <div class="panel modal">
+    <h2>PAUSADO</h2>
+    <p id="pauseInfo">Física estilo Assetto · nós BeamNG ativos · CFD ao vivo</p>
+    <div class="modal-btns">
+      <button id="btnResume" class="btn start">Continuar</button>
+      <button id="btnRepair" class="btn">Reparar carro (reset BeamNG)</button>
+      <button id="btnRestart" class="btn">Reiniciar corrida</button>
+      <button id="btnGarage" class="btn danger">Voltar à garagem</button>
+    </div>
+  </div>
+</div>
+
+<div id="finishOverlay" class="overlay center-overlay hidden">
+  <div class="panel modal">
+    <h2 id="finishTitle">FIM DE CORRIDA</h2>
+    <p id="finishText">—</p>
+    <div class="modal-btns">
+      <button id="btnAgain" class="btn start">Correr novamente</button>
+      <button id="btnGarage2" class="btn">Garagem</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading" class="hidden"><div class="spin"></div><p>Gerando malha da pista e do carro…</p></div>
+<div id="toast" class="hidden"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

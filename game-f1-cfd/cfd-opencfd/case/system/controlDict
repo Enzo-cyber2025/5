@@ -1,0 +1,35 @@
+/* OpenFOAM case — F1 3GHz · CFD (gerado para o CFDOF/FreeCAD)
+   Fluxo: FreeCAD macro -> constant/triSurface/car.stl -> snappyHexMesh -> simpleFoam
+   Saída: forceCoeffs (Cd, Cl) -> colar em AERO_MAPS / js/data.js */
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+application     simpleFoam;
+startFrom       startTime;
+startTime       0;
+endTime         1;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   200;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  6;
+runTimeModifiable true;
+functions
+{
+    forceCoeffs
+    {
+        type            forceCoeffs;
+        libs            ("libforceCoeffs.so");
+        writeControl    timeStep;
+        writeInterval   50;
+        patches         (car);
+        rho             rhoInf;
+        rhoInf          1.225;
+        CofR            (0 0 0.5);
+        liftDir         (0 0 1);
+        dragDir         (1 0 0);
+        pitchAxis       (0 1 0);
+        magUInf         55;          // ~198 km/h no túnel de vento
+        lRef            5.6;         // comprimento de referência
+        ARef            1.5;         // área frontal de referência
+    }
+}

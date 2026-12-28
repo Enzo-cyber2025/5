@@ -1,0 +1,80 @@
+/* snappyHexMesh — malha ao redor do carro (STL do FreeCAD, macro_cfdof.py) */
+FoamFile { version 2.0; format ascii; class dictionary; object snappyHexMeshDict; }
+castellatedMesh true;
+snap            true;
+addLayers       true;
+geometry
+{
+    car.stl
+    {
+        type            triSurfaceMesh;
+        name            car;
+    }
+}
+castellatedMeshControls
+{
+    maxLocalCells       1200000;
+    maxGlobalCells      3000000;
+    minRefinementCells  10;
+    maxLoadUnbalance    0.10;
+    nCellsBetweenLevels 3;
+    features            ( );
+    refinementSurfaces
+    {
+        car { level (2 5); patchInfo { type wall; } }
+    }
+    resolveFeatureAngle 30;
+    refinementRegions   { }
+    locationInMesh      (2 2 1);      // ponto externo (longe do sólido)
+    allowFreeStandingSurfaceLayers true;
+}
+snapControls
+{
+    nSmoothPatch        3;
+    tolerance           2.0;
+    nSolveIter          30;
+    nRelaxIter          5;
+    nFeatureSnapIter    10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+    multiRegionFeatureSnap false;
+}
+addLayersControls
+{
+    relativeSizes       true;
+    layers
+    {
+        car { nSurfaceLayers 3; }
+    }
+    expansionRatio      1.25;
+    finalLayerThickness 0.35;
+    minThickness        0.12;
+    nGrow               0;
+    featureAngle        60;
+    slipFeatureAngle    30;
+    nRelaxIter          3;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals      3;
+    nSmoothGapNormals   1;
+    nDetectLayers       1;
+    nFacesToSmoothSplit 1;
+}
+meshQualityControls
+{
+    maxNonOrtho         70;
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave          80;
+    minVol              1e-13;
+    minTetQuality       1e-15;
+    minArea             -1;
+    minTwist            0.02;
+    minDeterminant      0.001;
+    minFaceWeight       0.02;
+    minVolRatio         0.01;
+    minTriangleTwist    -1;
+    nSmoothScale        4;
+    errorReductionAxis  1;
+}
+debug 0;
+mergeTolerance 1e-6;
