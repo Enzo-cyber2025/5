@@ -6,7 +6,9 @@ e o que isso significa de verdade?**
 
 ## Comece por aqui
 
-- **[relatorio.html](relatorio.html)** — relatório visual, autocontido (abra no navegador)
+- **[simulacao_100k.html](simulacao_100k.html)** — 100.000 sorteios simulados: as 6 dezenas
+  que mais aparecem **juntas** (com calibração contra o azar)
+- **[relatorio.html](relatorio.html)** — análise dos 3.099 concursos reais, relatório visual
 - **[RELATORIO.md](RELATORIO.md)** — a mesma análise em texto, com todas as tabelas
 - **[resultados/](resultados/)** — CSVs e `resumo.json` com os números brutos
 
@@ -24,6 +26,10 @@ máximo 3 acertos — como qualquer combinação aleatória. As combinações ma
 | `dados/sorteios-megasena.csv` | 3.099 concursos: número, data, dezenas, ganhadores |
 | `analise.py` | roda toda a análise e grava `resultados/resumo.json` |
 | `gerar_html.py` | monta o `relatorio.html` a partir do `resumo.json` |
+| `simulacao.py` | 100.000 sorteios simulados + busca das dezenas que mais aparecem juntas |
+| `gerar_html_sim.py` | monta o `simulacao_100k.html` |
+| `SIMULACAO_100K.md` | resumo em texto da simulação |
+| `resultados/simulacao_100k.json` | resultados da simulação, calibração e comparação com o real |
 | `resultados/frequencia_dezenas.csv` | frequência, %, z, p-valor, atraso atual, maior atraso |
 | `resultados/top_{2,3,4,5}_dezenas_juntas.csv` | combinações mais repetidas por tamanho |
 | `resultados/resumo.json` | todos os resultados, incluindo Monte Carlo e backtest |
@@ -34,8 +40,10 @@ Sem dependências externas (apenas a biblioteca padrão do Python 3):
 
 ```bash
 cd analise-megasena
-python3 analise.py      # ~3 minutos (7.000 simulações Monte Carlo)
+python3 analise.py       # ~3 minutos (7.000 simulações Monte Carlo)
 python3 gerar_html.py
+python3 simulacao.py     # ~1 minuto (100.000 sorteios + 40 experimentos de calibração)
+python3 gerar_html_sim.py
 ```
 
 ## Fonte e validação
