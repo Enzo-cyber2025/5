@@ -1,55 +1,71 @@
-# Evidência de geração — Onda Reversa
+# Evidência de geração — Onda Reversa (GitHub Actions)
 
-## Artefato
+## Artefato final
 
-- **Entrega:** `entrega/Onda-Reversa.apk`
-- **Cópia do build:** `reverse-wave/build/outputs/apk/release/Onda-Reversa.apk`
-- **Tamanho:** 1.279.190 bytes
-- **SHA-256:** `f26ee3105ac476d8e955ce463cf8a0ccd6590fbf7ea8e7cd6a7390d3313e769c`
+- **Entrega do Actions:** `.delivery/Onda-Reversa.apk`
+- **Cópia local:** `entrega/Onda-Reversa.apk`
+- **Cópia do build local:** `reverse-wave/build/outputs/apk/release/Onda-Reversa.apk`
+- **Tamanho:** 3.565.093 bytes
+- **SHA-256:** `8b492030fcf53df0bc59298500ccf3da3002c446d1627fe418d6a322dfb59226`
 - **Pacote:** `com.enzo.reversewave`
 - **Versão:** `versionCode=1`, `versionName=1.0`
 - **SDK:** `minSdk=23`, `targetSdk=35`, `compileSdk=35`
-- **Assinatura:** chave de debug local, RSA 2048; não é uma assinatura de release de loja.
+- **ABIs:** `arm64-v8a`, `armeabi-v7a` e `x86_64`
+- **Assinatura:** chave de debug temporária criada pelo CI; não é uma chave de release de loja.
 
-O build foi manual, com `aapt2` para resources/manifest, ECJ para Java, D8 para
-DEX, Clang Android para a biblioteca native e `apksigner` para assinatura. Não
-foi executado um build Gradle completo. O artefato contém **arm64-v8a**; as
-outras ABIs listadas no `build.gradle` não foram geradas neste build manual.
+## Execução no GitHub Actions
+
+- **Workflow:** `Onda Reversa APK`
+- **Run:** [`52635091513`](https://github.com/Enzo-cyber2025/5/actions/runs/52635091513)
+- **Artifact:** `onda-reversa-apk` (ID `18191184215`)
+- **Commit do build:** `484f86c`
+- **Commit do relay com o APK:** `d71579f`
+
+O job usou JDK 17, SDK Android do runner, platform 35, build-tools 35.0.0,
+NDK `28.2.13676358` e CMake `3.22.1`. O pipeline executou:
+
+1. testes de DSP/estrutura no host;
+2. `bash ./gradlew :app:assembleRelease` para gerar o APK sem assinatura;
+3. `zipalign -P 16 4` para alinhar os entries stored e os `.so` em 16 KiB;
+4. assinatura temporária com `apksigner` (V1, V2 e V3);
+5. verificação de assinatura, estrutura e `aapt2 dump badging`;
+6. upload do artifact e relay do APK para `.delivery/Onda-Reversa.apk`.
+
+O relay usa `[skip ci]` para não iniciar outro build. O download raw pela API de
+contents do GitHub também foi testado com HTTP 200 e produziu o mesmo hash.
 
 ## Estrutura verificável
 
-O APK tem 17 entries: 14 de conteúdo e 3 de assinatura V1 (`META-INF/`). O
-teste de CRC do ZIP passou. Entries principais:
-
-| Entry | Bytes | Compressão | Offset dos dados |
-|---|---:|---|---:|
-| `AndroidManifest.xml` | 3.204 | deflate | 49 |
-| `resources.arsc` | 4.868 | stored | 5.344 |
-| `classes.dex` | 35.000 | deflate | 10.241 |
-| `assets/invert.comp.spv` | 1.668 | deflate | 27.422 |
-| `lib/arm64-v8a/libwave_processor.so` | 216.216 | stored | 32.768 |
-| `lib/arm64-v8a/libc++_shared.so` | 1.005.520 | stored | 262.144 |
-
-`classes.dex` começa com `dex\n035\0`; o asset SPIR-V tem 1.668 bytes e magic
-`03 02 23 07`. As duas bibliotecas são ELF64, little-endian, `e_machine=183`
-(AArch64). `nm -D --defined-only` encontrou estes cinco exports JNI:
+O APK tem **23 entries** e o teste de CRC do ZIP passou. Entre os resultados:
 
 ```text
-Java_com_enzo_reversewave_WaveProcessor_nativeBackend
-Java_com_enzo_reversewave_WaveProcessor_nativeCreate
-Java_com_enzo_reversewave_WaveProcessor_nativeDestroy
-Java_com_enzo_reversewave_WaveProcessor_nativeDetail
-Java_com_enzo_reversewave_WaveProcessor_nativeProcess
+ZIP entries: 23; CRC test: PASS
+DEX magic: b'dex\n035\x00'; SPIR-V bytes: 1668
+AArch64 ELF libraries: 2; JNI export names present: 5
+APK structural verification: PASS
 ```
 
+Offsets dos entries stored:
+
+| Entry | Offset dos dados | Alinhamento |
+|---|---:|---|
+| `lib/arm64-v8a/libc++_shared.so` | 32.768 | 16 KiB |
+| `lib/arm64-v8a/libwave_processor.so` | 1.294.336 | 16 KiB |
+| `lib/armeabi-v7a/libc++_shared.so` | 1.359.872 | 16 KiB |
+| `lib/armeabi-v7a/libwave_processor.so` | 2.211.840 | 16 KiB |
+| `lib/x86_64/libc++_shared.so` | 2.244.608 | 16 KiB |
+| `lib/x86_64/libwave_processor.so` | 3.489.792 | 16 KiB |
+| `resources.arsc` | 3.549.944 | 4 bytes |
+
 O `aapt2 dump badging` confirma `MainActivity` como activity launcher,
-`native-code: 'arm64-v8a'`, as permissões de microfone/Bluetooth e Vulkan como
-feature não obrigatória.
+`native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'`, as permissões de microfone e
+Bluetooth e Vulkan como feature não obrigatória. Os cinco exports JNI são
+`nativeCreate`, `nativeProcess`, `nativeDestroy`, `nativeBackend` e
+`nativeDetail` de `WaveProcessor`.
 
 ## Assinatura
 
-Foi usado o `apksigner` com V1, V2 e V3 habilitados (V4 desabilitado). A
-verificação terminou com:
+A verificação do CI terminou com:
 
 ```text
 Verifies
@@ -57,39 +73,26 @@ Verified using v1 scheme (JAR signing): true
 Verified using v2 scheme (APK Signature Scheme v2): true
 Verified using v3 scheme (APK Signature Scheme v3): true
 Number of signers: 1
-Signer #1 certificate SHA-256 digest: 559668d234f12df8adbf1ee788656d7d1bf9a72b4cdf13e09da4e4e6ef9f970e
+Signer #1 certificate DN: CN=Onda Reversa Actions Debug, O=CI only
+Signer #1 certificate SHA-256 digest: 4338616e399de11c225c58709bd9364e916892723f8a99e4cc5ed3f2bf22f591
 Signer #1 key algorithm: RSA
 Signer #1 key size (bits): 2048
 ```
 
-O certificado de debug tem DN `CN=Onda Reversa Debug, OU=Local, O=Local,
-L=Barbacena, ST=MG, C=BR`. A chave privada fica apenas no cache local de build;
-nenhuma chave privada foi adicionada ao repositório.
+O `apksigner` também informa dois avisos não fatais sobre entries de metadata
+`META-INF/com/android/build/gradle/app-metadata.properties` e
+`META-INF/version-control-info.textproto` não terem assinatura V1 individual.
+A verificação V2/V3 do APK passou; esses avisos não invalidam o artifact.
 
-## Alinhamento
-
-O alinhamento foi aplicado com uma implementação Java de `zipalign` e conferido
-independentemente lendo os headers locais do ZIP. Comandos de verificação:
+## Verificação local
 
 ```bash
-python3 reverse-wave/host_tests/verify_apk.py \
-  entrega/Onda-Reversa.apk
+python3 reverse-wave/host_tests/run_host_tests.py
+python3 reverse-wave/host_tests/verify_apk.py .delivery/Onda-Reversa.apk
+sha256sum .delivery/Onda-Reversa.apk
 ```
 
-Resultado:
-
-```text
-STORED resources.arsc: data_offset=5344, mod4=0, mod16384=5344
-STORED lib/arm64-v8a/libwave_processor.so: data_offset=32768, mod4=0, mod16384=0
-STORED lib/arm64-v8a/libc++_shared.so: data_offset=262144, mod4=0, mod16384=0
-APK structural verification: PASS
-```
-
-Todos os entries **stored** estão alinhados em 4 bytes; as bibliotecas native
-estão alinhadas em 16 KiB. Entries comprimidos não estão sujeitos a esse requisito
-de offset. Este verificador não substitui `apksigner verify` nem teste Android.
-
-## Testes de host
+Resultado dos testes de host:
 
 ```text
 PCM16 inversion: 65,536 values and block test passed
@@ -98,28 +101,19 @@ Android XML: all files parsed
 Native fallback and compute dispatch: present
 ```
 
-Comando:
-
-```bash
-python3 reverse-wave/host_tests/run_host_tests.py
-```
-
 ## Funcionalidades preservadas no código
 
-- O seletor de microfone interno/fone usa `ic_arrow_down` em
-  `res/layout/activity_main.xml` e `MicrophoneSource` para as fontes.
-- `AudioEngine` mantém captura/rotação de entrada e `ACTION_OPEN_DOCUMENT` para
-  mídia; `Dsp.invertCpu` e o processador nativo implementam a inversão PCM16.
+- O seletor de microfone interno/fone usa `ic_arrow_down` e `MicrophoneSource`.
+- `AudioEngine` mantém captura/roteamento de entrada e `ACTION_OPEN_DOCUMENT`
+  para reprodução com ou sem mídia.
+- `Dsp.invertCpu` e o processador nativo implementam a inversão PCM16.
 - `WaveProcessor` e `wave_processor.cpp` tentam Vulkan primeiro e mantêm o
   fallback CPU em falhas de inicialização ou processamento.
-
-Essas são verificações estáticas e de host; o comportamento com hardware real
-ainda depende do teste em Android descrito abaixo.
 
 ## Limitação de validação em dispositivo
 
 Não há `adb`, dispositivo ou emulador identificado neste ambiente. Portanto o
 APK **não foi instalado nem lançado**, e captura física, seletor de microfone
-interno/fone em caixinha, roteamento de fone, reprodução com/sem mídia e o
-comportamento real Vulkan/CPU ainda precisam ser testados em Android. Os testes
-de host validam o algoritmo CPU e a estrutura, não o hardware nem o roteamento.
+interno/fone, roteamento de fone, reprodução com/sem mídia e o comportamento
+real Vulkan/CPU ainda precisam ser testados em Android. Os testes de host
+validam o algoritmo CPU e a estrutura, não o hardware nem o roteamento.

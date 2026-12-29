@@ -70,9 +70,10 @@ cabeçalho SPIR-V e fazem parse de todos os XMLs do app. O comportamento em um
 aparelho físico ainda precisa ser validado com microfone, fone e mídia reais;
 Vulkan por software em emulador não comprova desempenho em GPU física.
 
-## APK e evidência desta build manual
+## APK e evidência do GitHub Actions
 
-A entrega gerada está em `../entrega/Onda-Reversa.apk` (arm64-v8a, assinada com
-uma chave de debug local). Os offsets, o hash SHA-256, a verificação de estrutura
-e o resultado do `apksigner` estão documentados em `BUILD_EVIDENCE.md`. O APK não
-foi instalado ou lançado porque este ambiente não possui ADB/dispositivo.
+O workflow `Onda Reversa APK` gerou a entrega em `../.delivery/Onda-Reversa.apk`
+(com cópia local em `../entrega/Onda-Reversa.apk`), para as três ABIs do projeto.
+O run, o hash SHA-256, os offsets, a verificação de estrutura e o resultado do
+`apksigner` estão documentados em `BUILD_EVIDENCE.md`. O APK não foi instalado
+ou lançado porque este ambiente não possui ADB/dispositivo.
