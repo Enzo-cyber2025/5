@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega-Sena — análise de todos os 3.099 sorteios</title>
+<style>
+  :root {
+    --bg:#0a1210; --bg2:#0f1b17; --card:#101f1a; --line:rgba(255,255,255,.08);
+    --txt:#e8f2ed; --dim:#8ba396; --verde:#00d97e; --verde2:#1f6f52;
+    --ouro:#ffd166; --azul:#5a8cff; --verm:#ff6b6b;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:
+      radial-gradient(1100px 600px at 12% -10%, #123326 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #14283a 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt); font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:1180px; margin:0 auto; padding:56px 24px 90px; }
+  .kicker { color:var(--verde); font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; }
+  h1 { font-size:clamp(30px,4.6vw,52px); line-height:1.08; margin:14px 0 12px; letter-spacing:-.02em; }
+  h1 em { color:var(--verde); font-style:normal; }
+  .sub { color:var(--dim); font-size:17px; max-width:760px; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .chip { background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:999px;
+           padding:8px 14px; font-size:13px; color:var(--dim); }
+  .chip b { color:var(--txt); }
+  section { margin-top:64px; }
+  h2 { font-size:24px; letter-spacing:-.01em; margin:0 0 6px; }
+  h2 .num { color:var(--verde); font-variant-numeric:tabular-nums; margin-right:10px; }
+  .lead { color:var(--dim); margin:0 0 22px; max-width:840px; }
+  .card { background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+           border:1px solid var(--line); border-radius:18px; padding:26px; }
+  .hero { border-color:rgba(0,217,126,.35);
+           background:linear-gradient(160deg,rgba(0,217,126,.10),rgba(0,217,126,.02) 55%,transparent); }
+  .hero .combo { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 8px; }
+  .ball { width:62px; height:62px; border-radius:50%; display:grid; place-items:center;
+           font-size:22px; font-weight:700; font-variant-numeric:tabular-nums;
+           background:radial-gradient(circle at 32% 26%, #38f5a6, #00a862 62%, #046e43);
+           color:#04170f; box-shadow:0 10px 26px rgba(0,217,126,.24), inset 0 -3px 8px rgba(0,0,0,.25); }
+  .hero p { color:var(--dim); margin:6px 0 0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .stat { background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .stat-lab { display:block; color:var(--dim); font-size:12.5px; }
+  .stat b { display:block; font-size:24px; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+  .stat small { color:#6f8478; font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  caption { text-align:left; color:var(--dim); font-size:13px; padding-bottom:10px; }
+  th { text-align:right; font-weight:600; font-size:12px; text-transform:uppercase;
+        letter-spacing:.06em; color:#7f978c; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:9px 10px; border-bottom:1px solid rgba(255,255,255,.05); text-align:right; }
+  tbody tr:hover { background:rgba(255,255,255,.03); }
+  .mono { font-variant-numeric:tabular-nums; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+  .pos { color:var(--verde); } .neg { color:var(--verm); }
+  .chart { width:100%; height:auto; display:block; }
+  .heat { display:grid; grid-template-columns:repeat(10,1fr); gap:7px; }
+  .cel { border-radius:11px; padding:9px 8px; display:flex; flex-direction:column; gap:1px; }
+  .cel-n { font-size:12px; color:#a9c2b5; font-family:ui-monospace,monospace; }
+  .cel-v { font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .cel-z { font-size:10.5px; color:#8fb0a0; font-family:ui-monospace,monospace; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-start; }
+  .pill { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.05);
+           border:1px solid var(--line); border-radius:8px; padding:5px 9px; font-size:12.5px;
+           font-family:ui-monospace,monospace; }
+  .pill b { color:var(--verde); font-weight:700; }
+  .mini { background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px;
+           padding:12px 14px; }
+  .mini b { font-size:22px; font-variant-numeric:tabular-nums; display:block; }
+  .mini span { color:var(--dim); font-size:12.5px; }
+  .callout { border-left:3px solid var(--ouro); background:rgba(255,209,102,.07);
+              border-radius:0 12px 12px 0; padding:16px 20px; color:#e9e2cf; }
+  .callout strong { color:var(--ouro); }
+  .risk { border-left-color:var(--verm); background:rgba(255,107,107,.07); }
+  .risk strong { color:var(--verm); }
+  .hb-row { display:flex; align-items:flex-end; gap:8px; height:110px; margin-top:14px; }
+  .hb { flex:1; display:flex; flex-direction:column; justify-content:flex-end; height:100%; }
+  .hb-bar { background:linear-gradient(180deg,var(--verde),rgba(0,217,126,.22)); border-radius:4px 4px 0 0; }
+  .hb span { font-size:10px; color:#6f8478; text-align:center; margin-top:5px; font-family:ui-monospace,monospace; }
+  footer { margin-top:70px; padding-top:24px; border-top:1px solid var(--line); color:#6f8478; font-size:12.5px; }
+  ul { color:var(--dim); padding-left:20px; }
+  li { margin:5px 0; }
+  code { background:rgba(255,255,255,.07); padding:1px 6px; border-radius:5px; font-size:13px; }
+  @media (max-width:860px) {
+    .grid2, .grid3 { grid-template-columns:1fr; }
+    .heat { grid-template-columns:repeat(6,1fr); }
+    .wrap { padding:34px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Mega-Sena · histórico completo</div>
+  <h1>O que <em>3.099 sorteios</em> dizem sobre<br>os números que mais saem</h1>
+  <p class="sub">Análise de todos os concursos da Mega-Sena, do nº 1 (11/03/1996) ao nº 3.099
+  (15/12/2026): 18.594 dezenas sorteadas. Frequências, combinações repetidas, padrões
+  estruturais e — o mais importante — quanto disso é apenas azar.</p>
+  <div class="chips">
+    <div class="chip"><b>3.099</b> concursos</div>
+    <div class="chip"><b>18.594</b> dezenas</div>
+    <div class="chip"><b>3.099</b> combinações exatas, <b>nenhuma repetida</b></div>
+    <div class="chip">dados validados em <b>2 fontes independentes</b></div>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span>A combinação que mais apareceu</h2>
+    <p class="lead">Somando as seis dezenas mais frequentes de todo o histórico, a “combinação
+    dos números que mais saem” é esta. Ela reúne <b>11,06% de todas as bolas sorteadas</b>
+    (o esperado por sorteio justo seria 10%).</p>
+    <div class="card hero">
+      <div class="combo">
+        <div class="ball">05</div><div class="ball">10</div><div class="ball">27</div><div class="ball">33</div><div class="ball">37</div><div class="ball">53</div>
+      </div>
+      <p>05 sai em média 1 a cada 9,2 sorteios, 27 a cada 9,3 e 10 a cada 8,5.</p>
+      <div class="grid3" style="margin-top:22px">
+        <div class="stat"><span class="stat-lab">Vezes que estas 6 saíram juntas</span><b>0</b>
+          <small>em 3.099 concursos</small></div>
+        <div class="stat"><span class="stat-lab">Acertos por sorteio se você jogasse sempre ela</span>
+          <b>0,664</b><small>o azar entrega 0,600</small></div>
+        <div class="stat"><span class="stat-lab">Chance dela sair em cada sorteio</span>
+          <b>1 em 50.063.860</b><small>a mesma de qualquer outra combinação</small></div>
+      </div>
+      <div style="margin-top:22px">
+        <div class="stat-lab" style="margin-bottom:10px">Desempenho histórico real desta combinação, concurso por concurso:</div>
+        <div class="grid3"><div class="mini"><b>1486</b><span>sorteios com 0 acertos</span></div><div class="mini"><b>1221</b><span>sorteios com 1 acerto</span></div><div class="mini"><b>340</b><span>sorteios com 2 acertos</span></div><div class="mini"><b>52</b><span>sorteios com 3 acertos</span></div></div>
+      </div>
+      <p style="margin-top:18px">Ou seja: em 3.099 sorteios ela deu no máximo <b>3 acertos</b>
+      (52 vezes) e nunca chegou a 4. Uma combinação aleatória teria o mesmo destino.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>Frequência de cada dezena</h2>
+    <p class="lead">Cada dezena deveria sair 309,9 vezes. A dezena <b>10</b> lidera com 365
+    (+55), e a <b>26</b> é a lanterninha com 250 (−60). A linha amarela é o valor esperado
+    num sorteio perfeitamente justo.</p>
+    <div class="card">
+      <svg viewBox="0 0 1060 330" class="chart" role="img" aria-label="Frequência de cada dezena em 3.099 sorteios"><line x1="0" x2="1060" y1="110.1" y2="110.1" stroke="#ffd166" stroke-width="1.4" stroke-dasharray="6 5"/><text x="1056" y="103.1" font-size="11" fill="#ffd166" text-anchor="end">esperado por sorteio justo: 309,9</text><g><rect x="4.6" y="114.8" width="13" height="181.2" rx="2" fill="#1f6f52"/><text x="11.1" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 11.1 309)" text-anchor="end">01</text></g><g><rect x="22.2" y="110.6" width="13" height="185.4" rx="2" fill="#1f6f52"/><text x="28.7" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 28.7 309)" text-anchor="end">02</text></g><g><rect x="39.8" y="125.0" width="13" height="171.0" rx="2" fill="#1f6f52"/><text x="46.3" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 46.3 309)" text-anchor="end">03</text></g><g><rect x="57.4" y="99.2" width="13" height="196.8" rx="2" fill="#1f6f52"/><text x="63.9" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 63.9 309)" text-anchor="end">04</text></g><g><rect x="75.0" y="93.8" width="13" height="202.2" rx="2" fill="#00d97e"/><text x="81.5" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 81.5 309)" text-anchor="end">05</text></g><g><rect x="92.5" y="105.8" width="13" height="190.2" rx="2" fill="#1f6f52"/><text x="99.0" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 99.0 309)" text-anchor="end">06</text></g><g><rect x="110.1" y="122.6" width="13" height="173.4" rx="2" fill="#1f6f52"/><text x="116.6" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 116.6 309)" text-anchor="end">07</text></g><g><rect x="127.7" y="113.6" width="13" height="182.4" rx="2" fill="#1f6f52"/><text x="134.2" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 134.2 309)" text-anchor="end">08</text></g><g><rect x="145.3" y="117.2" width="13" height="178.8" rx="2" fill="#1f6f52"/><text x="151.8" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 151.8 309)" text-anchor="end">09</text></g><g><rect x="162.9" y="77.0" width="13" height="219.0" rx="2" fill="#00d97e"/><text x="169.4" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 169.4 309)" text-anchor="end">10</text></g><g><rect x="180.5" y="100.4" width="13" height="195.6" rx="2" fill="#1f6f52"/><text x="187.0" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 187.0 309)" text-anchor="end">11</text></g><g><rect x="198.1" y="124.4" width="13" height="171.6" rx="2" fill="#1f6f52"/><text x="204.6" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 204.6 309)" text-anchor="end">12</text></g><g><rect x="215.7" y="106.4" width="13" height="189.6" rx="2" fill="#1f6f52"/><text x="222.2" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 222.2 309)" text-anchor="end">13</text></g><g><rect x="233.3" y="111.8" width="13" height="184.2" rx="2" fill="#1f6f52"/><text x="239.8" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 239.8 309)" text-anchor="end">14</text></g><g><rect x="250.9" y="130.4" width="13" height="165.6" rx="2" fill="#1f6f52"/><text x="257.4" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 257.4 309)" text-anchor="end">15</text></g><g><rect x="268.4" y="102.8" width="13" height="193.2" rx="2" fill="#1f6f52"/><text x="274.9" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 274.9 309)" text-anchor="end">16</text></g><g><rect x="286.0" y="97.4" width="13" height="198.6" rx="2" fill="#1f6f52"/><text x="292.5" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 292.5 309)" text-anchor="end">17</text></g><g><rect x="303.6" y="119.0" width="13" height="177.0" rx="2" fill="#1f6f52"/><text x="310.1" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 310.1 309)" text-anchor="end">18</text></g><g><rect x="321.2" y="117.2" width="13" height="178.8" rx="2" fill="#1f6f52"/><text x="327.7" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 327.7 309)" text-anchor="end">19</text></g><g><rect x="338.8" y="116.0" width="13" height="180.0" rx="2" fill="#1f6f52"/><text x="345.3" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 345.3 309)" text-anchor="end">20</text></g><g><rect x="356.4" y="138.8" width="13" height="157.2" rx="2" fill="#1f6f52"/><text x="362.9" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 362.9 309)" text-anchor="end">21</text></g><g><rect x="374.0" y="127.4" width="13" height="168.6" rx="2" fill="#1f6f52"/><text x="380.5" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 380.5 309)" text-anchor="end">22</text></g><g><rect x="391.6" y="100.4" width="13" height="195.6" rx="2" fill="#1f6f52"/><text x="398.1" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 398.1 309)" text-anchor="end">23</text></g><g><rect x="409.2" y="110.0" width="13" height="186.0" rx="2" fill="#1f6f52"/><text x="415.7" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 415.7 309)" text-anchor="end">24</text></g><g><rect x="426.8" y="112.4" width="13" height="183.6" rx="2" fill="#1f6f52"/><text x="433.3" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 433.3 309)" text-anchor="end">25</text></g><g><rect x="444.3" y="146.0" width="13" height="150.0" rx="2" fill="#1f6f52"/><text x="450.8" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 450.8 309)" text-anchor="end">26</text></g><g><rect x="461.9" y="95.6" width="13" height="200.4" rx="2" fill="#00d97e"/><text x="468.4" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 468.4 309)" text-anchor="end">27</text></g><g><rect x="479.5" y="102.2" width="13" height="193.8" rx="2" fill="#1f6f52"/><text x="486.0" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 486.0 309)" text-anchor="end">28</text></g><g><rect x="497.1" y="112.4" width="13" height="183.6" rx="2" fill="#1f6f52"/><text x="503.6" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 503.6 309)" text-anchor="end">29</text></g><g><rect x="514.7" y="96.8" width="13" height="199.2" rx="2" fill="#1f6f52"/><text x="521.2" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 521.2 309)" text-anchor="end">30</text></g><g><rect x="532.3" y="123.8" width="13" height="172.2" rx="2" fill="#1f6f52"/><text x="538.8" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 538.8 309)" text-anchor="end">31</text></g><g><rect x="549.9" y="99.8" width="13" height="196.2" rx="2" fill="#1f6f52"/><text x="556.4" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 556.4 309)" text-anchor="end">32</text></g><g><rect x="567.5" y="96.2" width="13" height="199.8" rx="2" fill="#00d97e"/><text x="574.0" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 574.0 309)" text-anchor="end">33</text></g><g><rect x="585.1" y="100.4" width="13" height="195.6" rx="2" fill="#1f6f52"/><text x="591.6" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 591.6 309)" text-anchor="end">34</text></g><g><rect x="602.7" y="99.8" width="13" height="196.2" rx="2" fill="#1f6f52"/><text x="609.2" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 609.2 309)" text-anchor="end">35</text></g><g><rect x="620.2" y="105.8" width="13" height="190.2" rx="2" fill="#1f6f52"/><text x="626.7" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 626.7 309)" text-anchor="end">36</text></g><g><rect x="637.8" y="94.4" width="13" height="201.6" rx="2" fill="#00d97e"/><text x="644.3" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 644.3 309)" text-anchor="end">37</text></g><g><rect x="655.4" y="97.4" width="13" height="198.6" rx="2" fill="#1f6f52"/><text x="661.9" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 661.9 309)" text-anchor="end">38</text></g><g><rect x="673.0" y="116.6" width="13" height="179.4" rx="2" fill="#1f6f52"/><text x="679.5" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 679.5 309)" text-anchor="end">39</text></g><g><rect x="690.6" y="118.4" width="13" height="177.6" rx="2" fill="#1f6f52"/><text x="697.1" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 697.1 309)" text-anchor="end">40</text></g><g><rect x="708.2" y="106.4" width="13" height="189.6" rx="2" fill="#1f6f52"/><text x="714.7" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 714.7 309)" text-anchor="end">41</text></g><g><rect x="725.8" y="99.8" width="13" height="196.2" rx="2" fill="#1f6f52"/><text x="732.3" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 732.3 309)" text-anchor="end">42</text></g><g><rect x="743.4" y="98.6" width="13" height="197.4" rx="2" fill="#1f6f52"/><text x="749.9" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 749.9 309)" text-anchor="end">43</text></g><g><rect x="761.0" y="99.8" width="13" height="196.2" rx="2" fill="#1f6f52"/><text x="767.5" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 767.5 309)" text-anchor="end">44</text></g><g><rect x="778.6" y="116.0" width="13" height="180.0" rx="2" fill="#1f6f52"/><text x="785.1" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 785.1 309)" text-anchor="end">45</text></g><g><rect x="796.1" y="102.8" width="13" height="193.2" rx="2" fill="#1f6f52"/><text x="802.6" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 802.6 309)" text-anchor="end">46</text></g><g><rect x="813.7" y="118.4" width="13" height="177.6" rx="2" fill="#1f6f52"/><text x="820.2" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 820.2 309)" text-anchor="end">47</text></g><g><rect x="831.3" y="122.0" width="13" height="174.0" rx="2" fill="#1f6f52"/><text x="837.8" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 837.8 309)" text-anchor="end">48</text></g><g><rect x="848.9" y="108.2" width="13" height="187.8" rx="2" fill="#1f6f52"/><text x="855.4" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 855.4 309)" text-anchor="end">49</text></g><g><rect x="866.5" y="115.4" width="13" height="180.6" rx="2" fill="#1f6f52"/><text x="873.0" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 873.0 309)" text-anchor="end">50</text></g><g><rect x="884.1" y="108.8" width="13" height="187.2" rx="2" fill="#1f6f52"/><text x="890.6" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 890.6 309)" text-anchor="end">51</text></g><g><rect x="901.7" y="110.6" width="13" height="185.4" rx="2" fill="#1f6f52"/><text x="908.2" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 908.2 309)" text-anchor="end">52</text></g><g><rect x="919.3" y="84.8" width="13" height="211.2" rx="2" fill="#00d97e"/><text x="925.8" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 925.8 309)" text-anchor="end">53</text></g><g><rect x="936.9" y="104.6" width="13" height="191.4" rx="2" fill="#1f6f52"/><text x="943.4" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 943.4 309)" text-anchor="end">54</text></g><g><rect x="954.5" y="137.0" width="13" height="159.0" rx="2" fill="#1f6f52"/><text x="961.0" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 961.0 309)" text-anchor="end">55</text></g><g><rect x="972.0" y="104.0" width="13" height="192.0" rx="2" fill="#1f6f52"/><text x="978.5" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 978.5 309)" text-anchor="end">56</text></g><g><rect x="989.6" y="118.4" width="13" height="177.6" rx="2" fill="#1f6f52"/><text x="996.1" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 996.1 309)" text-anchor="end">57</text></g><g><rect x="1007.2" y="114.2" width="13" height="181.8" rx="2" fill="#1f6f52"/><text x="1013.7" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 1013.7 309)" text-anchor="end">58</text></g><g><rect x="1024.8" y="117.8" width="13" height="178.2" rx="2" fill="#1f6f52"/><text x="1031.3" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 1031.3 309)" text-anchor="end">59</text></g><g><rect x="1042.4" y="116.0" width="13" height="180.0" rx="2" fill="#1f6f52"/><text x="1048.9" y="309" font-size="8.5" fill="#7d8f86" transform="rotate(-90 1048.9 309)" text-anchor="end">60</text></g></svg>
+      <p style="color:#6f8478;font-size:12.5px;margin:12px 0 0">
+        Eixo vertical começando em zero — de propósito. As barras parecem quase iguais porque
+        as frequências quase são: a dezena mais sorteada saiu 46% mais vezes que a menos sorteada,
+        num universo de 60 dezenas.</p>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="heat"><div class="cel" style="background:rgba(90,140,255,0.11);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">01</span><span class="cel-v">302</span><span class="cel-z">z -0,47</span></div><div class="cel" style="background:rgba(0,217,126,0.11);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">02</span><span class="cel-v">309</span><span class="cel-z">z -0,05</span></div><div class="cel" style="background:rgba(90,140,255,0.20);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">03</span><span class="cel-v">285</span><span class="cel-z">z -1,49</span></div><div class="cel" style="background:rgba(0,217,126,0.30);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">04</span><span class="cel-v">328</span><span class="cel-z">z 1,08</span></div><div class="cel" style="background:rgba(0,217,126,0.38);border:1px solid rgba(0,217,126,.9)"><span class="cel-n">05</span><span class="cel-v">337</span><span class="cel-z">z 1,62</span></div><div class="cel" style="background:rgba(0,217,126,0.19);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">06</span><span class="cel-v">317</span><span class="cel-z">z 0,43</span></div><div class="cel" style="background:rgba(90,140,255,0.18);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">07</span><span class="cel-v">289</span><span class="cel-z">z -1,25</span></div><div class="cel" style="background:rgba(90,140,255,0.10);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">08</span><span class="cel-v">304</span><span class="cel-z">z -0,35</span></div><div class="cel" style="background:rgba(90,140,255,0.13);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">09</span><span class="cel-v">298</span><span class="cel-z">z -0,71</span></div><div class="cel" style="background:rgba(0,217,126,0.65);border:1px solid rgba(0,217,126,.9)"><span class="cel-n">10</span><span class="cel-v">365</span><span class="cel-z">z 3,30</span></div><div class="cel" style="background:rgba(0,217,126,0.28);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">11</span><span class="cel-v">326</span><span class="cel-z">z 0,96</span></div><div class="cel" style="background:rgba(90,140,255,0.19);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">12</span><span class="cel-v">286</span><span class="cel-z">z -1,43</span></div><div class="cel" style="background:rgba(0,217,126,0.18);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">13</span><span class="cel-v">316</span><span class="cel-z">z 0,37</span></div><div class="cel" style="background:rgba(90,140,255,0.08);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">14</span><span class="cel-v">307</span><span class="cel-z">z -0,17</span></div><div class="cel" style="background:rgba(90,140,255,0.24);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">15</span><span class="cel-v">276</span><span class="cel-z">z -2,03</span></div><div class="cel" style="background:rgba(0,217,126,0.24);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">16</span><span class="cel-v">322</span><span class="cel-z">z 0,72</span></div><div class="cel" style="background:rgba(0,217,126,0.32);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">17</span><span class="cel-v">331</span><span class="cel-z">z 1,26</span></div><div class="cel" style="background:rgba(90,140,255,0.15);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">18</span><span class="cel-v">295</span><span class="cel-z">z -0,89</span></div><div class="cel" style="background:rgba(90,140,255,0.13);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">19</span><span class="cel-v">298</span><span class="cel-z">z -0,71</span></div><div class="cel" style="background:rgba(90,140,255,0.12);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">20</span><span class="cel-v">300</span><span class="cel-z">z -0,59</span></div><div class="cel" style="background:rgba(90,140,255,0.32);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">21</span><span class="cel-v">262</span><span class="cel-z">z -2,87</span></div><div class="cel" style="background:rgba(90,140,255,0.22);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">22</span><span class="cel-v">281</span><span class="cel-z">z -1,73</span></div><div class="cel" style="background:rgba(0,217,126,0.28);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">23</span><span class="cel-v">326</span><span class="cel-z">z 0,96</span></div><div class="cel" style="background:rgba(0,217,126,0.12);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">24</span><span class="cel-v">310</span><span class="cel-z">z 0,01</span></div><div class="cel" style="background:rgba(90,140,255,0.09);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">25</span><span class="cel-v">306</span><span class="cel-z">z -0,23</span></div><div class="cel" style="background:rgba(90,140,255,0.38);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">26</span><span class="cel-v">250</span><span class="cel-z">z -3,59</span></div><div class="cel" style="background:rgba(0,217,126,0.35);border:1px solid rgba(0,217,126,.9)"><span class="cel-n">27</span><span class="cel-v">334</span><span class="cel-z">z 1,44</span></div><div class="cel" style="background:rgba(0,217,126,0.25);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">28</span><span class="cel-v">323</span><span class="cel-z">z 0,78</span></div><div class="cel" style="background:rgba(90,140,255,0.09);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">29</span><span class="cel-v">306</span><span class="cel-z">z -0,23</span></div><div class="cel" style="background:rgba(0,217,126,0.33);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">30</span><span class="cel-v">332</span><span class="cel-z">z 1,32</span></div><div class="cel" style="background:rgba(90,140,255,0.19);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">31</span><span class="cel-v">287</span><span class="cel-z">z -1,37</span></div><div class="cel" style="background:rgba(0,217,126,0.29);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">32</span><span class="cel-v">327</span><span class="cel-z">z 1,02</span></div><div class="cel" style="background:rgba(0,217,126,0.34);border:1px solid rgba(0,217,126,.9)"><span class="cel-n">33</span><span class="cel-v">333</span><span class="cel-z">z 1,38</span></div><div class="cel" style="background:rgba(0,217,126,0.28);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">34</span><span class="cel-v">326</span><span class="cel-z">z 0,96</span></div><div class="cel" style="background:rgba(0,217,126,0.29);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">35</span><span class="cel-v">327</span><span class="cel-z">z 1,02</span></div><div class="cel" style="background:rgba(0,217,126,0.19);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">36</span><span class="cel-v">317</span><span class="cel-z">z 0,43</span></div><div class="cel" style="background:rgba(0,217,126,0.37);border:1px solid rgba(0,217,126,.9)"><span class="cel-n">37</span><span class="cel-v">336</span><span class="cel-z">z 1,56</span></div><div class="cel" style="background:rgba(0,217,126,0.32);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">38</span><span class="cel-v">331</span><span class="cel-z">z 1,26</span></div><div class="cel" style="background:rgba(90,140,255,0.12);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">39</span><span class="cel-v">299</span><span class="cel-z">z -0,65</span></div><div class="cel" style="background:rgba(90,140,255,0.14);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">40</span><span class="cel-v">296</span><span class="cel-z">z -0,83</span></div><div class="cel" style="background:rgba(0,217,126,0.18);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">41</span><span class="cel-v">316</span><span class="cel-z">z 0,37</span></div><div class="cel" style="background:rgba(0,217,126,0.29);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">42</span><span class="cel-v">327</span><span class="cel-z">z 1,02</span></div><div class="cel" style="background:rgba(0,217,126,0.31);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">43</span><span class="cel-v">329</span><span class="cel-z">z 1,14</span></div><div class="cel" style="background:rgba(0,217,126,0.29);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">44</span><span class="cel-v">327</span><span class="cel-z">z 1,02</span></div><div class="cel" style="background:rgba(90,140,255,0.12);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">45</span><span class="cel-v">300</span><span class="cel-z">z -0,59</span></div><div class="cel" style="background:rgba(0,217,126,0.24);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">46</span><span class="cel-v">322</span><span class="cel-z">z 0,72</span></div><div class="cel" style="background:rgba(90,140,255,0.14);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">47</span><span class="cel-v">296</span><span class="cel-z">z -0,83</span></div><div class="cel" style="background:rgba(90,140,255,0.17);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">48</span><span class="cel-v">290</span><span class="cel-z">z -1,19</span></div><div class="cel" style="background:rgba(0,217,126,0.15);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">49</span><span class="cel-v">313</span><span class="cel-z">z 0,19</span></div><div class="cel" style="background:rgba(90,140,255,0.11);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">50</span><span class="cel-v">301</span><span class="cel-z">z -0,53</span></div><div class="cel" style="background:rgba(0,217,126,0.14);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">51</span><span class="cel-v">312</span><span class="cel-z">z 0,13</span></div><div class="cel" style="background:rgba(0,217,126,0.11);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">52</span><span class="cel-v">309</span><span class="cel-z">z -0,05</span></div><div class="cel" style="background:rgba(0,217,126,0.53);border:1px solid rgba(0,217,126,.9)"><span class="cel-n">53</span><span class="cel-v">352</span><span class="cel-z">z 2,52</span></div><div class="cel" style="background:rgba(0,217,126,0.21);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">54</span><span class="cel-v">319</span><span class="cel-z">z 0,54</span></div><div class="cel" style="background:rgba(90,140,255,0.30);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">55</span><span class="cel-v">265</span><span class="cel-z">z -2,69</span></div><div class="cel" style="background:rgba(0,217,126,0.22);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">56</span><span class="cel-v">320</span><span class="cel-z">z 0,60</span></div><div class="cel" style="background:rgba(90,140,255,0.14);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">57</span><span class="cel-v">296</span><span class="cel-z">z -0,83</span></div><div class="cel" style="background:rgba(90,140,255,0.10);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">58</span><span class="cel-v">303</span><span class="cel-z">z -0,41</span></div><div class="cel" style="background:rgba(90,140,255,0.13);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">59</span><span class="cel-v">297</span><span class="cel-z">z -0,77</span></div><div class="cel" style="background:rgba(90,140,255,0.12);border:1px solid rgba(255,255,255,.07)"><span class="cel-n">60</span><span class="cel-v">300</span><span class="cel-z">z -0,59</span></div></div>
+      <p style="color:#6f8478;font-size:12.5px;margin:14px 0 0">
+        Mapa das 60 dezenas — verde = acima da média, azul = abaixo. Borda destacada: as 6 do topo.</p>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card"><table><caption>As 12 dezenas mais sorteadas</caption><thead><tr><th>Dezena</th><th>Vezes</th><th>% do total</th><th>z</th><th>p (bilateral)</th><th>Atraso atual</th><th>Maior atraso</th></tr></thead><tbody><tr><td class="mono">10</td><td class="mono">365</td><td class="mono">1,96%</td><td class="mono pos">+3,30</td><td class="mono">0,0014</td><td class="mono">9</td><td class="mono">54</td></tr><tr><td class="mono">53</td><td class="mono">352</td><td class="mono">1,89%</td><td class="mono pos">+2,52</td><td class="mono">0,0142</td><td class="mono">3</td><td class="mono">41</td></tr><tr><td class="mono">05</td><td class="mono">337</td><td class="mono">1,81%</td><td class="mono pos">+1,62</td><td class="mono">0,1139</td><td class="mono">20</td><td class="mono">46</td></tr><tr><td class="mono">37</td><td class="mono">336</td><td class="mono">1,81%</td><td class="mono pos">+1,56</td><td class="mono">0,1279</td><td class="mono">2</td><td class="mono">52</td></tr><tr><td class="mono">27</td><td class="mono">334</td><td class="mono">1,80%</td><td class="mono pos">+1,44</td><td class="mono">0,1599</td><td class="mono">9</td><td class="mono">51</td></tr><tr><td class="mono">33</td><td class="mono">333</td><td class="mono">1,79%</td><td class="mono pos">+1,38</td><td class="mono">0,1780</td><td class="mono">0</td><td class="mono">56</td></tr><tr><td class="mono">30</td><td class="mono">332</td><td class="mono">1,79%</td><td class="mono pos">+1,32</td><td class="mono">0,1977</td><td class="mono">0</td><td class="mono">39</td></tr><tr><td class="mono">17</td><td class="mono">331</td><td class="mono">1,78%</td><td class="mono pos">+1,26</td><td class="mono">0,2189</td><td class="mono">5</td><td class="mono">59</td></tr><tr><td class="mono">38</td><td class="mono">331</td><td class="mono">1,78%</td><td class="mono pos">+1,26</td><td class="mono">0,2189</td><td class="mono">13</td><td class="mono">77</td></tr><tr><td class="mono">43</td><td class="mono">329</td><td class="mono">1,77%</td><td class="mono pos">+1,14</td><td class="mono">0,2662</td><td class="mono">0</td><td class="mono">60</td></tr><tr><td class="mono">04</td><td class="mono">328</td><td class="mono">1,76%</td><td class="mono pos">+1,08</td><td class="mono">0,2923</td><td class="mono">8</td><td class="mono">55</td></tr><tr><td class="mono">32</td><td class="mono">327</td><td class="mono">1,76%</td><td class="mono pos">+1,02</td><td class="mono">0,3201</td><td class="mono">6</td><td class="mono">73</td></tr></tbody></table></div>
+      <div class="card"><table><caption>As 12 dezenas menos sorteadas</caption><thead><tr><th>Dezena</th><th>Vezes</th><th>% do total</th><th>z</th><th>p (bilateral)</th><th>Atraso atual</th><th>Maior atraso</th></tr></thead><tbody><tr><td class="mono">57</td><td class="mono">296</td><td class="mono">1,59%</td><td class="mono neg">-0,83</td><td class="mono">0,4240</td><td class="mono">0</td><td class="mono">57</td></tr><tr><td class="mono">18</td><td class="mono">295</td><td class="mono">1,59%</td><td class="mono neg">-0,89</td><td class="mono">0,3897</td><td class="mono">10</td><td class="mono">56</td></tr><tr><td class="mono">48</td><td class="mono">290</td><td class="mono">1,56%</td><td class="mono neg">-1,19</td><td class="mono">0,2442</td><td class="mono">12</td><td class="mono">50</td></tr><tr><td class="mono">07</td><td class="mono">289</td><td class="mono">1,55%</td><td class="mono neg">-1,25</td><td class="mono">0,2203</td><td class="mono">21</td><td class="mono">65</td></tr><tr><td class="mono">31</td><td class="mono">287</td><td class="mono">1,54%</td><td class="mono neg">-1,37</td><td class="mono">0,1777</td><td class="mono">15</td><td class="mono">59</td></tr><tr><td class="mono">12</td><td class="mono">286</td><td class="mono">1,54%</td><td class="mono neg">-1,43</td><td class="mono">0,1588</td><td class="mono">2</td><td class="mono">61</td></tr><tr><td class="mono">03</td><td class="mono">285</td><td class="mono">1,53%</td><td class="mono neg">-1,49</td><td class="mono">0,1414</td><td class="mono">7</td><td class="mono">51</td></tr><tr><td class="mono">22</td><td class="mono">281</td><td class="mono">1,51%</td><td class="mono neg">-1,73</td><td class="mono">0,0861</td><td class="mono">5</td><td class="mono">50</td></tr><tr><td class="mono">15</td><td class="mono">276</td><td class="mono">1,48%</td><td class="mono neg">-2,03</td><td class="mono">0,0428</td><td class="mono">39</td><td class="mono">65</td></tr><tr><td class="mono">55</td><td class="mono">265</td><td class="mono">1,43%</td><td class="mono neg">-2,69</td><td class="mono">0,0067</td><td class="mono">24</td><td class="mono">72</td></tr><tr><td class="mono">21</td><td class="mono">262</td><td class="mono">1,41%</td><td class="mono neg">-2,87</td><td class="mono">0,0037</td><td class="mono">11</td><td class="mono">67</td></tr><tr><td class="mono">26</td><td class="mono">250</td><td class="mono">1,34%</td><td class="mono neg">-3,59</td><td class="mono">0,0003</td><td class="mono">52</td><td class="mono">88</td></tr></tbody></table></div>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <strong>Cuidado com o ranking.</strong> A dezena 10 tem z = +3,30 — mas são 60 dezenas
+      testadas ao mesmo tempo, e a chance de ao menos uma delas passar de z = 3,3 por puro azar
+      é alta. Depois de corrigir por essas 60 comparações, nenhuma dezena é estatisticamente
+      anômala. E o teste que importa: as líderes de cada bloco de 500 sorteios foram
+      <span class="pill">23</span> <span class="pill">08</span> <span class="pill">02</span> <span class="pill">10</span> <span class="pill">11</span> <span class="pill">10</span> — ninguém se repete de forma consistente.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>As combinações que mais se repetiram</h2>
+    <p class="lead">A pergunta “qual combinação saiu mais vezes” tem três respostas possíveis.
+    Nenhuma delas é 6 dezenas: <b>nenhuma combinação completa se repetiu em 3.099 sorteios</b>.
+    O que se repete são pedaços.</p>
+    <div class="card">
+      <table>
+        <thead><tr><th>Tamanho</th><th>Combinações vistas</th><th>Máximo</th><th>Empatadas no máximo</th>
+        <th>Esperado por combinação</th><th>Quantas se esperaria com esse máximo (azar)</th><th>As mais repetidas</th></tr></thead>
+        <tbody>
+    <tr>
+      <td>Pares</td>
+      <td class="mono">1.770</td>
+      <td class="mono">43×</td>
+      <td class="mono">2</td>
+      <td class="mono">26,26</td>
+      <td class="mono">3,0</td>
+      <td><div class="pills"><span class="pill">05-27<b>43×</b></span><span class="pill">36-53<b>43×</b></span><span class="pill">04-52<b>42×</b></span><span class="pill">38-53<b>42×</b></span><span class="pill">23-53<b>42×</b></span></div></td>
+    </tr>
+    <tr>
+      <td>Ternos</td>
+      <td class="mono">28.532</td>
+      <td class="mono">8×</td>
+      <td class="mono">14</td>
+      <td class="mono">1,81</td>
+      <td class="mono">20,0</td>
+      <td><div class="pills"><span class="pill">09-41-49<b>8×</b></span><span class="pill">05-24-25<b>8×</b></span><span class="pill">29-38-50<b>8×</b></span><span class="pill">24-25-42<b>8×</b></span><span class="pill">06-11-40<b>8×</b></span></div></td>
+    </tr>
+    <tr>
+      <td>Quadras</td>
+      <td class="mono">44.268</td>
+      <td class="mono">4×</td>
+      <td class="mono">5</td>
+      <td class="mono">0,10</td>
+      <td class="mono">1,6</td>
+      <td><div class="pills"><span class="pill">04-18-21-38<b>4×</b></span><span class="pill">30-38-46-59<b>4×</b></span><span class="pill">36-53-55-60<b>4×</b></span><span class="pill">08-09-25-41<b>4×</b></span><span class="pill">02-13-41-53<b>4×</b></span></div></td>
+    </tr>
+    <tr>
+      <td>Quinas</td>
+      <td class="mono">18.568</td>
+      <td class="mono">2×</td>
+      <td class="mono">26</td>
+      <td class="mono">0,0034</td>
+      <td class="mono">31,6</td>
+      <td><div class="pills"><span class="pill">14-23-24-26-51<b>2×</b></span><span class="pill">14-36-53-55-60<b>2×</b></span><span class="pill">19-22-29-41-59<b>2×</b></span><span class="pill">02-16-37-43-57<b>2×</b></span><span class="pill">04-11-25-39-55<b>2×</b></span></div></td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <strong>As campeãs:</strong> os pares <b>05-27</b> e <b>36-53</b> saíram 43 vezes cada;
+      os ternos <b>04-17-52</b>, <b>04-27-52</b>, <b>04-28-30</b>, <b>09-41-49</b> e outros dez
+      saíram 8 vezes; e as quadras <b>02-13-41-53</b>, <b>04-18-21-38</b>, <b>08-09-25-41</b>,
+      <b>30-38-46-59</b> e <b>36-53-55-60</b> saíram 4 vezes. Em todos os casos, houve
+      empate — e o número de combinações empatadas é exatamente o que o azar produz.
+    </div>
+    <div class="card" style="margin-top:18px">
+      <table>
+        <caption>Simulação de 4.000 históricos falsos de 3.099 sorteios: qual seria o máximo por azar?</caption>
+        <thead><tr><th>Estatística</th><th>Observado</th><th>Média simulada</th><th>Percentil 95</th><th>p-valor</th></tr></thead>
+        <tbody><tr><td>Par mais repetido</td><td class="mono">43×</td><td class="mono">45,23×</td><td class="mono">49×</td><td class="mono pos">0,938</td></tr><tr><td>Terno mais repetido</td><td class="mono">8×</td><td class="mono">9,61×</td><td class="mono">11×</td><td class="mono pos">1,000</td></tr><tr><td>Quadra mais repetida</td><td class="mono">4×</td><td class="mono">3,81×</td><td class="mono">4×</td><td class="mono pos">0,785</td></tr></tbody>
+      </table>
+      <p style="color:#6d8a7b;font-size:13px;margin:14px 0 0">
+        O “par mais repetido” da história (43×) é <b>menos</b> repetido que a média simulada
+        (45,2×). Não há excesso de repetição em nenhum nível — apenas a repetição esperada.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>Padrões estruturais dos sorteios</h2>
+    <p class="lead">Soma, paridade, primos, números consecutivos, repetição do sorteio anterior.
+    Tudo dentro do previsto por um sorteio uniforme.</p>
+    <div class="grid3"><div class="stat"><span class="stat-lab">Soma média das 6 dezenas</span><b>183,1</b><small>esperado 183</small></div><div class="stat"><span class="stat-lab">Soma mediana</span><b>184</b><small>50% dos sorteios entre 155 e 211</small></div><div class="stat"><span class="stat-lab">Amplitude média (maior − menor)</span><b>43,6</b><small>mínima 9, máxima 59</small></div><div class="stat"><span class="stat-lab">Sorteios com par consecutivo</span><b>42,01%</b><small>1.302 de 3.099</small></div><div class="stat"><span class="stat-lab">Média de dezenas pares</span><b>3,02</b><small>esperado 3,00</small></div><div class="stat"><span class="stat-lab">Média de dezenas ≤ 31</span><b>3,07</b><small>esperado 3,10</small></div><div class="stat"><span class="stat-lab">Sorteios repetindo dezena do anterior</span><b>0,58 dezenas</b><small>esperado 0,60</small></div><div class="stat"><span class="stat-lab">Sorteios com final repetido (ex.: 12 e 42)</span><b>80,9%</b><small>2.507 sorteios</small></div></div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card">
+        <caption style="font-size:13px;color:var(--dim)">Distribuição da soma das 6 dezenas (em faixas de 20)</caption>
+        <div class="hb-row"><div class="hb"><div class="hb-bar" style="height:2.2%" title="60–79: 13 sorteios"></div><span>60</span></div><div class="hb"><div class="hb-bar" style="height:7.2%" title="80–99: 43 sorteios"></div><span>80</span></div><div class="hb"><div class="hb-bar" style="height:19.8%" title="100–119: 118 sorteios"></div><span>100</span></div><div class="hb"><div class="hb-bar" style="height:43.2%" title="120–139: 257 sorteios"></div><span>120</span></div><div class="hb"><div class="hb-bar" style="height:75.5%" title="140–159: 449 sorteios"></div><span>140</span></div><div class="hb"><div class="hb-bar" style="height:90.1%" title="160–179: 536 sorteios"></div><span>160</span></div><div class="hb"><div class="hb-bar" style="height:100.0%" title="180–199: 595 sorteios"></div><span>180</span></div><div class="hb"><div class="hb-bar" style="height:86.6%" title="200–219: 515 sorteios"></div><span>200</span></div><div class="hb"><div class="hb-bar" style="height:54.8%" title="220–239: 326 sorteios"></div><span>220</span></div><div class="hb"><div class="hb-bar" style="height:28.9%" title="240–259: 172 sorteios"></div><span>240</span></div><div class="hb"><div class="hb-bar" style="height:8.4%" title="260–279: 50 sorteios"></div><span>260</span></div><div class="hb"><div class="hb-bar" style="height:3.7%" title="280–299: 22 sorteios"></div><span>280</span></div><div class="hb"><div class="hb-bar" style="height:0.3%" title="300–319: 2 sorteios"></div><span>300</span></div><div class="hb"><div class="hb-bar" style="height:0.2%" title="320–339: 1 sorteios"></div><span>320</span></div></div>
+      </div>
+      <div class="card">
+        <caption style="font-size:13px;color:var(--dim)">Quantidade de dezenas pares por sorteio</caption>
+        <div class="hb-row"><div class="hb"><div class="hb-bar" style="height:4.2%"></div><span>0</span></div><div class="hb"><div class="hb-bar" style="height:28.5%"></div><span>1</span></div><div class="hb"><div class="hb-bar" style="height:77.9%"></div><span>2</span></div><div class="hb"><div class="hb-bar" style="height:100.0%"></div><span>3</span></div><div class="hb"><div class="hb-bar" style="height:78.9%"></div><span>4</span></div><div class="hb"><div class="hb-bar" style="height:30.8%"></div><span>5</span></div><div class="hb"><div class="hb-bar" style="height:4.0%"></div><span>6</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>Isso serve para prever o próximo sorteio?</h2>
+    <p class="lead">Teste direto: apostar nas 6 mais quentes, nas 6 mais frias e nas 6 mais
+    atrasadas, janela móvel de 500 sorteios, avaliadas nos últimos 2.599 concursos.</p>
+    <div class="card">
+      <table>
+        <thead><tr><th>Estratégia</th><th>Média de acertos</th><th>Azar puro</th><th>z</th><th>Melhor resultado</th></tr></thead>
+        <tbody><tr><td>6 mais quentes</td><td class="mono">0,6014</td><td class="mono">0,6000</td><td class="mono pos">0,10</td><td class="mono">4 acertos</td></tr><tr><td>6 mais frias</td><td class="mono">0,5818</td><td class="mono">0,6000</td><td class="mono neg">-1,32</td><td class="mono">4 acertos</td></tr><tr><td>6 mais atrasadas</td><td class="mono">0,5729</td><td class="mono">0,6000</td><td class="mono neg">-1,96</td><td class="mono">4 acertos</td></tr></tbody>
+      </table>
+      <p style="color:#6d8a7b;font-size:13px;margin:14px 0 0">
+        As “quentes” entregam 0,6014 acerto por sorteio — indistinguível dos 0,6000 do azar.
+        As “atrasadas” ficam <i>abaixo</i>: a falácia do apostador cobra o preço.</p>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <table>
+        <caption>As líderes de cada bloco de 500 sorteios — o topo muda de dono o tempo todo</caption>
+        <thead><tr><th>Período</th><th>Sorteios</th><th>Mais sorteada</th><th>As 6 mais sorteadas do bloco</th></tr></thead>
+        <tbody><tr><td>1996-03-11 (conc. 1) → 2003-09-27 (conc. 500)</td><td class="mono">500</td><td class="mono"><span class="pill">23<b>64×</b></span></td><td><div class="pills"><span class="pill">23</span><span class="pill">05</span><span class="pill">24</span><span class="pill">16</span><span class="pill">53</span><span class="pill">38</span></div></td></tr><tr><td>2003-10-01 (conc. 501) → 2008-08-30 (conc. 1000)</td><td class="mono">500</td><td class="mono"><span class="pill">08<b>63×</b></span></td><td><div class="pills"><span class="pill">08</span><span class="pill">34</span><span class="pill">49</span><span class="pill">33</span><span class="pill">04</span><span class="pill">42</span></div></td></tr><tr><td>2008-09-03 (conc. 1001) → 2013-06-05 (conc. 1500)</td><td class="mono">500</td><td class="mono"><span class="pill">02<b>65×</b></span></td><td><div class="pills"><span class="pill">02</span><span class="pill">10</span><span class="pill">52</span><span class="pill">05</span><span class="pill">04</span><span class="pill">36</span></div></td></tr><tr><td>2013-06-08 (conc. 1501) → 2017-12-31 (conc. 2000)</td><td class="mono">500</td><td class="mono"><span class="pill">10<b>68×</b></span></td><td><div class="pills"><span class="pill">10</span><span class="pill">23</span><span class="pill">45</span><span class="pill">53</span><span class="pill">30</span><span class="pill">01</span></div></td></tr><tr><td>2018-01-03 (conc. 2001) → 2022-07-13 (conc. 2500)</td><td class="mono">500</td><td class="mono"><span class="pill">11<b>71×</b></span></td><td><div class="pills"><span class="pill">11</span><span class="pill">35</span><span class="pill">37</span><span class="pill">38</span><span class="pill">46</span><span class="pill">42</span></div></td></tr><tr><td>2022-07-16 (conc. 2501) → 2026-04-25 (conc. 3000)</td><td class="mono">500</td><td class="mono"><span class="pill">10<b>68×</b></span></td><td><div class="pills"><span class="pill">10</span><span class="pill">46</span><span class="pill">32</span><span class="pill">38</span><span class="pill">14</span><span class="pill">34</span></div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="callout risk" style="margin-top:18px">
+      <strong>O desvio existe, mas não persiste.</strong> O qui-quadrado geral é 85,7
+      (p ≈ 0,002 em simulação) — o histórico é um pouco mais desigual que o esperado.
+      Só que a correlação entre as frequências da 1ª e da 2ª metade é de apenas
+      <b>0,083</b> (erro-padrão 0,13),
+      ou seja, zero: quem foi quente numa época não tende a continuar quente na seguinte.
+      Desvio sem persistência é ruído, e ruído não é previsão.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>Contexto dos prêmios</h2>
+    <div class="grid3">
+      <div class="stat"><span class="stat-lab">Concursos sem ganhador da sena</span>
+        <b>2.433</b><small>78,51% do total</small></div>
+      <div class="stat"><span class="stat-lab">Média de ganhadores quando há</span>
+        <b>1,50</b><small>por concurso premiado</small></div>
+      <div class="stat"><span class="stat-lab">Recorde de ganhadores</span>
+        <b>52</b><small>concurso 2.110</small></div>
+    </div>
+    <p class="lead" style="margin-top:18px">Nos últimos 100 sorteios, as mais sorteadas foram
+    <span class="pill">30<b>17×</b></span> <span class="pill">17<b>15×</b></span> <span class="pill">27<b>15×</b></span> <span class="pill">43<b>15×</b></span> <span class="pill">58<b>15×</b></span> <span class="pill">06<b>14×</b></span> e as menos sorteadas, <span class="pill">26<b>3×</b></span> <span class="pill">15<b>4×</b></span> <span class="pill">34<b>5×</b></span> <span class="pill">46<b>5×</b></span> <span class="pill">56<b>5×</b></span> <span class="pill">03<b>6×</b></span>. Em 100 sorteios, diferenças assim são normais —
+    e não antecipam nada sobre os próximos.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span>O que fazer com tudo isso</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:16px">O que a análise mostra</h3>
+        <ul>
+          <li>Todo sorteio é independente: a chance é sempre 1 em 50.063.860.</li>
+          <li>Nenhuma combinação de 6 dezenas se repetiu em 3.099 concursos.</li>
+          <li>Pares/ternos/quadras mais repetidos estão na média — ou abaixo dela.</li>
+          <li>A única “vantagem” real de uma combinação é <b>menos gente jogando nela</b>:
+              isso muda quanto você divide, não se você ganha.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:16px">Se quiser jogar</h3>
+        <ul>
+          <li>Evite padrões populares (1-2-3-4-5-6, datas, sequências) — não pioram a chance,
+              mas aumentam o rateio.</li>
+          <li>Jogar sempre a mesma combinação não aumenta a probabilidade.</li>
+          <li>Números “atrasados” não estão “devendo” sair.</li>
+          <li>Trate como entretenimento com orçamento fixo, nunca como investimento.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Metodologia.</b> Base: 3.099 concursos (11/03/1996 a 15/12/2026), compilação do
+    histórico oficial da Caixa pelo projeto Mundo das Loterias (CC BY 4.0) e conferida
+    concurso a concurso contra o projeto senalytics — 3.090 concursos comparados,
+    zero divergências. Testes: qui-quadrado de aderência, binomial exato por dezena com
+    correção de multiplicidade, análise de subconjuntos (2 a 6 dezenas), simulação Monte Carlo
+    de 4.000 históricos falsos, teste de estabilidade entre metades e backtest walk-forward.
+    Script reprodutível: <code>analise.py</code> · dados em <code>dados/</code> ·
+    tabelas em <code>resultados/</code>.
+    <br><br>
+    Mega-Sena é operada pela Caixa Econômica Federal. Este material é analítico e educacional,
+    não é recomendação de aposta. Jogos de azar envolvem risco de perda financeira.
+  </footer>
+</div>
+</body>
+</html>
