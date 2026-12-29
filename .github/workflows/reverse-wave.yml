@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: onda-reversa-${{ github.ref }}
@@ -90,3 +90,27 @@ jobs:
             reverse-wave/app/build/outputs/apk/release/aapt-badging.txt
           if-no-files-found: error
           retention-days: 14
+      - name: Relay verified APK for download
+        if: github.ref == 'refs/heads/arena/b430b821-5'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          FINAL="reverse-wave/app/build/outputs/apk/release/Onda-Reversa-actions.apk"
+          mkdir -p .delivery
+          cp "$FINAL" .delivery/Onda-Reversa.apk
+          cp "$FINAL.sha256" .delivery/Onda-Reversa.apk.sha256
+          cp reverse-wave/app/build/outputs/apk/release/apksigner-verify.txt .delivery/Onda-Reversa-apksigner.txt
+          cp reverse-wave/app/build/outputs/apk/release/structure-verify.txt .delivery/Onda-Reversa-structure.txt
+          cp reverse-wave/app/build/outputs/apk/release/aapt-badging.txt .delivery/Onda-Reversa-aapt.txt
+          git config user.name 'Onda Reversa Actions'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f \
+            .delivery/Onda-Reversa.apk \
+            .delivery/Onda-Reversa.apk.sha256 \
+            .delivery/Onda-Reversa-apksigner.txt \
+            .delivery/Onda-Reversa-structure.txt \
+            .delivery/Onda-Reversa-aapt.txt
+          git commit -m 'Relay verified Onda Reversa APK [skip ci]'
+          git pull --rebase origin arena/b430b821-5
+          git push origin arena/b430b821-5
