@@ -291,7 +291,6 @@ public final class AudioService extends Service {
         Notification.Builder builder;
         if (Build.VERSION.SDK_INT >= 26) {
             builder = new Notification.Builder(this, CHANNEL_ID);
-            builder.setSilent(true);
         } else {
             builder = new Notification.Builder(this);
             builder.setSound(null);

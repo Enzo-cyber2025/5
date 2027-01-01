@@ -11,6 +11,7 @@ import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
 import android.media.audiofx.AcousticEchoCanceler;
+import android.media.audiofx.AudioEffect;
 import android.media.audiofx.AutomaticGainControl;
 import android.media.audiofx.NoiseSuppressor;
 import android.net.Uri;
@@ -272,12 +273,10 @@ public final class AudioEngine {
         for (int audioSource : recordingSourceCandidates()) {
             AudioRecord candidate = null;
             try {
-                int sessionId = audioManager.generateAudioSessionId();
                 AudioRecord.Builder builder = new AudioRecord.Builder()
                         .setAudioSource(audioSource)
                         .setAudioFormat(format)
-                        .setBufferSizeInBytes(recordBytes)
-                        .setAudioSessionId(sessionId);
+                        .setBufferSizeInBytes(recordBytes);
                 candidate = builder.build();
                 if (candidate.getState() != AudioRecord.STATE_INITIALIZED) {
                     throw new IllegalStateException("AudioRecord não foi inicializado");
@@ -403,9 +402,13 @@ public final class AudioEngine {
         if (audioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION) {
             try {
                 acousticEchoCanceler = AcousticEchoCanceler.create(sessionId);
-                if (acousticEchoCanceler == null || !acousticEchoCanceler.isAvailable()
-                        || !acousticEchoCanceler.setEnabled(true)) {
+                if (acousticEchoCanceler == null || !AcousticEchoCanceler.isAvailable()) {
                     releaseAcousticEchoCanceler();
+                } else {
+                    int result = acousticEchoCanceler.setEnabled(true);
+                    if (result != AudioEffect.SUCCESS || !acousticEchoCanceler.getEnabled()) {
+                        releaseAcousticEchoCanceler();
+                    }
                 }
             } catch (RuntimeException | LinkageError ignored) {
                 releaseAcousticEchoCanceler();
