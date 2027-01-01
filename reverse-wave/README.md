@@ -10,7 +10,7 @@ invertida.
 - Seletor para microfone interno ou fone cabeado, USB/BLE e Bluetooth com
   entrada de microfone conectado.
 - Captura PCM16 mono em blocos de aproximadamente 5 ms e saída PCM16 mono.
-  A saída mono evita somar acusticamente o mesmo sinal nos dois canais.
+  A saída mono reduz a soma acústica do mesmo sinal nos dois canais.
 - **Vulkan compute shader** para inverter os samples na GPU quando disponível.
   O loader é dinâmico (`dlopen`), e falha de inicialização ou de processamento
   faz fallback automático para a CPU.
@@ -84,11 +84,14 @@ O workflow `Onda Reversa APK` gera e assina o APK no GitHub Actions e publica a
 entrega em `../.delivery/Onda-Reversa.apk`. O run, hash e verificações são
 registrados em `BUILD_EVIDENCE.md`.
 
-> O APK antigo publicado nesta branch **não contém** o serviço em primeiro plano
-> nem as correções de captura/saída descritas acima. Não o apresente como a
-> correção atual. O novo APK somente deve ser entregado após o build do commit
-> correspondente e, para afirmar que o som/cancelamento foi corrigido, após
-> teste físico no aparelho.
+**APK 1.1 deste build:** `https://raw.githubusercontent.com/Enzo-cyber2025/5/d8bd151/.delivery/Onda-Reversa.apk`
+
+SHA-256: `7a7a022c88a61403c221cdd1eab351cb4edea0ec3f55542c67d680d2e5eb9e8a`.
+
+> O APK anterior **não contém** o serviço em primeiro plano nem as correções de
+> captura/saída descritas acima. Use o link fixo acima para este build. Para
+> afirmar que o som ou o cancelamento foi corrigido, ainda é necessário o teste
+> físico no aparelho.
 
 ## Validação em dispositivo pendente
 
