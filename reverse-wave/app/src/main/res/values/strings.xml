@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Onda Reversa</string>
     <string name="title">Onda Reversa</string>
-    <string name="subtitle">Microfone → inversão calibrada → som em tempo real</string>
+    <string name="subtitle">Diagnóstico digital do microfone · saída MUTED</string>
     <string name="microphone_label">Microfone de entrada</string>
     <string name="microphone_internal">Microfone interno</string>
     <string name="microphone_headset_unavailable">Fone de ouvido (conectar)</string>
@@ -26,8 +26,8 @@
     <string name="gain_value">Ganho: %1$d%%</string>
     <string name="delay_label">Atraso da saída</string>
     <string name="delay_value">Atraso: %1$d ms</string>
-    <string name="calibration_hint">Use fone e ajuste ganho e atraso até ouvir o resultado. O microfone não mede a orelha; inversão sozinha não garante cancelamento acústico.</string>
-    <string name="feedback_warning">Sem fone, o microfone pode realimentar e amplificar o chiado. Para cancelar, use fone e teste o ajuste no aparelho.</string>
+    <string name="calibration_hint">Diagnóstico de inversão PCM em blocos de ~0,5 ms de áudio. Não detecta 2 GHz nem comprova cancelamento acústico. Saída do microfone MUTED; calibração desativada.</string>
+    <string name="feedback_warning">A saída do microfone está MUTED neste diagnóstico. Se você selecionar mídia, ela continuará independente e poderá ser capturada.</string>
     <string name="permission_needed">Permita o microfone para usar o app.</string>
     <string name="headset_not_connected">Conecte um fone com microfone e tente novamente.</string>
     <string name="audio_error">Não foi possível iniciar o áudio.</string>
@@ -35,5 +35,6 @@
     <string name="notification_channel_name">Onda Reversa em segundo plano</string>
     <string name="notification_channel_description">Captura de microfone e processamento de áudio</string>
     <string name="notification_title">Onda Reversa ativo</string>
-    <string name="notification_text">Microfone e processamento continuando em segundo plano.</string>
+    <string name="notification_text">Diagnóstico digital em segundo plano; microfone MUTED.</string>
+    <string name="verification_waiting">Verificação digital PCM (~0,5 ms de áudio): aguardando captura · não comprova 2 GHz/cancelamento · microfone MUTED</string>
 </resources>

@@ -32,6 +32,8 @@ import java.util.List;
 public final class AudioEngine {
     public static final float DEFAULT_OUTPUT_GAIN = 0.5f;
     public static final int DEFAULT_DELAY_MS = 0;
+    /** Diagnostic build: never play the captured microphone back. */
+    public static final boolean MICROPHONE_OUTPUT_MUTED = true;
 
     public interface Listener {
         void onStatus(String status);
@@ -50,6 +52,7 @@ public final class AudioEngine {
     private AudioTrack audioTrack;
     private MediaPlayer mediaPlayer;
     private WaveProcessor processor;
+    private DigitalWaveVerifier verifier;
     private Uri mediaUri;
     private MicrophoneSource source;
     private DelayLine delayLine;
@@ -70,6 +73,7 @@ public final class AudioEngine {
     private AcousticEchoCanceler acousticEchoCanceler;
 
     private AudioFocusRequest focusRequest;
+    private boolean audioFocusRequested;
     private boolean communicationDeviceChanged;
     private AudioDeviceInfo previousCommunicationDevice;
     private boolean audioModeChanged;
@@ -128,6 +132,14 @@ public final class AudioEngine {
         return delayMs;
     }
 
+    public synchronized String getVerificationStatus() {
+        if (verifier == null) {
+            return "Verificação digital PCM: aguardando captura · não comprova 2 GHz/cancelamento · microfone MUTED";
+        }
+        String status = verifier.getStatus();
+        return running ? status : "Parado · " + status;
+    }
+
     /** Changes calibration without restarting the audio thread. */
     public synchronized void setCalibration(float gain, int requestedDelayMs) {
         if (Float.isNaN(gain)) {
@@ -155,7 +167,9 @@ public final class AudioEngine {
         source = selectedSource;
         mediaUri = selectedMedia;
         try {
-            requestAudioFocus();
+            if (mediaUri != null || !MICROPHONE_OUTPUT_MUTED) {
+                requestAudioFocus();
+            }
             configureInputRoute(selectedSource);
             initializeAudio();
             running = true;
@@ -171,7 +185,7 @@ public final class AudioEngine {
             lastDetail = processor.getDetail();
             listener.onStatus("Capturando " + selectedSource.label + " · "
                     + lastBackend + (mediaUri == null ? " · sem mídia" : " · com mídia")
-                    + " · em segundo plano");
+                    + " · diagnóstico digital · microfone MUTED");
         } catch (Exception error) {
             stop();
             throw error;
@@ -197,22 +211,25 @@ public final class AudioEngine {
             throw new IllegalStateException("Nenhuma taxa de áudio compatível", lastError);
         }
 
-        // Mono avoids the +3 dB acoustic sum caused by sending the same signal
-        // to both speakers of a headset.
-        int minimumTrack = AudioTrack.getMinBufferSize(sampleRate,
-                AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        if (minimumTrack <= 0) {
-            minimumTrack = framesPerBlock * 2;
-        }
-        int trackBytes = Math.max(minimumTrack, framesPerBlock * 2);
-        AudioFormat trackFormat = new AudioFormat.Builder()
-                .setSampleRate(sampleRate)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .build();
-        audioTrack = createAudioTrack(trackFormat, trackBytes);
-        if (audioTrack.getState() != AudioTrack.STATE_INITIALIZED) {
-            throw new IllegalStateException("AudioTrack não foi inicializado");
+        // This diagnostic build never opens a playback track for the microphone.
+        // MediaPlayer remains independent when the user explicitly selects media.
+        audioTrack = null;
+        if (!MICROPHONE_OUTPUT_MUTED) {
+            int minimumTrack = AudioTrack.getMinBufferSize(sampleRate,
+                    AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            if (minimumTrack <= 0) {
+                minimumTrack = framesPerBlock * 2;
+            }
+            int trackBytes = Math.max(minimumTrack, framesPerBlock * 2);
+            AudioFormat trackFormat = new AudioFormat.Builder()
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .build();
+            audioTrack = createAudioTrack(trackFormat, trackBytes);
+            if (audioTrack.getState() != AudioTrack.STATE_INITIALIZED) {
+                throw new IllegalStateException("AudioTrack não foi inicializado");
+            }
         }
 
         inputBuffer = new short[framesPerBlock];
@@ -220,13 +237,16 @@ public final class AudioEngine {
         delayedBuffer = new short[framesPerBlock];
         outputBuffer = new short[framesPerBlock];
         processor = new WaveProcessor(context, framesPerBlock);
+        verifier = new DigitalWaveVerifier();
         delayLine = new DelayLine(sampleRate);
         delayLine.setDelayMs(delayMs);
         delayLine.reset();
         lastBackend = processor.getBackend();
         lastDetail = processor.getDetail();
 
-        audioTrack.play();
+        if (audioTrack != null) {
+            audioTrack.play();
+        }
         audioRecord.startRecording();
     }
 
@@ -260,8 +280,9 @@ public final class AudioEngine {
         if (minimum <= 0) {
             throw new IllegalArgumentException("Taxa de captura não suportada: " + candidateRate);
         }
-        // About 5 ms instead of 20 ms reduces the delay before calibration.
-        int blockFrames = Math.max(128, candidateRate / 200);
+        // One digital verification block per approximately 0.5 ms of audio.
+        // At 48 kHz this is exactly 24 frames; other rates are rounded.
+        int blockFrames = DigitalWaveVerifier.framesForInterval(candidateRate);
         int recordBytes = Math.max(minimum, blockFrames * 2);
         AudioFormat format = new AudioFormat.Builder()
                 .setSampleRate(candidateRate)
@@ -489,6 +510,7 @@ public final class AudioEngine {
     }
 
     private void requestAudioFocus() {
+        audioFocusRequested = false;
         if (Build.VERSION.SDK_INT >= 26) {
             focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(mediaAttributes())
@@ -506,19 +528,23 @@ public final class AudioEngine {
                 throw new IllegalStateException("O foco de áudio foi negado");
             }
         }
+        audioFocusRequested = true;
     }
 
     private void abandonAudioFocus() {
-        if (audioManager == null) {
+        if (!audioFocusRequested) {
             focusRequest = null;
             return;
         }
-        if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) {
-            audioManager.abandonAudioFocusRequest(focusRequest);
-            focusRequest = null;
-        } else if (Build.VERSION.SDK_INT < 26) {
-            audioManager.abandonAudioFocus(focusChangeListener);
+        if (audioManager != null) {
+            if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) {
+                audioManager.abandonAudioFocusRequest(focusRequest);
+            } else if (Build.VERSION.SDK_INT < 26) {
+                audioManager.abandonAudioFocus(focusChangeListener);
+            }
         }
+        focusRequest = null;
+        audioFocusRequested = false;
     }
 
     private void configureInputRoute(MicrophoneSource selectedSource) {
@@ -738,27 +764,38 @@ public final class AudioEngine {
                 AudioRecord record = audioRecord;
                 AudioTrack track = audioTrack;
                 WaveProcessor currentProcessor = processor;
+                DigitalWaveVerifier currentVerifier = verifier;
                 DelayLine currentDelayLine = delayLine;
                 short[] input = inputBuffer;
                 short[] inverted = invertedBuffer;
                 short[] delayed = delayedBuffer;
                 short[] output = outputBuffer;
-                if (record == null || track == null || currentProcessor == null
+                if (record == null || currentProcessor == null || currentVerifier == null
                         || currentDelayLine == null || input == null || inverted == null
-                        || delayed == null || output == null) {
+                        || delayed == null || output == null
+                        || (!MICROPHONE_OUTPUT_MUTED && track == null)) {
                     break;
                 }
-                int read = record.read(input, 0, framesPerBlock);
+                int read = readFully(record, input, input.length);
                 if (read < 0) {
                     throw new IllegalStateException("AudioRecord.read falhou: " + read);
                 }
-                if (read == 0) {
-                    continue;
+                if (read != input.length) {
+                    if (!running) {
+                        break;
+                    }
+                    throw new IllegalStateException("Bloco de verificação incompleto");
                 }
                 currentProcessor.process(input, inverted, read);
+                if (!currentVerifier.verify(input, inverted, read)) {
+                    throw new IllegalStateException("Falha na verificação digital: "
+                            + currentVerifier.getLastError());
+                }
                 currentDelayLine.process(inverted, delayed, read);
                 Dsp.scaleAndLimitCpu(delayed, output, read, outputGain);
-                writeOutput(track, output, read);
+                if (track != null && !MICROPHONE_OUTPUT_MUTED) {
+                    writeOutput(track, output, read);
+                }
 
                 long now = System.currentTimeMillis();
                 if (now - lastWaveformUpdate >= 80) {
@@ -781,6 +818,21 @@ public final class AudioEngine {
                 });
             }
         }
+    }
+
+    /** Fills one complete verification block, even if AudioRecord returns short reads. */
+    private int readFully(AudioRecord record, short[] buffer, int frames) {
+        int offset = 0;
+        while (running && offset < frames) {
+            int read = record.read(buffer, offset, frames - offset);
+            if (read < 0) {
+                return read;
+            }
+            if (read > 0) {
+                offset += read;
+            }
+        }
+        return offset;
     }
 
     private void writeOutput(AudioTrack track, short[] buffer, int frames) {

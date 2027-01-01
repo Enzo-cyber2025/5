@@ -37,13 +37,14 @@ def main() -> None:
                     str(classes),
                     str(NATIVE.parent / "java/com/enzo/reversewave/Dsp.java"),
                     str(NATIVE.parent / "java/com/enzo/reversewave/DelayLine.java"),
+                    str(NATIVE.parent / "java/com/enzo/reversewave/DigitalWaveVerifier.java"),
                     str(ROOT / "host_tests/JavaDspTest.java"),
                 ],
                 check=True,
             )
             subprocess.run([java, "-cp", str(classes), "JavaDspTest"], check=True)
         else:
-            print("Java gain and delay tests: SKIPPED (JDK not installed)")
+            print("Java gain, delay and digital verification tests: SKIPPED (JDK not installed)")
 
     shader = (ROOT / "app/src/main/assets/invert.comp.spv").read_bytes()
     assert len(shader) >= 20 and len(shader) % 4 == 0

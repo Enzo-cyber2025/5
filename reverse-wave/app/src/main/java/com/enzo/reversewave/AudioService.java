@@ -218,6 +218,12 @@ public final class AudioService extends Service {
         return calibrationDelayMs;
     }
 
+    public String getVerificationStatus() {
+        return engine == null
+                ? "Verificação digital PCM: aguardando captura · não comprova 2 GHz/cancelamento · microfone MUTED"
+                : engine.getVerificationStatus();
+    }
+
     public MicrophoneSource getSelectedSource() {
         return selectedSource;
     }

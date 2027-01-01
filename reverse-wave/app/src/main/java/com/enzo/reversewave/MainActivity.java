@@ -13,7 +13,9 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
@@ -52,9 +54,19 @@ public final class MainActivity extends Activity {
     private TextView mediaLabel;
     private TextView gainValueText;
     private TextView delayValueText;
+    private TextView verificationText;
     private SeekBar gainSeekBar;
     private SeekBar delaySeekBar;
     private WaveformView waveformView;
+
+    private final Handler verificationHandler = new Handler(Looper.getMainLooper());
+    private final Runnable verificationPoll = new Runnable() {
+        @Override
+        public void run() {
+            updateVerificationText();
+            verificationHandler.postDelayed(this, 500);
+        }
+    };
 
     private final AudioService.Listener audioListener = new AudioService.Listener() {
         @Override
@@ -66,6 +78,7 @@ public final class MainActivity extends Activity {
                         statusText.setText(status);
                         updateStartButton();
                         updateBackend();
+                        updateVerificationText();
                     }
                 }
             });
@@ -111,6 +124,7 @@ public final class MainActivity extends Activity {
                     }
                     updateStartButton();
                     updateBackend();
+                    updateVerificationText();
                 }
             });
         }
@@ -145,6 +159,7 @@ public final class MainActivity extends Activity {
             updateMediaLabel();
             updateStartButton();
             updateBackend();
+            updateVerificationText();
         }
 
         @Override
@@ -158,6 +173,7 @@ public final class MainActivity extends Activity {
                     if (!isDestroyed()) {
                         updateStartButton();
                         updateBackend();
+                        updateVerificationText();
                     }
                 }
             });
@@ -189,6 +205,7 @@ public final class MainActivity extends Activity {
         mediaLabel = findViewById(R.id.mediaLabel);
         gainValueText = findViewById(R.id.gainValueText);
         delayValueText = findViewById(R.id.delayValueText);
+        verificationText = findViewById(R.id.verificationText);
         gainSeekBar = findViewById(R.id.gainSeekBar);
         delaySeekBar = findViewById(R.id.delaySeekBar);
         waveformView = findViewById(R.id.waveformView);
@@ -196,6 +213,8 @@ public final class MainActivity extends Activity {
 
         gainSeekBar.setProgress(Math.round(outputGain * 100));
         delaySeekBar.setProgress(delayMs);
+        gainSeekBar.setEnabled(false);
+        delaySeekBar.setEnabled(false);
         gainSeekBar.setOnSeekBarChangeListener(calibrationChangeListener);
         delaySeekBar.setOnSeekBarChangeListener(calibrationChangeListener);
         updateCalibrationLabels();
@@ -228,6 +247,7 @@ public final class MainActivity extends Activity {
         refreshMicrophoneSources();
         updateMediaLabel();
         updateStartButton();
+        updateVerificationText();
     }
 
     private final SeekBar.OnSeekBarChangeListener calibrationChangeListener =
@@ -262,6 +282,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        verificationHandler.removeCallbacks(verificationPoll);
+        verificationHandler.post(verificationPoll);
         refreshMicrophoneSources();
         if (audioManager != null) {
             try {
@@ -274,6 +296,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        verificationHandler.removeCallbacks(verificationPoll);
         if (audioManager != null) {
             try {
                 audioManager.unregisterAudioDeviceCallback(deviceCallback);
@@ -286,6 +309,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStop() {
         // Unbind only the UI. AudioService deliberately keeps owning the engine.
+        verificationHandler.removeCallbacks(verificationPoll);
         if (serviceBound) {
             unbindService(serviceConnection);
             serviceBound = false;
@@ -589,6 +613,15 @@ public final class MainActivity extends Activity {
             startButton.setText(audioRunning ? R.string.stop
                     : pendingStart ? R.string.starting : R.string.start);
         }
+    }
+
+    private void updateVerificationText() {
+        if (verificationText == null) {
+            return;
+        }
+        verificationText.setText(audioService == null
+                ? getString(R.string.verification_waiting)
+                : audioService.getVerificationStatus());
     }
 
     private void updateBackend() {
