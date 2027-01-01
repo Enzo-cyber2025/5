@@ -2,6 +2,7 @@
 """Host-side checks that do not require an Android SDK or a physical GPU."""
 
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -23,6 +24,26 @@ def main() -> None:
             check=True,
         )
         subprocess.run([str(binary)], check=True)
+
+        javac = shutil.which("javac")
+        java = shutil.which("java")
+        if javac and java:
+            classes = Path(directory) / "java-classes"
+            classes.mkdir()
+            subprocess.run(
+                [
+                    javac,
+                    "-d",
+                    str(classes),
+                    str(NATIVE.parent / "java/com/enzo/reversewave/Dsp.java"),
+                    str(NATIVE.parent / "java/com/enzo/reversewave/DelayLine.java"),
+                    str(ROOT / "host_tests/JavaDspTest.java"),
+                ],
+                check=True,
+            )
+            subprocess.run([java, "-cp", str(classes), "JavaDspTest"], check=True)
+        else:
+            print("Java gain and delay tests: SKIPPED (JDK not installed)")
 
     shader = (ROOT / "app/src/main/assets/invert.comp.spv").read_bytes()
     assert len(shader) >= 20 and len(shader) % 4 == 0

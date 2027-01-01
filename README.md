@@ -1,3 +1,14 @@
+# Onda Reversa — app Android de áudio
+
+Foi criado um projeto Android separado em [`reverse-wave/`](reverse-wave/README.md):
+captura o microfone interno ou de fone conectado, inverte a onda PCM em tempo real
+na GPU Vulkan com fallback automático para CPU, reproduz o som com ou sem mídia e
+mantém o processamento em um serviço em primeiro plano. Consulte o README do
+projeto para calibração, limites do cancelamento e cuidados com realimentação.
+O APK antigo não contém estas correções; veja a evidência do novo build Actions.
+
+---
+
 # Entrega atual nesta sessão: ganhos consistentes observados
 
 **[APK assinado — GGUF-Chat-acelerado.apk](entrega/GGUF-Chat-acelerado.apk)** · 51.128.050 bytes · sem ZIP.

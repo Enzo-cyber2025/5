@@ -1,6 +1,10 @@
-# Evidência de geração — Onda Reversa (GitHub Actions)
+# Evidência histórica de geração — Onda Reversa (GitHub Actions)
 
-## Artefato final
+> **Este documento descreve o APK anterior, não a correção atual.** Ele não
+> contém o serviço em primeiro plano, a captura revisada ou os controles de
+> calibração. Não use estes bytes como evidência da versão nova.
+
+## Artefato histórico
 
 - **Entrega do Actions:** `.delivery/Onda-Reversa.apk`
 - **Cópia local:** `entrega/Onda-Reversa.apk`

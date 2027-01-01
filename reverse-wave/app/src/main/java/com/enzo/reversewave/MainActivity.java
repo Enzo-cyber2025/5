@@ -2,8 +2,10 @@ package com.enzo.reversewave;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
@@ -11,10 +13,12 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.PopupMenu;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,26 +29,19 @@ public final class MainActivity extends Activity {
     private static final int REQUEST_MICROPHONE = 10;
     private static final int REQUEST_MEDIA = 20;
 
-    private AudioEngine engine;
-    private final List<MicrophoneSource> sources = new ArrayList<>();
-    private MicrophoneSource selectedSource;
-    private Uri mediaUri;
+    private AudioService audioService;
+    private boolean serviceBound;
     private boolean pendingStart;
-    private boolean mediaPickerOpen;
+    private boolean audioRunning;
     private AudioManager audioManager;
 
-    private final AudioDeviceCallback deviceCallback =
-            new AudioDeviceCallback() {
-                @Override
-                public void onAudioDevicesAdded(AudioDeviceInfo[] devices) {
-                    onDevicesChanged();
-                }
-
-                @Override
-                public void onAudioDevicesRemoved(AudioDeviceInfo[] devices) {
-                    onDevicesChanged();
-                }
-            };
+    private MicrophoneSource selectedSource;
+    private final List<MicrophoneSource> sources = new ArrayList<>();
+    private Uri mediaUri;
+    private float outputGain = AudioEngine.DEFAULT_OUTPUT_GAIN;
+    private int delayMs = AudioEngine.DEFAULT_DELAY_MS;
+    private String lastBackend = "CPU";
+    private String lastDetail = "Processamento na CPU";
 
     private Button micButton;
     private Button mediaButton;
@@ -53,7 +50,131 @@ public final class MainActivity extends Activity {
     private TextView statusText;
     private TextView backendText;
     private TextView mediaLabel;
+    private TextView gainValueText;
+    private TextView delayValueText;
+    private SeekBar gainSeekBar;
+    private SeekBar delaySeekBar;
     private WaveformView waveformView;
+
+    private final AudioService.Listener audioListener = new AudioService.Listener() {
+        @Override
+        public void onStatus(final String status) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isDestroyed()) {
+                        statusText.setText(status);
+                        updateStartButton();
+                        updateBackend();
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onError(final String error) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isDestroyed()) {
+                        pendingStart = false;
+                        showError(error);
+                        updateStartButton();
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onWaveform(final short[] samples, final int count) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isDestroyed()) {
+                        waveformView.setSamples(samples, count);
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onRunningChanged(final boolean running) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (isDestroyed()) {
+                        return;
+                    }
+                    audioRunning = running;
+                    if (running) {
+                        pendingStart = false;
+                    }
+                    updateStartButton();
+                    updateBackend();
+                }
+            });
+        }
+    };
+
+    private final ServiceConnection serviceConnection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder binder) {
+            audioService = ((AudioService.LocalBinder) binder).getService();
+            MicrophoneSource currentSource = audioService.getSelectedSource();
+            if (currentSource != null) {
+                selectedSource = currentSource;
+            }
+            Uri currentMedia = audioService.getMediaUri();
+            if (currentMedia != null) {
+                mediaUri = currentMedia;
+            }
+            outputGain = audioService.getOutputGain();
+            delayMs = audioService.getDelayMs();
+            gainSeekBar.setProgress(Math.round(outputGain * 100));
+            delaySeekBar.setProgress(delayMs);
+            updateCalibrationLabels();
+            audioService.setCalibration(outputGain, delayMs);
+            audioService.setListener(audioListener);
+            audioRunning = audioService.isRunning();
+            if (!audioRunning) {
+                pendingStart = false;
+            }
+            lastBackend = audioService.getBackend();
+            lastDetail = audioService.getBackendDetail();
+            updateMicrophoneButton();
+            updateMediaLabel();
+            updateStartButton();
+            updateBackend();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            audioService = null;
+            audioRunning = false;
+            pendingStart = false;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isDestroyed()) {
+                        updateStartButton();
+                        updateBackend();
+                    }
+                }
+            });
+        }
+    };
+
+    private final AudioDeviceCallback deviceCallback = new AudioDeviceCallback() {
+        @Override
+        public void onAudioDevicesAdded(AudioDeviceInfo[] devices) {
+            onDevicesChanged();
+        }
+
+        @Override
+        public void onAudioDevicesRemoved(AudioDeviceInfo[] devices) {
+            onDevicesChanged();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,48 +187,18 @@ public final class MainActivity extends Activity {
         statusText = findViewById(R.id.statusText);
         backendText = findViewById(R.id.backendText);
         mediaLabel = findViewById(R.id.mediaLabel);
+        gainValueText = findViewById(R.id.gainValueText);
+        delayValueText = findViewById(R.id.delayValueText);
+        gainSeekBar = findViewById(R.id.gainSeekBar);
+        delaySeekBar = findViewById(R.id.delaySeekBar);
         waveformView = findViewById(R.id.waveformView);
         audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
 
-        engine = new AudioEngine(getApplicationContext(), new AudioEngine.Listener() {
-            @Override
-            public void onStatus(final String status) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!isDestroyed()) {
-                            statusText.setText(status);
-                            updateStartButton();
-                            updateBackend();
-                        }
-                    }
-                });
-            }
-
-            @Override
-            public void onError(final String error) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!isDestroyed()) {
-                            showError(error);
-                        }
-                    }
-                });
-            }
-
-            @Override
-            public void onWaveform(final short[] samples, final int count) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!isDestroyed()) {
-                            waveformView.setSamples(samples, count);
-                        }
-                    }
-                });
-            }
-        });
+        gainSeekBar.setProgress(Math.round(outputGain * 100));
+        delaySeekBar.setProgress(delayMs);
+        gainSeekBar.setOnSeekBarChangeListener(calibrationChangeListener);
+        delaySeekBar.setOnSeekBarChangeListener(calibrationChangeListener);
+        updateCalibrationLabels();
 
         micButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -139,6 +230,35 @@ public final class MainActivity extends Activity {
         updateStartButton();
     }
 
+    private final SeekBar.OnSeekBarChangeListener calibrationChangeListener =
+            new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    updateCalibrationLabels();
+                    if (fromUser) {
+                        applyCalibration();
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar seekBar) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    applyCalibration();
+                }
+            };
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (!serviceBound) {
+            serviceBound = bindService(new Intent(this, AudioService.class),
+                    serviceConnection, Context.BIND_AUTO_CREATE);
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -163,6 +283,23 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
+    @Override
+    protected void onStop() {
+        // Unbind only the UI. AudioService deliberately keeps owning the engine.
+        if (serviceBound) {
+            unbindService(serviceConnection);
+            serviceBound = false;
+        }
+        audioService = null;
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Do not release AudioEngine here: it belongs to AudioService.
+        super.onDestroy();
+    }
+
     private void onDevicesChanged() {
         runOnUiThread(new Runnable() {
             @Override
@@ -172,11 +309,10 @@ public final class MainActivity extends Activity {
                 }
                 MicrophoneSource previous = selectedSource;
                 refreshMicrophoneSources();
-                if (engine.isRunning() && previous != null
+                if (audioRunning && previous != null
                         && previous.kind == MicrophoneSource.KIND_HEADSET
-                        && (selectedSource == null
-                        || selectedSource.kind != MicrophoneSource.KIND_HEADSET)) {
-                    engine.stop();
+                        && (selectedSource == null || !selectedSource.available)) {
+                    stopAudio();
                     showError(getString(R.string.headset_not_connected));
                 }
             }
@@ -242,7 +378,7 @@ public final class MainActivity extends Activity {
         }
         selectedSource = next;
         updateMicrophoneButton();
-        if (engine.isRunning()) {
+        if (isAudioRunning()) {
             restartAudio();
         }
     }
@@ -253,10 +389,8 @@ public final class MainActivity extends Activity {
         intent.setType("audio/*");
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
         try {
-            mediaPickerOpen = true;
             startActivityForResult(intent, REQUEST_MEDIA);
-        } catch (ActivityNotFoundException error) {
-            mediaPickerOpen = false;
+        } catch (android.content.ActivityNotFoundException error) {
             Toast.makeText(this, "Nenhum seletor de áudio encontrado", Toast.LENGTH_LONG).show();
         }
     }
@@ -276,7 +410,7 @@ public final class MainActivity extends Activity {
             // The grant remains valid for this activity session on some providers.
         }
         updateMediaLabel();
-        if (engine.isRunning()) {
+        if (isAudioRunning()) {
             restartAudio();
         }
     }
@@ -284,7 +418,7 @@ public final class MainActivity extends Activity {
     private void clearMedia() {
         mediaUri = null;
         updateMediaLabel();
-        if (engine.isRunning()) {
+        if (isAudioRunning()) {
             restartAudio();
         }
     }
@@ -299,28 +433,54 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private boolean isAudioRunning() {
+        return audioRunning || (audioService != null && audioService.isRunning());
+    }
+
     private void toggleAudio() {
-        if (engine.isRunning()) {
-            engine.stop();
-            updateStartButton();
+        if (isAudioRunning() || pendingStart) {
+            stopAudio();
             return;
         }
         List<String> permissions = new ArrayList<>();
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
+        if (!hasRecordAudioPermission()) {
             permissions.add(Manifest.permission.RECORD_AUDIO);
         }
-        if (Build.VERSION.SDK_INT >= 31
+        if (Build.VERSION.SDK_INT >= 31 && selectedSource != null
+                && selectedSource.kind == MicrophoneSource.KIND_HEADSET
                 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
                 != PackageManager.PERMISSION_GRANTED) {
             permissions.add(Manifest.permission.BLUETOOTH_CONNECT);
         }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            // Notifications are optional for the service to run, but asking here
+            // keeps the ongoing foreground-service notification visible.
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
         if (!permissions.isEmpty()) {
             pendingStart = true;
+            updateStartButton();
             requestPermissions(permissions.toArray(new String[0]), REQUEST_MICROPHONE);
             return;
         }
         startAudio();
+    }
+
+    private boolean hasRecordAudioPermission() {
+        return checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasRequiredPermissions() {
+        if (!hasRecordAudioPermission()) {
+            return false;
+        }
+        return Build.VERSION.SDK_INT < 31 || selectedSource == null
+                || selectedSource.kind != MicrophoneSource.KIND_HEADSET
+                || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     private void startAudio() {
@@ -328,35 +488,65 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, R.string.headset_not_connected, Toast.LENGTH_LONG).show();
             return;
         }
+        pendingStart = true;
+        updateStartButton();
         try {
-            engine.start(selectedSource, mediaUri);
-            pendingStart = false;
-            updateStartButton();
-            updateBackend();
+            if (audioService != null && audioService.isRunning()) {
+                audioService.startAudio(selectedSource, mediaUri, outputGain, delayMs);
+            } else {
+                // A bound-only service is not enough for a foreground start.
+                // Always use an explicit start intent for the first start.
+                sendStartIntent();
+            }
         } catch (Exception error) {
             pendingStart = false;
-            showError(error.getMessage() == null ? getString(R.string.audio_error) : error.getMessage());
-            updateStartButton();
+            showError(error.getMessage() == null
+                    ? getString(R.string.audio_error) : error.getMessage());
+        }
+        updateStartButton();
+    }
+
+    private void sendStartIntent() {
+        Intent intent = new Intent(this, AudioService.class)
+                .setAction(AudioService.ACTION_START)
+                .putExtra(AudioService.EXTRA_SOURCE_KIND, selectedSource.kind)
+                .putExtra(AudioService.EXTRA_DEVICE_ID, selectedSource.deviceId)
+                .putExtra(AudioService.EXTRA_MEDIA_URI,
+                        mediaUri == null ? null : mediaUri.toString())
+                .putExtra(AudioService.EXTRA_GAIN, outputGain)
+                .putExtra(AudioService.EXTRA_DELAY_MS, delayMs);
+        if (Build.VERSION.SDK_INT >= 26) {
+            startForegroundService(intent);
+        } else {
+            startService(intent);
         }
     }
 
     private void restartAudio() {
+        pendingStart = true;
         try {
-            engine.stop();
-            engine.start(selectedSource, mediaUri);
-            updateStartButton();
-            updateBackend();
+            if (audioService != null && audioService.isRunning()) {
+                audioService.startAudio(selectedSource, mediaUri, outputGain, delayMs);
+            } else {
+                sendStartIntent();
+            }
         } catch (Exception error) {
-            showError(error.getMessage() == null ? getString(R.string.audio_error) : error.getMessage());
-            updateStartButton();
+            pendingStart = false;
+            showError(error.getMessage() == null
+                    ? getString(R.string.audio_error) : error.getMessage());
         }
+        updateStartButton();
     }
 
     private void stopAudio() {
-        if (engine != null) {
-            engine.stop();
-            updateStartButton();
+        pendingStart = false;
+        if (audioService != null) {
+            audioService.stopAudio();
+        } else {
+            stopService(new Intent(this, AudioService.class));
         }
+        audioRunning = false;
+        updateStartButton();
     }
 
     @Override
@@ -365,8 +555,7 @@ public final class MainActivity extends Activity {
         if (requestCode != REQUEST_MICROPHONE) {
             return;
         }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED) {
+        if (hasRequiredPermissions()) {
             if (pendingStart) {
                 startAudio();
             }
@@ -374,21 +563,44 @@ public final class MainActivity extends Activity {
             pendingStart = false;
             Toast.makeText(this, R.string.permission_needed, Toast.LENGTH_LONG).show();
         }
+        updateStartButton();
+    }
+
+    private void applyCalibration() {
+        outputGain = gainSeekBar.getProgress() / 100.0f;
+        delayMs = delaySeekBar.getProgress();
+        updateCalibrationLabels();
+        if (audioService != null) {
+            audioService.setCalibration(outputGain, delayMs);
+        }
+    }
+
+    private void updateCalibrationLabels() {
+        if (gainValueText != null) {
+            gainValueText.setText(getString(R.string.gain_value, gainSeekBar.getProgress()));
+        }
+        if (delayValueText != null) {
+            delayValueText.setText(getString(R.string.delay_value, delaySeekBar.getProgress()));
+        }
     }
 
     private void updateStartButton() {
         if (startButton != null) {
-            startButton.setText(engine != null && engine.isRunning() ? R.string.stop : R.string.start);
+            startButton.setText(audioRunning ? R.string.stop
+                    : pendingStart ? R.string.starting : R.string.start);
         }
     }
 
     private void updateBackend() {
-        if (backendText == null || engine == null) {
+        if (backendText == null) {
             return;
         }
-        String backend = engine.getBackend();
-        backendText.setText(backend);
-        backendText.setContentDescription(engine.getBackendDetail());
+        if (audioService != null) {
+            lastBackend = audioService.getBackend();
+            lastDetail = audioService.getBackendDetail();
+        }
+        backendText.setText(lastBackend);
+        backendText.setContentDescription(lastDetail);
     }
 
     private void showError(String message) {
@@ -396,22 +608,5 @@ public final class MainActivity extends Activity {
                 ? getString(R.string.audio_error) : message;
         statusText.setText(text);
         Toast.makeText(this, text, Toast.LENGTH_LONG).show();
-    }
-
-    @Override
-    protected void onStop() {
-        if (!mediaPickerOpen) {
-            stopAudio();
-        }
-        mediaPickerOpen = false;
-        super.onStop();
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (engine != null) {
-            engine.release();
-        }
-        super.onDestroy();
     }
 }

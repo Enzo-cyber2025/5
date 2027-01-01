@@ -2,36 +2,45 @@
 
 App Android separado do GGUF-Chat existente neste repositório. Ele captura o
 microfone, inverte a polaridade de cada amostra PCM e reproduz o resultado em
-tempo real. A operação é **x → -x**: pico vira vale e vale vira pico; a ordem
-do tempo não é invertida.
+tempo real. A operação de inversão é **x → -x**; a ordem do tempo não é
+invertida.
 
 ## Funcionalidades
 
-- Seletor em formato de caixinha com microfone e seta para escolher:
-  - microfone interno;
-  - fones cabeados, USB/BLE e Bluetooth com entrada de microfone conectado.
-- Captura PCM16 mono em blocos de aproximadamente 20 ms e saída PCM16 estéreo.
+- Seletor para microfone interno ou fone cabeado, USB/BLE e Bluetooth com
+  entrada de microfone conectado.
+- Captura PCM16 mono em blocos de aproximadamente 5 ms e saída PCM16 mono.
+  A saída mono evita somar acusticamente o mesmo sinal nos dois canais.
 - **Vulkan compute shader** para inverter os samples na GPU quando disponível.
   O loader é dinâmico (`dlopen`), e falha de inicialização ou de processamento
-  faz fallback automático para a CPU, sem encerrar a captura.
-- Fallback CPU idêntico em Java/nativo, inclusive saturação de `-32768` para
-  `32767` (PCM16 não tem `+32768`).
-- Botão **Escolher mídia** usa `ACTION_OPEN_DOCUMENT` para áudio. A mídia é
-  reproduzida em loop e o Android mistura sua saída com o `AudioTrack` invertido.
-  **Sem mídia** deixa apenas o microfone invertido.
-- Permissão de microfone, foco de áudio, troca de rota durante a execução e
-  desligamento seguro dos recursos.
-- Visualização das formas de onda original e invertida.
+  faz fallback automático para a CPU.
+- Fallback CPU com saturação de `-32768` para `32767`.
+- Tentativa de captura `UNPROCESSED` somente quando o dispositivo declara
+  suporte. Nos demais presets, AGC e redução de ruído são desligados quando
+  os efeitos estão disponíveis; presets de comunicação podem habilitar AEC.
+  O suporte exato depende do aparelho e precisa ser verificado no hardware.
+- Botão **Escolher mídia** usa `ACTION_OPEN_DOCUMENT`. A mídia é reproduzida em
+  loop e o Android mistura sua saída com o `AudioTrack` processado. **Sem
+  mídia** deixa apenas o fluxo do microfone.
+- **Serviço em primeiro plano** (`AudioService`) é o dono do `AudioEngine`.
+  A Activity inicia o serviço pelo botão enquanto está visível e depois apenas
+  se desvincula ao sair da tela; `onStop()` e `onDestroy()` não param a captura.
+  O manifesto declara o tipo `microphone` e as permissões correspondentes.
+- Controles de **ganho (0–100%, padrão 50%)** e **atraso (0–100 ms)**, aplicados
+  depois da inversão. O ganho nunca é maior que 1 e a saída é limitada ao PCM16.
+- Visualização da forma de onda de saída.
 
-> **Atenção:** use fone de ouvido. Sem fone, o microfone pode capturar a saída e
-> produzir realimentação (eco/chiado). O app não tenta esconder esse efeito
-> físico. A captura de fone usa o preset `VOICE_COMMUNICATION` e
-> `AudioRecord.setPreferredDevice` (API 23+) para selecionar a fonte. Em API
-> 31+, o app também abre o modo de comunicação e seleciona um dispositivo de
-> saída (`sink`) compatível entre os disponíveis; em versões anteriores usa
-> modo de comunicação e SCO quando aplicável. A escolha exata ainda pode
-> depender das restrições do roteamento do sistema e precisa ser testada no
-> aparelho e no fone.
+> **Limites importantes:** inverter um microfone não é, por si só, cancelamento
+> acústico. Um app com um microfone não recebe um sinal de referência na
+> orelha e não pode medir se o cancelamento melhorou no ouvido. Os controles de
+> atraso e ganho permitem calibração manual, mas **não garantem cancelamento**.
+> Use fone; sem fone o microfone pode realimentar a saída e produzir eco,
+> chiado ou amplificação. O resultado físico depende do aparelho, fone, posição
+> e latência e deve ser testado no dispositivo.
+
+O roteamento de fone usa `AudioRecord.setPreferredDevice` (API 23+). Em Bluetooth,
+o app pode abrir o modo de comunicação e selecionar um dispositivo de saída
+compatível; a escolha exata ainda depende das restrições do sistema.
 
 ## Compilação
 
@@ -59,21 +68,38 @@ glslangValidator -V --target-env vulkan1.0 \
 
 ## Testes no host
 
-Não é necessário Android SDK nem GPU para os testes básicos:
-
 ```bash
 python3 reverse-wave/host_tests/run_host_tests.py
 ```
 
-Eles executam o código CPU nativo para todos os 65.536 valores PCM16, validam o
-cabeçalho SPIR-V e fazem parse de todos os XMLs do app. O comportamento em um
-aparelho físico ainda precisa ser validado com microfone, fone e mídia reais;
-Vulkan por software em emulador não comprova desempenho em GPU física.
+Os testes executam o código CPU nativo para todos os 65.536 valores PCM16, os
+testes Java de ganho/atraso quando um JDK está disponível, validam o cabeçalho
+SPIR-V e fazem parse de todos os XMLs do app. Eles não comprovam latência,
+roteamento, Vulkan físico ou cancelamento acústico. Esses pontos exigem teste
+em aparelho com microfone, fone e mídia reais.
 
 ## APK e evidência do GitHub Actions
 
-O workflow `Onda Reversa APK` gerou a entrega em `../.delivery/Onda-Reversa.apk`
-(com cópia local em `../entrega/Onda-Reversa.apk`), para as três ABIs do projeto.
-O run, o hash SHA-256, os offsets, a verificação de estrutura e o resultado do
-`apksigner` estão documentados em `BUILD_EVIDENCE.md`. O APK não foi instalado
-ou lançado porque este ambiente não possui ADB/dispositivo.
+O workflow `Onda Reversa APK` gera e assina o APK no GitHub Actions e publica a
+entrega em `../.delivery/Onda-Reversa.apk`. O run, hash e verificações são
+registrados em `BUILD_EVIDENCE.md`.
+
+> O APK antigo publicado nesta branch **não contém** o serviço em primeiro plano
+> nem as correções de captura/saída descritas acima. Não o apresente como a
+> correção atual. O novo APK somente deve ser entregado após o build do commit
+> correspondente e, para afirmar que o som/cancelamento foi corrigido, após
+> teste físico no aparelho.
+
+## Validação em dispositivo pendente
+
+Não há ADB, dispositivo ou emulador identificado neste ambiente; portanto o
+APK não foi instalado nem lançado localmente. São necessários testes reais de:
+
+1. captura raw ou preset disponível e ausência de AGC;
+2. seletor interno/fone e roteamento de entrada/saída;
+3. reprodução com e sem mídia;
+4. Vulkan e fallback CPU;
+5. captura continuando com a tela bloqueada/outro app e parada pelo serviço;
+6. calibração de ganho/atraso e eventual redução do ruído na orelha.
+
+Nenhum desses testes físicos é afirmado como aprovado neste repositório.

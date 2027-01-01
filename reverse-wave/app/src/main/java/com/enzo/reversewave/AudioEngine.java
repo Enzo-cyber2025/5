@@ -10,20 +10,28 @@ import android.media.AudioRecord;
 import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
+import android.media.audiofx.AcousticEchoCanceler;
+import android.media.audiofx.AutomaticGainControl;
+import android.media.audiofx.NoiseSuppressor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * Captures mono PCM16, inverts it on the audio thread, and writes a stereo stream.
- * MediaPlayer uses the same MEDIA usage, so Android mixes it with this stream.
+ * Captures mono PCM16, inverts it on the audio thread, applies calibrated
+ * delay/gain, and writes a mono stream. The media player remains a separate
+ * media stream so Android can mix it with this stream.
  */
 public final class AudioEngine {
+    public static final float DEFAULT_OUTPUT_GAIN = 0.5f;
+    public static final int DEFAULT_DELAY_MS = 0;
+
     public interface Listener {
         void onStatus(String status);
         void onError(String error);
@@ -43,12 +51,22 @@ public final class AudioEngine {
     private WaveProcessor processor;
     private Uri mediaUri;
     private MicrophoneSource source;
+    private DelayLine delayLine;
 
     private int sampleRate;
     private int framesPerBlock;
     private short[] inputBuffer;
     private short[] invertedBuffer;
+    private short[] delayedBuffer;
     private short[] outputBuffer;
+
+    private volatile float outputGain = DEFAULT_OUTPUT_GAIN;
+    private volatile int delayMs = DEFAULT_DELAY_MS;
+    private String captureDetail = "Captura a configurar";
+
+    private AutomaticGainControl automaticGainControl;
+    private NoiseSuppressor noiseSuppressor;
+    private AcousticEchoCanceler acousticEchoCanceler;
 
     private AudioFocusRequest focusRequest;
     private boolean communicationDeviceChanged;
@@ -93,11 +111,32 @@ public final class AudioEngine {
     }
 
     public synchronized String getBackendDetail() {
-        return processor == null ? lastDetail : processor.getDetail();
+        String detail = processor == null ? lastDetail : processor.getDetail();
+        return detail + " · " + captureDetail;
     }
 
     public synchronized int getSampleRate() {
         return sampleRate;
+    }
+
+    public synchronized float getOutputGain() {
+        return outputGain;
+    }
+
+    public synchronized int getDelayMs() {
+        return delayMs;
+    }
+
+    /** Changes calibration without restarting the audio thread. */
+    public synchronized void setCalibration(float gain, int requestedDelayMs) {
+        if (Float.isNaN(gain)) {
+            gain = DEFAULT_OUTPUT_GAIN;
+        }
+        outputGain = Math.max(0, Math.min(1, gain));
+        delayMs = Math.max(0, Math.min(DelayLine.MAX_DELAY_MS, requestedDelayMs));
+        if (delayLine != null) {
+            delayLine.setDelayMs(delayMs);
+        }
     }
 
     public synchronized void start(MicrophoneSource selectedSource, Uri selectedMedia)
@@ -130,7 +169,8 @@ public final class AudioEngine {
             lastBackend = processor.getBackend();
             lastDetail = processor.getDetail();
             listener.onStatus("Capturando " + selectedSource.label + " · "
-                    + lastBackend + (mediaUri == null ? " · sem mídia" : " · com mídia"));
+                    + lastBackend + (mediaUri == null ? " · sem mídia" : " · com mídia")
+                    + " · em segundo plano");
         } catch (Exception error) {
             stop();
             throw error;
@@ -156,15 +196,17 @@ public final class AudioEngine {
             throw new IllegalStateException("Nenhuma taxa de áudio compatível", lastError);
         }
 
+        // Mono avoids the +3 dB acoustic sum caused by sending the same signal
+        // to both speakers of a headset.
         int minimumTrack = AudioTrack.getMinBufferSize(sampleRate,
-                AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+                AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
         if (minimumTrack <= 0) {
-            minimumTrack = framesPerBlock * 4;
+            minimumTrack = framesPerBlock * 2;
         }
-        int trackBytes = Math.max(minimumTrack, framesPerBlock * 4);
+        int trackBytes = Math.max(minimumTrack, framesPerBlock * 2);
         AudioFormat trackFormat = new AudioFormat.Builder()
                 .setSampleRate(sampleRate)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .build();
         audioTrack = createAudioTrack(trackFormat, trackBytes);
@@ -174,8 +216,12 @@ public final class AudioEngine {
 
         inputBuffer = new short[framesPerBlock];
         invertedBuffer = new short[framesPerBlock];
-        outputBuffer = new short[framesPerBlock * 2];
+        delayedBuffer = new short[framesPerBlock];
+        outputBuffer = new short[framesPerBlock];
         processor = new WaveProcessor(context, framesPerBlock);
+        delayLine = new DelayLine(sampleRate);
+        delayLine.setDelayMs(delayMs);
+        delayLine.reset();
         lastBackend = processor.getBackend();
         lastDetail = processor.getDetail();
 
@@ -187,7 +233,7 @@ public final class AudioEngine {
         if (Build.VERSION.SDK_INT >= 23) {
             try {
                 AudioTrack candidate = new AudioTrack.Builder()
-                        .setAudioAttributes(mediaAttributes())
+                        .setAudioAttributes(outputAttributes())
                         .setAudioFormat(format)
                         .setBufferSizeInBytes(bufferBytes)
                         .setSessionId(audioManager.generateAudioSessionId())
@@ -203,45 +249,204 @@ public final class AudioEngine {
                 // low-latency builder behavior.
             }
         }
-        return new AudioTrack(mediaAttributes(), format, bufferBytes,
+        return new AudioTrack(outputAttributes(), format, bufferBytes,
                 AudioTrack.MODE_STREAM, audioManager.generateAudioSessionId());
     }
 
-    private void createAudioRecord(int candidateRate) {
+    private void createAudioRecord(int candidateRate) throws Exception {
         int minimum = AudioRecord.getMinBufferSize(candidateRate,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         if (minimum <= 0) {
             throw new IllegalArgumentException("Taxa de captura não suportada: " + candidateRate);
         }
-        int blockFrames = Math.max(256, candidateRate / 50); // approximately 20 ms
+        // About 5 ms instead of 20 ms reduces the delay before calibration.
+        int blockFrames = Math.max(128, candidateRate / 200);
         int recordBytes = Math.max(minimum, blockFrames * 2);
         AudioFormat format = new AudioFormat.Builder()
                 .setSampleRate(candidateRate)
                 .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .build();
-        int audioSource = source.kind == MicrophoneSource.KIND_HEADSET
-                ? MediaRecorder.AudioSource.VOICE_COMMUNICATION
-                : MediaRecorder.AudioSource.MIC;
-        AudioRecord.Builder builder = new AudioRecord.Builder()
-                .setAudioSource(audioSource)
-                .setAudioFormat(format)
-                .setBufferSizeInBytes(recordBytes);
-        AudioRecord candidate = builder.build();
-        if (source.device != null) {
-            boolean recordRouteSet = trySetPreferredDevice(candidate, source.device);
-            if (!recordRouteSet && source.kind == MicrophoneSource.KIND_HEADSET) {
-                candidate.release();
-                throw new IllegalStateException("Não foi possível selecionar o microfone do fone");
+
+        Exception lastError = null;
+        for (int audioSource : recordingSourceCandidates()) {
+            AudioRecord candidate = null;
+            try {
+                int sessionId = audioManager.generateAudioSessionId();
+                AudioRecord.Builder builder = new AudioRecord.Builder()
+                        .setAudioSource(audioSource)
+                        .setAudioFormat(format)
+                        .setBufferSizeInBytes(recordBytes)
+                        .setAudioSessionId(sessionId);
+                candidate = builder.build();
+                if (candidate.getState() != AudioRecord.STATE_INITIALIZED) {
+                    throw new IllegalStateException("AudioRecord não foi inicializado");
+                }
+                if (source.device != null) {
+                    boolean recordRouteSet = trySetPreferredDevice(candidate, source.device);
+                    if (!recordRouteSet && source.kind == MicrophoneSource.KIND_HEADSET) {
+                        throw new IllegalStateException("Não foi possível selecionar o microfone do fone");
+                    }
+                }
+
+                releaseAudioEffects();
+                audioRecord = candidate;
+                sampleRate = candidateRate;
+                framesPerBlock = blockFrames;
+                configureAudioEffects(candidate.getAudioSessionId(), audioSource);
+                captureDetail = captureDetail(audioSource);
+                return;
+            } catch (Exception error) {
+                lastError = error;
+                releaseAudioEffects();
+                if (audioRecord == candidate) {
+                    audioRecord = null;
+                }
+                if (candidate != null) {
+                    try {
+                        candidate.release();
+                    } catch (RuntimeException ignored) {
+                    }
+                }
             }
         }
-        if (candidate.getState() != AudioRecord.STATE_INITIALIZED) {
-            candidate.release();
-            throw new IllegalStateException("AudioRecord não foi inicializado");
+        throw new IllegalStateException("Nenhum preset de microfone compatível", lastError);
+    }
+
+    private int[] recordingSourceCandidates() {
+        List<Integer> candidates = new ArrayList<>();
+        if (isUnprocessedSupported()) {
+            candidates.add(MediaRecorder.AudioSource.UNPROCESSED);
         }
-        audioRecord = candidate;
-        sampleRate = candidateRate;
-        framesPerBlock = blockFrames;
+        if (source.kind == MicrophoneSource.KIND_HEADSET) {
+            // Communication is useful for Bluetooth routing and can provide
+            // AEC. AGC and noise suppression are explicitly disabled below.
+            candidates.add(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
+            if (Build.VERSION.SDK_INT >= 24) {
+                candidates.add(MediaRecorder.AudioSource.VOICE_PERFORMANCE);
+            }
+        } else {
+            // Unlike UNPROCESSED, VOICE_RECOGNITION has a platform contract
+            // requiring AGC and noise suppression to be disabled by default.
+            candidates.add(MediaRecorder.AudioSource.VOICE_RECOGNITION);
+            if (Build.VERSION.SDK_INT >= 24) {
+                candidates.add(MediaRecorder.AudioSource.VOICE_PERFORMANCE);
+            }
+        }
+        candidates.add(MediaRecorder.AudioSource.MIC);
+        int[] result = new int[candidates.size()];
+        for (int i = 0; i < candidates.size(); i++) {
+            result[i] = candidates.get(i);
+        }
+        return result;
+    }
+
+    private boolean isUnprocessedSupported() {
+        if (Build.VERSION.SDK_INT < 24) {
+            return false;
+        }
+        try {
+            // UNPROCESSED silently behaves like DEFAULT on some devices. Do
+            // not mistake that fallback for a raw capture.
+            return audioManager.getProperty(
+                    AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) != null;
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    private String captureDetail(int audioSource) {
+        switch (audioSource) {
+            case MediaRecorder.AudioSource.UNPROCESSED:
+                return "captura raw";
+            case MediaRecorder.AudioSource.VOICE_RECOGNITION:
+                return "captura de voz; AGC/NS desligados quando suportados";
+            case MediaRecorder.AudioSource.VOICE_COMMUNICATION:
+                return "captura de comunicação; AEC quando suportado";
+            case MediaRecorder.AudioSource.VOICE_PERFORMANCE:
+                return "captura de baixa latência";
+            default:
+                return "captura MIC; AGC/NS desligados quando suportados";
+        }
+    }
+
+    private void configureAudioEffects(int sessionId, int audioSource) {
+        // A raw stream must not be given processing effects. On other presets,
+        // disable gain/noise processing when the device exposes those effects.
+        if (audioSource == MediaRecorder.AudioSource.UNPROCESSED) {
+            return;
+        }
+        try {
+            automaticGainControl = AutomaticGainControl.create(sessionId);
+            if (automaticGainControl != null) {
+                automaticGainControl.setEnabled(false);
+                if (automaticGainControl.getEnabled()) {
+                    automaticGainControl.release();
+                    automaticGainControl = null;
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            releaseAutomaticGainControl();
+        }
+        try {
+            noiseSuppressor = NoiseSuppressor.create(sessionId);
+            if (noiseSuppressor != null) {
+                noiseSuppressor.setEnabled(false);
+                if (noiseSuppressor.getEnabled()) {
+                    noiseSuppressor.release();
+                    noiseSuppressor = null;
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            releaseNoiseSuppressor();
+        }
+        if (audioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION) {
+            try {
+                acousticEchoCanceler = AcousticEchoCanceler.create(sessionId);
+                if (acousticEchoCanceler == null || !acousticEchoCanceler.isAvailable()
+                        || !acousticEchoCanceler.setEnabled(true)) {
+                    releaseAcousticEchoCanceler();
+                }
+            } catch (RuntimeException | LinkageError ignored) {
+                releaseAcousticEchoCanceler();
+            }
+        }
+    }
+
+    private void releaseAutomaticGainControl() {
+        if (automaticGainControl != null) {
+            try {
+                automaticGainControl.release();
+            } catch (RuntimeException ignored) {
+            }
+            automaticGainControl = null;
+        }
+    }
+
+    private void releaseNoiseSuppressor() {
+        if (noiseSuppressor != null) {
+            try {
+                noiseSuppressor.release();
+            } catch (RuntimeException ignored) {
+            }
+            noiseSuppressor = null;
+        }
+    }
+
+    private void releaseAcousticEchoCanceler() {
+        if (acousticEchoCanceler != null) {
+            try {
+                acousticEchoCanceler.release();
+            } catch (RuntimeException ignored) {
+            }
+            acousticEchoCanceler = null;
+        }
+    }
+
+    private void releaseAudioEffects() {
+        releaseAutomaticGainControl();
+        releaseNoiseSuppressor();
+        releaseAcousticEchoCanceler();
     }
 
     private static boolean trySetPreferredDevice(AudioRecord record, AudioDeviceInfo device) {
@@ -270,6 +475,13 @@ public final class AudioEngine {
         return new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build();
+    }
+
+    private AudioAttributes outputAttributes() {
+        return new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build();
     }
 
@@ -307,13 +519,18 @@ public final class AudioEngine {
     }
 
     private void configureInputRoute(MicrophoneSource selectedSource) {
-        if (selectedSource.kind != MicrophoneSource.KIND_HEADSET) {
+        if (selectedSource.kind != MicrophoneSource.KIND_HEADSET
+                || selectedSource.device == null) {
+            return;
+        }
+        if (!isBluetoothHeadset(selectedSource.device)) {
+            // Wired/USB input is selected directly on AudioRecord. Changing the
+            // global communication mode can enable processing on some devices.
             return;
         }
 
-        // A headset microphone often needs the communication audio path even
-        // when the user selected it as the recording source. Keep the old mode
-        // so stop() can restore the device owned by the system before us.
+        // Bluetooth commonly needs the communication audio path. Keep the old
+        // mode so stop() can restore the device owned by the system before us.
         try {
             previousAudioMode = audioManager.getMode();
             audioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
@@ -322,24 +539,20 @@ public final class AudioEngine {
             // Default routing remains available when the platform denies it.
         }
 
-        if (Build.VERSION.SDK_INT >= 31 && selectedSource.device != null) {
+        if (Build.VERSION.SDK_INT >= 31) {
             AudioDeviceInfo sink = findCommunicationSink(selectedSource.device);
             if (sink != null && trySetCommunicationDevice(sink)) {
-                // setCommunicationDevice selects an output/sink. The matching
-                // input is selected separately by AudioRecord.setPreferredDevice.
+                // The output/sink and the input are configured separately.
                 return;
             }
         }
 
-        // Legacy fallback for Bluetooth headsets when the API 31+ communication
-        // route is unavailable or rejected. It is undone in restoreInputRoute().
-        if (selectedSource.device != null
-                && isBluetoothHeadset(selectedSource.device)) {
+        if (isBluetoothHeadset(selectedSource.device)) {
             try {
                 audioManager.startBluetoothSco();
                 bluetoothScoStarted = true;
             } catch (Exception ignored) {
-                // setPreferredDevice can still select an already-active SCO route.
+                // setPreferredDevice can still select an active SCO route.
             }
         }
     }
@@ -415,8 +628,6 @@ public final class AudioEngine {
         if (input.getType() == output.getType()) {
             return true;
         }
-        // Classic SCO and LE Audio can expose different type codes for the two
-        // sides of the same headset.
         if (isBluetoothHeadset(input) && isBluetoothHeadset(output)) {
             return true;
         }
@@ -435,8 +646,6 @@ public final class AudioEngine {
     }
 
     private static String audioAddress(AudioDeviceInfo device) {
-        // getAddress was added in API 28; reflection keeps the API 23 fallback
-        // from resolving a method that is absent on older devices.
         try {
             Method method = AudioDeviceInfo.class.getMethod("getAddress");
             Object value = method.invoke(device);
@@ -523,25 +732,35 @@ public final class AudioEngine {
         long lastWaveformUpdate = 0;
         try {
             while (running) {
-                int read = audioRecord.read(inputBuffer, 0, framesPerBlock);
+                AudioRecord record = audioRecord;
+                AudioTrack track = audioTrack;
+                WaveProcessor currentProcessor = processor;
+                DelayLine currentDelayLine = delayLine;
+                short[] input = inputBuffer;
+                short[] inverted = invertedBuffer;
+                short[] delayed = delayedBuffer;
+                short[] output = outputBuffer;
+                if (record == null || track == null || currentProcessor == null
+                        || currentDelayLine == null || input == null || inverted == null
+                        || delayed == null || output == null) {
+                    break;
+                }
+                int read = record.read(input, 0, framesPerBlock);
                 if (read < 0) {
                     throw new IllegalStateException("AudioRecord.read falhou: " + read);
                 }
                 if (read == 0) {
                     continue;
                 }
-                processor.process(inputBuffer, invertedBuffer, read);
-                for (int i = 0; i < read; i++) {
-                    short sample = invertedBuffer[i];
-                    outputBuffer[i * 2] = sample;
-                    outputBuffer[i * 2 + 1] = sample;
-                }
-                writeOutput(read);
+                currentProcessor.process(input, inverted, read);
+                currentDelayLine.process(inverted, delayed, read);
+                Dsp.scaleAndLimitCpu(delayed, output, read, outputGain);
+                writeOutput(track, output, read);
 
                 long now = System.currentTimeMillis();
                 if (now - lastWaveformUpdate >= 80) {
                     lastWaveformUpdate = now;
-                    short[] snapshot = Arrays.copyOf(invertedBuffer, read);
+                    short[] snapshot = Arrays.copyOf(output, read);
                     listener.onWaveform(snapshot, read);
                 }
             }
@@ -561,11 +780,10 @@ public final class AudioEngine {
         }
     }
 
-    private void writeOutput(int frames) {
+    private void writeOutput(AudioTrack track, short[] buffer, int frames) {
         int offset = 0;
-        int total = frames * 2;
-        while (running && offset < total) {
-            int written = audioTrack.write(outputBuffer, offset, total - offset);
+        while (running && offset < frames) {
+            int written = track.write(buffer, offset, frames - offset);
             if (written < 0) {
                 throw new IllegalStateException("AudioTrack.write falhou: " + written);
             }
@@ -606,6 +824,7 @@ public final class AudioEngine {
             audioRecord.release();
             audioRecord = null;
         }
+        releaseAudioEffects();
         if (audioTrack != null) {
             audioTrack.release();
             audioTrack = null;
@@ -616,8 +835,13 @@ public final class AudioEngine {
             processor.close();
             processor = null;
         }
+        if (delayLine != null) {
+            delayLine.reset();
+            delayLine = null;
+        }
         inputBuffer = null;
         invertedBuffer = null;
+        delayedBuffer = null;
         outputBuffer = null;
         restoreInputRoute();
         abandonAudioFocus();
